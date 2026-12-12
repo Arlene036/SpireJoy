@@ -236,6 +236,13 @@ pub(crate) fn play_optimism(state: &mut CombatState, _t: Option<CreatureUid>) ->
     }
     if !sadness.is_empty() {
         let n = i32::try_from(sadness.len()).unwrap_or(i32::MAX);
+        // v0.115.0 Optimism.cs: `CardsVar(1)` (+1) cards per Sadness.
+        // `Draw(choiceContext, cardCount * base.DynamicVars.Cards.IntValue, base.Owner)`
+        let n = if super::helpers::v0115(state) {
+            n.saturating_mul(var(state, 1, 2))
+        } else {
+            n
+        };
         draw_then(state, n, DrawThen::None);
     }
     EffectResult::Resolved

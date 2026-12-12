@@ -8,6 +8,7 @@ plus the data it reads beside itself::
                                    one binary per platform, sharing the data
         data/ppo/champions.toml + every declared champion's .onnx
         data/e2e/<Instinct weights>.e2ew   (the all-character net and the Fool's)
+        data/e2e/<Instinct weights>.value.e2ew   (a net's value half, when shipped)
         localization_eng/*.json.gz
         localization_zhs/*.json.gz      (the game's Chinese tables, for a game in Chinese)
 
@@ -117,6 +118,12 @@ def stage(binary: Path, out: Path, plat: str | None = None) -> list[str]:
             (out / relpath.parent).mkdir(parents=True, exist_ok=True)
             shutil.copy2(instinct, out / relpath)
             notes.append(f"Instinct: {instinct.name}")
+            # The net's value half, when one is shipped: the play-time combat
+            # search prices fights with it (--instinct-search, GH #2150).
+            value = instinct.with_suffix(".value.e2ew")
+            if value.is_file():
+                shutil.copy2(value, out / relpath.parent)
+                notes.append(f"Instinct: {value.name}")
         elif os.environ.get("SIMADVISOR_NO_INSTINCT") == "1":
             notes.append(f"no Instinct weights {relpath.name} (SIMADVISOR_NO_INSTINCT=1)")
         else:

@@ -74,12 +74,33 @@ fn self_power_v0114(id: sts2_core::cards::CardId) -> Option<(i32, i32)> {
     })
 }
 
+/// v0.115.0's `(base, upgraded)` power amount for a [`self_power`] card
+/// whose `PowerVar` or its upgrade moved against v0.114.0 (decomp
+/// `v0.115.0/.../Models.Cards/<Name>.cs`).
+fn self_power_v0115(id: sts2_core::cards::CardId) -> Option<(i32, i32)> {
+    use sts2_core::cards::CardId as C;
+    Some(match id {
+        // Lullaby.cs: `PowerVar<LullabyPower>(16m)`, +4.
+        C::LullabyCard => (16, 20),
+        // Tune.cs: `PowerVar<TunePower>(8m)`, +3 (the Aim TunePower gives).
+        C::TuneCard => (8, 11),
+        // Yah.cs: `EnergyVar(1)`; the upgrade is cost -1, not Energy +1.
+        C::YahCard => (1, 1),
+        _ => return None,
+    })
+}
+
 /// `PowerCmd.Apply<XPower>(Owner.Creature, amount)` for [`self_power`] cards.
 pub(crate) fn play_self_power(state: &mut CombatState, _t: Option<CreatureUid>) -> EffectResult {
     let id = card_effects::originating_card_id(state).expect("resolving card");
     let (kind, base, up) = self_power(id).expect("self-power card");
     let (base, up) = if v0114(state) {
         self_power_v0114(id).unwrap_or((base, up))
+    } else {
+        (base, up)
+    };
+    let (base, up) = if super::helpers::v0115(state) {
+        self_power_v0115(id).unwrap_or((base, up))
     } else {
         (base, up)
     };
@@ -228,7 +249,12 @@ pub(crate) fn play_show_off(state: &mut CombatState, _t: Option<CreatureUid>) ->
     let increased = card_effects::resolving_card_inst(state)
         .map_or(0, |c| c.combat_var(sts2_core::cards::VarKey::Generic));
     apply_to_player(state, PowerKind::Aim, 5 + increased);
-    let n = var(state, 2, 3);
+    // v0.115.0 ShowOff.cs: `PowerVar<ShowOffPower>(3m)`, +1.
+    let n = if super::helpers::v0115(state) {
+        var(state, 3, 4)
+    } else {
+        var(state, 2, 3)
+    };
     apply_to_player(state, PowerKind::ShowOff, n);
     if let (Some(uid), Some(p)) = (uid, last_player_power_mut(state, PowerKind::ShowOff)) {
         p.counter = i32::try_from(uid.0.get()).unwrap_or(0);

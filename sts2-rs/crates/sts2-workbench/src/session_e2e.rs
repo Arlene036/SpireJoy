@@ -227,7 +227,8 @@ impl Session {
     /// retries).
     fn e2e_net(&self) -> Result<e2e::Net, SessionError> {
         self.e2e.net.clone().ok_or_else(|| {
-            let file = e2e::character(&self.character).map_or(e2e::E2E_FILE, e2e::file_for);
+            let file = e2e::character(&self.character)
+                .map_or(e2e::E2E_FILE, |who| e2e::file_for_run(who, self.game_mode));
             SessionError::new(
                 e2e::NO_NET_STATUS,
                 e2e::missing_net_error_for(file, self.e2e.error.as_deref()),
@@ -254,7 +255,8 @@ impl Session {
     /// its build.
     pub(crate) fn e2e_check_run(&self) -> Result<(), SessionError> {
         let who = e2e::character(&self.character).map_err(|e| SessionError::new(400, e))?;
-        let want = e2e::build_for(who);
+        e2e::check_mode(who, self.game_mode).map_err(|e| SessionError::new(400, e))?;
+        let want = e2e::build_for_run(who, self.game_mode);
         if self.game_version == want {
             Ok(())
         } else {

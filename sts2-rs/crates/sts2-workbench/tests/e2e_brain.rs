@@ -216,3 +216,109 @@ fn an_e2e_run_saves_and_restores() {
     assert_eq!(again["debug"]["action"], next["debug"]["action"]);
     assert_eq!(again["search"]["scores"], next["search"]["scores"]);
 }
+
+fn dread_weights() -> Option<Vec<u8>> {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../sts2-pycli/data/e2e")
+        .join(Workbench::e2e_dread_file());
+    std::fs::read(p).ok()
+}
+
+/// Ironclad's Dread run has a student of its own: `e2e` + `game_mode:
+/// "dread"` starts a v0.114.0 Dread run at ascension 10 whose 424 names the
+/// Dread file. No student plays another character's Dread run or a Blitz run.
+#[test]
+fn a_dread_e2e_run_is_ironclads_own_student() {
+    let mut wb = new_wb();
+    let s = call(
+        &mut wb,
+        "POST",
+        "/api/live/start-faithful",
+        json!({"e2e": true, "character": "Ironclad", "seed": "run_3", "game_mode": "dread",
+               "ascension": 3}),
+    );
+    assert_eq!(s["state"]["game_version"], json!("v0.114.0"));
+    assert_eq!(s["state"]["game_mode"], json!("dread"));
+    let rm = wb
+        .session()
+        .and_then(|s| s.game())
+        .and_then(|g| g.native_run())
+        .unwrap();
+    assert_eq!(rm.game_version, GameVersion::V0_114_0);
+    assert_eq!(rm.run_state.game_mode, sts2_core::GameMode::Dread);
+    assert_eq!(rm.ascension_level, 10, "Dread is always ascension 10");
+    let err = wb
+        .call("POST", "/api/live/run-mode-step", &json!({}))
+        .expect_err("no Dread net yet");
+    assert_eq!(err.status, 424);
+    assert!(
+        err.detail.contains(sts2_workbench::e2e::E2E_DREAD_FILE),
+        "{}",
+        err.detail
+    );
+    wb.set_e2e_dread_error("fetch failed: 404");
+    let err = wb
+        .call("POST", "/api/live/run-mode-step", &json!({}))
+        .expect_err("still no net");
+    assert!(err.detail.contains("fetch failed"), "{}", err.detail);
+
+    for (who, mode) in [("Silent", "dread"), ("Ironclad", "blitz")] {
+        let err = wb
+            .call(
+                "POST",
+                "/api/live/start-faithful",
+                &json!({"e2e": true, "character": who, "seed": "run_3", "game_mode": mode}),
+            )
+            .expect_err("no student plays this run");
+        assert_eq!(err.status, 400, "{who} {mode}: {}", err.detail);
+    }
+}
+
+/// The Dread net loads into its own slot (its header says `game_mode:
+/// "dread"`; the Fool's net is v0.114.0 too), drives a Dread run, and the
+/// run saves and restores as a Dread run that keeps going the same way.
+#[test]
+fn the_dread_student_plays_saves_and_restores() {
+    let Some(bytes) = dread_weights() else {
+        eprintln!("skipped: no shipped Dread e2e weights");
+        return;
+    };
+    let mut wb = new_wb();
+    let loaded = wb.load_e2e(&bytes).expect("load");
+    assert_eq!(loaded["header"]["game_version"], json!("v0.114.0"));
+    assert!(wb.has_e2e_dread() && !wb.has_e2e_fool() && !wb.has_e2e());
+    call(
+        &mut wb,
+        "POST",
+        "/api/live/start-faithful",
+        json!({"e2e": true, "seed": "170000000", "game_mode": "dread"}),
+    );
+    let mut fights = 0;
+    for _ in 0..80 {
+        let out = call(&mut wb, "POST", "/api/live/run-mode-step", json!({}));
+        assert!(out["error"].is_null(), "{}", out["error"]);
+        assert_eq!(out["debug"]["brain"], json!("e2e"));
+        if out["debug"]["is_combat"] == json!(true) {
+            fights += 1;
+        }
+    }
+    assert!(fights > 0);
+    let payload = wb
+        .build_save("dread", "2026-12-05T00:00:00Z")
+        .expect("save");
+    assert_eq!(payload["e2e_setup"], json!(true));
+    assert_eq!(payload["game_mode"], json!("dread"));
+    let before = call(&mut wb, "GET", "/api/live/state", Value::Null);
+    let next = call(&mut wb, "POST", "/api/live/run-mode-step", json!({}));
+
+    let mut fresh = new_wb();
+    fresh.load_e2e(&bytes).unwrap();
+    let restored = fresh
+        .restore_save(&payload, sts2_workbench::runlog::DEFAULT_NOW_ISO)
+        .expect("restore");
+    assert_eq!(restored["decision"], before["decision"]);
+    assert_eq!(restored["state"]["game_mode"], json!("dread"));
+    let again = call(&mut fresh, "POST", "/api/live/run-mode-step", json!({}));
+    assert_eq!(again["debug"]["action"], next["debug"]["action"]);
+    assert_eq!(again["search"]["scores"], next["search"]["scores"]);
+}

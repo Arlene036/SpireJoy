@@ -864,3 +864,110 @@ fn tune_waits_for_a_select_in_lost_lutes_auto_play() {
         "Tune upgraded one drawn Defend: {defends:?}"
     );
 }
+
+/// `Hook.AfterCardPlayed` walks the player's powers in application order
+/// (Hook.cs:473-481). Stretch applied before Lost Lute releases Cho Ki's
+/// play (`StretchPower.AfterCardPlayed`: `cardPlay = null`, spend the start
+/// amount) before Lost Lute auto-plays Cho Ready, so Cho Ready latches the
+/// Stretch left and spends it. Applied after Lost Lute, the latch still
+/// holds Cho Ki's play while Cho Ready resolves: no bonus, and Cho Ki's
+/// release spends its start amount afterwards. Parity Fool v0.114.0 loadout
+/// 5662 act3 combat@594.
+#[test]
+fn stretch_releases_in_power_order_around_lost_lute() {
+    // (stretch first, block, stretch left)
+    for (stretch_first, want_block, want_stretch) in [
+        // Cho Ki 8+6, Stretch 6+6 -> 12, spent 6 -> 6; Cho Ready 7+6, spent 6 -> 0.
+        (true, 8 + 6 + 7 + 6, 0),
+        // Cho Ki 8+6, Stretch -> 12; Cho Ready 7 (latch held); spent 6 -> 6.
+        (false, 8 + 6 + 7, 6),
+    ] {
+        let mut s = fresh(V114);
+        push_draw(&mut s, CardId::ChoReady);
+        if stretch_first {
+            add_player_power(&mut s, 89, PowerKind::Stretch, 6);
+            add_player_power(&mut s, 90, PowerKind::LostLute, 1);
+        } else {
+            add_player_power(&mut s, 89, PowerKind::LostLute, 1);
+            add_player_power(&mut s, 90, PowerKind::Stretch, 6);
+        }
+        play(&mut s, CardId::ChoKi, false, None);
+        assert!(s.player.draw.is_empty(), "Lost Lute auto-played Cho Ready");
+        assert_eq!(s.player.block, want_block, "stretch_first={stretch_first}");
+        assert_eq!(
+            player_power(&s, PowerKind::Stretch),
+            want_stretch,
+            "stretch_first={stretch_first}"
+        );
+    }
+}
+
+/// v0.113+ `CardModel.CompareTo` ends with each `DynamicVar.BaseValue` in
+/// ordinal key order (CardModel.cs:2532-2543, v0.114.0). Show Off's
+/// `AimPower` is its `CurrentAim` = 5 + `IncreasedAim`, so two copies that
+/// differ only in a past kill's Aim sort by it: the `StableShuffle` of a
+/// mid-combat reshuffle puts the 5-Aim copy first, whatever order the
+/// discard pile held them in. Rust tied them and kept the discard order,
+/// swapping the twins against C# (parity Fool v0.114.0 whole run 3297, the
+/// Reflections-doubled deck's Show Offs: C# played the 5-Aim copy, Rust
+/// the 7-Aim one, act3 combat@1046).
+#[test]
+fn show_off_sorts_by_its_aim_in_the_card_compare() {
+    use std::cmp::Ordering;
+    let mut s = fresh(V114);
+    let plain = new_card(&mut s, CardId::ShowOffCard, false);
+    let raised = new_card(&mut s, CardId::ShowOffCard, false);
+    s.cards[raised.get() as usize - 1].set_combat_var(sts2_core::cards::VarKey::Generic, 2);
+    let a = &s.cards[plain.get() as usize - 1];
+    let b = &s.cards[raised.get() as usize - 1];
+    for v in [V113, V114] {
+        assert_eq!(
+            sts2_core::cards::card_model_compare_for(a, b, v),
+            Ordering::Less,
+            "{v:?}"
+        );
+        assert_eq!(
+            sts2_core::cards::card_model_compare_for(b, a, v),
+            Ordering::Greater,
+            "{v:?}"
+        );
+    }
+}
+
+/// v0.113+ `CardModel.CompareTo` compares `EnergyCost.GetResolved()`, which
+/// runs the global `Hook.ModifyEnergyCostInCombat` listeners. Under Tangled,
+/// an Entangled Shiv resolves to 1, but one Expect a Fight left at a local
+/// -1 resolves to 0 (the hook skips a negative cost). The reshuffle pre-sort
+/// orders the two apart, so the shuffled pile does not depend on the order
+/// the discard pile held them in. Rust read the local cost alone, tied the
+/// two, and drew the other Shiv (parity Ironclad v0.114.0 whole run 3195,
+/// act1 combat@224: C# Shiv cost 0, Rust 1).
+#[test]
+fn reshuffle_sorts_by_the_hook_resolved_cost() {
+    let shuffled = |discounted_first: bool| {
+        let mut s = fresh(V114);
+        let pu = s.player.creature_uid.expect("player");
+        sts2_core::card_effects::apply_power_to_creature(&mut s, pu, PowerKind::Tangled, 1);
+        let discounted = new_card(&mut s, CardId::Shiv, false);
+        let plain = new_card(&mut s, CardId::Shiv, false);
+        s.add_card_cost_reduction_until_played(discounted, 1);
+        for uid in [discounted, plain] {
+            s.cards[uid.get() as usize - 1].affliction =
+                Some(sts2_core::card_afflictions::CardAffliction::new(
+                    sts2_core::card_afflictions::CardAfflictionKind::Entangled,
+                    1,
+                ));
+        }
+        assert_eq!(sts2_core::hooks::effective_card_cost(&s, plain), 1);
+        assert_eq!(sts2_core::hooks::effective_card_cost(&s, discounted), 0);
+        let order = if discounted_first {
+            [discounted, plain]
+        } else {
+            [plain, discounted]
+        };
+        s.player.discard.extend(order);
+        s.shuffle_draw_pile();
+        s.player.draw.to_vec()
+    };
+    assert_eq!(shuffled(true), shuffled(false));
+}

@@ -71,7 +71,7 @@ FOOL_GAME_VERSION = "v0.113.0"
 #: The Fool's v0.114.0 student (the rework, GH #1924): it plays v0.114.0 games.
 FOOL_V0114_WEIGHTS_RELPATH = Path("data/e2e/fool_e2e_v0114_d1650_ema0996.e2ew")
 #: The live builds Instinct plays the Fool on, each with that build's net.
-FOOL_GAME_VERSIONS: tuple[str, ...] = ("v0.113.0", "v0.114.0")
+FOOL_GAME_VERSIONS: tuple[str, ...] = ("v0.113.0", "v0.114.0", "v0.115.0")
 
 #: The characters the all-character student plays (GH #1197: one net for all
 #: five). The Fool has its own net (:data:`FOOL_WEIGHTS_RELPATH`).
@@ -83,7 +83,7 @@ INSTINCT_GAME_VERSION = "v0.111.0"
 #: The live builds Instinct answers for. The student plays each on that
 #: build's own rules (:func:`engine_game_version`), as it already did in a
 #: fight: the fight mirror always ran the live build.
-INSTINCT_GAME_VERSIONS: tuple[str, ...] = ("v0.111.0", "v0.113.0", "v0.114.0")
+INSTINCT_GAME_VERSIONS: tuple[str, ...] = ("v0.111.0", "v0.113.0", "v0.114.0", "v0.115.0")
 
 
 def engine_game_version(state: dict[str, Any]) -> str:

@@ -286,6 +286,8 @@ const zh: Record<string, string> = {
   "act 1 rolled": "第1幕随机",
   "no combat search": "无战斗搜索",
   "Running…": "运行中…",
+  "Instinct plays Dread as Ironclad with a net of its own: Rust engine, {version}, ascension 10.": "直觉用专门的网络以铁甲战士玩恐惧模式：Rust 引擎、{version}、进阶10。",
+  "The only AI run in Dread is Instinct as Ironclad. Pick both, or switch the mode to Standard.": "恐惧模式下 AI 只能以直觉操控铁甲战士。请同时选择两者，或将模式切换为标准。",
   "AI runs are standard runs. Switch the mode to Standard to watch one.": "AI 只玩标准模式。将模式切换为标准即可观看。",
   "Instinct plays the run it was trained on: Rust engine, {version}, the rolled act 1.": "直觉只玩它训练时的那种局：Rust 引擎、{version}、随机的第1幕。",
   "AI runs always use the Rust engine and the Overgrowth act 1.": "AI 局始终使用 Rust 引擎和密林第1幕。",

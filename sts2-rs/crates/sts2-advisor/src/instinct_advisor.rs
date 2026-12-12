@@ -21,6 +21,7 @@ use crate::i18n::{tr, trf};
 use crate::instinct::{self, Pick};
 use crate::instinct_combat::{self, InstinctCombatError, PickerError};
 use crate::instinct_screens::{self as screens, CardKey, Evaluator};
+use crate::instinct_search::{SearchOptions, SearchState};
 use crate::py::{self, get, truthy};
 use crate::search::RecommendConfig;
 
@@ -29,8 +30,10 @@ pub const INSTINCT_CHARACTERS: [&str; 5] =
     ["Ironclad", "Silent", "Defect", "Regent", "Necrobinder"];
 /// The build the student was trained on, and a run's fallback build.
 pub const INSTINCT_GAME_VERSION: &str = "v0.111.0";
-/// The builds Instinct plays, each on its own rules.
-pub const INSTINCT_GAME_VERSIONS: [&str; 3] = ["v0.111.0", "v0.113.0", "v0.114.0"];
+/// The builds Instinct plays, each on its own rules. No net is trained on
+/// v0.115.0 yet (GH #2197): the v0.111.0 net plays it, as it plays
+/// v0.113.0 and v0.114.0.
+pub const INSTINCT_GAME_VERSIONS: [&str; 4] = ["v0.111.0", "v0.113.0", "v0.114.0", "v0.115.0"];
 /// The weights, relative to the data root.
 pub const WEIGHTS_RELPATH: &str = "data/e2e/allchar_e2e_d11000_ema0999.e2ew";
 /// The Fool's v0.113.0 student (GH #1535), relative to the data root: it
@@ -44,8 +47,10 @@ pub const FOOL_GAME_VERSION: &str = "v0.113.0";
 pub const FOOL_V0114_WEIGHTS_RELPATH: &str = "data/e2e/fool_e2e_v0114_d1650_ema0996.e2ew";
 /// [`FOOL_V0114_WEIGHTS_RELPATH`]'s build.
 pub const FOOL_V0114_GAME_VERSION: &str = "v0.114.0";
-/// The builds Instinct plays the Fool on, each on its own rules.
-pub const FOOL_GAME_VERSIONS: [&str; 2] = [FOOL_GAME_VERSION, FOOL_V0114_GAME_VERSION];
+/// The builds Instinct plays the Fool on, each on its own rules: v0.115.0
+/// on the v0.114.0 net until one is trained there (GH #2197; the v0.115.0
+/// melody rules are new to it).
+pub const FOOL_GAME_VERSIONS: [&str; 3] = [FOOL_GAME_VERSION, FOOL_V0114_GAME_VERSION, "v0.115.0"];
 
 /// Whether the board's character is the Fool (whose nets are
 /// [`FOOL_WEIGHTS_RELPATH`] and [`FOOL_V0114_WEIGHTS_RELPATH`]).
@@ -53,9 +58,13 @@ fn is_fool(state: &Value) -> bool {
     norm_char(get(get(state, "run_state"), "character")) == "fool"
 }
 
-/// Whether the board is a v0.114.0 game (the Fool's v0.114.0 net's).
+/// Whether the board is a v0.114.0 game or a later one (the Fool's
+/// v0.114.0 net's: the rework's cards are the ones v0.115.0 keeps).
 fn is_v0114(state: &Value) -> bool {
-    matches!(crate::headless::game_version(state), Ok(Some(v)) if v == FOOL_V0114_GAME_VERSION)
+    matches!(
+        crate::headless::game_version(state),
+        Ok(Some(v)) if v.parse::<sts2_core::GameVersion>().is_ok_and(|g| g >= sts2_core::GameVersion::V0_114_0)
+    )
 }
 
 /// Why Instinct did not answer.
@@ -161,6 +170,14 @@ fn room_name(state: &Value) -> &'static str {
 /// The run a driver belongs to: `(seed, character)`.
 type RunKey = (Value, String);
 
+/// Where a net's value half lives: `<weights stem>.value.e2ew` beside the
+/// policy weights (`export_wb --value only`). The search's shadow prices
+/// read it (GH #2150).
+#[must_use]
+pub fn value_path(weights: &std::path::Path) -> PathBuf {
+    weights.with_extension("value.e2ew")
+}
+
 /// One net, loaded on first use.
 #[derive(Debug, Default)]
 struct Slot {
@@ -192,6 +209,10 @@ struct Inner {
     first_estimate: Option<Value>,
     /// The last position a screen handler asked the student about.
     last_pick: Option<Pick>,
+    /// The play-time combat search, when it is on (GH #2150).
+    search_opts: Option<SearchOptions>,
+    /// What this run's searches carry between requests.
+    search: SearchState,
 }
 
 impl Inner {
@@ -204,6 +225,7 @@ impl Inner {
         if self.run_key.as_ref() != Some(&key) || self.driver.is_none() {
             self.run_key = Some(key);
             self.driver = Some((Driver::new(seed), TokCache::new()));
+            self.search = SearchState::default();
         }
         self.driver.as_mut().expect("just set")
     }
@@ -278,6 +300,10 @@ impl Evaluator for RunEvaluator<'_> {
         if self.inner.first_estimate.is_none() {
             self.inner.first_estimate.clone_from(&ev.estimate);
         }
+        if self.inner.search_opts.is_some() {
+            let forced = get(&ev.pick.decision, "decision_type").as_str() == Some("FORCED");
+            self.inner.search.on_evaluate(rm, forced);
+        }
         self.inner.last_pick = Some(ev.pick.clone());
         Ok(ev.pick)
     }
@@ -331,6 +357,19 @@ impl InstinctAdvisor {
         self
     }
 
+    /// Search the fight decisions the student hesitates at
+    /// ([`crate::instinct_search`], GH #2150); `None` leaves the student
+    /// alone. A net's value half is read from the file beside its weights
+    /// ([`value_path`]) when there is one.
+    #[must_use]
+    pub fn with_search(mut self, opts: Option<SearchOptions>) -> Self {
+        self.inner
+            .get_mut()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .search_opts = opts;
+        self
+    }
+
     /// The student that plays `state`'s character, loading it on first use,
     /// with why it is not loaded.
     fn net_for(
@@ -339,6 +378,7 @@ impl InstinctAdvisor {
         state: &Value,
         log: &mut Vec<(&'static str, String)>,
     ) -> (Option<Arc<E2eNet>>, Option<String>) {
+        let value = t.search_opts.is_some();
         let (slot, weights, build) = match self.fool_for(state) {
             None => (
                 &mut t.main,
@@ -349,7 +389,7 @@ impl InstinctAdvisor {
             Some((true, Some(w))) => (&mut t.fool_v0114, w, FOOL_V0114_GAME_VERSION),
             Some((false, Some(w))) => (&mut t.fool, w, FOOL_GAME_VERSION),
         };
-        Self::load_slot(slot, weights, build, log);
+        Self::load_slot(slot, weights, build, value, log);
         (slot.student.clone(), slot.error.clone())
     }
 
@@ -360,11 +400,13 @@ impl InstinctAdvisor {
     }
 
     /// Load `weights` into `slot` on first use (refusing a net stamped for
-    /// another build than `build`); the log line it leaves, if any.
+    /// another build than `build`); the log line it leaves, if any. With
+    /// `value`, the net's value half too, when its file is there.
     fn load_slot(
         slot: &mut Slot,
         weights: &std::path::Path,
         build: &str,
+        value: bool,
         log: &mut Vec<(&'static str, String)>,
     ) {
         if slot.loaded {
@@ -388,12 +430,29 @@ impl InstinctAdvisor {
                 _ => Ok(net),
             });
         match loaded {
-            Ok(net) => {
+            Ok(mut net) => {
                 let name = weights
                     .file_name()
                     .map(|n| n.to_string_lossy().into_owned())
                     .unwrap_or_default();
                 log.push(("info", format!("instinct: loaded {name}")));
+                if value && !net.has_value() {
+                    let side = value_path(weights);
+                    let attached = std::fs::read(&side)
+                        .map_err(|e| e.to_string())
+                        .and_then(|b| net.attach_value(&b));
+                    log.push(match attached {
+                        Ok(()) => ("info", format!("instinct: loaded the value half of {name}")),
+                        Err(e) => (
+                            "warning",
+                            format!(
+                                "instinct: no value half for {name} ({}: {e}); \
+                                 the search prices fights with fixed prices",
+                                side.display()
+                            ),
+                        ),
+                    });
+                }
                 slot.student = Some(Arc::new(net));
             }
             Err(e) => {
@@ -408,7 +467,14 @@ impl InstinctAdvisor {
     /// log lines.
     pub fn available(&self, log: &mut Vec<(&'static str, String)>) -> bool {
         let mut t = self.lock();
-        Self::load_slot(&mut t.main, &self.weights, sts2_e2e::env::GAME_VERSION, log);
+        let value = t.search_opts.is_some();
+        Self::load_slot(
+            &mut t.main,
+            &self.weights,
+            sts2_e2e::env::GAME_VERSION,
+            value,
+            log,
+        );
         t.main.student.is_some()
     }
 
@@ -453,6 +519,7 @@ impl InstinctAdvisor {
         t.last_screen = None;
         t.shop_removal = None;
         t.event_track = None;
+        t.search = SearchState::default();
         line
     }
 
@@ -816,6 +883,7 @@ impl InstinctAdvisor {
         let last_screen = t.last_screen.clone();
         let shop_removal = t.shop_removal.clone();
         let track_in = t.event_track.clone();
+        t.search.begin_request();
         let mut ev = RunEvaluator {
             net,
             inner: t,
@@ -864,6 +932,7 @@ impl InstinctAdvisor {
                 ))
             }
         };
+        ev.inner.search.end_request();
         Ok(out?)
     }
 
@@ -885,9 +954,25 @@ impl InstinctAdvisor {
         let default_cfg = RecommendConfig::default();
         let cfg = ctx.cfg.unwrap_or(&default_cfg);
         let mut lines = Vec::new();
-        let (driver, cache) = t.driver_for(state, i64::from(rm.seed));
+        // First, so another run's search state is dropped with its driver.
+        t.driver_for(state, i64::from(rm.seed));
+        let Inner {
+            driver,
+            search,
+            search_opts,
+            ..
+        } = t;
+        let (driver, cache) = driver.as_mut().expect("driver_for set it");
         let out = instinct_combat::advise_combat(
-            net, driver, cache, &mut rm, state, cfg, ctx.mirror, &mut lines,
+            net,
+            driver,
+            cache,
+            &mut rm,
+            state,
+            cfg,
+            ctx.mirror,
+            search_opts.as_ref().map(|o| (o, &mut *search)),
+            &mut lines,
         );
         let out = match out {
             Ok(o) => o,
@@ -1034,7 +1119,7 @@ mod tests {
         let fool = json!({"run_state": {"character": "FOOL"}, "game_version": "v0.111.0"});
         assert_eq!(
             InstinctAdvisor::eligibility(&fool).as_deref(),
-            Some("Instinct plays the Fool on v0.113.0 and v0.114.0 only (this game is v0.111.0)")
+            Some("Instinct plays the Fool on v0.113.0, v0.114.0 and v0.115.0 only (this game is v0.111.0)")
         );
         let fool_new = json!({"run_state": {"character": "FOOL"}, "game_version": "v0.113.0"});
         assert_eq!(InstinctAdvisor::eligibility(&fool_new), None);
@@ -1045,7 +1130,7 @@ mod tests {
         let legacy = json!({"run_state": {"character": "IRONCLAD"}});
         assert_eq!(
             InstinctAdvisor::eligibility(&legacy).as_deref(),
-            Some("Instinct plays v0.111.0, v0.113.0 and v0.114.0 only (this game is v0.107.1)")
+            Some("Instinct plays v0.111.0, v0.113.0, v0.114.0 and v0.115.0 only (this game is v0.107.1)")
         );
         assert_eq!(engine_game_version(&legacy), INSTINCT_GAME_VERSION);
         assert_eq!(engine_game_version(&ok), "v0.113.0");
@@ -1065,8 +1150,27 @@ mod tests {
         let fool = json!({"run_state": {"character": "FOOL"}, "game_version": "v0.114.0"});
         assert_eq!(InstinctAdvisor::eligibility(&fool), None);
         assert_eq!(engine_game_version(&fool), "v0.114.0");
-        let unknown = json!({"run_state": {"character": "SILENT"}, "game_version": "v0.115.0"});
+        let unknown = json!({"run_state": {"character": "SILENT"}, "game_version": "v0.103.2"});
         assert!(crate::headless::game_version(&unknown).is_err());
+    }
+
+    /// v0.115.0 is its own build (GH #2197): Instinct rebuilds the run on
+    /// it. A game after it has no build yet: the advisor reads it as the
+    /// newest build, and Instinct plays it there.
+    #[test]
+    fn v0115_is_advised_on_its_own_build_and_a_later_game_on_the_newest() {
+        for (version, engine) in [("v0.115.0", "v0.115.0"), ("v0.116.0", "v0.115.0")] {
+            let silent = json!({"run_state": {"character": "SILENT"}, "game_version": version});
+            assert_eq!(
+                crate::headless::game_version(&silent).unwrap(),
+                Some(engine)
+            );
+            assert_eq!(InstinctAdvisor::eligibility(&silent), None);
+            assert_eq!(engine_game_version(&silent), engine);
+            let fool = json!({"run_state": {"character": "FOOL"}, "game_version": version});
+            assert_eq!(InstinctAdvisor::eligibility(&fool), None);
+            assert_eq!(engine_game_version(&fool), engine);
+        }
     }
 
     /// The Fool's v0.114.0 net plays a v0.114.0 game and the v0.113.0 net a
@@ -1087,10 +1191,14 @@ mod tests {
             adv.fool_for(&fool("v0.113.0")),
             Some((false, Some(old.as_path())))
         );
-        assert_eq!(
-            adv.fool_for(&fool("v0.114.0")),
-            Some((true, Some(new.as_path())))
-        );
+        // v0.115.0 has no Fool net yet: the v0.114.0 one plays it.
+        for version in ["v0.114.0", "v0.115.0"] {
+            assert_eq!(
+                adv.fool_for(&fool(version)),
+                Some((true, Some(new.as_path()))),
+                "{version}"
+            );
+        }
         let silent = json!({"run_state": {"character": "SILENT"}, "game_version": "v0.114.0"});
         assert_eq!(adv.fool_for(&silent), None);
         let only_old =
@@ -1113,7 +1221,7 @@ mod tests {
             .collect();
         assert_eq!(
             fool_builds,
-            [&json!("v0.113.0"), &json!("v0.114.0")],
+            [&json!("v0.113.0"), &json!("v0.114.0"), &json!("v0.115.0")],
             "{log:?}"
         );
         let t = adv.lock();

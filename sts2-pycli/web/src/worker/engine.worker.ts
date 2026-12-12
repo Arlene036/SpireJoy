@@ -53,6 +53,8 @@ async function boot(assetsBase: string, lang?: string): Promise<Engine> {
     e2eFile: Workbench.e2e_file(),
     // The Fool's student (v0.114.0): fetched only for a Fool run.
     e2eFoolFile: Workbench.e2e_fool_file(),
+    // Ironclad's Dread student (v0.114.0): fetched only for a Dread run.
+    e2eDreadFile: Workbench.e2e_dread_file(),
     fetchE2e: async (file) => {
       const res = await fetch(`/e2e/${file}`);
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
