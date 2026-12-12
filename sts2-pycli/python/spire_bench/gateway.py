@@ -15,7 +15,8 @@ instead of ``season``, and its limits in the file)::
       "registration": true,       (authors register with an invite; off unless set)
       "max_running_per_agent": 4, (one agent's running episodes; no cap unless set)
       "private": true,            (the open endpoints need a token too)
-      "read_token": "<secret>"    (private: a token that reads and plays nothing)
+      "read_token": "<secret>",   (private: a token that reads and plays nothing)
+      "edge_secret": "<secret>"   (behind a proxy: every request must carry it)
     }
 
 A season server takes its limits from the commitment and refuses to start
@@ -30,6 +31,11 @@ but ``/v0/info``, ``/v0/scores``, ``/v0/entries`` and ``/v0/register`` carries
 
 An agent is the operator's (the ``agents`` map) or registered
 (``spire_bench.registry``, ``<state_dir>/registry.jsonl``): both play alike.
+
+For agents on other machines the gateway listens on a Unix socket (``--uds``)
+inside a sandbox (``scripts/bench-serve-sandboxed.sh``), and a proxy in front
+adds the config's ``edge_secret`` to each request (``spire_bench.front``;
+``spire-bench/PROTOCOL.md``, "A gateway on the open internet").
 """
 
 from __future__ import annotations
@@ -57,6 +63,7 @@ from pydantic import BaseModel, Field
 from spire_bench import fidelity, registry
 from spire_bench.entries import CHARACTERS, MAX_ASCENSION, EntryError, EntryStore
 from spire_bench.episode import RUNNING, VOID, Episode, Limits
+from spire_bench.front import Front
 from spire_bench.keys import episode_key, episode_label
 from spire_bench.protocol import (
     DREAD,
@@ -110,6 +117,9 @@ class Config:
     read_token: str | None = None
     # What a submitted fidelity card is held to: the season's failure budget.
     failure_budget: float | None = None
+    # Behind a proxy: only a request that carries this in ``x-spire-bench-edge``
+    # is answered (``spire_bench.front``). None answers every request.
+    edge_secret: str | None = None
 
     @staticmethod
     def _served(raw: dict[str, Any]) -> dict[str, Any]:
@@ -121,6 +131,7 @@ class Config:
             "max_running_per_agent": None if cap is None else int(cap),
             "private": bool(raw.get("private")),
             "read_token": raw.get("read_token") or None,
+            "edge_secret": raw.get("edge_secret") or None,
         }
 
     @classmethod
@@ -569,7 +580,16 @@ def create_app(config: Config) -> FastAPI:
             task.cancel()
             await bench.close()
 
-    app = FastAPI(title="Spire Bench gateway", version=PROTOCOL_VERSION, lifespan=lifespan)
+    app = FastAPI(
+        title="Spire Bench gateway",
+        version=PROTOCOL_VERSION,
+        lifespan=lifespan,
+        # A redirect to the path with or without its slash would name the
+        # host the request came for: behind a proxy, the address it hides.
+        redirect_slashes=False,
+    )
+    # Before any route reads a body: the edge secret, then the body cap.
+    app.add_middleware(Front, edge_secret=config.edge_secret, mark=PROTOCOL_VERSION)
     app.state.bench = bench
 
     @app.get("/v0/info")
@@ -703,14 +723,19 @@ def create_app(config: Config) -> FastAPI:
     return app
 
 
-def _serve(config: Config, host: str, port: int, access_log: bool) -> None:
+def _serve(config: Config, host: str, port: int, access_log: bool, uds: str | None = None) -> None:
     import uvicorn
 
+    # A Unix socket in place of the port: uvicorn makes it connectable by
+    # every user of the machine, so the folder it lies in is what keeps others
+    # out (``scripts/bench-serve-sandboxed.sh`` makes it 0700).
+    where: dict[str, Any] = {"uds": uds} if uds else {"host": host, "port": port}
     uvicorn.run(
         create_app(config),
-        host=host,
-        port=port,
+        **where,
         access_log=access_log,
+        # The API is HTTP only, and a websocket would pass the edge check.
+        ws="none",
         # Agents keep a connection open between decisions; a search agent
         # can think for longer than uvicorn's default 5 s.
         timeout_keep_alive=120,
@@ -733,6 +758,12 @@ def main() -> int:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8640)
     ap.add_argument(
+        "--uds",
+        metavar="PATH",
+        help="listen on this Unix socket and on no port: for a proxy or a tunnel on the "
+        "same machine. The config must set edge_secret, and the proxy must send it",
+    )
+    ap.add_argument(
         "--access-log", action="store_true", help="log every request (one line per decision)"
     )
     ap.add_argument(
@@ -753,8 +784,15 @@ def main() -> int:
     )
     args = ap.parse_args()
     config = dataclasses.replace(Config.load(args.config), gzip_level=args.gzip_level)
+    if args.uds:
+        # A socket is for a proxy that others reach: closed unless the proxy
+        # proves itself, whatever else the config says.
+        if not config.edge_secret:
+            ap.error('--uds needs "edge_secret" in the config: the proxy in front sends it')
+        if args.shards > 1:
+            ap.error("--uds serves from one process: leave out --shards")
     if args.shards <= 1:
-        _serve(config, args.host, args.port, args.access_log)
+        _serve(config, args.host, args.port, args.access_log, args.uds)
         return 0
     if config.season_id is not None or config.episode_nos:
         # A season scores one pool of episodes 0..n-1 per agent, from one index.

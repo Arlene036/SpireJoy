@@ -22,6 +22,7 @@ import gzip
 import http.client
 import json
 import random
+import socket
 import time
 import urllib.parse
 from typing import Any
@@ -46,6 +47,11 @@ class SpireBench:
     started, so nothing is lost. Many agent processes can then share one
     gateway's slots without counting them. A start whose reply was lost is never resent, because it may
     have started an episode, and an abandoned episode is a loss.
+
+    Two settings are for an operator on the gateway's own machine, not for an
+    agent: ``unix_socket`` connects through that socket in place of the
+    address in ``base_url`` (a gateway started with ``--uds``), and
+    ``headers`` go out with every request (its ``x-spire-bench-edge``).
     """
 
     def __init__(
@@ -55,12 +61,16 @@ class SpireBench:
         timeout: float = 300.0,
         retries: int = 3,
         wait_for_slot: float = 0.0,
+        headers: dict[str, str] | None = None,
+        unix_socket: str | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.token = token
         self.timeout = timeout
         self.retries = retries
         self.wait_for_slot = wait_for_slot
+        self.headers = dict(headers or {})
+        self.unix_socket = unix_socket
         url = urllib.parse.urlsplit(self.base_url)
         self._tls = url.scheme == "https"
         self._netloc = url.netloc
@@ -71,7 +81,14 @@ class SpireBench:
     def _connection(self) -> http.client.HTTPConnection:
         if self._conn is None:
             cls = http.client.HTTPSConnection if self._tls else http.client.HTTPConnection
-            self._conn = cls(self._netloc, timeout=self.timeout)
+            conn = cls(self._netloc, timeout=self.timeout)
+            if self.unix_socket is not None:
+                # http.client only connects when it has no socket yet.
+                sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                sock.settimeout(self.timeout)
+                sock.connect(self.unix_socket)
+                conn.sock = sock
+            self._conn = conn
         return self._conn
 
     def _drop(self) -> None:
@@ -91,7 +108,11 @@ class SpireBench:
     def _once(self, method: str, path: str, data: bytes | None) -> tuple[int, bytes]:
         if path in self.ONCE and time.monotonic() - self._used > self.IDLE_RECONNECT:
             self._drop()
-        headers = {"Authorization": f"Bearer {self.token}", "Accept-Encoding": "gzip"}
+        headers = {
+            **self.headers,
+            "Authorization": f"Bearer {self.token}",
+            "Accept-Encoding": "gzip",
+        }
         if data is not None:
             headers["Content-Type"] = "application/json"
         conn = self._connection()

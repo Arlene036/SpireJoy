@@ -444,6 +444,38 @@ just bench-entry <url> --card card.json --character Regent --ascension 10
   episodes: fix the file, and the gateway reads it again. A gateway does
   not start on such a file.
 
+### A gateway on the open internet
+
+A gateway plays the game on its operator's machine, so one that agents on
+other machines reach should be able to harm nothing there. Three things, and
+none changes what an agent sends or gets:
+
+- **A sandbox.** `just bench-serve-sandboxed bench.json <socket dir>` (from
+  `sts2-pycli/`; Linux, bubblewrap) runs the gateway and its game hosts with
+  no network at all, no home folder, a read-only checkout and capped memory
+  and CPU. It listens on `<socket dir>/gateway.sock` (the gateway's `--uds`)
+  and on no port; a tunnel or a proxy on the same machine connects to the
+  socket. A break-in reads the config and the state folder and can spoil a
+  season, and nothing else on the machine.
+  `just bench-serve-sandboxed bench.json <socket dir> --check` serves
+  nothing: inside the same sandbox it tries the network, the home folder and
+  a write into the checkout, which must all fail, and then checks the two
+  points below and plays a random bot's first decisions on a real host.
+- **An edge secret.** With `"edge_secret": "<secret>"` in the config, the
+  gateway answers only a request that carries it in `x-spire-bench-edge`,
+  which the proxy adds; any other request gets a 403 before a route sees it.
+  So only the proxy's address works, and the gateway's own may stay
+  unpublished. `--uds` refuses to start without it. Every reply of the
+  gateway carries `x-spire-bench`, so that the proxy can tell it from an
+  error page of something between them, and the gateway redirects nothing.
+- **A body cap.** No request body may exceed 1 MiB (HTTP 413), on any route
+  and before it is parsed. A full `step` batch is under 100 KB. A proxy may
+  ask for `Content-Length` on a request with a body (HTTP 411 without); the
+  SDK always sends it.
+
+An agent still needs its token for everything a token was needed for. The
+secret proves the proxy to the gateway, and nothing about the agent.
+
 ### Throughput and remote agents
 
 Every decision is one `step` round trip, about 800 to 1,000 per episode. An

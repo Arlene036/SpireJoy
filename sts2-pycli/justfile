@@ -853,6 +853,14 @@ e2e-phone *args:
 bench-serve CONFIG PORT="8640":
     PYTHONPATH=python {{venv_python}} -m spire_bench.gateway --config {{CONFIG}} --port {{PORT}}
 
+# The gateway for agents on other machines: in a sandbox (no network, no home
+# folder), on SOCKET_DIR/gateway.sock, for a tunnel or proxy on this machine.
+# `--check` serves nothing and shows what the sandbox reaches.
+# ../spire-bench/PROTOCOL.md, "A gateway on the open internet".
+[positional-arguments]
+bench-serve-sandboxed CONFIG SOCKET_DIR *ARGS:
+    scripts/bench-serve-sandboxed.sh "$@"
+
 # Spire Bench random bot against a running gateway.
 bench-random-bot TOKEN *ARGS:
     PYTHONPATH=python {{venv_python}} -m spire_bench.client --token {{TOKEN}} {{ARGS}}
