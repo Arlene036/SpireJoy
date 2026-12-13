@@ -458,6 +458,55 @@ class TestInstinct:
         for ci, col in enumerate(cols):
             assert by_col[col] == pytest.approx(native["probs"][ci], abs=2e-3)
 
+    @pytest.mark.skipif(
+        not ri.default_fool_v0115_weights_path().is_file(),
+        reason="no v0.115.0 Fool net (data/e2e)",
+    )
+    def test_a_v0115_fool_game_is_played_by_the_v0115_net(self, tmp_path: Path) -> None:
+        """A v0.115.0 Fool board is answered by the Fool's v0.115.0 net: the
+        advice comes from Instinct, and an advisor pointed at a missing
+        v0.115.0 net names that file (not the v0.114.0 one's)."""
+        build = "v0.115.0"
+        rm = _campaign_run(SEED, build, "Fool")
+        driver = sts2_rs.E2eDriver(rm.seed)
+        maps = 0
+        for _ in range(2000):
+            peek = driver.peek(rm)
+            assert peek.kind != "terminal", peek.terminal
+            if peek.kind == "forced":
+                driver.apply(rm, peek.forced["action"], peek.forced["kind"], strict=False)
+                continue
+            if peek.decision["decision_type"] == "MAP":
+                maps += 1
+                if maps == 2:
+                    break
+            ca = peek.class_action(0)
+            driver.apply(rm, ca["action"], ca["kind"])
+        else:
+            pytest.fail("second map not reached")
+        cols = sorted(c["actions"][0]["col"] for c in peek.decision["classes"])
+        assert len(cols) > 1, "a real choice"
+
+        msg = _envelope(rm, SEED, "map_select")
+        msg["game_version"] = build
+        children = {(c["col"], c["row"]) for c in _children_of(msg)}
+        msg["nodes"] = [
+            {"index": i, "col": col, "row": row, "type": "Monster"}
+            for i, (col, row) in enumerate(sorted(children))
+        ]
+
+        def probs(advisor: Any) -> dict[int, float]:
+            advice = advisor.advise(msg, "map_select", session={})
+            assert advice["brain"] == "instinct"
+            return {o["col"]: o["prob"] for o in advice["options"]}
+
+        v0115 = probs(ri.InstinctAdvisor(WEIGHTS))
+        assert sorted(v0115) == cols
+        assert sum(v0115.values()) == pytest.approx(1.0, abs=1e-3)
+        missing = ri.InstinctAdvisor(WEIGHTS, fool_v0115_weights=tmp_path / "no_fool_v0115.e2ew")
+        with pytest.raises(ri.InstinctUnavailable, match=r"no Instinct net at .*no_fool_v0115"):
+            missing.advise(msg, "map_select", session={})
+
     def test_the_two_builds_draw_different_maps(self) -> None:
         """Why the build matters: the same seed is another map on v0.113.0."""
         assert _map_shape(_campaign_run(SEED, "v0.111.0")) != _map_shape(
@@ -485,7 +534,10 @@ def _children_of(msg: dict[str, Any]) -> list[dict[str, Any]]:
 
 def test_a_missing_net_is_a_reason_not_a_crash(tmp_path: Any) -> None:
     advisor = ri.InstinctAdvisor(
-        tmp_path / "nope.e2ew", tmp_path / "no_fool.e2ew", tmp_path / "no_fool_v0114.e2ew"
+        tmp_path / "nope.e2ew",
+        tmp_path / "no_fool.e2ew",
+        tmp_path / "no_fool_v0114.e2ew",
+        tmp_path / "no_fool_v0115.e2ew",
     )
     assert advisor.capabilities() == []
     msg = {"run_state": {"character": "IRONCLAD"}, "game_version": "v0.111.0"}

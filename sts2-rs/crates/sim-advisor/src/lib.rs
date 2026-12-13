@@ -432,6 +432,7 @@ pub fn build_advisor(
             instinct_advisor::InstinctAdvisor::new(weights)
                 .with_fool(data_root.join(instinct_advisor::FOOL_WEIGHTS_RELPATH))
                 .with_fool_v0114(data_root.join(instinct_advisor::FOOL_V0114_WEIGHTS_RELPATH))
+                .with_fool_v0115(data_root.join(instinct_advisor::FOOL_V0115_WEIGHTS_RELPATH))
                 .with_search(instinct_search),
         ),
         wlog: Arc::new(wlog),
