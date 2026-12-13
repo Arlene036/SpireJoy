@@ -68,7 +68,7 @@ declare module "sts2-workbench-wasm" {
     static e2e_dread_file(): string;
     set_e2e_dread_error(reason: string): void;
     has_e2e_dread(): boolean;
-    /** The Fool's student (v0.114.0): its filename, why it is not loaded,
+    /** The Fool's student (v0.115.0): its filename, why it is not loaded,
      *  whether it is. `load_e2e` takes its bytes too. */
     static e2e_fool_file(): string;
     set_e2e_fool_error(reason: string): void;

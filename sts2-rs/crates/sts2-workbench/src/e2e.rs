@@ -28,11 +28,12 @@ use sts2_e2e::tokens::{self, TokCache};
 /// The weights file the host serves under `/e2e/` (the static build copies
 /// `sts2-pycli/data/e2e/<this>`).
 pub const E2E_FILE: &str = "allchar_e2e_d11000_ema0999.e2ew";
-/// The Fool's own student (GH #1535): a v0.114.0 net, served beside
+/// The Fool's own student (GH #1535): a v0.115.0 net (the v0.114.0 one
+/// fine-tuned on v0.115.0's melodies, GH #2197), served beside
 /// [`E2E_FILE`] and fetched only when a Fool run needs it.
-pub const E2E_FOOL_FILE: &str = "fool_e2e_v0114_d1650_ema0996.e2ew";
-/// The build the Fool's student plays (the reworked Fool of v0.114.0).
-pub const FOOL_GAME_VERSION: &str = "v0.114.0";
+pub const E2E_FOOL_FILE: &str = "fool_e2e_v0115_d330_ema0999.e2ew";
+/// The build the Fool's student plays (the Fool's melodies of v0.115.0).
+pub const FOOL_GAME_VERSION: &str = "v0.115.0";
 /// Ironclad's Dread student (a v0.114.0 fine-tune of the all-character net
 /// on Dread runs, `docs/experiments/2026-12-05-e2e-dread-ironclad.md`):
 /// served beside [`E2E_FILE`] and fetched only when a Dread Ironclad run
@@ -110,12 +111,12 @@ pub fn file_for(character: CharacterId) -> &'static str {
     }
 }
 
-/// The build `character`'s student plays: v0.114.0 for the Fool, else
+/// The build `character`'s student plays: v0.115.0 for the Fool, else
 /// [`GAME_VERSION`].
 #[must_use]
 pub fn build_for(character: CharacterId) -> sts2_core::GameVersion {
     if is_fool(character) {
-        sts2_core::GameVersion::V0_114_0
+        sts2_core::GameVersion::V0_115_0
     } else {
         sts2_core::GameVersion::V0_111_0
     }
@@ -131,10 +132,10 @@ pub fn tables(net: &E2eNet) -> sts2_e2e::build::Scope {
 pub const DEFAULT_CHARACTER: &str = "Ironclad";
 /// The characters Instinct plays, for messages ("Ironclad, Silent, ...
 /// and Fool"), from `sts2_e2e::env::characters_for` (the Fool's net plays
-/// v0.114.0).
+/// v0.115.0).
 #[must_use]
 pub fn characters_label() -> String {
-    let names: Vec<&str> = sts2_e2e::env::characters_for(sts2_core::GameVersion::V0_114_0)
+    let names: Vec<&str> = sts2_e2e::env::characters_for(sts2_core::GameVersion::V0_115_0)
         .iter()
         .map(|c| sts2_wire::emit::names::character_str(*c))
         .collect();
@@ -151,7 +152,7 @@ pub fn characters_label() -> String {
 ///
 /// A character outside `sts2_e2e::env::CHARACTERS`.
 pub fn character(name: &str) -> Result<CharacterId, String> {
-    sts2_e2e::env::parse_character_for(name, sts2_core::GameVersion::V0_114_0).map_err(|_| {
+    sts2_e2e::env::parse_character_for(name, sts2_core::GameVersion::V0_115_0).map_err(|_| {
         trf(
             "Instinct plays {characters} only (not {name})",
             &[("characters", &characters_label()), ("name", &name)],
@@ -178,28 +179,27 @@ pub type MsClock = fn() -> f64;
 /// # Errors
 ///
 /// A malformed file, or a `game_version` stamp other than [`GAME_VERSION`]
-/// (the all-character net) or [`FOOL_GAME_VERSION`] (the Fool's).
+/// (the all-character net), [`FOOL_GAME_VERSION`] (the Fool's) or
+/// [`DREAD_GAME_VERSION`] (Ironclad's Dread one).
 pub fn load(bytes: &[u8]) -> Result<Net, String> {
     let net = E2eNet::from_bytes(bytes)?;
     match net.header().game_version.as_deref() {
-        Some(v) if v != GAME_VERSION && v != FOOL_GAME_VERSION => Err(format!(
-            "e2e weights are stamped for {v}, the students play {GAME_VERSION} and {FOOL_GAME_VERSION}"
+        Some(v) if ![GAME_VERSION, FOOL_GAME_VERSION, DREAD_GAME_VERSION].contains(&v) => Err(format!(
+            "e2e weights are stamped for {v}, the students play {GAME_VERSION}, {DREAD_GAME_VERSION} and {FOOL_GAME_VERSION}"
         )),
         _ => Ok(Rc::new(net)),
     }
 }
 
-/// The file a loaded net is served as: for a v0.114.0 net
-/// [`E2E_DREAD_FILE`] when its header is stamped `game_mode: "dread"`, else
-/// [`E2E_FOOL_FILE`]; [`E2E_FILE`] for a v0.111.0 one.
+/// The file a loaded net is served as: [`E2E_DREAD_FILE`] for one stamped
+/// `game_mode: "dread"`, [`E2E_FOOL_FILE`] for a v0.115.0 one, else
+/// [`E2E_FILE`] (a v0.111.0 net).
 #[must_use]
 pub fn file_of(net: &E2eNet) -> &'static str {
-    if net.build().ok() == Some(sts2_core::GameVersion::V0_114_0) {
-        if net.header().game_mode.as_deref() == Some("dread") {
-            E2E_DREAD_FILE
-        } else {
-            E2E_FOOL_FILE
-        }
+    if net.header().game_mode.as_deref() == Some("dread") {
+        E2E_DREAD_FILE
+    } else if net.build().ok() == Some(sts2_core::GameVersion::V0_115_0) {
+        E2E_FOOL_FILE
     } else {
         E2E_FILE
     }
@@ -766,7 +766,7 @@ mod tests {
         // The Fool has its own net, on its own build (GH #1535).
         let fool = character("Fool").unwrap();
         assert_eq!(file_for(fool), E2E_FOOL_FILE);
-        assert_eq!(build_for(fool), sts2_core::GameVersion::V0_114_0);
+        assert_eq!(build_for(fool), sts2_core::GameVersion::V0_115_0);
         assert_eq!(file_for(character("Silent").unwrap()), E2E_FILE);
     }
 

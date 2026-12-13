@@ -3,14 +3,14 @@ import type { GameMode } from "./dread";
 
 /** The characters Instinct plays: the all-character student's five (GH #1197)
  *  on the build it was trained on, and the Fool, whose own student plays
- *  v0.114.0 (GH #1535). */
+ *  v0.115.0 (GH #1535, #2197). */
 export const E2E_CHARACTERS = ["Ironclad", "Silent", "Defect", "Regent", "Necrobinder", "Fool"] as const;
 /** The character Instinct falls back to when the picked one is not its. */
 export const E2E_CHARACTER = "Ironclad";
 /** The all-character student's build. */
 export const E2E_GAME_VERSION = "v0.111.0";
 /** The Fool's student's build. */
-export const E2E_FOOL_GAME_VERSION = "v0.114.0";
+export const E2E_FOOL_GAME_VERSION = "v0.115.0";
 /** The build of Ironclad's Dread student (a fine-tune on Dread runs). */
 export const E2E_DREAD_GAME_VERSION = "v0.114.0";
 /** The one character with a Dread student. */

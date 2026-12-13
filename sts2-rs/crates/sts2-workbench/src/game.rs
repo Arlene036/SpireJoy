@@ -317,8 +317,8 @@ impl Game {
     /// [`crate::e2e::CHARACTERS`]), v0.111.0, Neow start, the
     /// agent-decision flags, interactive potion swap ON and a ROLLED Act 1 —
     /// unlike [`Self::start_faithful`], which pins swap off.
-    /// The game build is forced to the student's (v0.111.0; v0.114.0 for
-    /// the Fool's net and for Ironclad's Dread one) whatever
+    /// The game build is forced to the student's (v0.111.0; v0.115.0 for
+    /// the Fool's net, v0.114.0 for Ironclad's Dread one) whatever
     /// [`Self::game_version`] says (the caller's session must be built in
     /// it). The run is in [`Self::game_mode`]: a Dread run for Ironclad's
     /// Dread student, at ascension 10.
@@ -351,8 +351,8 @@ impl Game {
             return err(e);
         }
         let ascension = mode.forced_ascension().unwrap_or(ascension);
-        // The student's build: v0.114.0 for the Fool's net and Ironclad's
-        // Dread one (its run and its tables), else v0.111.0.
+        // The student's build: v0.115.0 for the Fool's net, v0.114.0 for
+        // Ironclad's Dread one (its run and its tables), else v0.111.0.
         let _tables = sts2_e2e::build::Scope::enter(crate::e2e::build_for_run(who, mode));
         let rm = match seed {
             ModeSeed::Int(seed) => {

@@ -21,13 +21,14 @@ describe("the e2e advisor", () => {
       expect(e2eAdvisable(true, c, "v0.111.0")).toBe(true);
     }
     expect(e2eAdvisable(false, "Ironclad", "v0.111.0")).toBe(false);
-    // The Fool has its own student, on v0.114.0 (GH #1535).
-    expect(e2eAdvisable(true, "Fool", "v0.114.0")).toBe(true);
+    // The Fool has its own student, on v0.115.0 (GH #1535, #2197).
+    expect(e2eAdvisable(true, "Fool", "v0.115.0")).toBe(true);
+    expect(e2eAdvisable(true, "Fool", "v0.114.0")).toBe(false);
     expect(e2eAdvisable(true, "Fool", "v0.113.0")).toBe(false);
     expect(e2eAdvisable(true, "Fool", "v0.111.0")).toBe(false);
     expect(e2eAdvisable(true, "Ironclad", "v0.113.0")).toBe(false);
     expect(isE2eCharacter("Fool")).toBe(true);
-    expect(e2eGameVersion("Fool")).toBe("v0.114.0");
+    expect(e2eGameVersion("Fool")).toBe("v0.115.0");
     expect(e2eGameVersion("Silent")).toBe("v0.111.0");
     expect(e2eAdvisable(true, "Ironclad", "v0.107.1")).toBe(false);
     expect(e2eAdvisable(true, "Ironclad", null)).toBe(false);

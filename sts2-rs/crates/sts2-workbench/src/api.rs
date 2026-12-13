@@ -268,7 +268,7 @@ pub struct Workbench {
     e2e: Option<crate::e2e::Net>,
     #[cfg(feature = "e2e")]
     e2e_error: Option<String>,
-    /// The Fool's student (`e2e::E2E_FOOL_FILE`, v0.114.0) and why it is not
+    /// The Fool's student (`e2e::E2E_FOOL_FILE`, v0.115.0) and why it is not
     /// loaded.
     #[cfg(feature = "e2e")]
     e2e_fool: Option<crate::e2e::Net>,
@@ -583,9 +583,9 @@ impl Workbench {
     }
 
     /// Load an e2e student from the `.e2ew` bytes and attach it to the live
-    /// run: a v0.114.0 net is the Fool's ([`Self::e2e_fool_file`]) or, stamped
-    /// `game_mode: "dread"`, Ironclad's Dread one ([`Self::e2e_dread_file`]);
-    /// a v0.111.0 one is the all-character student. 400 with the loader's error when the
+    /// run: a net stamped `game_mode: "dread"` is Ironclad's Dread one
+    /// ([`Self::e2e_dread_file`]), a v0.115.0 one the Fool's
+    /// ([`Self::e2e_fool_file`]), a v0.111.0 one the all-character student. 400 with the loader's error when the
     /// bytes are not a weights file of either build.
     pub fn load_e2e(&mut self, bytes: &[u8]) -> Result<Value, ApiError> {
         #[cfg(feature = "e2e")]
@@ -1838,8 +1838,8 @@ impl Workbench {
         let boss_sims = u("boss_sims", 4000)?;
         let threads = u("threads", 1)?;
         let version = if e2e {
-            // The student's own build: v0.114.0 for the Fool's net and for
-            // Ironclad's Dread one.
+            // The student's own build: v0.115.0 for the Fool's net, v0.114.0
+            // for Ironclad's Dread one.
             crate::e2e::character(&character).map_or(GameVersion::V0_111_0, |who| {
                 crate::e2e::build_for_run(who, mode)
             })

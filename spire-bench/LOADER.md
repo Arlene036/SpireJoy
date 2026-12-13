@@ -182,13 +182,15 @@ on, where the Fool plays:
 | v0.111.0 | 591 | 0 | 0 of 382 | 169 (24) | passes |
 | v0.113.0 | 598 | 0 | 0 of 392 | 160 (23) | passes |
 | v0.114.0 | 598 | 0 | 0 of 392 | 160 (23) | passes |
+| v0.115.0 | 598 | 0 | 0 of 392 | 160 (23) | passes |
 
 The differences on random steps are the next intents, a random target and a
 randomly generated card: what the fill seed decides.
 
-The v0.113.0 and v0.114.0 rows are the same twelve episodes: the
-characters play these seeds the same on both builds, so the rows test two
-hosts, not twice the states.
+The v0.113.0, v0.114.0 and v0.115.0 rows are the same twelve episodes:
+the characters play these seeds the same on all three builds, so the rows
+test three hosts, not three times the states. The rigged fights below were
+measured on v0.113.0 and v0.114.0; their tests run on v0.115.0 too.
 
 Random play with the Fool's starter deck shoots its one arrow and gets it
 back, and nothing else: 94 loads, 5 steps that move an arrow. So three

@@ -75,7 +75,7 @@ fn without_weights_the_brain_answers_424_and_capabilities_say_e2e() {
         .expect_err("still no net");
     assert!(err.detail.contains("fetch failed"), "{}", err.detail);
 
-    // The Fool plays on its own net and build (GH #1535): a v0.114.0 run,
+    // The Fool plays on its own net and build (GH #1535): a v0.115.0 run,
     // and its 424 names the Fool's file, so the worker fetches that one.
     let s = call(
         &mut wb,
@@ -83,7 +83,7 @@ fn without_weights_the_brain_answers_424_and_capabilities_say_e2e() {
         "/api/live/start-faithful",
         json!({"e2e": true, "character": "Fool", "seed": "run_3"}),
     );
-    assert_eq!(s["state"]["game_version"], json!("v0.114.0"));
+    assert_eq!(s["state"]["game_version"], json!("v0.115.0"));
     let err = wb
         .call("POST", "/api/live/run-mode-step", &json!({}))
         .expect_err("no Fool net yet");
@@ -275,7 +275,7 @@ fn a_dread_e2e_run_is_ironclads_own_student() {
 }
 
 /// The Dread net loads into its own slot (its header says `game_mode:
-/// "dread"`; the Fool's net is v0.114.0 too), drives a Dread run, and the
+/// "dread"`, which picks its slot), drives a Dread run, and the
 /// run saves and restores as a Dread run that keeps going the same way.
 #[test]
 fn the_dread_student_plays_saves_and_restores() {
@@ -321,4 +321,39 @@ fn the_dread_student_plays_saves_and_restores() {
     let again = call(&mut fresh, "POST", "/api/live/run-mode-step", json!({}));
     assert_eq!(again["debug"]["action"], next["debug"]["action"]);
     assert_eq!(again["search"]["scores"], next["search"]["scores"]);
+}
+
+/// The shipped Fool net (GH #2197) is stamped v0.115.0, loads into the
+/// Fool's slot, and drives a Fool run on v0.115.0 through its fights.
+#[test]
+fn the_fool_student_plays_a_v0115_run() {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../sts2-pycli/data/e2e")
+        .join(Workbench::e2e_fool_file());
+    let Ok(bytes) = std::fs::read(&p) else {
+        eprintln!("skipped: no shipped Fool e2e weights at {}", p.display());
+        return;
+    };
+    let mut wb = new_wb();
+    let loaded = wb.load_e2e(&bytes).expect("load");
+    assert_eq!(loaded["header"]["game_version"], json!("v0.115.0"));
+    assert_eq!(loaded["file"], json!(Workbench::e2e_fool_file()));
+    assert!(wb.has_e2e_fool() && !wb.has_e2e_dread() && !wb.has_e2e());
+    let s = call(
+        &mut wb,
+        "POST",
+        "/api/live/start-faithful",
+        json!({"e2e": true, "character": "Fool", "seed": "170000000"}),
+    );
+    assert_eq!(s["state"]["game_version"], json!("v0.115.0"));
+    let mut fights = 0;
+    for _ in 0..80 {
+        let out = call(&mut wb, "POST", "/api/live/run-mode-step", json!({}));
+        assert!(out["error"].is_null(), "{}", out["error"]);
+        assert_eq!(out["debug"]["brain"], json!("e2e"));
+        if out["debug"]["is_combat"] == json!(true) {
+            fights += 1;
+        }
+    }
+    assert!(fights > 0);
 }
