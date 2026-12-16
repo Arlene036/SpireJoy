@@ -45,7 +45,7 @@ def entities():
     return np.load(ROOT / "entities.npy")
 
 
-def encode(role, p, hist, past):
+def encode(role, p, hist, past, *, table=None):
     assert len(hist) == p["seen"]
     records = p["tokens"]
     seq = {r[0]: j for j, r in enumerate(records)}
@@ -53,7 +53,9 @@ def encode(role, p, hist, past):
     ids = np.array([r[2] for r in records])
     ups = np.array([int(r[3] == 1) for r in records])
     aux = np.array([r[4] for r in records])
-    token = entities()[ids, ups] + 0.25 * entities()[aux, 0].sum(1)
+    if table is None:
+        table = entities()
+    token = table[ids, ups] + 0.25 * table[aux, 0].sum(1)
     sec = np.array([r[1] for r in records])
     kinds = np.zeros(len(sec), int)
     kinds[idx] = p["kinds"]

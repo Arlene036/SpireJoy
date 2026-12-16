@@ -26,8 +26,13 @@ details{padding-top:8px}summary{cursor:pointer}details div{padding-top:10px}
 #filter{width:100%}#pager{margin:16px 0} .muted{color:var(--muted)}
 @media(max-width:880px){main{grid-template-columns:1fr}body{padding:14px}section{padding:14px}}
 @media(max-width:450px){body{font-size:14px}th,td{padding:7px 2px}section{padding:10px}th{font-size:12px}}
+#priorBox{border:1px solid #557d71;background:#102824;padding:14px;border-radius:10px;margin:18px 0}
+#priorBox h3{margin:0 0 8px}#strength{accent-color:var(--gold);width:100%;margin:12px 0}
+#priorBox button{font-size:14px;padding:5px 10px}
+#first{color:var(--mint);font-weight:700;font-size:19px}
+#priorBox p{margin-bottom:0}
 </style>
-<header><span>SPIREJOY　/　V5　·　A10</span><a href="blind.html">胜局盲评 ↗</a></header>
+<header><span>SPIREJOY　/　V5　·　A10</span>__LINK__<a href="blind.html">胜局盲评 ↗</a></header>
 <nav><h1>这张牌，什么时候拿？</h1><div><button id="Silent">猎人</button> <button id="Ironclad">战士</button></div></nav>
 <p id="caption" class="sub"></p>
 <main><section><table><thead><tr><th>选牌</th><th>原版</th><th>V5</th><th>社区</th></tr></thead><tbody id="rates"></tbody></table>
@@ -36,7 +41,7 @@ details{padding-top:8px}summary{cursor:pointer}details div{padding-top:10px}
 </section><section id="detail"></section></main>
 <script>
 const data=__REPORT__, $=id=>document.getElementById(id)
-let role='Silent',index=0,i=0,filter='all'
+let role='Silent',index=0,i=0,filter=location.hash==='#picks'?'yes':'all'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const group=xs=>xs.map(([k,n])=>'<span class="tag '+(k.endsWith('+')?'up':'')+'">'+esc(k)+(n>1?' ×'+n:'')+'</span>').join('')
 const metric=(r,k)=>r[k+'_offered']!=='0'?((Number(r[k+'_pick_rate'])*100).toFixed(1)+'%<small>'+r[k+'_taken']+' / '+r[k+'_offered']+'</small>'):'—'
@@ -55,12 +60,33 @@ function draw(){
   html+='<p class="sub">遗物　'+esc(x.relics.join('、')||'无')+'<br>药水　'+esc(x.potions.join('、')||'无')+'</p><h3>可选动作 · 金框是 V5 的选择</h3>'
   html+=x.alternatives.map((a,j)=>'<span class="tag '+(j===x.chosen?'selected':'')+'">'+esc(a)+'</span>').join('')
   html+='<p>原版在这个局面会选 <b>'+esc(x.alternatives[x.teacher])+'</b>。<br><small>这是在 V5 当前牌组上重新打分，原版独立爬塔可能不会走到这里。</small></p>'
+  if(x.own)html+='<div id="priorBox"><h3>同一局面，改变原版权重会怎样？</h3><div class="bar"><label for="strength">原版抓牌分数权重 <b id="alpha"></b></label><output id="first" aria-live="polite"></output></div><input type="range" min="0" max="1" step="any" id="strength"><div class="bar"><button type="button" id="off">独立打分</button><button type="button" id="actual">还原实战</button><button type="button" id="full">完整叠加</button></div><p class="sub">固定新网络的分数，改变原版分数的系数。100% 时两者相加。下方仍展示实战记录，不会重跑后续对局。</p></div>'
+  if('discard_count' in x){
+   html+='<h3>谋划专家与弃牌</h3><p>拿牌前带弃牌标记的牌　<b>'+x.discard_count+' / '+x.size+'</b>（'+(100*x.discard_count/x.size).toFixed(1)+'%）</p>'
+   if(x.picked)html+='<p>打出谋划专家后，同场观察到弃牌自动出牌匹配 <b>'+x.links+'</b> 次。</p><p class="sub">匹配只能说明事件顺序。无法确定都由这张牌触发，结束战斗时也可能漏记。</p>'
+  }
   html+='<h3>之后的奖励选牌</h3>'+(x.next.map(([f,k])=>'<span class="tag">'+f+' 层 '+esc(k)+'</span>').join('')||'没有后续记录')
   html+='<p><b>'+(x.won?'通关':'止步第 '+x.end+' 层')+'</b>　'+(x.won?esc(x.tags.join(' · ')||'无规则高光'):'')+'</p>'
   html+='<p>'+name+' 后续见手 '+x.hands+' 回合，主动打出 '+x.plays+' 次，其中 Boss 战 '+x.boss_plays+' 次。</p><p class="sub">按同名牌统计，包括原有或之后获得的副本。主动打出次数无法衡量所有被动效果。</p>'
   html+='<details><summary>终局牌组 · '+x.final.reduce((n,p)=>n+p[1],0)+' 张</summary><div>'+group(x.final)+'</div></details>'
  }
  $('detail').innerHTML=html
+ if(x&&x.own){
+  const slider=$('strength')
+  function update(a){
+   slider.value=a
+   const values=x.own.map((v,j)=>Math.fround(v+Math.fround(Math.fround(a)*x.prior[j])))
+   const choice=values.indexOf(Math.max(...values))
+   $('alpha').textContent=(a*100).toFixed(2)+'%'
+   $('first').textContent='首选　'+x.alternatives[choice]
+   $('first').dataset.match=String(choice===x.chosen)
+  }
+  slider.oninput=()=>update(+slider.value)
+  $('off').onclick=()=>update(0)
+  $('actual').onclick=()=>update(data.scale)
+  $('full').onclick=()=>update(1)
+  update(data.scale)
+ }
  $('filter').value=filter
  $('filter').onchange=e=>{filter=e.target.value;i=0;draw()}
 }

@@ -79,7 +79,9 @@ def actor(model, seed=None):
 
     @torch.no_grad()
     def act(c, p, h, past):
-        scores, v, *_ = model(features(c, p, h, past))
+        scores, v, *_ = model(
+            features(c, p, h, past, table=getattr(model, "entity_table", None))
+        )
         lp = scores.log_softmax(-1)
         a = (
             int(scores.argmax())
@@ -92,9 +94,15 @@ def actor(model, seed=None):
     return act
 
 
-def sample(d, j):
+def sample(d, j, model=None):
     p = d["path"][j]
-    return features(d["role"], p, d["trace"][: p["seen"]], d["path"][:j])
+    return features(
+        d["role"],
+        p,
+        d["trace"][: p["seen"]],
+        d["path"][:j],
+        table=getattr(model, "entity_table", None),
+    )
 
 
 def branches(d, c, s, producer):
@@ -148,7 +156,7 @@ def warm(model, source):
                     if y is not None:
                         rows.append(
                             (
-                                sample(e, l),
+                                sample(e, l, model),
                                 p["selected"],
                                 torch.tensor(y),
                                 torch.tensor([m["win"], m["value"]]),
@@ -156,7 +164,10 @@ def warm(model, source):
                         )
             if utilities:
                 ranks.append(
-                    (sample(d, j), torch.tensor([v for _, v in sorted(utilities)]))
+                    (
+                        sample(d, j, model),
+                        torch.tensor([v for _, v in sorted(utilities)]),
+                    )
                 )
     opt = torch.optim.AdamW(model.parameters(), lr=0.0015)
     report = {
@@ -226,7 +237,7 @@ def rollouts(model, seeds, workers=7):
     return [load(D / "train" / stamp / f"{c}-{s}.gz") for c, s in jobs]
 
 
-def ppo(model, ds):
+def ppo(model, ds, *, no_kl=None):
     model.train()
     data = []
     counts = Counter()
@@ -237,7 +248,7 @@ def ppo(model, ds):
             counts.update(k for k, v in zip(TARGETS, r[3], strict=True) if v)
         for j, p in enumerate(d["path"]):
             a = p["selected"]
-            x = sample(d, j)
+            x = sample(d, j, model)
             with torch.no_grad():
                 lp = model(x)[0].log_softmax(-1)[a].item()
             if abs(lp - p["logprob"]) > 1e-4:
@@ -277,7 +288,12 @@ def ppo(model, ds):
                 ratio = (logp[a] - old).exp()
                 gain = (advantage - mu) / std
                 clip = -torch.minimum(ratio * gain, ratio.clamp(0.85, 1.15) * gain)
-                kl = (prob * (logp - ref.log_softmax(-1))).sum()
+                # A disabled reference must not silently become a uniform KL.
+                kl = (
+                    0.0
+                    if no_kl is not None and no_kl(x)
+                    else (prob * (logp - ref.log_softmax(-1))).sum()
+                )
                 loss = (
                     clip
                     + 0.4 * F.mse_loss(v, target)

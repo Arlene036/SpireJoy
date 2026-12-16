@@ -1,0 +1,115 @@
+{
+  "protocol": "independent-draft-v6.0",
+  "inputs": {
+    "actor": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+    "table": "105ff3081637a5a86b4eb5c75a58855f7ed862be1a42e40c8c36bc81052dc0cc",
+    "effects": "e438d0f461ad54175ae1f073daffc37d59468f11868decf981599754e9c85b40",
+    "protocol": "simulation-v4.1"
+  },
+  "agent": "76d481ca5a2e6c61b61a1f2cbe596da408b2d3ad38268093c03c8707a3aa3ff7",
+  "initial": "9537fdc4477c4bb884e765d44da085eea660f0f90805f77492731c0037b30aa9",
+  "parameters": 112236,
+  "warm": {
+    "starts": 64,
+    "forks": 61,
+    "arms": 247,
+    "aux": 5238,
+    "manifest": "f02fbf19309f9c3e0a90d55c8876e622d3d6b5f94e00d2009c6f3dc8045c08ec"
+  },
+  "ppo": [
+    {
+      "episodes": 32,
+      "decisions": 978,
+      "future_targets": 978,
+      "positive_fights": {
+        "draw": 376,
+        "exhaust": 460,
+        "menu": 212,
+        "energy": 143,
+        "flash": 85,
+        "offered": 30,
+        "taken": 30,
+        "linked": 31
+      },
+      "wins": 4,
+      "loss": [
+        0.16816374682821333,
+        0.1310892424080521,
+        0.11260539456270635
+      ],
+      "producer": "f663771c446d5ad0035049107397f1fd4433419ea85f7a2044ea9cf06c8a1ea2",
+      "independent_menus": 559
+    },
+    {
+      "episodes": 32,
+      "decisions": 924,
+      "future_targets": 924,
+      "positive_fights": {
+        "energy": 107,
+        "draw": 339,
+        "exhaust": 405,
+        "flash": 39,
+        "menu": 232,
+        "offered": 50,
+        "taken": 49,
+        "linked": 52
+      },
+      "wins": 4,
+      "loss": [
+        0.20808296501636506,
+        0.20461885780096054,
+        0.1941151370604833
+      ],
+      "producer": "356971c1254b3d17db99b520897652c1652f2c9d18828d4be1ddc74796188a5b",
+      "independent_menus": 543
+    },
+    {
+      "episodes": 32,
+      "decisions": 855,
+      "future_targets": 855,
+      "positive_fights": {
+        "draw": 319,
+        "exhaust": 392,
+        "menu": 218,
+        "energy": 91,
+        "offered": 51,
+        "taken": 51,
+        "linked": 61,
+        "flash": 32
+      },
+      "wins": 3,
+      "loss": [
+        0.13727999106049538,
+        0.1486773739701935,
+        0.12199719330029828
+      ],
+      "producer": "cd57afd497e253e1b98935f37a89b586488d0d7c64f2c9d9e1515e5300a112b4",
+      "independent_menus": 481
+    },
+    {
+      "episodes": 32,
+      "decisions": 875,
+      "future_targets": 875,
+      "positive_fights": {
+        "draw": 304,
+        "exhaust": 385,
+        "energy": 101,
+        "flash": 69,
+        "menu": 178,
+        "offered": 37,
+        "taken": 37,
+        "linked": 41
+      },
+      "wins": 3,
+      "loss": [
+        0.18490273568646184,
+        0.17846553400158882,
+        0.17429693362542562
+      ],
+      "producer": "5a26d153628b849c5123ab482b955b430585b27a73884b27d3e92c4f848cebff",
+      "independent_menus": 479
+    }
+  ],
+  "regime": "fresh_id",
+  "fingerprint": "bc44e1b5bbfcfe7282e0d4e4c630af49354e7bba2bd027a872ff0493f081e964"
+}

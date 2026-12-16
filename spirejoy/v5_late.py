@@ -1,4 +1,4 @@
-"""One late reward fork per eligible V5 start. Kept outside all training directories."""
+"""One late reward fork per eligible start. Kept outside all training directories."""
 
 import argparse
 import json
@@ -79,16 +79,22 @@ def analyze(d, j):
     return out
 
 
-def main(n, jobs):
+def main(n, jobs, version="V5"):
+    root = ROOT
+    if version == "V6-R":
+        from v6_eval import ROOT as current
+        from v6_scale import balanced
+
+        root = current
     torch.set_num_threads(1)
-    model = restore()
+    model = restore() if version == "V5" else balanced()
     stamp = fingerprint(model)
     sim = digest(AGENT)
     choose = actor(model)
 
     def one(c, s):
-        path = ROOT / "late" / stamp / f"{c}-{s}.gz"
-        src = load(ROOT / "paired" / stamp / path.name)
+        path = root / "late" / stamp / f"{c}-{s}.gz"
+        src = load(root / "paired" / stamp / path.name)
         check(src, c, s)
         if (src["agent"], src["policy"]) != (sim, stamp):
             raise ValueError("Unknown policy")
@@ -133,7 +139,7 @@ def main(n, jobs):
             results[c].update(stats)
             print(i, len(work), c, stats.get("arms", 0), flush=True)
     out = {"policy": stamp, "agent": sim, "per_role": n, **results}
-    (ROOT / f"late-{n}.json").write_text(json.dumps(out, indent=2) + "\n")
+    (root / f"late-{n}.json").write_text(json.dumps(out, indent=2) + "\n")
     print(results, flush=True)
 
 
@@ -141,7 +147,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--count", type=int, default=96)
     cli.add_argument("--jobs", type=int, default=2)
+    cli.add_argument("--version", choices=("V5", "V6-R"), default="V5")
     args = cli.parse_args()
     if not (0 < args.count <= len(TEST)):
         cli.error("Invalid sample size")
-    main(args.count, args.jobs)
+    main(args.count, args.jobs, args.version)

@@ -1,0 +1,22 @@
+{
+  "source": "32075e80cfeb981d014aa6afd8ea48c33b3d10620a2d13e19360847395d47d32",
+  "policy": "3f4305baa0efcd49bbe80ddcad294c4be403b18656e33effc6d29692702342dd",
+  "pooled": {
+    "menus": 1438,
+    "learned_median": 0.4814392924308777,
+    "frozen_median": 2.3703773021698,
+    "ratio": 0.20310660753888296
+  },
+  "Ironclad": {
+    "menus": 751,
+    "learned_median": 0.37887293100357056,
+    "frozen_median": 2.231677293777466,
+    "ratio": 0.16977048252449992
+  },
+  "Silent": {
+    "menus": 687,
+    "learned_median": 0.5924350619316101,
+    "frozen_median": 2.5093486309051514,
+    "ratio": 0.23609117307781655
+  }
+}

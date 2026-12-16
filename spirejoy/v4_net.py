@@ -91,8 +91,8 @@ def interactions(p):
     )
 
 
-def features(c, p, h, past):
-    x, *rest = encode(c, p, h, past)
+def features(c, p, h, past, *, table=None):
+    x, *rest = encode(c, p, h, past, table=table)
     return (torch.cat([x, torch.from_numpy(interactions(p))], 1), *rest)
 
 

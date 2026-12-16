@@ -24,7 +24,7 @@ def merge(pairs):
 
 
 def compare(panel, community, writer):
-    agents = ["instinct", "v4"] + (["v5"] if "v5" in panel["Silent"] else [])
+    agents = [m for m in ("instinct", "v4", "v5", "v6", "v6r") if m in panel["Silent"]]
     writer.writerow(
         ["role", "card"]
         + [

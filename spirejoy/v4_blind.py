@@ -14,18 +14,24 @@ BANK = D / "blind-key.json"
 
 
 def render(version="V4"):
-    root = D if version == "V4" else Path("runs/v5")
+    root = D if version == "V4" else Path("runs/v6" if version == "V6-R" else "runs/v5")
     bank = root / "blind-key.json"
     if version == "V5":
         from v5_train import OUTPUT
 
         latest = json.loads((OUTPUT / "training.json").read_text())["fingerprint"]
+    if version == "V6-R":
+        from v6_scale import CONFIG
+
+        latest = json.loads(CONFIG.read_text())["policy"]
     stamp = json.loads((D / "training.json").read_text())["fingerprint"]
-    rng = random.Random(47439 if version == "V4" else 57439)
+    rng = random.Random({"V4": 47439, "V5": 57439, "V6-R": 67439}[version])
     cases = {}
     key = {}
     for c in ROLES:
         seeds = list(TEST[:64] if version == "V4" else TEST[:96])
+        if version == "V6-R":
+            seeds = list(TEST)
         rng.shuffle(seeds)
         rows = []
         for i, arm in enumerate(("Instinct", version)):
@@ -35,7 +41,7 @@ def render(version="V4"):
                 if pair["policy"] != stamp:
                     raise ValueError("Mismatched validation runs")
                 d = pair if i else pair["reference"]
-                if i and version == "V5":
+                if i and version != "V4":
                     d = load(root / "paired" / latest / f"{c}-{s}.gz")
                     if d["policy"] != latest or (d["seed"], d["role"], d["agent"]) != (
                         s,
@@ -45,6 +51,8 @@ def render(version="V4"):
                         raise ValueError("Mismatched blind comparison")
                 if d["outcome"] == "won":
                     group.append(d)
+                    if version == "V6-R" and len(group) == 12:
+                        break
             for d in rng.sample(group, 12):
                 k = f"{rng.getrandbits(64):016x}"
                 key[k] = [c, arm, d["seed"]]
@@ -79,7 +87,11 @@ def render(version="V4"):
 
 def score(path, version="V4"):
     bank = json.loads(
-        (BANK if version == "V4" else Path("runs/v5/blind-key.json")).read_text()
+        (
+            BANK
+            if version == "V4"
+            else Path("runs/v6" if version == "V6-R" else "runs/v5") / "blind-key.json"
+        ).read_text()
     )
     data = json.loads(path.read_text())
     if data["version"] != f"spirejoy-{version.lower()}-review" or "choices" in data:
@@ -100,7 +112,7 @@ def score(path, version="V4"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("export", nargs="?", type=Path)
-    parser.add_argument("--version", choices=("V4", "V5"), default="V4")
+    parser.add_argument("--version", choices=("V4", "V5", "V6-R"), default="V4")
     args = parser.parse_args()
     if args.export:
         print(score(args.export, args.version))

@@ -6,13 +6,17 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import torch
+
 from metrics import measure
 from v2_blind import deck, info, name
 from v2_env import ROLES, load
 from v2_signal import clean
 from v4_audit import options
 from v4_data import TEST
+from v5_audit import supply
 from v5_eval import ROOT
+from v5_fork_probe import realization
 from v5_report import CARDS
 
 
@@ -57,22 +61,52 @@ def case(d, j, idx):
     )
 
 
-def render(n):
-    panel = json.loads((ROOT / f"paired-{n}.json").read_text())
-    with (ROOT / f"paired-{n}.csv").open() as f:
+@torch.inference_mode()
+def score_parts(d, j, model):
+    from v4_train import sample
+
+    p = d["path"][j]
+    item = sample(d, j)
+    own = model((*item[:-1], torch.zeros_like(item[-1])))[0]
+    prior = (item[-1] - item[-1].max()).div(2.5).asinh() * 1.45 * 0.55
+    replay = own + getattr(model, "reward_scale", 0.0) * prior
+    torch.testing.assert_close(replay, torch.tensor(p["new"]), rtol=1e-5, atol=1e-6)
+    if int(replay.argmax()) != p["selected"]:
+        raise ValueError("Displayed action mismatch")
+    return {"own": own.tolist(), "prior": prior.tolist()}
+
+
+def render(n, version="V5"):
+    root = ROOT if version == "V5" else Path("runs/v6")
+    slug = version.lower().replace("-", "")
+    panel = json.loads((root / f"paired-{n}.json").read_text())
+    with (root / f"paired-{n}.csv").open() as f:
         data = {(r["role"], r["card"]): r for r in csv.DictReader(f)}
     out = {"n": n, "by_role": {}}
+    model = None
+    stamp = panel["policy"]
+    if version != "V5":
+        from v4_train import fingerprint
+        from v6_scale import balanced
+        from v6_train import restore
+
+        torch.set_num_threads(1)
+        model = balanced() if version == "V6-R" else restore()
+        stamp = panel["models"][slug]
+        if stamp != fingerprint(model):
+            raise ValueError("Unexpected model for review")
+        out["scale"] = float(getattr(model, "reward_scale", 0))
     for c in ROLES:
         records = {
             k: {"name": name(k), "rates": data[c, k], "cases": []} for k in CARDS[c]
         }
         counts = defaultdict(int)
         for s in TEST[:n]:
-            d = load(ROOT / "paired" / panel["policy"] / f"{c}-{s}.gz")
+            d = load(root / "paired" / stamp / f"{c}-{s}.gz")
             if (d["role"], d["seed"], d["policy"], d["agent"]) != (
                 c,
                 s,
-                panel["policy"],
+                stamp,
                 panel["agent"],
             ):
                 raise ValueError("Unmatched record")
@@ -84,19 +118,46 @@ def render(n):
                     a = p["selected"]
                     idx = a if opts[a] == k else opts.index(k)
                     group = (k, idx == a, p["act"])
-                    if counts[group] < 4:
-                        records[k]["cases"].append(case(d, j, idx))
+                    # Evaluation only. Include all independent Planner picks in panel order.
+                    planner = (
+                        version == "V6" and c == "Silent" and k == "MASTER_PLANNER"
+                    )
+                    if counts[group] < 4 or (planner and idx == a):
+                        row = case(d, j, idx)
+                        if model is not None:
+                            row.update(score_parts(d, j, model))
+                        if planner:
+                            row["discard_count"] = round(
+                                float(supply(p)[1]) * len(p["deck"])
+                            )
+                            row["links"] = realization(d, p["seen"], k)[
+                                "links_in_fight_after_play"
+                            ]
+                        records[k]["cases"].append(row)
                         counts[group] += 1
         out["by_role"][c] = list(records.values())
     raw = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace(
         "</", "<\\/"
     )
-    html = Path("v5_review.tpl").read_text().replace("__REPORT__", raw)
-    (ROOT / "review.html").write_text(html)
+    html = Path("v5_review.tpl").read_text()
+    link = ""
+    if version != "V5":
+        html = html.replace("V5", version).replace("'v5'", repr(slug))
+        if version == "V6":
+            link = '<a href="review.html">切换至折中版 ↗</a>'
+            html = html.replace(
+                "上表使用全部样本。",
+                "猎人谋划专家额外收录全部抓取案例。上表使用全部样本。",
+            )
+        else:
+            link = '<a href="independent.html#picks">独立版 · 谋划专家复盘 ↗</a>'
+    page = "independent.html" if version == "V6" else "review.html"
+    (root / page).write_text(html.replace("__LINK__", link).replace("__REPORT__", raw))
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--count", type=int, default=1000)
+    cli.add_argument("--version", choices=("V5", "V6", "V6-R"), default="V5")
     args = cli.parse_args()
-    render(args.count)
+    render(args.count, args.version)

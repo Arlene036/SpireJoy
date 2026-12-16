@@ -1,0 +1,166 @@
+{
+  "models": {
+    "instinct": "20535fc4ce3206059e196c568a9136e64ef1eb2fe07787d4d066c9b60d253560",
+    "v5": "55689688402c65e3992ad2bdfc5b001764a75969e7c8bc9c5988ac18c89e7560",
+    "v6": "32075e80cfeb981d014aa6afd8ea48c33b3d10620a2d13e19360847395d47d32",
+    "v6r": "3f4305baa0efcd49bbe80ddcad294c4be403b18656e33effc6d29692702342dd",
+    "v5_off": "9f2f572463fb0b6cf6479551480fb39ed14ad87883ce9899b977ae3de1273711",
+    "v6_on": "ba19f00f884e04472a5953e95cb15f842f694ad0078c64c87206c69a59dc8529"
+  },
+  "agent": "76d481ca5a2e6c61b61a1f2cbe596da408b2d3ad38268093c03c8707a3aa3ff7",
+  "per_role": 1000,
+  "Ironclad": {
+    "BLOODLETTING": {
+      "all": {
+        "offers": 613,
+        "v5": 174,
+        "v6": 0,
+        "v6r": 53,
+        "v5_off": 525,
+        "v6_on": 132,
+        "instinct": 149,
+        "v5_off_lost_to_v5": 363,
+        "v6_lost_to_v6r": 0,
+        "v6_lost_to_v6_on": 0
+      }
+    },
+    "JUGGLING_CARD": {
+      "all": {
+        "offers": 662,
+        "v5": 12,
+        "v6": 512,
+        "v6r": 227,
+        "v5_off": 12,
+        "v6_on": 40,
+        "instinct": 17,
+        "v5_off_lost_to_v5": 12,
+        "v6_lost_to_v6r": 293,
+        "v6_lost_to_v6_on": 477
+      }
+    },
+    "STOKE": {
+      "all": {
+        "offers": 337,
+        "v5": 277,
+        "v6": 86,
+        "v6r": 263,
+        "v5_off": 126,
+        "v6_on": 276,
+        "instinct": 278,
+        "v5_off_lost_to_v5": 27,
+        "v6_lost_to_v6r": 9,
+        "v6_lost_to_v6_on": 15
+      }
+    },
+    "THRASH": {
+      "all": {
+        "offers": 303,
+        "v5": 19,
+        "v6": 15,
+        "v6r": 15,
+        "v5_off": 68,
+        "v6_on": 17,
+        "instinct": 18,
+        "v5_off_lost_to_v5": 59,
+        "v6_lost_to_v6r": 13,
+        "v6_lost_to_v6_on": 13
+      }
+    }
+  },
+  "Silent": {
+    "ADRENALINE": {
+      "all": {
+        "offers": 272,
+        "v5": 216,
+        "v6": 246,
+        "v6r": 247,
+        "v5_off": 207,
+        "v6_on": 224,
+        "instinct": 216,
+        "v5_off_lost_to_v5": 47,
+        "v6_lost_to_v6r": 23,
+        "v6_lost_to_v6_on": 46
+      }
+    },
+    "CORROSIVE_WAVE": {
+      "all": {
+        "offers": 288,
+        "v5": 0,
+        "v6": 41,
+        "v6r": 0,
+        "v5_off": 2,
+        "v6_on": 0,
+        "instinct": 0,
+        "v5_off_lost_to_v5": 2,
+        "v6_lost_to_v6r": 41,
+        "v6_lost_to_v6_on": 41
+      }
+    },
+    "ENVENOM_CARD": {
+      "all": {
+        "offers": 315,
+        "v5": 136,
+        "v6": 17,
+        "v6r": 104,
+        "v5_off": 16,
+        "v6_on": 135,
+        "instinct": 138,
+        "v5_off_lost_to_v5": 5,
+        "v6_lost_to_v6r": 8,
+        "v6_lost_to_v6_on": 8
+      }
+    },
+    "GRAND_FINALE": {
+      "all": {
+        "offers": 257,
+        "v5": 0,
+        "v6": 0,
+        "v6r": 0,
+        "v5_off": 0,
+        "v6_on": 0,
+        "instinct": 0,
+        "v5_off_lost_to_v5": 0,
+        "v6_lost_to_v6r": 0,
+        "v6_lost_to_v6_on": 0
+      }
+    },
+    "MASTER_PLANNER": {
+      "all": {
+        "offers": 261,
+        "v5": 0,
+        "v6": 29,
+        "v6r": 0,
+        "v5_off": 0,
+        "v6_on": 0,
+        "instinct": 0,
+        "v5_off_lost_to_v5": 0,
+        "v6_lost_to_v6r": 29,
+        "v6_lost_to_v6_on": 29
+      },
+      "discard_lt10": {
+        "offers": 179,
+        "v5": 0,
+        "v6": 20,
+        "v6r": 0,
+        "v5_off": 0,
+        "v6_on": 0,
+        "instinct": 0,
+        "v5_off_lost_to_v5": 0,
+        "v6_lost_to_v6r": 20,
+        "v6_lost_to_v6_on": 20
+      },
+      "discard_ge10": {
+        "offers": 82,
+        "v5": 0,
+        "v6": 9,
+        "v6r": 0,
+        "v5_off": 0,
+        "v6_on": 0,
+        "instinct": 0,
+        "v5_off_lost_to_v5": 0,
+        "v6_lost_to_v6r": 9,
+        "v6_lost_to_v6_on": 9
+      }
+    }
+  }
+}

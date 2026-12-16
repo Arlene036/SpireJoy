@@ -1,0 +1,6571 @@
+{
+  "agent": "76d481ca5a2e6c61b61a1f2cbe596da408b2d3ad38268093c03c8707a3aa3ff7",
+  "models": {
+    "v6": "32075e80cfeb981d014aa6afd8ea48c33b3d10620a2d13e19360847395d47d32",
+    "cold": "f48af19bdb68a9ced62c432a3f46e050a76811c9bda75c8c93735ce922a60f46",
+    "fresh_id": "bc44e1b5bbfcfe7282e0d4e4c630af49354e7bba2bd027a872ff0493f081e964"
+  },
+  "per_role": 96,
+  "Ironclad": {
+    "v6": {
+      "runs": 96,
+      "wins": 40,
+      "rate": 0.4166666666666667,
+      "won_means": {
+        "size": 37.35,
+        "proxy": 0.6989534028664627,
+        "chain": 0.6643852678571429,
+        "quality": 0.6903113691141327,
+        "dead": 0.32339275561898756,
+        "pace": 0.5455431740878169,
+        "repeat": 0.2525180850794664,
+        "peak": 0.6982608695652174
+      },
+      "skip": 0.09413067552602436,
+      "shop_removes": 81,
+      "first_six_turns": {
+        "menus": 355,
+        "eligible": 0,
+        "taken": 0,
+        "linked": 0
+      },
+      "picks": {
+        "ABRASIVE": [
+          0,
+          1
+        ],
+        "ACCELERANT": [
+          0,
+          3
+        ],
+        "ACROBATICS": [
+          0,
+          1
+        ],
+        "ADAPTIVE_STRIKE": [
+          0,
+          1
+        ],
+        "AFTERLIFE": [
+          0,
+          1
+        ],
+        "AGGRESSION_CARD": [
+          22,
+          27
+        ],
+        "ANGER": [
+          148,
+          154
+        ],
+        "ANTICIPATE": [
+          3,
+          4
+        ],
+        "ARMAMENTS": [
+          2,
+          127
+        ],
+        "ARSENAL": [
+          1,
+          1
+        ],
+        "ASHEN_STRIKE": [
+          0,
+          54
+        ],
+        "ASSASSINATE": [
+          2,
+          2
+        ],
+        "ASTRAL_PULSE": [
+          0,
+          1
+        ],
+        "AUTOMATION": [
+          1,
+          2
+        ],
+        "BACKFLIP": [
+          1,
+          1
+        ],
+        "BACKSTAB": [
+          1,
+          1
+        ],
+        "BALL_LIGHTNING": [
+          1,
+          3
+        ],
+        "BARRAGE": [
+          0,
+          1
+        ],
+        "BARRICADE_CARD": [
+          0,
+          15
+        ],
+        "BATTLE_TRANCE": [
+          40,
+          40
+        ],
+        "BEAM_CELL": [
+          3,
+          3
+        ],
+        "BEAT_INTO_SHAPE": [
+          1,
+          1
+        ],
+        "BEGONE": [
+          0,
+          2
+        ],
+        "BLADE_DANCE": [
+          1,
+          1
+        ],
+        "BLIGHT_STRIKE": [
+          0,
+          1
+        ],
+        "BLOODLETTING": [
+          0,
+          36
+        ],
+        "BLOOD_WALL": [
+          1,
+          136
+        ],
+        "BLUDGEON": [
+          0,
+          35
+        ],
+        "BODY_SLAM": [
+          98,
+          131
+        ],
+        "BOLAS": [
+          1,
+          1
+        ],
+        "BOOST_AWAY": [
+          0,
+          1
+        ],
+        "BOOT_SEQUENCE": [
+          1,
+          1
+        ],
+        "BORROWED_TIME": [
+          1,
+          1
+        ],
+        "BRAND": [
+          17,
+          21
+        ],
+        "BREAKTHROUGH": [
+          0,
+          148
+        ],
+        "BUFFER_CARD": [
+          0,
+          1
+        ],
+        "BULK_UP": [
+          0,
+          1
+        ],
+        "BULLET_TIME": [
+          0,
+          1
+        ],
+        "BULLY": [
+          52,
+          54
+        ],
+        "BULWARK": [
+          0,
+          1
+        ],
+        "BURNING_PACT": [
+          2,
+          62
+        ],
+        "CALCIFY_CARD": [
+          0,
+          1
+        ],
+        "CAPACITOR": [
+          0,
+          1
+        ],
+        "CASCADE": [
+          23,
+          25
+        ],
+        "CATASTROPHE": [
+          0,
+          2
+        ],
+        "CELESTIAL_MIGHT": [
+          0,
+          3
+        ],
+        "CHAOS": [
+          0,
+          1
+        ],
+        "CHARGE_BATTERY": [
+          2,
+          2
+        ],
+        "CINDER": [
+          0,
+          143
+        ],
+        "CLAW": [
+          1,
+          1
+        ],
+        "CLOAK_OF_STARS": [
+          0,
+          3
+        ],
+        "COLD_SNAP": [
+          1,
+          2
+        ],
+        "COLLISION_COURSE": [
+          2,
+          2
+        ],
+        "COLOSSUS_CARD": [
+          0,
+          48
+        ],
+        "COMPILE_DRIVER": [
+          1,
+          4
+        ],
+        "CONFLAGRATION": [
+          7,
+          22
+        ],
+        "COOLANT": [
+          0,
+          1
+        ],
+        "COOLHEADED": [
+          2,
+          2
+        ],
+        "COSMIC_INDIFFERENCE": [
+          0,
+          2
+        ],
+        "COUNTDOWN_CARD": [
+          0,
+          1
+        ],
+        "CRESCENT_SPEAR": [
+          0,
+          1
+        ],
+        "CRIMSON_MANTLE": [
+          16,
+          23
+        ],
+        "CRUELTY_CARD": [
+          40,
+          50
+        ],
+        "CRUSH_UNDER": [
+          0,
+          1
+        ],
+        "DAGGER_SPRAY": [
+          0,
+          1
+        ],
+        "DAGGER_THROW": [
+          1,
+          1
+        ],
+        "DANSE_MACABRE": [
+          0,
+          2
+        ],
+        "DARKNESS_CARD": [
+          0,
+          1
+        ],
+        "DARK_EMBRACE_CARD": [
+          0,
+          20
+        ],
+        "DARK_SHACKLES": [
+          0,
+          3
+        ],
+        "DASH": [
+          0,
+          1
+        ],
+        "DEADLY_POISON": [
+          0,
+          1
+        ],
+        "DEATHS_DOOR": [
+          0,
+          1
+        ],
+        "DEATH_MARCH": [
+          0,
+          1
+        ],
+        "DEFLECT": [
+          1,
+          1
+        ],
+        "DEFY": [
+          0,
+          2
+        ],
+        "DELAY": [
+          1,
+          1
+        ],
+        "DEMON_FORM_CARD": [
+          0,
+          20
+        ],
+        "DISCOVERY": [
+          7,
+          7
+        ],
+        "DISMANTLE": [
+          0,
+          62
+        ],
+        "DODGE_AND_ROLL": [
+          1,
+          1
+        ],
+        "DOMINATE": [
+          19,
+          29
+        ],
+        "DOUBLE_ENERGY": [
+          0,
+          1
+        ],
+        "DRAIN_POWER": [
+          0,
+          1
+        ],
+        "DRAMATIC_ENTRANCE": [
+          3,
+          6
+        ],
+        "DRUM_OF_BATTLE_CARD": [
+          0,
+          42
+        ],
+        "ECHOING_SLASH": [
+          0,
+          1
+        ],
+        "ECHO_FORM_CARD": [
+          0,
+          1
+        ],
+        "EIDOLON": [
+          0,
+          1
+        ],
+        "ENFEEBLING_TOUCH": [
+          1,
+          2
+        ],
+        "ENVENOM_CARD": [
+          0,
+          1
+        ],
+        "EQUILIBRIUM": [
+          1,
+          2
+        ],
+        "EVIL_EYE": [
+          0,
+          63
+        ],
+        "EXPECT_A_FIGHT": [
+          5,
+          61
+        ],
+        "EXPERTISE": [
+          0,
+          1
+        ],
+        "EXPOSE": [
+          3,
+          3
+        ],
+        "FASTEN": [
+          1,
+          3
+        ],
+        "FEAR": [
+          0,
+          3
+        ],
+        "FEED": [
+          13,
+          28
+        ],
+        "FEEL_NO_PAIN_CARD": [
+          32,
+          51
+        ],
+        "FERAL": [
+          0,
+          4
+        ],
+        "FIEND_FIRE": [
+          2,
+          20
+        ],
+        "FIGHT_ME": [
+          17,
+          56
+        ],
+        "FIGHT_THROUGH": [
+          1,
+          2
+        ],
+        "FINESSE": [
+          0,
+          1
+        ],
+        "FISTICUFFS": [
+          3,
+          3
+        ],
+        "FLAME_BARRIER_CARD": [
+          0,
+          49
+        ],
+        "FLASH_OF_STEEL": [
+          2,
+          3
+        ],
+        "FLATTEN": [
+          0,
+          4
+        ],
+        "FLECHETTES": [
+          1,
+          2
+        ],
+        "FLICK_FLACK": [
+          0,
+          2
+        ],
+        "FOCUSED_STRIKE_CARD": [
+          1,
+          1
+        ],
+        "FOOTWORK": [
+          1,
+          1
+        ],
+        "FOREGONE_CONCLUSION": [
+          0,
+          1
+        ],
+        "FORGOTTEN_RITUAL": [
+          13,
+          47
+        ],
+        "GENETIC_ALGORITHM": [
+          0,
+          3
+        ],
+        "GLACIER": [
+          1,
+          2
+        ],
+        "GLASSWORK": [
+          0,
+          1
+        ],
+        "GLOW": [
+          1,
+          1
+        ],
+        "GO_FOR_THE_EYES": [
+          0,
+          1
+        ],
+        "GRAVEBLAST": [
+          0,
+          2
+        ],
+        "GRAVE_WARDEN": [
+          0,
+          1
+        ],
+        "GUIDING_STAR": [
+          0,
+          3
+        ],
+        "GUNK_UP": [
+          1,
+          4
+        ],
+        "HAILSTORM": [
+          0,
+          3
+        ],
+        "HAVOC": [
+          65,
+          143
+        ],
+        "HAZE": [
+          0,
+          1
+        ],
+        "HEADBUTT": [
+          44,
+          126
+        ],
+        "HEIRLOOM_HAMMER": [
+          0,
+          1
+        ],
+        "HELLRAISER_CARD": [
+          0,
+          22
+        ],
+        "HEMOKINESIS": [
+          0,
+          54
+        ],
+        "HIDDEN_CACHE": [
+          0,
+          3
+        ],
+        "HIDDEN_DAGGERS": [
+          1,
+          2
+        ],
+        "HOLOGRAM": [
+          1,
+          1
+        ],
+        "HOTFIX": [
+          0,
+          2
+        ],
+        "HOWL_FROM_BEYOND": [
+          0,
+          35
+        ],
+        "ICE_LANCE": [
+          0,
+          1
+        ],
+        "IMPATIENCE": [
+          0,
+          4
+        ],
+        "IMPERVIOUS": [
+          0,
+          25
+        ],
+        "INFERNAL_BLADE": [
+          31,
+          45
+        ],
+        "INFERNO_CARD": [
+          0,
+          40
+        ],
+        "INFINITE_BLADES_CARD": [
+          1,
+          1
+        ],
+        "INFLAME": [
+          48,
+          59
+        ],
+        "IRON_WAVE": [
+          55,
+          139
+        ],
+        "ITERATION_CARD": [
+          0,
+          1
+        ],
+        "JACK_OF_ALL_TRADES": [
+          3,
+          5
+        ],
+        "JUGGERNAUT_CARD": [
+          8,
+          11
+        ],
+        "JUGGLING_CARD": [
+          44,
+          56
+        ],
+        "KNOW_THY_PLACE": [
+          1,
+          1
+        ],
+        "LEADING_STRIKE": [
+          1,
+          2
+        ],
+        "LEAP": [
+          0,
+          1
+        ],
+        "LETHALITY_CARD": [
+          0,
+          1
+        ],
+        "LIGHTNING_ROD": [
+          2,
+          2
+        ],
+        "MALAISE": [
+          1,
+          1
+        ],
+        "MANGLE": [
+          0,
+          29
+        ],
+        "MEMENTO_MORI": [
+          0,
+          1
+        ],
+        "METEOR_STRIKE": [
+          0,
+          2
+        ],
+        "MIRAGE": [
+          1,
+          1
+        ],
+        "MOLTEN_FIST": [
+          0,
+          141
+        ],
+        "MOMENTUM_STRIKE": [
+          0,
+          2
+        ],
+        "MULTI_CAST": [
+          0,
+          2
+        ],
+        "MURDER": [
+          0,
+          1
+        ],
+        "NEUROSURGE": [
+          1,
+          1
+        ],
+        "NEUTRON_AEGIS": [
+          0,
+          1
+        ],
+        "NOT_YET": [
+          17,
+          25
+        ],
+        "NOXIOUS_FUMES_CARD": [
+          1,
+          1
+        ],
+        "OFFERING": [
+          0,
+          27
+        ],
+        "OMNISLICE": [
+          2,
+          2
+        ],
+        "ONE_TWO_PUNCH_CARD": [
+          0,
+          21
+        ],
+        "OVERCLOCK": [
+          1,
+          1
+        ],
+        "PACTS_END": [
+          2,
+          23
+        ],
+        "PANACHE_CARD": [
+          3,
+          4
+        ],
+        "PANIC_BUTTON": [
+          0,
+          2
+        ],
+        "PARSE": [
+          0,
+          3
+        ],
+        "PERFECTED_STRIKE": [
+          0,
+          118
+        ],
+        "PHANTOM_BLADES_CARD": [
+          1,
+          2
+        ],
+        "PHOTON_CUT": [
+          0,
+          1
+        ],
+        "PIERCING_WAIL": [
+          0,
+          2
+        ],
+        "PILLAGE": [
+          15,
+          43
+        ],
+        "PINPOINT": [
+          0,
+          1
+        ],
+        "POISONED_STAB": [
+          1,
+          3
+        ],
+        "POKE": [
+          2,
+          2
+        ],
+        "POMMEL_STRIKE": [
+          107,
+          137
+        ],
+        "POUNCE": [
+          1,
+          2
+        ],
+        "PREDATOR": [
+          1,
+          3
+        ],
+        "PREP_TIME": [
+          0,
+          4
+        ],
+        "PRIMAL_FORCE": [
+          0,
+          28
+        ],
+        "PRODUCTION": [
+          0,
+          3
+        ],
+        "PROLONG": [
+          2,
+          3
+        ],
+        "PROWESS": [
+          1,
+          5
+        ],
+        "PULL_AGGRO": [
+          0,
+          1
+        ],
+        "PULL_FROM_BELOW": [
+          0,
+          1
+        ],
+        "PURITY": [
+          0,
+          2
+        ],
+        "PUTREFY": [
+          0,
+          1
+        ],
+        "PYRE": [
+          0,
+          20
+        ],
+        "RADIATE": [
+          0,
+          1
+        ],
+        "RAGE_CARD": [
+          32,
+          43
+        ],
+        "RAMPAGE": [
+          0,
+          49
+        ],
+        "RATTLE": [
+          0,
+          1
+        ],
+        "REAP": [
+          0,
+          2
+        ],
+        "REBOOT": [
+          0,
+          1
+        ],
+        "REFINE_BLADE": [
+          1,
+          1
+        ],
+        "REFLEX": [
+          0,
+          2
+        ],
+        "REFRACT": [
+          0,
+          1
+        ],
+        "RESTLESSNESS": [
+          0,
+          2
+        ],
+        "RICOCHET": [
+          0,
+          1
+        ],
+        "RIGHT_HAND_HAND": [
+          0,
+          1
+        ],
+        "ROYAL_GAMBLE": [
+          0,
+          2
+        ],
+        "RUPTURE_CARD": [
+          3,
+          49
+        ],
+        "SALVO": [
+          1,
+          3
+        ],
+        "SCAVENGE": [
+          0,
+          1
+        ],
+        "SECOND_WIND": [
+          0,
+          55
+        ],
+        "SECRET_WEAPON": [
+          1,
+          1
+        ],
+        "SETUP_STRIKE_CARD": [
+          37,
+          128
+        ],
+        "SEVERANCE": [
+          0,
+          3
+        ],
+        "SHATTER": [
+          0,
+          1
+        ],
+        "SHOCKWAVE": [
+          0,
+          2
+        ],
+        "SHRUG_IT_OFF": [
+          84,
+          150
+        ],
+        "SIDESTEP": [
+          1,
+          1
+        ],
+        "SIGNAL_BOOST": [
+          2,
+          2
+        ],
+        "SKEWER": [
+          1,
+          1
+        ],
+        "SKIM": [
+          0,
+          1
+        ],
+        "SLEIGHT_OF_FLESH": [
+          0,
+          1
+        ],
+        "SLICE": [
+          0,
+          1
+        ],
+        "SNAKEBITE": [
+          0,
+          1
+        ],
+        "SNAP": [
+          0,
+          1
+        ],
+        "SOW": [
+          0,
+          3
+        ],
+        "SPECTRUM_SHIFT": [
+          0,
+          1
+        ],
+        "SPINNER_CARD": [
+          1,
+          1
+        ],
+        "SPITE": [
+          39,
+          44
+        ],
+        "SPLASH": [
+          1,
+          1
+        ],
+        "SPOILS_OF_BATTLE": [
+          0,
+          1
+        ],
+        "SPUR": [
+          0,
+          1
+        ],
+        "SQUEEZE": [
+          0,
+          1
+        ],
+        "STAMPEDE_CARD": [
+          2,
+          52
+        ],
+        "STARDUST": [
+          0,
+          1
+        ],
+        "STOKE": [
+          7,
+          27
+        ],
+        "STOMP": [
+          0,
+          42
+        ],
+        "STONE_ARMOR": [
+          46,
+          47
+        ],
+        "STRANGLE": [
+          0,
+          1
+        ],
+        "STRATAGEM": [
+          0,
+          3
+        ],
+        "SUBROUTINE": [
+          1,
+          2
+        ],
+        "SUCKER_PUNCH": [
+          1,
+          1
+        ],
+        "SUNDER": [
+          0,
+          2
+        ],
+        "SUPERCRITICAL": [
+          0,
+          1
+        ],
+        "SUPERMASSIVE": [
+          0,
+          1
+        ],
+        "SWEEPING_BEAM": [
+          0,
+          1
+        ],
+        "SWORD_BOOMERANG": [
+          72,
+          147
+        ],
+        "SYNTHESIS": [
+          0,
+          1
+        ],
+        "TAUNT": [
+          84,
+          147
+        ],
+        "TEAR_ASUNDER": [
+          0,
+          24
+        ],
+        "TEMPEST": [
+          1,
+          1
+        ],
+        "TERRAFORMING": [
+          1,
+          1
+        ],
+        "THE_BOMB_CARD": [
+          0,
+          6
+        ],
+        "THE_HUNT": [
+          0,
+          1
+        ],
+        "THINKING_AHEAD": [
+          0,
+          3
+        ],
+        "THRASH": [
+          1,
+          27
+        ],
+        "THRUMMING_HATCHET": [
+          0,
+          4
+        ],
+        "THUNDERCLAP": [
+          0,
+          142
+        ],
+        "THUNDER_CARD": [
+          0,
+          1
+        ],
+        "TREMBLE": [
+          0,
+          125
+        ],
+        "TRUE_GRIT": [
+          13,
+          137
+        ],
+        "TURBO": [
+          1,
+          3
+        ],
+        "TWIN_STRIKE": [
+          20,
+          137
+        ],
+        "ULTIMATE_DEFEND": [
+          0,
+          2
+        ],
+        "ULTIMATE_STRIKE": [
+          0,
+          3
+        ],
+        "UNMOVABLE": [
+          6,
+          25
+        ],
+        "UNRELENTING": [
+          32,
+          52
+        ],
+        "UNTOUCHABLE": [
+          0,
+          4
+        ],
+        "UPPERCUT": [
+          6,
+          53
+        ],
+        "VEILPIERCER": [
+          0,
+          1
+        ],
+        "VICIOUS_CARD": [
+          33,
+          48
+        ],
+        "VOLLEY": [
+          0,
+          2
+        ],
+        "VOLTAIC": [
+          0,
+          1
+        ],
+        "WHIRLWIND": [
+          10,
+          63
+        ],
+        "WHITE_NOISE": [
+          1,
+          3
+        ],
+        "WROUGHT_IN_WAR": [
+          1,
+          1
+        ],
+        "other_18": [
+          170,
+          1806
+        ]
+      },
+      "human_joy_per_win": null,
+      "human_joy_per_run": null,
+      "human_learnability": null,
+      "highlights": 24,
+      "highlights_per_win": 0.6,
+      "highlights_per_run": 0.25,
+      "highlight_categories": {
+        "\u7206\u53d1": 20,
+        "\u70e7\u724c\u8fd0\u8f6c": 6
+      },
+      "skip_by_act": {
+        "1": [
+          75,
+          794
+        ],
+        "2": [
+          60,
+          604
+        ],
+        "3": [
+          35,
+          408
+        ]
+      },
+      "reused": {},
+      "followup": {
+        "THRASH": {
+          "offers": 27,
+          "picks": 1,
+          "wins": 0,
+          "early": 1,
+          "played_later": 1,
+          "played_two_fights": 0,
+          "later_boss_play": 0
+        },
+        "JUGGLING_CARD": {
+          "offers": 56,
+          "picks": 44,
+          "wins": 18,
+          "early": 16,
+          "played_later": 42,
+          "played_two_fights": 38,
+          "later_boss_play": 39
+        },
+        "STOKE": {
+          "offers": 27,
+          "picks": 7,
+          "wins": 3,
+          "early": 2,
+          "played_later": 7,
+          "played_two_fights": 7,
+          "later_boss_play": 7
+        },
+        "BLOODLETTING": {
+          "offers": 36,
+          "picks": 0
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "offers": 142,
+          "picks": 14
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 22,
+          "picks": 2
+        },
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 1,
+          "picks": 0
+        }
+      }
+    },
+    "cold": {
+      "runs": 96,
+      "wins": 20,
+      "rate": 0.20833333333333334,
+      "won_means": {
+        "size": 32.9,
+        "proxy": 0.7262678469342397,
+        "chain": 0.7076800595238095,
+        "quality": 0.7216209000816322,
+        "dead": 0.32271503931498485,
+        "pace": 0.6430913986806844,
+        "repeat": 0.2647197429597442,
+        "peak": 0.7295652173913043
+      },
+      "skip": 0.42152159013022616,
+      "shop_removes": 51,
+      "first_six_turns": {
+        "menus": 209,
+        "eligible": 0,
+        "taken": 0,
+        "linked": 0
+      },
+      "picks": {
+        "ACCELERANT": [
+          1,
+          2
+        ],
+        "ACROBATICS": [
+          1,
+          1
+        ],
+        "ADAPTIVE_STRIKE": [
+          1,
+          1
+        ],
+        "AGGRESSION_CARD": [
+          0,
+          12
+        ],
+        "ALL_FOR_ONE": [
+          0,
+          2
+        ],
+        "ANGER": [
+          0,
+          115
+        ],
+        "ANTICIPATE": [
+          0,
+          1
+        ],
+        "ARMAMENTS": [
+          0,
+          120
+        ],
+        "ASHEN_STRIKE": [
+          0,
+          37
+        ],
+        "AUTOMATION": [
+          0,
+          2
+        ],
+        "BALL_LIGHTNING": [
+          0,
+          1
+        ],
+        "BARRAGE": [
+          0,
+          1
+        ],
+        "BARRICADE_CARD": [
+          0,
+          10
+        ],
+        "BATTLE_TRANCE": [
+          29,
+          30
+        ],
+        "BEAM_CELL": [
+          0,
+          1
+        ],
+        "BEGONE": [
+          0,
+          1
+        ],
+        "BLIGHT_STRIKE": [
+          1,
+          1
+        ],
+        "BLOODLETTING": [
+          33,
+          35
+        ],
+        "BLOOD_WALL": [
+          0,
+          109
+        ],
+        "BLUDGEON": [
+          0,
+          39
+        ],
+        "BODY_SLAM": [
+          0,
+          108
+        ],
+        "BOLAS": [
+          0,
+          1
+        ],
+        "BOOST_AWAY": [
+          0,
+          3
+        ],
+        "BORROWED_TIME": [
+          1,
+          1
+        ],
+        "BRAND": [
+          1,
+          14
+        ],
+        "BREAKTHROUGH": [
+          0,
+          136
+        ],
+        "BULK_UP": [
+          0,
+          1
+        ],
+        "BULLY": [
+          0,
+          43
+        ],
+        "BULWARK": [
+          0,
+          1
+        ],
+        "BURNING_PACT": [
+          45,
+          49
+        ],
+        "CALCIFY_CARD": [
+          1,
+          1
+        ],
+        "CALCULATED_GAMBLE": [
+          1,
+          1
+        ],
+        "CASCADE": [
+          0,
+          19
+        ],
+        "CATASTROPHE": [
+          1,
+          2
+        ],
+        "CHARGE_BATTERY": [
+          0,
+          2
+        ],
+        "CHILL": [
+          1,
+          1
+        ],
+        "CINDER": [
+          0,
+          115
+        ],
+        "CLAW": [
+          0,
+          3
+        ],
+        "CLOAK_AND_DAGGER": [
+          1,
+          1
+        ],
+        "CLOAK_OF_STARS": [
+          1,
+          3
+        ],
+        "COLLISION_COURSE": [
+          0,
+          1
+        ],
+        "COLOSSUS_CARD": [
+          3,
+          43
+        ],
+        "COMPILE_DRIVER": [
+          1,
+          1
+        ],
+        "CONFLAGRATION": [
+          0,
+          14
+        ],
+        "CONSUMING_SHADOW": [
+          0,
+          1
+        ],
+        "COOLHEADED": [
+          1,
+          1
+        ],
+        "CREATIVE_AI_CARD": [
+          0,
+          1
+        ],
+        "CRESCENT_SPEAR": [
+          0,
+          1
+        ],
+        "CRIMSON_MANTLE": [
+          0,
+          21
+        ],
+        "CRUELTY_CARD": [
+          0,
+          39
+        ],
+        "CRUSH_UNDER": [
+          0,
+          4
+        ],
+        "DANSE_MACABRE": [
+          1,
+          2
+        ],
+        "DARK_EMBRACE_CARD": [
+          7,
+          10
+        ],
+        "DARK_SHACKLES": [
+          0,
+          2
+        ],
+        "DEADLY_POISON": [
+          0,
+          1
+        ],
+        "DEFLECT": [
+          0,
+          2
+        ],
+        "DEMON_FORM_CARD": [
+          0,
+          20
+        ],
+        "DIRGE": [
+          1,
+          1
+        ],
+        "DISCOVERY": [
+          3,
+          7
+        ],
+        "DISMANTLE": [
+          0,
+          49
+        ],
+        "DODGE_AND_ROLL": [
+          0,
+          1
+        ],
+        "DOMINATE": [
+          4,
+          21
+        ],
+        "DOUBLE_ENERGY": [
+          2,
+          2
+        ],
+        "DRAMATIC_ENTRANCE": [
+          0,
+          4
+        ],
+        "DRUM_OF_BATTLE_CARD": [
+          39,
+          39
+        ],
+        "ECHOING_SLASH": [
+          0,
+          2
+        ],
+        "EQUILIBRIUM": [
+          0,
+          1
+        ],
+        "EVIL_EYE": [
+          9,
+          43
+        ],
+        "EXPECT_A_FIGHT": [
+          0,
+          43
+        ],
+        "EXPOSE": [
+          1,
+          1
+        ],
+        "FAN_OF_KNIVES_CARD": [
+          1,
+          1
+        ],
+        "FASTEN": [
+          0,
+          2
+        ],
+        "FEAR": [
+          0,
+          1
+        ],
+        "FEED": [
+          12,
+          22
+        ],
+        "FEEL_NO_PAIN_CARD": [
+          13,
+          39
+        ],
+        "FIEND_FIRE": [
+          13,
+          18
+        ],
+        "FIGHT_ME": [
+          0,
+          37
+        ],
+        "FIGHT_THROUGH": [
+          0,
+          1
+        ],
+        "FINESSE": [
+          1,
+          3
+        ],
+        "FISTICUFFS": [
+          0,
+          3
+        ],
+        "FLAME_BARRIER_CARD": [
+          0,
+          40
+        ],
+        "FLASH_OF_STEEL": [
+          0,
+          3
+        ],
+        "FLATTEN": [
+          0,
+          2
+        ],
+        "FOCUSED_STRIKE_CARD": [
+          0,
+          1
+        ],
+        "FORGOTTEN_RITUAL": [
+          45,
+          47
+        ],
+        "GENETIC_ALGORITHM": [
+          0,
+          1
+        ],
+        "GRAVEBLAST": [
+          1,
+          2
+        ],
+        "GUIDING_STAR": [
+          0,
+          1
+        ],
+        "GUNK_UP": [
+          0,
+          2
+        ],
+        "HAILSTORM": [
+          1,
+          1
+        ],
+        "HAVOC": [
+          12,
+          114
+        ],
+        "HEADBUTT": [
+          4,
+          102
+        ],
+        "HELLRAISER_CARD": [
+          2,
+          17
+        ],
+        "HEMOKINESIS": [
+          0,
+          51
+        ],
+        "HIDDEN_CACHE": [
+          0,
+          1
+        ],
+        "HIDDEN_DAGGERS": [
+          0,
+          2
+        ],
+        "HIGH_FIVE": [
+          0,
+          1
+        ],
+        "HOWL_FROM_BEYOND": [
+          0,
+          31
+        ],
+        "HYPERBEAM": [
+          0,
+          1
+        ],
+        "ICE_LANCE": [
+          0,
+          2
+        ],
+        "IMPATIENCE": [
+          3,
+          3
+        ],
+        "IMPERVIOUS": [
+          10,
+          23
+        ],
+        "INFERNAL_BLADE": [
+          19,
+          35
+        ],
+        "INFERNO_CARD": [
+          0,
+          33
+        ],
+        "INFINITE_BLADES_CARD": [
+          1,
+          1
+        ],
+        "INFLAME": [
+          40,
+          52
+        ],
+        "INVOKE": [
+          0,
+          1
+        ],
+        "IRON_WAVE": [
+          0,
+          106
+        ],
+        "ITERATION_CARD": [
+          1,
+          1
+        ],
+        "JACK_OF_ALL_TRADES": [
+          5,
+          7
+        ],
+        "JUGGERNAUT_CARD": [
+          6,
+          18
+        ],
+        "JUGGLING_CARD": [
+          40,
+          40
+        ],
+        "LEADING_STRIKE": [
+          1,
+          1
+        ],
+        "LEAP": [
+          0,
+          1
+        ],
+        "LIGHTNING_ROD": [
+          0,
+          1
+        ],
+        "MALAISE": [
+          1,
+          1
+        ],
+        "MANGLE": [
+          0,
+          19
+        ],
+        "MANIFEST_AUTHORITY": [
+          1,
+          1
+        ],
+        "MASTER_PLANNER": [
+          1,
+          1
+        ],
+        "METEOR_STRIKE": [
+          0,
+          1
+        ],
+        "MIND_BLAST": [
+          1,
+          1
+        ],
+        "MIRAGE": [
+          1,
+          1
+        ],
+        "MOLTEN_FIST": [
+          15,
+          132
+        ],
+        "NIGHTMARE": [
+          0,
+          1
+        ],
+        "NOT_YET": [
+          16,
+          17
+        ],
+        "NOXIOUS_FUMES_CARD": [
+          0,
+          3
+        ],
+        "NULL_CARD": [
+          0,
+          2
+        ],
+        "OFFERING": [
+          22,
+          22
+        ],
+        "OMNISLICE": [
+          0,
+          1
+        ],
+        "ONE_TWO_PUNCH_CARD": [
+          11,
+          14
+        ],
+        "OVERCLOCK": [
+          1,
+          1
+        ],
+        "PACTS_END": [
+          0,
+          19
+        ],
+        "PANACHE_CARD": [
+          0,
+          4
+        ],
+        "PANIC_BUTTON": [
+          0,
+          2
+        ],
+        "PARTICLE_WALL": [
+          1,
+          1
+        ],
+        "PERFECTED_STRIKE": [
+          0,
+          106
+        ],
+        "PHOTON_CUT": [
+          0,
+          1
+        ],
+        "PIERCING_WAIL": [
+          0,
+          2
+        ],
+        "PILLAGE": [
+          12,
+          28
+        ],
+        "PILLAR_OF_CREATION": [
+          0,
+          1
+        ],
+        "PINPOINT": [
+          0,
+          1
+        ],
+        "POISONED_STAB": [
+          1,
+          1
+        ],
+        "POKE": [
+          0,
+          1
+        ],
+        "POMMEL_STRIKE": [
+          64,
+          132
+        ],
+        "PREDATOR": [
+          0,
+          1
+        ],
+        "PREP_TIME": [
+          0,
+          3
+        ],
+        "PRIMAL_FORCE": [
+          3,
+          16
+        ],
+        "PRODUCTION": [
+          3,
+          3
+        ],
+        "PROLONG": [
+          2,
+          3
+        ],
+        "PROWESS": [
+          0,
+          5
+        ],
+        "PURITY": [
+          0,
+          1
+        ],
+        "PUTREFY": [
+          0,
+          1
+        ],
+        "PYRE": [
+          0,
+          13
+        ],
+        "QUASAR": [
+          1,
+          1
+        ],
+        "RAGE_CARD": [
+          0,
+          29
+        ],
+        "RAMPAGE": [
+          0,
+          36
+        ],
+        "RATTLE": [
+          0,
+          1
+        ],
+        "REFINE_BLADE": [
+          0,
+          3
+        ],
+        "REFLECT_CARD": [
+          0,
+          1
+        ],
+        "RESTLESSNESS": [
+          2,
+          2
+        ],
+        "RICOCHET": [
+          0,
+          1
+        ],
+        "RIGHT_HAND_HAND": [
+          1,
+          1
+        ],
+        "RUPTURE_CARD": [
+          0,
+          46
+        ],
+        "SALVO": [
+          0,
+          3
+        ],
+        "SCOURGE": [
+          0,
+          1
+        ],
+        "SCRAPE": [
+          0,
+          1
+        ],
+        "SECOND_WIND": [
+          5,
+          43
+        ],
+        "SECRET_WEAPON": [
+          1,
+          1
+        ],
+        "SERPENT_FORM_CARD": [
+          0,
+          1
+        ],
+        "SETUP_STRIKE_CARD": [
+          0,
+          107
+        ],
+        "SEVERANCE": [
+          0,
+          2
+        ],
+        "SHADOWMELD": [
+          0,
+          2
+        ],
+        "SHADOW_SHIELD": [
+          0,
+          1
+        ],
+        "SHOCKWAVE": [
+          0,
+          3
+        ],
+        "SHRUG_IT_OFF": [
+          110,
+          120
+        ],
+        "SIDESTEP": [
+          1,
+          2
+        ],
+        "SIGNAL_BOOST": [
+          1,
+          1
+        ],
+        "SLICE": [
+          0,
+          1
+        ],
+        "SMOKESTACK": [
+          1,
+          1
+        ],
+        "SOW": [
+          0,
+          2
+        ],
+        "SPITE": [
+          0,
+          35
+        ],
+        "SPOILS_OF_BATTLE": [
+          1,
+          1
+        ],
+        "STAMPEDE_CARD": [
+          21,
+          36
+        ],
+        "STOKE": [
+          0,
+          18
+        ],
+        "STOMP": [
+          0,
+          38
+        ],
+        "STONE_ARMOR": [
+          1,
+          43
+        ],
+        "STORM_OF_STEEL": [
+          0,
+          1
+        ],
+        "STRATAGEM": [
+          2,
+          3
+        ],
+        "SUBROUTINE": [
+          0,
+          1
+        ],
+        "SUCKER_PUNCH": [
+          0,
+          2
+        ],
+        "SUNDER": [
+          1,
+          1
+        ],
+        "SWEEPING_BEAM": [
+          0,
+          1
+        ],
+        "SWORD_BOOMERANG": [
+          0,
+          117
+        ],
+        "SYNTHESIS": [
+          0,
+          1
+        ],
+        "TAUNT": [
+          3,
+          119
+        ],
+        "TEAR_ASUNDER": [
+          1,
+          13
+        ],
+        "TESLA_COIL": [
+          0,
+          1
+        ],
+        "THE_BOMB_CARD": [
+          0,
+          5
+        ],
+        "THE_HUNT": [
+          0,
+          1
+        ],
+        "THINKING_AHEAD": [
+          3,
+          3
+        ],
+        "THRASH": [
+          12,
+          17
+        ],
+        "THRUMMING_HATCHET": [
+          0,
+          5
+        ],
+        "THUNDERCLAP": [
+          0,
+          111
+        ],
+        "TRACKING": [
+          0,
+          1
+        ],
+        "TRASH_TO_TREASURE": [
+          1,
+          1
+        ],
+        "TREMBLE": [
+          24,
+          105
+        ],
+        "TRUE_GRIT": [
+          27,
+          121
+        ],
+        "TURBO": [
+          2,
+          3
+        ],
+        "TWIN_STRIKE": [
+          0,
+          113
+        ],
+        "ULTIMATE_DEFEND": [
+          0,
+          2
+        ],
+        "ULTIMATE_STRIKE": [
+          0,
+          3
+        ],
+        "UNMOVABLE": [
+          0,
+          27
+        ],
+        "UNRELENTING": [
+          0,
+          42
+        ],
+        "UNTOUCHABLE": [
+          0,
+          1
+        ],
+        "UPPERCUT": [
+          4,
+          43
+        ],
+        "UP_MY_SLEEVE": [
+          1,
+          1
+        ],
+        "VICIOUS_CARD": [
+          38,
+          45
+        ],
+        "WHIRLWIND": [
+          0,
+          48
+        ],
+        "WHITE_NOISE": [
+          1,
+          1
+        ],
+        "WROUGHT_IN_WAR": [
+          0,
+          1
+        ],
+        "other_18": [
+          615,
+          1456
+        ]
+      },
+      "human_joy_per_win": null,
+      "human_joy_per_run": null,
+      "human_learnability": null,
+      "highlights": 12,
+      "highlights_per_win": 0.6,
+      "highlights_per_run": 0.125,
+      "highlight_categories": {
+        "\u7206\u53d1": 10,
+        "\u70e7\u724c\u8fd0\u8f6c": 8,
+        "\u957f\u8fde\u6253": 5
+      },
+      "skip_by_act": {
+        "1": [
+          374,
+          748
+        ],
+        "2": [
+          160,
+          460
+        ],
+        "3": [
+          81,
+          251
+        ]
+      },
+      "reused": {},
+      "followup": {
+        "THRASH": {
+          "offers": 17,
+          "picks": 12,
+          "wins": 5,
+          "early": 8,
+          "played_later": 12,
+          "played_two_fights": 12,
+          "later_boss_play": 11
+        },
+        "JUGGLING_CARD": {
+          "offers": 40,
+          "picks": 40,
+          "wins": 9,
+          "early": 21,
+          "played_later": 40,
+          "played_two_fights": 36,
+          "later_boss_play": 32
+        },
+        "STOKE": {
+          "offers": 18,
+          "picks": 0
+        },
+        "BLOODLETTING": {
+          "offers": 35,
+          "picks": 33,
+          "wins": 14,
+          "early": 16,
+          "played_later": 32,
+          "played_two_fights": 29,
+          "later_boss_play": 29
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "offers": 87,
+          "picks": 87
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 65,
+          "picks": 63
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 1,
+          "picks": 1
+        }
+      }
+    },
+    "fresh_id": {
+      "runs": 96,
+      "wins": 16,
+      "rate": 0.16666666666666666,
+      "won_means": {
+        "size": 36.1875,
+        "proxy": 0.6040370531211442,
+        "chain": 0.6040421626984127,
+        "quality": 0.6040383305154613,
+        "dead": 0.4048465134244253,
+        "pace": 0.44636705060812204,
+        "repeat": 0.20038918794820068,
+        "peak": 0.6244565217391305
+      },
+      "skip": 0.28484107579462103,
+      "shop_removes": 56,
+      "first_six_turns": {
+        "menus": 307,
+        "eligible": 0,
+        "taken": 0,
+        "linked": 6
+      },
+      "picks": {
+        "ABRASIVE": [
+          1,
+          1
+        ],
+        "ACCELERANT": [
+          1,
+          1
+        ],
+        "ACROBATICS": [
+          1,
+          1
+        ],
+        "ADAPTIVE_STRIKE": [
+          0,
+          1
+        ],
+        "AGGRESSION_CARD": [
+          0,
+          16
+        ],
+        "ALL_FOR_ONE": [
+          0,
+          1
+        ],
+        "ANGER": [
+          0,
+          134
+        ],
+        "ANTICIPATE": [
+          0,
+          1
+        ],
+        "ARMAMENTS": [
+          25,
+          123
+        ],
+        "ASHEN_STRIKE": [
+          31,
+          49
+        ],
+        "AUTOMATION": [
+          0,
+          2
+        ],
+        "BACKFLIP": [
+          0,
+          2
+        ],
+        "BALL_LIGHTNING": [
+          0,
+          1
+        ],
+        "BARRAGE": [
+          0,
+          2
+        ],
+        "BARRICADE_CARD": [
+          11,
+          16
+        ],
+        "BATTLE_TRANCE": [
+          0,
+          38
+        ],
+        "BEAM_CELL": [
+          0,
+          1
+        ],
+        "BEGONE": [
+          0,
+          3
+        ],
+        "BLIGHT_STRIKE": [
+          0,
+          2
+        ],
+        "BLOODLETTING": [
+          36,
+          36
+        ],
+        "BLOOD_WALL": [
+          107,
+          122
+        ],
+        "BLUDGEON": [
+          20,
+          41
+        ],
+        "BODY_SLAM": [
+          0,
+          115
+        ],
+        "BOLAS": [
+          0,
+          1
+        ],
+        "BOOST_AWAY": [
+          0,
+          3
+        ],
+        "BOOT_SEQUENCE": [
+          1,
+          1
+        ],
+        "BORROWED_TIME": [
+          0,
+          1
+        ],
+        "BRAND": [
+          0,
+          22
+        ],
+        "BREAKTHROUGH": [
+          37,
+          138
+        ],
+        "BUBBLE_BUBBLE": [
+          1,
+          1
+        ],
+        "BUFFER_CARD": [
+          1,
+          1
+        ],
+        "BULK_UP": [
+          0,
+          1
+        ],
+        "BULLY": [
+          0,
+          52
+        ],
+        "BULWARK": [
+          1,
+          1
+        ],
+        "BURNING_PACT": [
+          13,
+          55
+        ],
+        "CALCIFY_CARD": [
+          1,
+          1
+        ],
+        "CALCULATED_GAMBLE": [
+          1,
+          1
+        ],
+        "CAPTURE_SPIRIT": [
+          0,
+          1
+        ],
+        "CASCADE": [
+          0,
+          22
+        ],
+        "CATASTROPHE": [
+          2,
+          2
+        ],
+        "CHARGE_BATTERY": [
+          2,
+          2
+        ],
+        "CHILL": [
+          0,
+          1
+        ],
+        "CINDER": [
+          11,
+          135
+        ],
+        "CLAW": [
+          0,
+          4
+        ],
+        "CLOAK_AND_DAGGER": [
+          0,
+          1
+        ],
+        "CLOAK_OF_STARS": [
+          1,
+          3
+        ],
+        "COLD_SNAP": [
+          0,
+          5
+        ],
+        "COLOSSUS_CARD": [
+          37,
+          47
+        ],
+        "COMPILE_DRIVER": [
+          0,
+          1
+        ],
+        "CONFLAGRATION": [
+          0,
+          11
+        ],
+        "CONSUMING_SHADOW": [
+          0,
+          1
+        ],
+        "CONVERGENCE": [
+          0,
+          1
+        ],
+        "COOLHEADED": [
+          2,
+          2
+        ],
+        "COSMIC_INDIFFERENCE": [
+          0,
+          2
+        ],
+        "CREATIVE_AI_CARD": [
+          0,
+          1
+        ],
+        "CRESCENT_SPEAR": [
+          0,
+          1
+        ],
+        "CRIMSON_MANTLE": [
+          0,
+          24
+        ],
+        "CRUELTY_CARD": [
+          0,
+          43
+        ],
+        "CRUSH_UNDER": [
+          0,
+          3
+        ],
+        "DANSE_MACABRE": [
+          1,
+          2
+        ],
+        "DARK_EMBRACE_CARD": [
+          12,
+          15
+        ],
+        "DARK_SHACKLES": [
+          2,
+          2
+        ],
+        "DEADLY_POISON": [
+          0,
+          1
+        ],
+        "DEATHS_DOOR": [
+          0,
+          1
+        ],
+        "DEFLECT": [
+          0,
+          2
+        ],
+        "DEFY": [
+          0,
+          1
+        ],
+        "DEMON_FORM_CARD": [
+          6,
+          19
+        ],
+        "DIRGE": [
+          0,
+          1
+        ],
+        "DISCOVERY": [
+          0,
+          7
+        ],
+        "DISMANTLE": [
+          12,
+          51
+        ],
+        "DODGE_AND_ROLL": [
+          0,
+          1
+        ],
+        "DOMINATE": [
+          0,
+          19
+        ],
+        "DOUBLE_ENERGY": [
+          1,
+          1
+        ],
+        "DRAMATIC_ENTRANCE": [
+          0,
+          5
+        ],
+        "DRUM_OF_BATTLE_CARD": [
+          42,
+          42
+        ],
+        "ECHOING_SLASH": [
+          0,
+          2
+        ],
+        "EIDOLON": [
+          1,
+          1
+        ],
+        "ENFEEBLING_TOUCH": [
+          1,
+          1
+        ],
+        "EQUILIBRIUM": [
+          1,
+          1
+        ],
+        "EVIL_EYE": [
+          33,
+          48
+        ],
+        "EXPECT_A_FIGHT": [
+          46,
+          48
+        ],
+        "EXPOSE": [
+          0,
+          2
+        ],
+        "FASTEN": [
+          0,
+          2
+        ],
+        "FEAR": [
+          0,
+          2
+        ],
+        "FEED": [
+          19,
+          22
+        ],
+        "FEEL_NO_PAIN_CARD": [
+          2,
+          37
+        ],
+        "FERAL": [
+          0,
+          1
+        ],
+        "FIEND_FIRE": [
+          3,
+          17
+        ],
+        "FIGHT_ME": [
+          7,
+          45
+        ],
+        "FIGHT_THROUGH": [
+          0,
+          1
+        ],
+        "FINESSE": [
+          0,
+          3
+        ],
+        "FISTICUFFS": [
+          0,
+          4
+        ],
+        "FLAK_CANNON": [
+          1,
+          2
+        ],
+        "FLAME_BARRIER_CARD": [
+          36,
+          45
+        ],
+        "FLASH_OF_STEEL": [
+          0,
+          4
+        ],
+        "FLATTEN": [
+          0,
+          2
+        ],
+        "FOCUSED_STRIKE_CARD": [
+          0,
+          1
+        ],
+        "FORGOTTEN_RITUAL": [
+          5,
+          44
+        ],
+        "FRIENDSHIP": [
+          1,
+          1
+        ],
+        "FTL": [
+          1,
+          1
+        ],
+        "FURNACE": [
+          1,
+          2
+        ],
+        "GENETIC_ALGORITHM": [
+          0,
+          2
+        ],
+        "GLASSWORK": [
+          1,
+          2
+        ],
+        "GO_FOR_THE_EYES": [
+          0,
+          1
+        ],
+        "GRAVEBLAST": [
+          0,
+          2
+        ],
+        "GRAVE_WARDEN": [
+          0,
+          1
+        ],
+        "GUIDING_STAR": [
+          0,
+          1
+        ],
+        "GUNK_UP": [
+          0,
+          2
+        ],
+        "HAILSTORM": [
+          1,
+          1
+        ],
+        "HAVOC": [
+          0,
+          135
+        ],
+        "HEADBUTT": [
+          0,
+          125
+        ],
+        "HELLRAISER_CARD": [
+          13,
+          21
+        ],
+        "HEMOKINESIS": [
+          41,
+          53
+        ],
+        "HIDDEN_CACHE": [
+          0,
+          3
+        ],
+        "HIDDEN_DAGGERS": [
+          0,
+          2
+        ],
+        "HIGH_FIVE": [
+          0,
+          1
+        ],
+        "HOWL_FROM_BEYOND": [
+          14,
+          37
+        ],
+        "HYPERBEAM": [
+          1,
+          1
+        ],
+        "ICE_LANCE": [
+          1,
+          1
+        ],
+        "IMPATIENCE": [
+          0,
+          2
+        ],
+        "IMPERVIOUS": [
+          20,
+          27
+        ],
+        "INFERNAL_BLADE": [
+          0,
+          34
+        ],
+        "INFERNO_CARD": [
+          28,
+          34
+        ],
+        "INFLAME": [
+          0,
+          49
+        ],
+        "INVOKE": [
+          0,
+          1
+        ],
+        "IRON_WAVE": [
+          0,
+          123
+        ],
+        "ITERATION_CARD": [
+          0,
+          1
+        ],
+        "JACK_OF_ALL_TRADES": [
+          0,
+          10
+        ],
+        "JUGGERNAUT_CARD": [
+          1,
+          15
+        ],
+        "JUGGLING_CARD": [
+          1,
+          42
+        ],
+        "KNOCKOUT_BLOW": [
+          0,
+          1
+        ],
+        "LEADING_STRIKE": [
+          0,
+          3
+        ],
+        "LEAP": [
+          0,
+          1
+        ],
+        "LIGHTNING_ROD": [
+          0,
+          4
+        ],
+        "LOOP_CARD": [
+          1,
+          1
+        ],
+        "MALAISE": [
+          0,
+          1
+        ],
+        "MANGLE": [
+          14,
+          24
+        ],
+        "MASTER_PLANNER": [
+          0,
+          1
+        ],
+        "MELANCHOLY": [
+          1,
+          1
+        ],
+        "METEOR_STRIKE": [
+          0,
+          4
+        ],
+        "MIND_BLAST": [
+          0,
+          2
+        ],
+        "MIRAGE": [
+          0,
+          1
+        ],
+        "MOLTEN_FIST": [
+          0,
+          135
+        ],
+        "MOMENTUM_STRIKE": [
+          0,
+          2
+        ],
+        "MONOLOGUE_CARD": [
+          0,
+          1
+        ],
+        "MULTI_CAST": [
+          0,
+          1
+        ],
+        "NEUROSURGE": [
+          0,
+          1
+        ],
+        "NIGHTMARE": [
+          1,
+          1
+        ],
+        "NOT_YET": [
+          15,
+          23
+        ],
+        "NOXIOUS_FUMES_CARD": [
+          0,
+          1
+        ],
+        "NULL_CARD": [
+          1,
+          1
+        ],
+        "OFFERING": [
+          19,
+          24
+        ],
+        "OMNISLICE": [
+          0,
+          1
+        ],
+        "ONE_TWO_PUNCH_CARD": [
+          1,
+          16
+        ],
+        "PACTS_END": [
+          1,
+          19
+        ],
+        "PANACHE_CARD": [
+          0,
+          4
+        ],
+        "PANIC_BUTTON": [
+          2,
+          2
+        ],
+        "PERFECTED_STRIKE": [
+          21,
+          112
+        ],
+        "PHOTON_CUT": [
+          0,
+          1
+        ],
+        "PIERCING_WAIL": [
+          4,
+          4
+        ],
+        "PILLAGE": [
+          5,
+          36
+        ],
+        "PILLAR_OF_CREATION": [
+          1,
+          1
+        ],
+        "PINPOINT": [
+          1,
+          1
+        ],
+        "POISONED_STAB": [
+          0,
+          1
+        ],
+        "POKE": [
+          0,
+          2
+        ],
+        "POMMEL_STRIKE": [
+          0,
+          128
+        ],
+        "PREDATOR": [
+          0,
+          1
+        ],
+        "PREPARED": [
+          0,
+          3
+        ],
+        "PREP_TIME": [
+          0,
+          3
+        ],
+        "PRIMAL_FORCE": [
+          0,
+          20
+        ],
+        "PRODUCTION": [
+          1,
+          3
+        ],
+        "PROLONG": [
+          0,
+          3
+        ],
+        "PROWESS": [
+          4,
+          6
+        ],
+        "PURITY": [
+          1,
+          1
+        ],
+        "PUTREFY": [
+          2,
+          2
+        ],
+        "PYRE": [
+          8,
+          14
+        ],
+        "RAGE_CARD": [
+          0,
+          34
+        ],
+        "RAMPAGE": [
+          7,
+          41
+        ],
+        "RATTLE": [
+          1,
+          1
+        ],
+        "REAP": [
+          1,
+          1
+        ],
+        "REAPER_FORM": [
+          1,
+          1
+        ],
+        "REFINE_BLADE": [
+          0,
+          3
+        ],
+        "REFLECT_CARD": [
+          1,
+          1
+        ],
+        "RESTLESSNESS": [
+          0,
+          2
+        ],
+        "RICOCHET": [
+          0,
+          1
+        ],
+        "RIGHT_HAND_HAND": [
+          0,
+          1
+        ],
+        "ROCKET_PUNCH": [
+          1,
+          2
+        ],
+        "RUPTURE_CARD": [
+          27,
+          44
+        ],
+        "SALVO": [
+          0,
+          3
+        ],
+        "SCRAPE": [
+          1,
+          1
+        ],
+        "SECOND_WIND": [
+          32,
+          48
+        ],
+        "SECRET_WEAPON": [
+          0,
+          1
+        ],
+        "SERPENT_FORM_CARD": [
+          0,
+          1
+        ],
+        "SETUP_STRIKE_CARD": [
+          5,
+          124
+        ],
+        "SEVEN_STARS": [
+          0,
+          1
+        ],
+        "SEVERANCE": [
+          0,
+          2
+        ],
+        "SHADOWMELD": [
+          0,
+          1
+        ],
+        "SHADOW_SHIELD": [
+          1,
+          1
+        ],
+        "SHATTER": [
+          0,
+          1
+        ],
+        "SHOCKWAVE": [
+          1,
+          2
+        ],
+        "SHRUG_IT_OFF": [
+          0,
+          138
+        ],
+        "SIDESTEP": [
+          0,
+          2
+        ],
+        "SIGNAL_BOOST": [
+          2,
+          2
+        ],
+        "SKIM": [
+          0,
+          1
+        ],
+        "SLEIGHT_OF_FLESH": [
+          1,
+          1
+        ],
+        "SLICE": [
+          0,
+          3
+        ],
+        "SMOKESTACK": [
+          0,
+          2
+        ],
+        "SNAP": [
+          0,
+          1
+        ],
+        "SOW": [
+          2,
+          2
+        ],
+        "SPECTRUM_SHIFT": [
+          1,
+          1
+        ],
+        "SPINNER_CARD": [
+          1,
+          1
+        ],
+        "SPITE": [
+          0,
+          39
+        ],
+        "SPOILS_OF_BATTLE": [
+          0,
+          2
+        ],
+        "STAMPEDE_CARD": [
+          18,
+          45
+        ],
+        "STOKE": [
+          1,
+          19
+        ],
+        "STOMP": [
+          22,
+          48
+        ],
+        "STONE_ARMOR": [
+          0,
+          46
+        ],
+        "STRATAGEM": [
+          1,
+          2
+        ],
+        "SUBROUTINE": [
+          1,
+          2
+        ],
+        "SUCKER_PUNCH": [
+          0,
+          2
+        ],
+        "SUNDER": [
+          2,
+          2
+        ],
+        "SUPERMASSIVE": [
+          0,
+          1
+        ],
+        "SWEEPING_BEAM": [
+          1,
+          3
+        ],
+        "SWORD_BOOMERANG": [
+          10,
+          128
+        ],
+        "SYNTHESIS": [
+          0,
+          1
+        ],
+        "TAUNT": [
+          12,
+          135
+        ],
+        "TEAR_ASUNDER": [
+          5,
+          18
+        ],
+        "TEMPEST": [
+          0,
+          1
+        ],
+        "TESLA_COIL": [
+          0,
+          2
+        ],
+        "THE_BOMB_CARD": [
+          4,
+          5
+        ],
+        "THE_HUNT": [
+          0,
+          1
+        ],
+        "THINKING_AHEAD": [
+          0,
+          3
+        ],
+        "THRASH": [
+          8,
+          26
+        ],
+        "THRUMMING_HATCHET": [
+          1,
+          6
+        ],
+        "THUNDERCLAP": [
+          49,
+          134
+        ],
+        "TRACKING": [
+          1,
+          1
+        ],
+        "TRASH_TO_TREASURE": [
+          0,
+          1
+        ],
+        "TREMBLE": [
+          100,
+          131
+        ],
+        "TRUE_GRIT": [
+          0,
+          135
+        ],
+        "TURBO": [
+          0,
+          7
+        ],
+        "TWIN_STRIKE": [
+          9,
+          122
+        ],
+        "ULTIMATE_DEFEND": [
+          3,
+          3
+        ],
+        "ULTIMATE_STRIKE": [
+          0,
+          2
+        ],
+        "UNMOVABLE": [
+          10,
+          24
+        ],
+        "UNRELENTING": [
+          0,
+          47
+        ],
+        "UNTOUCHABLE": [
+          4,
+          4
+        ],
+        "UPPERCUT": [
+          17,
+          39
+        ],
+        "UPROAR": [
+          0,
+          2
+        ],
+        "VICIOUS_CARD": [
+          0,
+          43
+        ],
+        "WHIRLWIND": [
+          0,
+          56
+        ],
+        "WHITE_NOISE": [
+          1,
+          2
+        ],
+        "WROUGHT_IN_WAR": [
+          0,
+          1
+        ],
+        "other_18": [
+          466,
+          1636
+        ]
+      },
+      "human_joy_per_win": null,
+      "human_joy_per_run": null,
+      "human_learnability": null,
+      "highlights": 8,
+      "highlights_per_win": 0.5,
+      "highlights_per_run": 0.08333333333333333,
+      "highlight_categories": {
+        "\u70e7\u724c\u8fd0\u8f6c": 3,
+        "\u7206\u53d1": 6
+      },
+      "skip_by_act": {
+        "1": [
+          188,
+          776
+        ],
+        "2": [
+          169,
+          560
+        ],
+        "3": [
+          109,
+          300
+        ]
+      },
+      "reused": {},
+      "followup": {
+        "THRASH": {
+          "offers": 26,
+          "picks": 8,
+          "wins": 0,
+          "early": 2,
+          "played_later": 8,
+          "played_two_fights": 7,
+          "later_boss_play": 8
+        },
+        "JUGGLING_CARD": {
+          "offers": 42,
+          "picks": 1,
+          "wins": 0,
+          "early": 0,
+          "played_later": 1,
+          "played_two_fights": 1,
+          "later_boss_play": 1
+        },
+        "STOKE": {
+          "offers": 19,
+          "picks": 1,
+          "wins": 0,
+          "early": 1,
+          "played_later": 1,
+          "played_two_fights": 1,
+          "later_boss_play": 1
+        },
+        "BLOODLETTING": {
+          "offers": 36,
+          "picks": 36,
+          "wins": 6,
+          "early": 12,
+          "played_later": 34,
+          "played_two_fights": 27,
+          "later_boss_play": 28
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "offers": 158,
+          "picks": 104
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 2,
+          "picks": 2
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 1,
+          "picks": 0
+        }
+      }
+    },
+    "cold_vs_v6": {
+      "gained": 8,
+      "lost": 28,
+      "rate_difference": -0.20833333333333334,
+      "paired_bootstrap95": [
+        -0.3229166666666667,
+        -0.09375
+      ],
+      "shared_wins": 12,
+      "size_delta_shared": -5.416666666666667,
+      "highlight_per_win_delta95": [
+        -0.2916235860728173,
+        0.28160199556541016
+      ],
+      "highlight_per_run_delta95": [
+        -0.23958333333333334,
+        -0.020833333333333332
+      ]
+    },
+    "fresh_id_vs_v6": {
+      "gained": 7,
+      "lost": 31,
+      "rate_difference": -0.25,
+      "paired_bootstrap95": [
+        -0.3645833333333333,
+        -0.13541666666666666
+      ],
+      "shared_wins": 9,
+      "size_delta_shared": -3.111111111111111,
+      "highlight_per_win_delta95": [
+        -0.40515210004194085,
+        0.21511715997181116
+      ],
+      "highlight_per_run_delta95": [
+        -0.2708333333333333,
+        -0.0625
+      ]
+    }
+  },
+  "Silent": {
+    "v6": {
+      "runs": 96,
+      "wins": 32,
+      "rate": 0.3333333333333333,
+      "won_means": {
+        "size": 37.5625,
+        "proxy": 0.7165494059608944,
+        "chain": 0.6066768353174603,
+        "quality": 0.6890812633000359,
+        "dead": 0.24546015552410175,
+        "pace": 0.658949105210266,
+        "repeat": 0.28495293479168926,
+        "peak": 0.5317934782608695
+      },
+      "skip": 0.17801672640382318,
+      "shop_removes": 83,
+      "first_six_turns": {
+        "menus": 5180,
+        "eligible": 93,
+        "taken": 87,
+        "linked": 94
+      },
+      "picks": {
+        "ABRASIVE": [
+          0,
+          26
+        ],
+        "ACCELERANT": [
+          0,
+          48
+        ],
+        "ACCURACY_CARD": [
+          8,
+          37
+        ],
+        "ACROBATICS": [
+          8,
+          34
+        ],
+        "ADRENALINE": [
+          17,
+          20
+        ],
+        "AFTERIMAGE_CARD": [
+          10,
+          17
+        ],
+        "AGGRESSION_CARD": [
+          1,
+          1
+        ],
+        "ALIGNMENT": [
+          0,
+          1
+        ],
+        "ANTICIPATE": [
+          55,
+          138
+        ],
+        "ARMAMENTS": [
+          2,
+          3
+        ],
+        "ASSASSINATE": [
+          8,
+          14
+        ],
+        "AUTOMATION": [
+          0,
+          1
+        ],
+        "BACKFLIP": [
+          109,
+          113
+        ],
+        "BACKSTAB": [
+          17,
+          49
+        ],
+        "BALL_LIGHTNING": [
+          1,
+          2
+        ],
+        "BARRICADE_CARD": [
+          0,
+          1
+        ],
+        "BATTLE_TRANCE": [
+          2,
+          2
+        ],
+        "BEAM_CELL": [
+          1,
+          1
+        ],
+        "BEGONE": [
+          0,
+          1
+        ],
+        "BLADE_DANCE": [
+          86,
+          127
+        ],
+        "BLADE_OF_INK": [
+          17,
+          18
+        ],
+        "BLIGHT_STRIKE": [
+          0,
+          1
+        ],
+        "BLOODLETTING": [
+          0,
+          1
+        ],
+        "BLOOD_WALL": [
+          0,
+          1
+        ],
+        "BLUR_CARD": [
+          25,
+          54
+        ],
+        "BODY_SLAM": [
+          1,
+          1
+        ],
+        "BOLAS": [
+          0,
+          1
+        ],
+        "BOOST_AWAY": [
+          1,
+          3
+        ],
+        "BOUNCING_FLASK": [
+          1,
+          46
+        ],
+        "BRAND": [
+          1,
+          1
+        ],
+        "BREAKTHROUGH": [
+          0,
+          1
+        ],
+        "BUBBLE_BUBBLE": [
+          1,
+          58
+        ],
+        "BULLET_TIME": [
+          0,
+          27
+        ],
+        "BULLY": [
+          1,
+          1
+        ],
+        "BURST": [
+          0,
+          16
+        ],
+        "CALCIFY_CARD": [
+          0,
+          1
+        ],
+        "CALCULATED_GAMBLE": [
+          1,
+          36
+        ],
+        "CATASTROPHE": [
+          0,
+          2
+        ],
+        "CHILL": [
+          1,
+          1
+        ],
+        "CLOAK_AND_DAGGER": [
+          121,
+          127
+        ],
+        "CLOAK_OF_STARS": [
+          0,
+          2
+        ],
+        "COLD_SNAP": [
+          0,
+          1
+        ],
+        "COLLISION_COURSE": [
+          2,
+          2
+        ],
+        "COLOSSUS_CARD": [
+          0,
+          2
+        ],
+        "COMPACT": [
+          0,
+          1
+        ],
+        "COMPILE_DRIVER": [
+          0,
+          1
+        ],
+        "CONQUEROR": [
+          0,
+          1
+        ],
+        "COOLHEADED": [
+          2,
+          2
+        ],
+        "CORROSIVE_WAVE": [
+          0,
+          22
+        ],
+        "CRESCENT_SPEAR": [
+          0,
+          2
+        ],
+        "CRUELTY_CARD": [
+          1,
+          1
+        ],
+        "CRUSH_UNDER": [
+          0,
+          3
+        ],
+        "DAGGER_SPRAY": [
+          3,
+          142
+        ],
+        "DAGGER_THROW": [
+          25,
+          119
+        ],
+        "DANSE_MACABRE": [
+          0,
+          3
+        ],
+        "DARK_EMBRACE_CARD": [
+          0,
+          1
+        ],
+        "DASH": [
+          0,
+          53
+        ],
+        "DEADLY_POISON": [
+          47,
+          139
+        ],
+        "DEFLECT": [
+          85,
+          114
+        ],
+        "DEFY": [
+          0,
+          1
+        ],
+        "DIRGE": [
+          0,
+          1
+        ],
+        "DISCOVERY": [
+          7,
+          8
+        ],
+        "DODGE_AND_ROLL": [
+          89,
+          128
+        ],
+        "DOUBLE_ENERGY": [
+          0,
+          1
+        ],
+        "DRAIN_POWER": [
+          0,
+          1
+        ],
+        "DRAMATIC_ENTRANCE": [
+          1,
+          3
+        ],
+        "DRUM_OF_BATTLE_CARD": [
+          0,
+          2
+        ],
+        "ECHOING_SLASH": [
+          0,
+          42
+        ],
+        "ENVENOM_CARD": [
+          0,
+          20
+        ],
+        "EQUILIBRIUM": [
+          1,
+          2
+        ],
+        "ESCAPE_PLAN": [
+          44,
+          57
+        ],
+        "EXPERTISE": [
+          1,
+          53
+        ],
+        "EXPOSE": [
+          19,
+          38
+        ],
+        "FAN_OF_KNIVES_CARD": [
+          3,
+          20
+        ],
+        "FASTEN": [
+          0,
+          1
+        ],
+        "FEAR": [
+          0,
+          2
+        ],
+        "FEED": [
+          0,
+          2
+        ],
+        "FERAL": [
+          0,
+          2
+        ],
+        "FIGHT_ME": [
+          0,
+          1
+        ],
+        "FINESSE": [
+          4,
+          4
+        ],
+        "FINISHER": [
+          0,
+          52
+        ],
+        "FISTICUFFS": [
+          2,
+          3
+        ],
+        "FLASH_OF_STEEL": [
+          4,
+          6
+        ],
+        "FLATTEN": [
+          0,
+          1
+        ],
+        "FLECHETTES": [
+          5,
+          45
+        ],
+        "FLICK_FLACK": [
+          0,
+          149
+        ],
+        "FOOTWORK": [
+          29,
+          49
+        ],
+        "FOREGONE_CONCLUSION": [
+          0,
+          2
+        ],
+        "FORGOTTEN_RITUAL": [
+          1,
+          2
+        ],
+        "GAMMA_BLAST": [
+          0,
+          2
+        ],
+        "GATHER_LIGHT": [
+          1,
+          1
+        ],
+        "GENETIC_ALGORITHM": [
+          0,
+          1
+        ],
+        "GLACIER": [
+          0,
+          1
+        ],
+        "GO_FOR_THE_EYES": [
+          0,
+          1
+        ],
+        "GRAND_FINALE": [
+          0,
+          22
+        ],
+        "GUIDING_STAR": [
+          0,
+          2
+        ],
+        "GUNK_UP": [
+          0,
+          1
+        ],
+        "HAND_TRICK": [
+          20,
+          42
+        ],
+        "HAVOC": [
+          1,
+          1
+        ],
+        "HAZE": [
+          0,
+          38
+        ],
+        "HEADBUTT": [
+          0,
+          2
+        ],
+        "HIDDEN_DAGGERS": [
+          29,
+          37
+        ],
+        "HOLOGRAM": [
+          0,
+          1
+        ],
+        "HOWL_FROM_BEYOND": [
+          0,
+          1
+        ],
+        "ICE_LANCE": [
+          0,
+          1
+        ],
+        "IMPATIENCE": [
+          0,
+          3
+        ],
+        "IMPERVIOUS": [
+          0,
+          3
+        ],
+        "INFINITE_BLADES_CARD": [
+          32,
+          56
+        ],
+        "INFLAME": [
+          0,
+          2
+        ],
+        "IRON_WAVE": [
+          0,
+          1
+        ],
+        "ITERATION_CARD": [
+          0,
+          1
+        ],
+        "I_AM_INVINCIBLE": [
+          1,
+          1
+        ],
+        "JACK_OF_ALL_TRADES": [
+          5,
+          9
+        ],
+        "JUGGERNAUT_CARD": [
+          1,
+          1
+        ],
+        "KINGLY_KICK": [
+          0,
+          1
+        ],
+        "KNIFE_TRAP": [
+          2,
+          17
+        ],
+        "LEADING_STRIKE": [
+          86,
+          116
+        ],
+        "LEG_SWEEP": [
+          4,
+          43
+        ],
+        "MALAISE": [
+          10,
+          22
+        ],
+        "MASTER_PLANNER": [
+          4,
+          18
+        ],
+        "MEMENTO_MORI": [
+          0,
+          41
+        ],
+        "MIND_BLAST": [
+          0,
+          3
+        ],
+        "MIRAGE": [
+          5,
+          40
+        ],
+        "MISERY": [
+          1,
+          1
+        ],
+        "MULTI_CAST": [
+          1,
+          1
+        ],
+        "MURDER": [
+          0,
+          18
+        ],
+        "NIGHTMARE": [
+          0,
+          20
+        ],
+        "NOT_YET": [
+          2,
+          2
+        ],
+        "NOXIOUS_FUMES_CARD": [
+          11,
+          45
+        ],
+        "NO_ESCAPE": [
+          0,
+          1
+        ],
+        "OUTBREAK_CARD": [
+          0,
+          25
+        ],
+        "PALE_BLUE_DOT": [
+          0,
+          1
+        ],
+        "PANACHE_CARD": [
+          2,
+          2
+        ],
+        "PANIC_BUTTON": [
+          0,
+          1
+        ],
+        "PERFECTED_STRIKE": [
+          0,
+          2
+        ],
+        "PHANTOM_BLADES_CARD": [
+          1,
+          53
+        ],
+        "PIERCING_WAIL": [
+          0,
+          151
+        ],
+        "PILLAGE": [
+          0,
+          1
+        ],
+        "PINPOINT": [
+          0,
+          52
+        ],
+        "POISONED_STAB": [
+          10,
+          128
+        ],
+        "POKE": [
+          1,
+          1
+        ],
+        "POMMEL_STRIKE": [
+          3,
+          4
+        ],
+        "POUNCE": [
+          0,
+          47
+        ],
+        "PRECISE_CUT": [
+          1,
+          47
+        ],
+        "PREDATOR": [
+          16,
+          125
+        ],
+        "PREPARED": [
+          127,
+          143
+        ],
+        "PREP_TIME": [
+          0,
+          2
+        ],
+        "PRIMAL_FORCE": [
+          0,
+          1
+        ],
+        "PRODUCTION": [
+          0,
+          2
+        ],
+        "PROLONG": [
+          3,
+          4
+        ],
+        "PROWESS": [
+          1,
+          6
+        ],
+        "PURITY": [
+          0,
+          1
+        ],
+        "PUTREFY": [
+          0,
+          1
+        ],
+        "QUASAR": [
+          1,
+          2
+        ],
+        "RAGE_CARD": [
+          2,
+          2
+        ],
+        "RAMPAGE": [
+          0,
+          1
+        ],
+        "RATTLE": [
+          0,
+          1
+        ],
+        "REAP": [
+          0,
+          1
+        ],
+        "REFINE_BLADE": [
+          0,
+          1
+        ],
+        "REFLEX": [
+          0,
+          51
+        ],
+        "REFRACT": [
+          0,
+          1
+        ],
+        "RESTLESSNESS": [
+          0,
+          5
+        ],
+        "RICOCHET": [
+          0,
+          139
+        ],
+        "RIGHT_HAND_HAND": [
+          0,
+          1
+        ],
+        "ROCKET_PUNCH": [
+          0,
+          1
+        ],
+        "ROYAL_GAMBLE": [
+          0,
+          1
+        ],
+        "SALVO": [
+          1,
+          3
+        ],
+        "SCOURGE": [
+          0,
+          1
+        ],
+        "SCULPTING_STRIKE": [
+          0,
+          1
+        ],
+        "SECOND_WIND": [
+          0,
+          2
+        ],
+        "SECRET_WEAPON": [
+          1,
+          1
+        ],
+        "SEEKER_STRIKE": [
+          0,
+          1
+        ],
+        "SEEKING_EDGE": [
+          1,
+          1
+        ],
+        "SERPENT_FORM_CARD": [
+          0,
+          21
+        ],
+        "SEVEN_STARS": [
+          0,
+          2
+        ],
+        "SHADOWMELD": [
+          1,
+          18
+        ],
+        "SHADOW_STEP": [
+          12,
+          21
+        ],
+        "SHATTER": [
+          0,
+          2
+        ],
+        "SHOCKWAVE": [
+          1,
+          3
+        ],
+        "SHRUG_IT_OFF": [
+          1,
+          2
+        ],
+        "SIDESTEP": [
+          8,
+          52
+        ],
+        "SIGNAL_BOOST": [
+          0,
+          1
+        ],
+        "SKEWER": [
+          8,
+          58
+        ],
+        "SLICE": [
+          20,
+          132
+        ],
+        "SNAKEBITE": [
+          0,
+          125
+        ],
+        "SOW": [
+          0,
+          1
+        ],
+        "SPECTRUM_SHIFT": [
+          1,
+          1
+        ],
+        "SPEEDSTER_CARD": [
+          1,
+          43
+        ],
+        "SPITE": [
+          1,
+          1
+        ],
+        "SPOILS_OF_BATTLE": [
+          0,
+          2
+        ],
+        "STOKE": [
+          0,
+          1
+        ],
+        "STORM_OF_STEEL": [
+          1,
+          17
+        ],
+        "STRANGLE": [
+          9,
+          44
+        ],
+        "STRATAGEM": [
+          0,
+          4
+        ],
+        "SUCKER_PUNCH": [
+          26,
+          141
+        ],
+        "SUNDER": [
+          0,
+          1
+        ],
+        "SUPERMASSIVE": [
+          0,
+          1
+        ],
+        "SWEEPING_BEAM": [
+          0,
+          1
+        ],
+        "SWORD_BOOMERANG": [
+          0,
+          2
+        ],
+        "TACTICIAN": [
+          0,
+          50
+        ],
+        "TAUNT": [
+          1,
+          1
+        ],
+        "TERRAFORMING": [
+          0,
+          2
+        ],
+        "THE_BOMB_CARD": [
+          0,
+          4
+        ],
+        "THE_HUNT": [
+          0,
+          25
+        ],
+        "THINKING_AHEAD": [
+          0,
+          1
+        ],
+        "THRASH": [
+          0,
+          1
+        ],
+        "THRUMMING_HATCHET": [
+          0,
+          6
+        ],
+        "THUNDERCLAP": [
+          0,
+          2
+        ],
+        "TOOLS_OF_THE_TRADE": [
+          19,
+          20
+        ],
+        "TRACKING": [
+          2,
+          25
+        ],
+        "TREMBLE": [
+          0,
+          1
+        ],
+        "TRUE_GRIT": [
+          1,
+          4
+        ],
+        "TURBO": [
+          1,
+          2
+        ],
+        "TWIN_STRIKE": [
+          1,
+          2
+        ],
+        "ULTIMATE_DEFEND": [
+          1,
+          3
+        ],
+        "ULTIMATE_STRIKE": [
+          0,
+          3
+        ],
+        "UNTOUCHABLE": [
+          0,
+          127
+        ],
+        "UP_MY_SLEEVE": [
+          2,
+          50
+        ],
+        "VOLLEY": [
+          0,
+          2
+        ],
+        "WELL_LAID_PLANS": [
+          0,
+          19
+        ],
+        "WHIRLWIND": [
+          0,
+          1
+        ],
+        "WISP": [
+          0,
+          1
+        ],
+        "WROUGHT_IN_WAR": [
+          0,
+          1
+        ],
+        "other_18": [
+          298,
+          1674
+        ]
+      },
+      "human_joy_per_win": null,
+      "human_joy_per_run": null,
+      "human_learnability": null,
+      "highlights": 18,
+      "highlights_per_win": 0.5625,
+      "highlights_per_run": 0.1875,
+      "highlight_categories": {
+        "\u7206\u53d1": 6,
+        "\u957f\u8fde\u6253": 17,
+        "\u901f\u6740": 1
+      },
+      "skip_by_act": {
+        "1": [
+          98,
+          773
+        ],
+        "2": [
+          120,
+          548
+        ],
+        "3": [
+          80,
+          353
+        ]
+      },
+      "reused": {},
+      "followup": {
+        "MASTER_PLANNER": {
+          "offers": 18,
+          "picks": 4,
+          "wins": 2,
+          "early": 4,
+          "played_later": 4,
+          "played_two_fights": 1,
+          "later_boss_play": 1
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 22,
+          "picks": 0
+        },
+        "GRAND_FINALE": {
+          "offers": 22,
+          "picks": 0
+        },
+        "ADRENALINE": {
+          "offers": 20,
+          "picks": 17,
+          "wins": 8,
+          "early": 8,
+          "played_later": 17,
+          "played_two_fights": 17,
+          "later_boss_play": 17
+        },
+        "ENVENOM_CARD": {
+          "offers": 20,
+          "picks": 0
+        }
+      },
+      "contexts": {
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 18,
+          "picks": 0
+        },
+        "energy_by_draw/below_15pct": {
+          "offers": 67,
+          "picks": 15
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 10,
+          "picks": 3
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 19,
+          "picks": 4
+        },
+        "planner_by_discard/at_least_10pct": {
+          "offers": 8,
+          "picks": 1
+        },
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 18,
+          "picks": 0
+        },
+        "ENVENOM_CARD_by_skull/present": {
+          "offers": 2,
+          "picks": 0
+        },
+        "CORROSIVE_WAVE_by_skull/present": {
+          "offers": 4,
+          "picks": 0
+        }
+      },
+      "first_planner": {
+        "below_10pct": {
+          "arms": 3,
+          "wins": 1,
+          "played": 3,
+          "manual_plays": 5,
+          "subsequent_links": 11,
+          "links_in_fight_after_play": 3,
+          "arms_with_link_after_play": 1,
+          "later_discard_offers": 9,
+          "later_discard_picks": 7,
+          "wins_with_link_after_play": 0
+        },
+        "at_least_10pct": {
+          "arms": 1,
+          "wins": 1,
+          "played": 1,
+          "manual_plays": 1,
+          "subsequent_links": 2,
+          "links_in_fight_after_play": 0,
+          "arms_with_link_after_play": 0,
+          "later_discard_offers": 2,
+          "later_discard_picks": 2,
+          "wins_with_link_after_play": 0
+        }
+      }
+    },
+    "cold": {
+      "runs": 96,
+      "wins": 20,
+      "rate": 0.20833333333333334,
+      "won_means": {
+        "size": 41.7,
+        "proxy": 0.7749006687883756,
+        "chain": 0.7139583333333334,
+        "quality": 0.759665084924615,
+        "dead": 0.28883675724977176,
+        "pace": 0.7501695526695527,
+        "repeat": 0.27819435787413643,
+        "peak": 0.6615217391304348
+      },
+      "skip": 0.013707165109034268,
+      "shop_removes": 77,
+      "first_six_turns": {
+        "menus": 3568,
+        "eligible": 363,
+        "taken": 337,
+        "linked": 391
+      },
+      "picks": {
+        "ABRASIVE": [
+          0,
+          21
+        ],
+        "ACCELERANT": [
+          24,
+          46
+        ],
+        "ACCURACY_CARD": [
+          13,
+          32
+        ],
+        "ACROBATICS": [
+          37,
+          41
+        ],
+        "ADRENALINE": [
+          19,
+          19
+        ],
+        "AFTERIMAGE_CARD": [
+          1,
+          12
+        ],
+        "AGGRESSION_CARD": [
+          0,
+          1
+        ],
+        "ANGER": [
+          0,
+          1
+        ],
+        "ANTICIPATE": [
+          47,
+          134
+        ],
+        "ARMAMENTS": [
+          0,
+          3
+        ],
+        "ASSASSINATE": [
+          5,
+          14
+        ],
+        "AUTOMATION": [
+          0,
+          3
+        ],
+        "BACKFLIP": [
+          98,
+          116
+        ],
+        "BACKSTAB": [
+          15,
+          46
+        ],
+        "BALL_LIGHTNING": [
+          0,
+          1
+        ],
+        "BARRICADE_CARD": [
+          0,
+          1
+        ],
+        "BATTLE_TRANCE": [
+          1,
+          1
+        ],
+        "BEAM_CELL": [
+          0,
+          1
+        ],
+        "BEGONE": [
+          0,
+          2
+        ],
+        "BLADE_DANCE": [
+          116,
+          122
+        ],
+        "BLADE_OF_INK": [
+          19,
+          19
+        ],
+        "BLIGHT_STRIKE": [
+          0,
+          1
+        ],
+        "BLUDGEON": [
+          0,
+          1
+        ],
+        "BLUR_CARD": [
+          22,
+          52
+        ],
+        "BODY_SLAM": [
+          0,
+          1
+        ],
+        "BOLAS": [
+          0,
+          1
+        ],
+        "BOOST_AWAY": [
+          0,
+          3
+        ],
+        "BOUNCING_FLASK": [
+          26,
+          47
+        ],
+        "BREAKTHROUGH": [
+          0,
+          1
+        ],
+        "BUBBLE_BUBBLE": [
+          4,
+          54
+        ],
+        "BUFFER_CARD": [
+          0,
+          1
+        ],
+        "BULLET_TIME": [
+          1,
+          25
+        ],
+        "BULLY": [
+          0,
+          2
+        ],
+        "BURST": [
+          2,
+          17
+        ],
+        "CALCULATED_GAMBLE": [
+          28,
+          44
+        ],
+        "CATASTROPHE": [
+          0,
+          3
+        ],
+        "CHARGE_BATTERY": [
+          1,
+          1
+        ],
+        "CLOAK_AND_DAGGER": [
+          107,
+          118
+        ],
+        "CLOAK_OF_STARS": [
+          0,
+          2
+        ],
+        "COLD_SNAP": [
+          0,
+          2
+        ],
+        "COLLISION_COURSE": [
+          0,
+          3
+        ],
+        "COLOSSUS_CARD": [
+          1,
+          1
+        ],
+        "COMET": [
+          0,
+          1
+        ],
+        "CONQUEROR": [
+          1,
+          1
+        ],
+        "CONSUMING_SHADOW": [
+          0,
+          1
+        ],
+        "COOLHEADED": [
+          1,
+          1
+        ],
+        "CORROSIVE_WAVE": [
+          2,
+          18
+        ],
+        "COSMIC_INDIFFERENCE": [
+          1,
+          1
+        ],
+        "CRESCENT_SPEAR": [
+          0,
+          2
+        ],
+        "CRUELTY_CARD": [
+          0,
+          2
+        ],
+        "CRUSH_UNDER": [
+          0,
+          3
+        ],
+        "DAGGER_SPRAY": [
+          0,
+          133
+        ],
+        "DAGGER_THROW": [
+          13,
+          128
+        ],
+        "DANSE_MACABRE": [
+          0,
+          2
+        ],
+        "DARKNESS_CARD": [
+          0,
+          1
+        ],
+        "DARK_SHACKLES": [
+          0,
+          1
+        ],
+        "DASH": [
+          0,
+          51
+        ],
+        "DEADLY_POISON": [
+          19,
+          124
+        ],
+        "DEFLECT": [
+          16,
+          103
+        ],
+        "DEFRAGMENT": [
+          1,
+          1
+        ],
+        "DIRGE": [
+          1,
+          1
+        ],
+        "DISCOVERY": [
+          3,
+          7
+        ],
+        "DISMANTLE": [
+          0,
+          1
+        ],
+        "DODGE_AND_ROLL": [
+          11,
+          113
+        ],
+        "DOMINATE": [
+          0,
+          1
+        ],
+        "DRAMATIC_ENTRANCE": [
+          0,
+          3
+        ],
+        "DYING_STAR": [
+          0,
+          1
+        ],
+        "ECHOING_SLASH": [
+          0,
+          39
+        ],
+        "ENVENOM_CARD": [
+          1,
+          20
+        ],
+        "EQUILIBRIUM": [
+          0,
+          2
+        ],
+        "ESCAPE_PLAN": [
+          42,
+          50
+        ],
+        "EXPERTISE": [
+          43,
+          52
+        ],
+        "EXPOSE": [
+          29,
+          48
+        ],
+        "FAN_OF_KNIVES_CARD": [
+          13,
+          15
+        ],
+        "FASTEN": [
+          0,
+          1
+        ],
+        "FEED": [
+          1,
+          2
+        ],
+        "FIGHT_ME": [
+          0,
+          2
+        ],
+        "FINESSE": [
+          3,
+          5
+        ],
+        "FINISHER": [
+          2,
+          41
+        ],
+        "FISTICUFFS": [
+          0,
+          4
+        ],
+        "FLASH_OF_STEEL": [
+          0,
+          4
+        ],
+        "FLECHETTES": [
+          0,
+          39
+        ],
+        "FLICK_FLACK": [
+          0,
+          139
+        ],
+        "FOOTWORK": [
+          18,
+          44
+        ],
+        "FORGOTTEN_RITUAL": [
+          1,
+          1
+        ],
+        "FTL": [
+          1,
+          1
+        ],
+        "FURNACE": [
+          0,
+          2
+        ],
+        "GAMMA_BLAST": [
+          0,
+          2
+        ],
+        "GENESIS": [
+          2,
+          2
+        ],
+        "GENETIC_ALGORITHM": [
+          0,
+          1
+        ],
+        "GLITTERSTREAM": [
+          1,
+          1
+        ],
+        "GLOW": [
+          1,
+          1
+        ],
+        "GO_FOR_THE_EYES": [
+          0,
+          1
+        ],
+        "GRAND_FINALE": [
+          0,
+          17
+        ],
+        "GRAVE_WARDEN": [
+          0,
+          1
+        ],
+        "GUIDING_STAR": [
+          1,
+          3
+        ],
+        "HAND_TRICK": [
+          23,
+          37
+        ],
+        "HAVOC": [
+          0,
+          1
+        ],
+        "HAZE": [
+          0,
+          36
+        ],
+        "HEADBUTT": [
+          2,
+          2
+        ],
+        "HEAVENLY_DRILL": [
+          1,
+          1
+        ],
+        "HEGEMONY": [
+          1,
+          1
+        ],
+        "HIDDEN_CACHE": [
+          0,
+          2
+        ],
+        "HIDDEN_DAGGERS": [
+          20,
+          37
+        ],
+        "HOLOGRAM": [
+          1,
+          1
+        ],
+        "HOWL_FROM_BEYOND": [
+          0,
+          1
+        ],
+        "IMPATIENCE": [
+          5,
+          5
+        ],
+        "IMPERVIOUS": [
+          1,
+          1
+        ],
+        "INFINITE_BLADES_CARD": [
+          25,
+          42
+        ],
+        "JACK_OF_ALL_TRADES": [
+          4,
+          6
+        ],
+        "KNIFE_TRAP": [
+          5,
+          16
+        ],
+        "LEADING_STRIKE": [
+          94,
+          117
+        ],
+        "LEAP": [
+          0,
+          2
+        ],
+        "LEG_SWEEP": [
+          2,
+          41
+        ],
+        "LIGHTNING_ROD": [
+          0,
+          1
+        ],
+        "MAKE_IT_SO": [
+          0,
+          1
+        ],
+        "MALAISE": [
+          7,
+          19
+        ],
+        "MASTER_PLANNER": [
+          13,
+          15
+        ],
+        "MEMENTO_MORI": [
+          11,
+          36
+        ],
+        "METEOR_STRIKE": [
+          1,
+          1
+        ],
+        "MIND_BLAST": [
+          2,
+          3
+        ],
+        "MIRAGE": [
+          11,
+          33
+        ],
+        "MOMENTUM_STRIKE": [
+          0,
+          1
+        ],
+        "MONOLOGUE_CARD": [
+          1,
+          1
+        ],
+        "MURDER": [
+          0,
+          18
+        ],
+        "NEUTRON_AEGIS": [
+          0,
+          1
+        ],
+        "NIGHTMARE": [
+          4,
+          17
+        ],
+        "NOT_YET": [
+          1,
+          1
+        ],
+        "NOXIOUS_FUMES_CARD": [
+          18,
+          45
+        ],
+        "OFFERING": [
+          2,
+          2
+        ],
+        "OUTBREAK_CARD": [
+          3,
+          22
+        ],
+        "PACTS_END": [
+          0,
+          1
+        ],
+        "PALE_BLUE_DOT": [
+          0,
+          1
+        ],
+        "PANACHE_CARD": [
+          1,
+          2
+        ],
+        "PANIC_BUTTON": [
+          0,
+          2
+        ],
+        "PATTER": [
+          0,
+          1
+        ],
+        "PERFECTED_STRIKE": [
+          0,
+          2
+        ],
+        "PHANTOM_BLADES_CARD": [
+          34,
+          52
+        ],
+        "PIERCING_WAIL": [
+          0,
+          154
+        ],
+        "PILLAGE": [
+          1,
+          1
+        ],
+        "PINPOINT": [
+          6,
+          51
+        ],
+        "POISONED_STAB": [
+          52,
+          124
+        ],
+        "POMMEL_STRIKE": [
+          1,
+          2
+        ],
+        "POUNCE": [
+          9,
+          48
+        ],
+        "PRECISE_CUT": [
+          2,
+          45
+        ],
+        "PREDATOR": [
+          37,
+          133
+        ],
+        "PREPARED": [
+          55,
+          139
+        ],
+        "PREP_TIME": [
+          0,
+          2
+        ],
+        "PRIMAL_FORCE": [
+          0,
+          1
+        ],
+        "PRODUCTION": [
+          2,
+          2
+        ],
+        "PROLONG": [
+          1,
+          4
+        ],
+        "PROPHESIZE": [
+          1,
+          1
+        ],
+        "PROWESS": [
+          1,
+          5
+        ],
+        "PURITY": [
+          0,
+          1
+        ],
+        "PUTREFY": [
+          1,
+          1
+        ],
+        "PYRE": [
+          0,
+          2
+        ],
+        "QUASAR": [
+          0,
+          1
+        ],
+        "RADIATE": [
+          0,
+          1
+        ],
+        "RAGE_CARD": [
+          0,
+          1
+        ],
+        "RATTLE": [
+          0,
+          1
+        ],
+        "REAPER_FORM": [
+          0,
+          1
+        ],
+        "REFINE_BLADE": [
+          0,
+          3
+        ],
+        "REFLEX": [
+          24,
+          37
+        ],
+        "RESTLESSNESS": [
+          5,
+          5
+        ],
+        "RICOCHET": [
+          1,
+          132
+        ],
+        "ROCKET_PUNCH": [
+          2,
+          2
+        ],
+        "SALVO": [
+          2,
+          3
+        ],
+        "SCOURGE": [
+          0,
+          1
+        ],
+        "SCRAPE": [
+          0,
+          1
+        ],
+        "SCULPTING_STRIKE": [
+          0,
+          1
+        ],
+        "SECOND_WIND": [
+          1,
+          1
+        ],
+        "SECRET_WEAPON": [
+          1,
+          1
+        ],
+        "SEEKER_STRIKE": [
+          0,
+          2
+        ],
+        "SEEKING_EDGE": [
+          0,
+          1
+        ],
+        "SERPENT_FORM_CARD": [
+          5,
+          20
+        ],
+        "SETUP_STRIKE_CARD": [
+          1,
+          1
+        ],
+        "SEVEN_STARS": [
+          0,
+          1
+        ],
+        "SHADOWMELD": [
+          8,
+          19
+        ],
+        "SHADOW_STEP": [
+          14,
+          14
+        ],
+        "SHOCKWAVE": [
+          0,
+          3
+        ],
+        "SHRUG_IT_OFF": [
+          2,
+          2
+        ],
+        "SIDESTEP": [
+          17,
+          53
+        ],
+        "SKEWER": [
+          2,
+          51
+        ],
+        "SLICE": [
+          21,
+          122
+        ],
+        "SNAKEBITE": [
+          0,
+          116
+        ],
+        "SOW": [
+          0,
+          1
+        ],
+        "SPECTRUM_SHIFT": [
+          0,
+          1
+        ],
+        "SPEEDSTER_CARD": [
+          30,
+          41
+        ],
+        "SPITE": [
+          0,
+          1
+        ],
+        "SPOILS_OF_BATTLE": [
+          2,
+          2
+        ],
+        "STAMPEDE_CARD": [
+          1,
+          1
+        ],
+        "STARDUST": [
+          0,
+          1
+        ],
+        "STOMP": [
+          0,
+          2
+        ],
+        "STONE_ARMOR": [
+          1,
+          2
+        ],
+        "STORM_OF_STEEL": [
+          10,
+          20
+        ],
+        "STRANGLE": [
+          9,
+          42
+        ],
+        "STRATAGEM": [
+          3,
+          4
+        ],
+        "SUBROUTINE": [
+          0,
+          1
+        ],
+        "SUCKER_PUNCH": [
+          0,
+          139
+        ],
+        "SUPERCRITICAL": [
+          1,
+          1
+        ],
+        "SWORD_BOOMERANG": [
+          0,
+          1
+        ],
+        "TACTICIAN": [
+          40,
+          51
+        ],
+        "TAUNT": [
+          0,
+          1
+        ],
+        "TESLA_COIL": [
+          1,
+          1
+        ],
+        "THE_BOMB_CARD": [
+          0,
+          4
+        ],
+        "THE_HUNT": [
+          11,
+          18
+        ],
+        "THE_SMITH": [
+          0,
+          1
+        ],
+        "THINKING_AHEAD": [
+          2,
+          2
+        ],
+        "THRASH": [
+          0,
+          1
+        ],
+        "THRUMMING_HATCHET": [
+          0,
+          7
+        ],
+        "THUNDERCLAP": [
+          0,
+          2
+        ],
+        "TOOLS_OF_THE_TRADE": [
+          9,
+          22
+        ],
+        "TRACKING": [
+          14,
+          32
+        ],
+        "TREMBLE": [
+          2,
+          3
+        ],
+        "TRUE_GRIT": [
+          2,
+          3
+        ],
+        "TURBO": [
+          2,
+          4
+        ],
+        "TWIN_STRIKE": [
+          0,
+          1
+        ],
+        "ULTIMATE_DEFEND": [
+          0,
+          2
+        ],
+        "ULTIMATE_STRIKE": [
+          0,
+          1
+        ],
+        "UNRELENTING": [
+          0,
+          1
+        ],
+        "UNTOUCHABLE": [
+          23,
+          123
+        ],
+        "UPROAR": [
+          0,
+          2
+        ],
+        "UP_MY_SLEEVE": [
+          35,
+          44
+        ],
+        "VOID_FORM": [
+          0,
+          1
+        ],
+        "VOLLEY": [
+          1,
+          3
+        ],
+        "WELL_LAID_PLANS": [
+          0,
+          23
+        ],
+        "WHIRLWIND": [
+          0,
+          1
+        ],
+        "WISP": [
+          1,
+          1
+        ],
+        "WROUGHT_IN_WAR": [
+          0,
+          1
+        ],
+        "other_18": [
+          22,
+          1605
+        ]
+      },
+      "human_joy_per_win": null,
+      "human_joy_per_run": null,
+      "human_learnability": null,
+      "highlights": 17,
+      "highlights_per_win": 0.85,
+      "highlights_per_run": 0.17708333333333334,
+      "highlight_categories": {
+        "\u957f\u8fde\u6253": 17,
+        "\u7206\u53d1": 4
+      },
+      "skip_by_act": {
+        "1": [
+          16,
+          772
+        ],
+        "2": [
+          4,
+          549
+        ],
+        "3": [
+          2,
+          284
+        ]
+      },
+      "reused": {},
+      "followup": {
+        "MASTER_PLANNER": {
+          "offers": 15,
+          "picks": 13,
+          "wins": 2,
+          "early": 8,
+          "played_later": 8,
+          "played_two_fights": 3,
+          "later_boss_play": 3
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 18,
+          "picks": 2,
+          "wins": 0,
+          "early": 1,
+          "played_later": 1,
+          "played_two_fights": 1,
+          "later_boss_play": 1
+        },
+        "GRAND_FINALE": {
+          "offers": 17,
+          "picks": 0
+        },
+        "ADRENALINE": {
+          "offers": 19,
+          "picks": 19,
+          "wins": 6,
+          "early": 12,
+          "played_later": 19,
+          "played_two_fights": 19,
+          "later_boss_play": 16
+        },
+        "ENVENOM_CARD": {
+          "offers": 20,
+          "picks": 1,
+          "wins": 1,
+          "early": 1,
+          "played_later": 1,
+          "played_two_fights": 1,
+          "later_boss_play": 1
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "offers": 66,
+          "picks": 57
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 18,
+          "picks": 2
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 10,
+          "picks": 8
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 20,
+          "picks": 16
+        },
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 17,
+          "picks": 1
+        },
+        "ENVENOM_CARD_by_skull/present": {
+          "offers": 3,
+          "picks": 0
+        },
+        "planner_by_discard/at_least_10pct": {
+          "offers": 5,
+          "picks": 5
+        }
+      },
+      "first_planner": {
+        "below_10pct": {
+          "arms": 8,
+          "wins": 1,
+          "played": 6,
+          "manual_plays": 17,
+          "subsequent_links": 59,
+          "links_in_fight_after_play": 7,
+          "arms_with_link_after_play": 3,
+          "later_discard_offers": 14,
+          "later_discard_picks": 7,
+          "wins_with_link_after_play": 0
+        },
+        "at_least_10pct": {
+          "arms": 5,
+          "wins": 1,
+          "played": 2,
+          "manual_plays": 2,
+          "subsequent_links": 3,
+          "links_in_fight_after_play": 0,
+          "arms_with_link_after_play": 0,
+          "later_discard_offers": 7,
+          "later_discard_picks": 4,
+          "wins_with_link_after_play": 0
+        }
+      }
+    },
+    "fresh_id": {
+      "runs": 96,
+      "wins": 9,
+      "rate": 0.09375,
+      "won_means": {
+        "size": 34.111111111111114,
+        "proxy": 0.5622673804472185,
+        "chain": 0.47349537037037037,
+        "quality": 0.5400743779280064,
+        "dead": 0.40435945785360383,
+        "pace": 0.434169930598502,
+        "repeat": 0.22727095126833094,
+        "peak": 0.4260869565217391
+      },
+      "skip": 0.20998632010943913,
+      "shop_removes": 60,
+      "first_six_turns": {
+        "menus": 2097,
+        "eligible": 568,
+        "taken": 554,
+        "linked": 585
+      },
+      "picks": {
+        "ABRASIVE": [
+          16,
+          21
+        ],
+        "ACCELERANT": [
+          16,
+          42
+        ],
+        "ACCURACY_CARD": [
+          6,
+          35
+        ],
+        "ACROBATICS": [
+          11,
+          34
+        ],
+        "ADAPTIVE_STRIKE": [
+          0,
+          2
+        ],
+        "ADRENALINE": [
+          0,
+          17
+        ],
+        "AFTERIMAGE_CARD": [
+          0,
+          19
+        ],
+        "AGGRESSION_CARD": [
+          0,
+          2
+        ],
+        "ALIGNMENT": [
+          0,
+          1
+        ],
+        "ALL_FOR_ONE": [
+          0,
+          1
+        ],
+        "ANTICIPATE": [
+          1,
+          125
+        ],
+        "ASSASSINATE": [
+          0,
+          13
+        ],
+        "AUTOMATION": [
+          0,
+          1
+        ],
+        "BACKFLIP": [
+          2,
+          100
+        ],
+        "BACKSTAB": [
+          0,
+          41
+        ],
+        "BALL_LIGHTNING": [
+          0,
+          3
+        ],
+        "BATTLE_TRANCE": [
+          0,
+          1
+        ],
+        "BEAM_CELL": [
+          0,
+          2
+        ],
+        "BEGONE": [
+          0,
+          1
+        ],
+        "BLADE_DANCE": [
+          77,
+          119
+        ],
+        "BLADE_OF_INK": [
+          0,
+          20
+        ],
+        "BLIGHT_STRIKE": [
+          0,
+          1
+        ],
+        "BLOODLETTING": [
+          1,
+          1
+        ],
+        "BLOOD_WALL": [
+          1,
+          1
+        ],
+        "BLUDGEON": [
+          0,
+          1
+        ],
+        "BLUR_CARD": [
+          0,
+          48
+        ],
+        "BODY_SLAM": [
+          0,
+          1
+        ],
+        "BOLAS": [
+          0,
+          1
+        ],
+        "BOOST_AWAY": [
+          2,
+          3
+        ],
+        "BOUNCING_FLASK": [
+          48,
+          54
+        ],
+        "BRAND": [
+          0,
+          1
+        ],
+        "BUBBLE_BUBBLE": [
+          20,
+          36
+        ],
+        "BUFFER_CARD": [
+          1,
+          1
+        ],
+        "BULLET_TIME": [
+          5,
+          15
+        ],
+        "BULLY": [
+          0,
+          1
+        ],
+        "BURST": [
+          3,
+          11
+        ],
+        "CALCULATED_GAMBLE": [
+          14,
+          36
+        ],
+        "CAPACITOR": [
+          1,
+          1
+        ],
+        "CATASTROPHE": [
+          2,
+          2
+        ],
+        "CHARGE_BATTERY": [
+          1,
+          2
+        ],
+        "CLOAK_AND_DAGGER": [
+          17,
+          116
+        ],
+        "CLOAK_OF_STARS": [
+          1,
+          1
+        ],
+        "COLD_SNAP": [
+          0,
+          2
+        ],
+        "COLLISION_COURSE": [
+          0,
+          3
+        ],
+        "COMPILE_DRIVER": [
+          0,
+          1
+        ],
+        "CONSUMING_SHADOW": [
+          0,
+          1
+        ],
+        "COOLHEADED": [
+          0,
+          1
+        ],
+        "CORROSIVE_WAVE": [
+          1,
+          13
+        ],
+        "COSMIC_INDIFFERENCE": [
+          0,
+          2
+        ],
+        "CRESCENT_SPEAR": [
+          0,
+          1
+        ],
+        "CRUELTY_CARD": [
+          1,
+          1
+        ],
+        "CRUSH_UNDER": [
+          0,
+          2
+        ],
+        "DAGGER_SPRAY": [
+          0,
+          116
+        ],
+        "DAGGER_THROW": [
+          0,
+          110
+        ],
+        "DANSE_MACABRE": [
+          0,
+          1
+        ],
+        "DARKNESS_CARD": [
+          0,
+          1
+        ],
+        "DASH": [
+          6,
+          45
+        ],
+        "DEADLY_POISON": [
+          36,
+          130
+        ],
+        "DEATHS_DOOR": [
+          0,
+          1
+        ],
+        "DEFLECT": [
+          0,
+          87
+        ],
+        "DEFRAGMENT": [
+          0,
+          1
+        ],
+        "DEFY": [
+          0,
+          1
+        ],
+        "DELAY": [
+          0,
+          1
+        ],
+        "DISCOVERY": [
+          0,
+          7
+        ],
+        "DODGE_AND_ROLL": [
+          2,
+          107
+        ],
+        "DOUBLE_ENERGY": [
+          1,
+          2
+        ],
+        "DRAMATIC_ENTRANCE": [
+          0,
+          3
+        ],
+        "DRUM_OF_BATTLE_CARD": [
+          1,
+          1
+        ],
+        "ECHOING_SLASH": [
+          1,
+          37
+        ],
+        "EIDOLON": [
+          0,
+          1
+        ],
+        "ENVENOM_CARD": [
+          3,
+          20
+        ],
+        "EQUILIBRIUM": [
+          1,
+          1
+        ],
+        "ESCAPE_PLAN": [
+          10,
+          43
+        ],
+        "EXPERTISE": [
+          27,
+          43
+        ],
+        "EXPOSE": [
+          0,
+          35
+        ],
+        "FAN_OF_KNIVES_CARD": [
+          13,
+          22
+        ],
+        "FASTEN": [
+          0,
+          1
+        ],
+        "FEAR": [
+          0,
+          2
+        ],
+        "FERAL": [
+          0,
+          2
+        ],
+        "FIGHT_ME": [
+          0,
+          1
+        ],
+        "FINESSE": [
+          0,
+          3
+        ],
+        "FINISHER": [
+          19,
+          42
+        ],
+        "FISTICUFFS": [
+          0,
+          4
+        ],
+        "FLAME_BARRIER_CARD": [
+          1,
+          1
+        ],
+        "FLASH_OF_STEEL": [
+          0,
+          5
+        ],
+        "FLATTEN": [
+          0,
+          1
+        ],
+        "FLECHETTES": [
+          1,
+          40
+        ],
+        "FLICK_FLACK": [
+          63,
+          134
+        ],
+        "FOOTWORK": [
+          11,
+          42
+        ],
+        "FOREGONE_CONCLUSION": [
+          0,
+          1
+        ],
+        "FURNACE": [
+          0,
+          1
+        ],
+        "GAMMA_BLAST": [
+          0,
+          1
+        ],
+        "GATHER_LIGHT": [
+          0,
+          1
+        ],
+        "GENETIC_ALGORITHM": [
+          0,
+          2
+        ],
+        "GLITTERSTREAM": [
+          0,
+          1
+        ],
+        "GO_FOR_THE_EYES": [
+          0,
+          2
+        ],
+        "GRAND_FINALE": [
+          0,
+          12
+        ],
+        "GRAVEBLAST": [
+          0,
+          1
+        ],
+        "GRAVE_WARDEN": [
+          1,
+          3
+        ],
+        "GUIDING_STAR": [
+          0,
+          3
+        ],
+        "GUNK_UP": [
+          0,
+          2
+        ],
+        "HAND_TRICK": [
+          3,
+          27
+        ],
+        "HAZE": [
+          31,
+          39
+        ],
+        "HEAVENLY_DRILL": [
+          0,
+          1
+        ],
+        "HIDDEN_CACHE": [
+          0,
+          3
+        ],
+        "HIDDEN_DAGGERS": [
+          0,
+          29
+        ],
+        "HOLOGRAM": [
+          0,
+          1
+        ],
+        "HYPERBEAM": [
+          1,
+          1
+        ],
+        "ICE_LANCE": [
+          1,
+          1
+        ],
+        "IMPATIENCE": [
+          0,
+          3
+        ],
+        "INFINITE_BLADES_CARD": [
+          5,
+          43
+        ],
+        "INFLAME": [
+          0,
+          1
+        ],
+        "ITERATION_CARD": [
+          0,
+          1
+        ],
+        "JACK_OF_ALL_TRADES": [
+          4,
+          9
+        ],
+        "KNIFE_TRAP": [
+          6,
+          23
+        ],
+        "LEADING_STRIKE": [
+          5,
+          106
+        ],
+        "LEAP": [
+          1,
+          3
+        ],
+        "LEG_SWEEP": [
+          22,
+          36
+        ],
+        "LIGHTNING_ROD": [
+          1,
+          2
+        ],
+        "MAKE_IT_SO": [
+          1,
+          1
+        ],
+        "MALAISE": [
+          0,
+          17
+        ],
+        "MASTER_PLANNER": [
+          2,
+          15
+        ],
+        "MEMENTO_MORI": [
+          7,
+          28
+        ],
+        "METEOR_STRIKE": [
+          0,
+          1
+        ],
+        "MIND_BLAST": [
+          0,
+          1
+        ],
+        "MIRAGE": [
+          7,
+          28
+        ],
+        "MOMENTUM_STRIKE": [
+          0,
+          3
+        ],
+        "MONARCHS_GAZE_CARD": [
+          0,
+          1
+        ],
+        "MONOLOGUE_CARD": [
+          0,
+          1
+        ],
+        "MURDER": [
+          0,
+          16
+        ],
+        "NEUROSURGE": [
+          0,
+          1
+        ],
+        "NIGHTMARE": [
+          7,
+          15
+        ],
+        "NOXIOUS_FUMES_CARD": [
+          10,
+          36
+        ],
+        "NULL_CARD": [
+          2,
+          2
+        ],
+        "OFFERING": [
+          1,
+          1
+        ],
+        "OMNISLICE": [
+          0,
+          1
+        ],
+        "OUTBREAK_CARD": [
+          23,
+          30
+        ],
+        "PALE_BLUE_DOT": [
+          1,
+          1
+        ],
+        "PANACHE_CARD": [
+          0,
+          1
+        ],
+        "PANIC_BUTTON": [
+          2,
+          2
+        ],
+        "PATTER": [
+          1,
+          1
+        ],
+        "PERFECTED_STRIKE": [
+          1,
+          4
+        ],
+        "PHANTOM_BLADES_CARD": [
+          27,
+          46
+        ],
+        "PIERCING_WAIL": [
+          84,
+          131
+        ],
+        "PINPOINT": [
+          12,
+          42
+        ],
+        "POISONED_STAB": [
+          0,
+          113
+        ],
+        "POKE": [
+          0,
+          2
+        ],
+        "POUNCE": [
+          5,
+          43
+        ],
+        "PRECISE_CUT": [
+          0,
+          42
+        ],
+        "PREDATOR": [
+          0,
+          127
+        ],
+        "PREPARED": [
+          5,
+          110
+        ],
+        "PREP_TIME": [
+          0,
+          2
+        ],
+        "PRIMAL_FORCE": [
+          0,
+          1
+        ],
+        "PRODUCTION": [
+          1,
+          1
+        ],
+        "PROLONG": [
+          0,
+          6
+        ],
+        "PROPHESIZE": [
+          1,
+          1
+        ],
+        "PROWESS": [
+          4,
+          4
+        ],
+        "PURITY": [
+          1,
+          1
+        ],
+        "PUTREFY": [
+          2,
+          2
+        ],
+        "QUASAR": [
+          0,
+          2
+        ],
+        "REAP": [
+          1,
+          1
+        ],
+        "REAPER_FORM": [
+          1,
+          1
+        ],
+        "REFINE_BLADE": [
+          0,
+          3
+        ],
+        "REFLEX": [
+          33,
+          41
+        ],
+        "REFRACT": [
+          0,
+          1
+        ],
+        "RESONANCE": [
+          0,
+          1
+        ],
+        "RESTLESSNESS": [
+          1,
+          6
+        ],
+        "RICOCHET": [
+          48,
+          120
+        ],
+        "RIGHT_HAND_HAND": [
+          0,
+          1
+        ],
+        "ROCKET_PUNCH": [
+          0,
+          1
+        ],
+        "ROYALTIES_CARD": [
+          1,
+          1
+        ],
+        "SALVO": [
+          0,
+          3
+        ],
+        "SCOURGE": [
+          0,
+          1
+        ],
+        "SCRAPE": [
+          1,
+          2
+        ],
+        "SCULPTING_STRIKE": [
+          0,
+          1
+        ],
+        "SECOND_WIND": [
+          1,
+          1
+        ],
+        "SECRET_WEAPON": [
+          0,
+          1
+        ],
+        "SEEKER_STRIKE": [
+          1,
+          2
+        ],
+        "SEEKING_EDGE": [
+          1,
+          2
+        ],
+        "SERPENT_FORM_CARD": [
+          11,
+          16
+        ],
+        "SETUP_STRIKE_CARD": [
+          0,
+          1
+        ],
+        "SEVEN_STARS": [
+          0,
+          2
+        ],
+        "SHADOWMELD": [
+          9,
+          15
+        ],
+        "SHADOW_SHIELD": [
+          1,
+          1
+        ],
+        "SHADOW_STEP": [
+          4,
+          20
+        ],
+        "SHATTER": [
+          0,
+          2
+        ],
+        "SHINING_STRIKE": [
+          1,
+          1
+        ],
+        "SHOCKWAVE": [
+          2,
+          3
+        ],
+        "SHRUG_IT_OFF": [
+          0,
+          2
+        ],
+        "SIDESTEP": [
+          3,
+          44
+        ],
+        "SIGNAL_BOOST": [
+          0,
+          1
+        ],
+        "SKEWER": [
+          0,
+          47
+        ],
+        "SLEIGHT_OF_FLESH": [
+          1,
+          1
+        ],
+        "SLICE": [
+          0,
+          105
+        ],
+        "SNAKEBITE": [
+          106,
+          110
+        ],
+        "SPECTRUM_SHIFT": [
+          2,
+          3
+        ],
+        "SPEEDSTER_CARD": [
+          0,
+          37
+        ],
+        "SPOILS_OF_BATTLE": [
+          0,
+          1
+        ],
+        "STARDUST": [
+          1,
+          1
+        ],
+        "STORM_OF_STEEL": [
+          4,
+          11
+        ],
+        "STRANGLE": [
+          4,
+          41
+        ],
+        "STRATAGEM": [
+          1,
+          3
+        ],
+        "SUBROUTINE": [
+          1,
+          1
+        ],
+        "SUCKER_PUNCH": [
+          1,
+          127
+        ],
+        "SUNDER": [
+          1,
+          2
+        ],
+        "SUPERCRITICAL": [
+          0,
+          2
+        ],
+        "SWEEPING_BEAM": [
+          0,
+          1
+        ],
+        "SWORD_BOOMERANG": [
+          0,
+          1
+        ],
+        "SYNCHRONIZE": [
+          1,
+          1
+        ],
+        "TACTICIAN": [
+          40,
+          45
+        ],
+        "TERRAFORMING": [
+          2,
+          2
+        ],
+        "TESLA_COIL": [
+          0,
+          2
+        ],
+        "THE_BOMB_CARD": [
+          4,
+          4
+        ],
+        "THE_HUNT": [
+          2,
+          14
+        ],
+        "THE_SMITH": [
+          1,
+          1
+        ],
+        "THINKING_AHEAD": [
+          0,
+          2
+        ],
+        "THRUMMING_HATCHET": [
+          0,
+          4
+        ],
+        "THUNDERCLAP": [
+          0,
+          1
+        ],
+        "TOOLS_OF_THE_TRADE": [
+          1,
+          20
+        ],
+        "TRACKING": [
+          2,
+          20
+        ],
+        "TREMBLE": [
+          1,
+          2
+        ],
+        "TRUE_GRIT": [
+          0,
+          3
+        ],
+        "TURBO": [
+          0,
+          2
+        ],
+        "TWIN_STRIKE": [
+          0,
+          1
+        ],
+        "TYRANNY_CARD": [
+          0,
+          1
+        ],
+        "ULTIMATE_DEFEND": [
+          3,
+          3
+        ],
+        "ULTIMATE_STRIKE": [
+          0,
+          3
+        ],
+        "UNTOUCHABLE": [
+          70,
+          100
+        ],
+        "UPROAR": [
+          0,
+          5
+        ],
+        "UP_MY_SLEEVE": [
+          38,
+          46
+        ],
+        "VOLLEY": [
+          1,
+          1
+        ],
+        "WELL_LAID_PLANS": [
+          15,
+          23
+        ],
+        "WHITE_NOISE": [
+          0,
+          1
+        ],
+        "WISP": [
+          0,
+          1
+        ],
+        "WROUGHT_IN_WAR": [
+          0,
+          1
+        ],
+        "other_18": [
+          307,
+          1459
+        ]
+      },
+      "human_joy_per_win": null,
+      "human_joy_per_run": null,
+      "human_learnability": null,
+      "highlights": 1,
+      "highlights_per_win": 0.1111111111111111,
+      "highlights_per_run": 0.010416666666666666,
+      "highlight_categories": {
+        "\u957f\u8fde\u6253": 1
+      },
+      "skip_by_act": {
+        "1": [
+          130,
+          750
+        ],
+        "2": [
+          131,
+          503
+        ],
+        "3": [
+          46,
+          209
+        ]
+      },
+      "reused": {},
+      "followup": {
+        "MASTER_PLANNER": {
+          "offers": 15,
+          "picks": 2,
+          "wins": 0,
+          "early": 1,
+          "played_later": 1,
+          "played_two_fights": 0,
+          "later_boss_play": 0
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 13,
+          "picks": 1,
+          "wins": 0,
+          "early": 1,
+          "played_later": 1,
+          "played_two_fights": 0,
+          "later_boss_play": 1
+        },
+        "GRAND_FINALE": {
+          "offers": 12,
+          "picks": 0
+        },
+        "ADRENALINE": {
+          "offers": 17,
+          "picks": 0
+        },
+        "ENVENOM_CARD": {
+          "offers": 20,
+          "picks": 3,
+          "wins": 0,
+          "early": 3,
+          "played_later": 3,
+          "played_two_fights": 3,
+          "later_boss_play": 3
+        }
+      },
+      "contexts": {
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 20,
+          "picks": 3
+        },
+        "energy_by_draw/below_15pct": {
+          "offers": 79,
+          "picks": 45
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 11,
+          "picks": 1
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 15,
+          "picks": 2
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 2,
+          "picks": 2
+        },
+        "CORROSIVE_WAVE_by_skull/present": {
+          "offers": 2,
+          "picks": 0
+        }
+      },
+      "first_planner": {
+        "below_10pct": {
+          "arms": 2,
+          "wins": 0,
+          "played": 1,
+          "manual_plays": 1,
+          "subsequent_links": 7,
+          "links_in_fight_after_play": 0,
+          "arms_with_link_after_play": 0,
+          "later_discard_offers": 0,
+          "later_discard_picks": 0,
+          "wins_with_link_after_play": 0
+        }
+      }
+    },
+    "cold_vs_v6": {
+      "gained": 8,
+      "lost": 20,
+      "rate_difference": -0.125,
+      "paired_bootstrap95": [
+        -0.22916666666666666,
+        -0.020833333333333332
+      ],
+      "shared_wins": 12,
+      "size_delta_shared": 4.25,
+      "highlight_per_win_delta95": [
+        0.04056478194726161,
+        0.5201619164496093
+      ],
+      "highlight_per_run_delta95": [
+        -0.11458333333333333,
+        0.09375
+      ]
+    },
+    "fresh_id_vs_v6": {
+      "gained": 3,
+      "lost": 26,
+      "rate_difference": -0.23958333333333334,
+      "paired_bootstrap95": [
+        -0.34375,
+        -0.14583333333333334
+      ],
+      "shared_wins": 6,
+      "size_delta_shared": -3,
+      "highlight_per_win_delta95": [
+        -0.6923076923076923,
+        -0.17031959378733644
+      ],
+      "highlight_per_run_delta95": [
+        -0.2604166666666667,
+        -0.10416666666666667
+      ]
+    }
+  }
+}
