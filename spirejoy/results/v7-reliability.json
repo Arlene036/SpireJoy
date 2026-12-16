@@ -1,0 +1,43 @@
+{
+  "source": "3f4305baa0efcd49bbe80ddcad294c4be403b18656e33effc6d29692702342dd",
+  "repeatability": {
+    "Ironclad": {
+      "menus": 93,
+      "pairs": 373,
+      "win_flips": 88,
+      "two_robust": 65,
+      "none_robust": 15,
+      "all_robust": 29,
+      "same_utility_vector": 14,
+      "same_mode_optimum": 0.42741361260414124,
+      "other_mode_top": 0.30816027522087097,
+      "uniform": 0.3020719587802887,
+      "cross_moment": 0.0010686236200854182,
+      "variance": 0.019227931275963783
+    },
+    "Silent": {
+      "menus": 91,
+      "pairs": 364,
+      "win_flips": 91,
+      "two_robust": 50,
+      "none_robust": 23,
+      "all_robust": 27,
+      "same_utility_vector": 11,
+      "same_mode_optimum": 0.40762609243392944,
+      "other_mode_top": 0.29072001576423645,
+      "uniform": 0.26325830817222595,
+      "cross_moment": 0.0019173086620867252,
+      "variance": 0.020741630345582962
+    }
+  },
+  "out_of_fold": {
+    "menus": 153,
+    "distinct_starts": 79,
+    "null_mse": 0.011039845387773205,
+    "model_mse": 0.011093495811053717,
+    "paired_difference95": [
+      -0.00031926832243989997,
+      0.0004147900003187105
+    ]
+  }
+}

@@ -1,8 +1,8 @@
-# SpireJoy V6-R
+# SpireJoy V7
 
-SpireJoy is a research policy for deck construction in the Slay the Spire 2 simulator. It plays Ironclad and Silent on Ascension 10. It learns to rank card rewards, skip, shopping, removals, upgrades and relic options. Frozen Instinct handles combat, including discard targets. Only simulation data enters training.
+One shared construction policy plays Ironclad and Silent on Ascension 10. A public-state Transformer supplies action embeddings and draft scores. A smaller trainable Transformer estimates the marginal return of each option, including skip. Frozen Instinct handles combat and combat discard targets.
 
-[Model card](../README.md) · [Architecture](V6_ARCHITECTURE.svg) · [Draft scorer](v6_model.py) · [Training](v6_train.py) · [Scale calibration](v6_scale.py) · [Evaluation](v6_eval.py)
+[Model card](../README.md) · [Architecture](V7_ARCHITECTURE.svg) · [Policy](v7_model.py) · [Exploration](v7_data.py) · [Training](v7_train.py) · [Benchmark](v7_eval.py)
 
 ## Run locally
 
@@ -18,7 +18,7 @@ uv sync --locked
 uv run --with torch --with dnfile --with dncil python -m pytest -q
 ```
 
-Generate structured rule features, action probes and training forks. Train the independent draft head, calibrate the frozen score scale and play one paired start.
+Prepare the effect features, the frozen construction encoder and the simulator-only branch data. The two existing training panels supply the initial representation and a set of early continuations. The final fit only updates the action Transformer. Use the same executable and inputs for all steps.
 
 ```bash
 uv run --with dnfile --with dncil python extract_effects.py
@@ -26,81 +26,70 @@ uv run --locked python collect_effects.py
 uv run --with torch python effect_train.py
 uv run --with torch python v2_net.py
 uv run --with torch python v4_data.py
-uv run --with torch python v6_train.py --jobs 2
+uv run --with torch python v4_train.py
+uv run --with torch python v4_explore.py
+uv run --with torch python v6_train.py --jobs 8
 uv run --with torch python v6_scale.py
-uv run --with torch python v5_play.py Silent 29221001 --version V6-R
+uv run --with torch python v7_data.py --jobs 9
+uv run --with torch python v7_train.py
+uv run --with torch python v5_play.py Silent 29221001 --version V7
+uv run --with torch python v5_play.py Ironclad 29221001 --version V7i
 ```
 
-Both `policy.pt` and `scales.json` under `runs/v4/train/v6/` are needed for the calibrated policy. Local files include hashes of the simulator, Instinct weights and feature tables. Different binaries or numerical kernels can change a trajectory. Keep experiment directories separate when changing the training protocol. Raw trajectories, game files, local checkpoints and blind reviews stay on your machine.
+The joint checkpoint is `runs/v4/train/v7/policy.pt`. Both scoring modes load these parameters. The loader checks the simulator, policy, Instinct weights and feature tables. Raw trajectories, personal reviews and game-derived files stay local. Other numerical libraries and binaries may change a trajectory. Keep caches separate across builds.
 
 ## Data boundaries and losses
 
-Every construction choice receives the visible state. Typed tokens cover context, cards with upgrade and modifier information, copy counts, relics, potions, the boss and legal actions. Each row has 656 features. The entity block contains a frozen 256-dimensional identity, 48 static features, a 32-dimensional rule encoding and nine probe statistics. The remaining inputs include visible numerical values, history, resource supply and pairwise products. The [feature builder](v4_net.py) encodes partial mechanics. There is no future draw order or human plan.
+The [encoder](v4_net.py) uses typed objects for the visible state, card identity, upgrade, modifiers, copy counts, relics, potions, boss and legal actions. Each row contains 656 fields. The entity block has 256 frozen identity dimensions, 48 static features, a 32-dimensional partial effect encoding and nine simulation measurements. It is joined with 210 numerical fields, five per-object features, eight global values and 88 mechanism and interaction features. Section and action type have separate lookups. At reward screens the effect block of every token is scaled radially. If the original length is r and m is the median nonzero unupgraded entity length, the transformed length is m × asinh(r/m) / asinh(1). Zeros stay zero. This preserves direction and norm order while reducing dependence on outliers. No per-card coefficient is fitted. The encoder sees past plays and cards left in hand. It has no future draw order.
 
-Two pre-norm Transformer blocks contextualize the rows. A single-head candidate cross-attention layer reads the resulting set. Each legal action receives a learned score from the same projection. Auxiliary heads predict the win and return, subsequent play and retention, and eight event frequencies in the next one to three fights. The actor uses only the policy head and the applicable frozen contribution.
-
-- Warm-up uses 64 simulator starts, including 61 reward screens with all 247 alternatives rolled out. It fits usage and value on 5,238 simulator targets. The policy head learns pairwise rankings weighted by simulated return differences, with the frozen score subtracted before ranking. Warm-up uses the base quality score.
-- Four on-policy batches of 32 runs sample construction actions. About one third of starts permit occasional lower-scoring combat moves. Terminal returns are undiscounted, with inverse trajectory-length weighting. The card-reward menu includes skip. All actions on that menu use zero frozen score and zero reference KL during PPO.
-- Inference scales the frozen contribution on reward screens by the ratio of the median within-menu score ranges across 1,438 original warm-up menus. The ratio is shared across characters. It uses no outcome, human choice or evaluation statistic. Other construction menus keep the original contribution throughout.
+- Two pre-norm blocks with four heads each encode the set of objects. Single-head cross-attention maps each candidate to a 48-dimensional embedding. The frozen draft head was fitted by simulator-only warm-up and PPO with no reference logits or KL on reward screens.
+- The [action Transformer](v7_model.py) receives one 168-dimensional row per option. This combines the embedding, nine probes, five per-object features, eight global values, 88 mechanism features, two usage predictions and eight event predictions. A linear projection feeds one pre-norm block with four 8-dimensional heads and a 96-unit feed-forward layer. Both roles share all weights.
+- One panel includes all 128 earlier training menus sampled by relative rarity of mechanic combinations. On a separate panel we preassign eight floor thresholds across 96 starts per character. At the first eligible reward we branch on every option. The same frozen continuation policy plays all arms once greedily and once with matched Gumbel perturbations after the split. Temperatures are 0.23 for rewards and 0.42 otherwise. About one third of these starts also allow occasional combat errors. Starts that never reach the target menu supply no examples. Both roles from the last 16 starts are held out. All arms of a state stay together.
+- Only post-decision observations determine the targets. Engine measures damage-linked resource use, repeated play pairs and hand use. Ceiling measures visible peak damage and play volume with progress. Both cover the first six turns of remaining Act 2 and 3 elite and boss fights. Missing terminal hits and incomplete mechanics limit these proxies. A centered scalar head learns the return differences. Three auxiliary forecasts share the hidden state. Each menu contributes once, using the mean of each arm's observed targets.
 
 ```text
-base     = .30 repeat + .25 pace + .25 peak + .20 hand_use
-quality  = .75 base + .25 chain
-return   = win × (.16 + .84 quality³)
-loss     = PPOclip(.15) + .40 MSE(value) + .025 I(other menu) KL(policy || reference)
-         − .006 entropy + .12 MSE(usage) + .20 BCE(events)
-prior    = 1.45 asinh((B − max B) / 2.5)
-score    = 3.5 tanh(Δ) + α × .55 prior       on reward screens
-         = 3.5 tanh(Δ) + prior               on other construction menus
-α        = 0 during PPO, 0.2031066 at evaluation for this checkpoint
+E = .40 chain + .35 min(1, 4 repeat) + .25 hand_use
+C = .55 peak + .45 pace
+U = win × (.16 + .84 ((E + C) / 2)³)
+G = linear(h) − menu_mean(linear(h))
+L = MSE(forecasts, [win, E, C]) + MSE(G, U − menu_mean(U))
+    + .5 mean_ij(max(Ui − Uj, 0) × softplus(Gj − Gi)) + .08 mean(G²)
+P = .55 × 1.45 × asinh((B − max B) / 2.5)
+V7i reward score = D + G
+V7  reward score = D + G + .2031066 × tanh(P − menu_mean(P))
 ```
 
-[Base quality](v2_signal.py) measures repeated play pairs, play volume with damage, peak visible damage and cards left unused in hand. [Chain](v4_signal.py) measures damage alongside discard and automatic play matches or extra draw or net energy gain followed by another play. It covers the first six turns of Act 2 and 3 elite and boss fights. Matches cannot establish causation. The final action in a fight can be missing. There are no rewards for specific cards, small decks, skipping, remaining HP, changing the reference policy or matching human choices.
+D is the frozen independent draft logit, B the frozen Instinct score. The coefficient uses the median score ranges on training menus. V7i excludes B on rewards at inference. Its training continuations still depend on the reference policy. Other build actions retain the earlier frozen reference and draft terms. The final 12-epoch fit uses AdamW. The actor always takes the highest evaluation score.
+
+Human gameplay, reviews, community rates, favorite-card lists and benchmark trajectories never enter the fit. The mechanism dictionary uses names to identify effects. No reward or decision override depends on a specific name, small decks, skipping, HP remaining, changing the reference choice or matching human frequencies.
 
 ## Paired evaluation
 
-The benchmark uses cached Instinct trajectories and a residual control. Generate those independently if absent. These checkpoints do not initialize the trainable draft network. Use the same simulator and test panel throughout.
+The benchmark checks existing control caches and plays both scoring modes on identical starts. A previous trajectory can be reused only if recomputing every construction decision with the new policy gives the same action. The two 96-start controls remove the continuation adjustment and then the radial rescaling with the same bounded reference term. The fixed-state test uses 96 starts per character for all menus, plus the full panel for selected card diagnostics. Late comparisons replay a fixed set of existing test forks, with the original continuation after one changed action.
 
 ```bash
-uv run --with torch python v4_train.py
 uv run --with torch python v4_eval.py --count 1000 --jobs 8
 uv run --with torch python v5_train.py --jobs 4
-uv run --with torch python v5_eval.py --count 1000 --jobs 6
+uv run --with torch python v5_eval.py --count 1000 --jobs 8
 uv run --with torch python v6_eval.py --count 1000 --jobs 8
-uv run --with torch python v6_eval.py --cross --count 96 --jobs 4
-uv run --with torch python v6_audit.py --count 1000 --probe 96
-uv run --with torch python v6_matched.py
-uv run --with torch python v6_exposure.py
-uv run --with torch python v5_late.py --version V6-R --count 96 --jobs 2
+uv run --with torch python v5_late.py --version V6-R --count 96 --jobs 4
+uv run --with torch python v7_eval.py --count 1000 --jobs 10
+uv run --with torch python v7_eval.py --ablate --count 96 --jobs 8
+uv run --with torch python v7_audit.py fixed
+uv run --with torch python v7_audit.py natural
+uv run --with torch python v7_reliability.py
 ```
 
-The paired panel runs both the independent and calibrated scoring rules from the start with greedy combat. The crossed controls swap scoring rules between training regimes. The fixed-state audit uses the first 96 Instinct runs per character. The matched card analysis evaluates all relevant Instinct reward menus after training. The late fork rolls every alternative forward at the first standard Act 3 card reward on floor 39 or later. One run per option cannot establish the best choice under other draws.
-
-Two optional initialization controls remove warm-up or replace frozen ID embeddings with stable random vectors. Both use the independent scoring rule. Run these commands after generating the paired panel.
-
-```bash
-uv run --with torch python v6_train.py --regime cold --jobs 2
-uv run --with torch python v6_train.py --regime fresh_id --jobs 2
-uv run --with torch python v6_controls.py --count 96 --jobs 2
-```
-
-## Optional reviews
-
-The local blind page samples 12 wins per agent per character from disjoint, randomly assigned starts. It hides model identity. Scores of 3–5 count as enjoyable. Use `uv run --with torch python v4_blind.py --version V6-R path/to/export.json` to summarize an export. These ratings and notes stay outside training. A small panel cannot certify the population target. Complete the blind review before opening the labeled case viewer.
-
-```bash
-uv run --with torch python v4_blind.py --version V6-R
-```
-
-The [Spire Codex](https://github.com/ptrlrd/spire-codex) comparison streams a large public archive and keeps aggregate counts. The local viewer includes actual decks, relics, options and subsequent plays.
+The [community comparison](community_eval.py) streams the Spire Codex export and saves aggregates only. Run this after training.
 
 ```bash
 set -o pipefail
 mkdir -p runs/v5
 curl -fLsS https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz | uv run --with orjson python community_eval.py
-uv run --locked python v5_compare.py runs/v6/paired-1000.json
-uv run --with torch python v5_review.py --version V6-R --count 1000
-uv run --with torch python v5_review.py --version V6 --count 1000
+uv run --locked python v5_compare.py runs/v7/paired-1000.json
+uv run --with torch python v4_blind.py --version V7
+uv run --with torch python v5_review.py --version V7 --count 1000
+uv run --with torch python v5_review.py --version V7i --count 1000
 ```
 
-Open `runs/v6/blind.html` or `runs/v6/review.html` in a local browser. The slider recomputes one decision with a different reference coefficient while preserving the recorded continuation. The linked independent view includes every Master Planner pick in panel order.
+Open `runs/v7/blind.html` before the labeled viewer `runs/v7/review.html`. The blind sample has 12 wins per role and policy, comparing V7 with Instinct on disjoint starts. Scores of at least 3/5 count as enjoyable. Summarize an export using `uv run --with torch python v4_blind.py --version V7 path/to/export.json`. Scores and notes are for evaluation only. This small sample cannot establish the population target.

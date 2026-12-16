@@ -1,0 +1,419 @@
+{
+  "models": {
+    "instinct": "20535fc4ce3206059e196c568a9136e64ef1eb2fe07787d4d066c9b60d253560",
+    "v6": "32075e80cfeb981d014aa6afd8ea48c33b3d10620a2d13e19360847395d47d32",
+    "v6r": "3f4305baa0efcd49bbe80ddcad294c4be403b18656e33effc6d29692702342dd",
+    "v7": "11c2e896c3007c37977fbb22c7b741fe7f344249c3663a27eb0cda2acf297685",
+    "v7i": "d0f388e25a9e3af91ce2bbff7113715e8fbf304b74945f4af406870fe045071a",
+    "v7base": "722a5dca00249556d2510ed57eb2dcbdb64c14b3ff3b7b32aeedd75ae034004b",
+    "v7raw": "8d2b7ab1f7a9c11825518c0f67fad4b7ecd329d7e171e75a7859db350516b640"
+  },
+  "agent": "76d481ca5a2e6c61b61a1f2cbe596da408b2d3ad38268093c03c8707a3aa3ff7",
+  "per_role": 1000,
+  "Ironclad": {
+    "changes": {
+      "screens": 2171,
+      "v6_to_v7i": 115,
+      "v6_to_v7i_new_skip": 17,
+      "v6_to_v7i_lost_skip": 22,
+      "v6_to_v6norm": 44,
+      "v6_to_v6norm_new_skip": 6,
+      "v6_to_v6norm_lost_skip": 6,
+      "v6norm_to_v7i": 104,
+      "v6norm_to_v7i_new_skip": 14,
+      "v6norm_to_v7i_lost_skip": 19,
+      "v7raw_to_v7base": 35,
+      "v7raw_to_v7base_new_skip": 6,
+      "v7raw_to_v7base_lost_skip": 3,
+      "v7base_to_v7": 82,
+      "v7base_to_v7_new_skip": 15,
+      "v7base_to_v7_lost_skip": 8,
+      "v7i_to_v7": 673,
+      "v7i_to_v7_new_skip": 203,
+      "v7i_to_v7_lost_skip": 93,
+      "instinct_to_v7": 740,
+      "instinct_to_v7_new_skip": 80,
+      "instinct_to_v7_lost_skip": 251,
+      "instinct_to_v7i": 1344,
+      "instinct_to_v7i_new_skip": 143,
+      "instinct_to_v7i_lost_skip": 424
+    },
+    "cards": {
+      "BLOODLETTING": {
+        "all": {
+          "offers": 613,
+          "v6": 0,
+          "v6norm": 0,
+          "v7raw": 27,
+          "v7i": 2,
+          "v7base": 30,
+          "v7": 42,
+          "instinct": 149
+        },
+        "draw_low": {
+          "offers": 511,
+          "v6": 0,
+          "v6norm": 0,
+          "v7raw": 22,
+          "v7i": 2,
+          "v7base": 24,
+          "v7": 32,
+          "instinct": 115
+        },
+        "draw_high": {
+          "offers": 102,
+          "v6": 0,
+          "v6norm": 0,
+          "v7raw": 5,
+          "v7i": 0,
+          "v7base": 6,
+          "v7": 10,
+          "instinct": 34
+        }
+      },
+      "JUGGLING_CARD": {
+        "all": {
+          "offers": 662,
+          "v6": 512,
+          "v6norm": 401,
+          "v7raw": 312,
+          "v7i": 403,
+          "v7base": 153,
+          "v7": 167,
+          "instinct": 17
+        }
+      },
+      "STOKE": {
+        "all": {
+          "offers": 337,
+          "v6": 86,
+          "v6norm": 83,
+          "v7raw": 206,
+          "v7i": 69,
+          "v7base": 207,
+          "v7": 199,
+          "instinct": 278
+        }
+      },
+      "THRASH": {
+        "all": {
+          "offers": 303,
+          "v6": 15,
+          "v6norm": 18,
+          "v7raw": 14,
+          "v7i": 11,
+          "v7base": 14,
+          "v7": 12,
+          "instinct": 18
+        }
+      }
+    },
+    "late": {
+      "v6": {
+        "menus": 86,
+        "all_win": 65,
+        "all_win_take": 60,
+        "won": 76,
+        "take": 81,
+        "take_win_skip_loss": 6,
+        "take_loss_skip_win": 4,
+        "both_win": 65,
+        "only_take_highlight": 14,
+        "only_skip_highlight": 8
+      },
+      "v6norm": {
+        "menus": 86,
+        "all_win": 65,
+        "all_win_take": 59,
+        "won": 76,
+        "take": 80,
+        "take_win_skip_loss": 6,
+        "take_loss_skip_win": 4,
+        "both_win": 64,
+        "only_take_highlight": 13,
+        "only_skip_highlight": 8
+      },
+      "v7raw": {
+        "menus": 86,
+        "all_win": 65,
+        "all_win_take": 51,
+        "won": 78,
+        "take": 67,
+        "take_win_skip_loss": 6,
+        "take_loss_skip_win": 2,
+        "both_win": 55,
+        "only_take_highlight": 12,
+        "only_skip_highlight": 5
+      },
+      "v7i": {
+        "menus": 86,
+        "all_win": 65,
+        "all_win_take": 60,
+        "won": 76,
+        "take": 81,
+        "take_win_skip_loss": 6,
+        "take_loss_skip_win": 4,
+        "both_win": 65,
+        "only_take_highlight": 13,
+        "only_skip_highlight": 8
+      },
+      "v7base": {
+        "menus": 86,
+        "all_win": 65,
+        "all_win_take": 54,
+        "won": 78,
+        "take": 70,
+        "take_win_skip_loss": 6,
+        "take_loss_skip_win": 2,
+        "both_win": 58,
+        "only_take_highlight": 12,
+        "only_skip_highlight": 7
+      },
+      "v7": {
+        "menus": 86,
+        "all_win": 65,
+        "all_win_take": 53,
+        "won": 78,
+        "take": 69,
+        "take_win_skip_loss": 6,
+        "take_loss_skip_win": 2,
+        "both_win": 57,
+        "only_take_highlight": 13,
+        "only_skip_highlight": 5
+      },
+      "v6r": {
+        "menus": 86,
+        "all_win": 65,
+        "all_win_take": 53,
+        "won": 76,
+        "take": 68,
+        "take_win_skip_loss": 4,
+        "take_loss_skip_win": 2,
+        "both_win": 57,
+        "only_take_highlight": 13,
+        "only_skip_highlight": 6
+      },
+      "instinct": {
+        "menus": 86,
+        "all_win": 65,
+        "all_win_take": 47,
+        "won": 75,
+        "take": 59,
+        "take_win_skip_loss": 3,
+        "take_loss_skip_win": 2,
+        "both_win": 51,
+        "only_take_highlight": 9,
+        "only_skip_highlight": 4
+      }
+    }
+  },
+  "Silent": {
+    "changes": {
+      "screens": 1974,
+      "v6_to_v7i": 93,
+      "v6_to_v7i_new_skip": 13,
+      "v6_to_v7i_lost_skip": 24,
+      "v6_to_v6norm": 21,
+      "v6_to_v6norm_new_skip": 0,
+      "v6_to_v6norm_lost_skip": 9,
+      "v6norm_to_v7i": 78,
+      "v6norm_to_v7i_new_skip": 14,
+      "v6norm_to_v7i_lost_skip": 16,
+      "v7raw_to_v7base": 10,
+      "v7raw_to_v7base_new_skip": 0,
+      "v7raw_to_v7base_lost_skip": 8,
+      "v7base_to_v7": 51,
+      "v7base_to_v7_new_skip": 14,
+      "v7base_to_v7_lost_skip": 15,
+      "v7i_to_v7": 474,
+      "v7i_to_v7_new_skip": 142,
+      "v7i_to_v7_lost_skip": 94,
+      "instinct_to_v7": 558,
+      "instinct_to_v7_new_skip": 95,
+      "instinct_to_v7_lost_skip": 141,
+      "instinct_to_v7i": 997,
+      "instinct_to_v7i_new_skip": 174,
+      "instinct_to_v7i_lost_skip": 268
+    },
+    "cards": {
+      "ADRENALINE": {
+        "all": {
+          "offers": 272,
+          "v6": 246,
+          "v6norm": 246,
+          "v7raw": 262,
+          "v7i": 265,
+          "v7base": 262,
+          "v7": 270,
+          "instinct": 216
+        }
+      },
+      "CORROSIVE_WAVE": {
+        "all": {
+          "offers": 288,
+          "v6": 41,
+          "v6norm": 26,
+          "v7raw": 1,
+          "v7i": 17,
+          "v7base": 0,
+          "v7": 0,
+          "instinct": 0
+        }
+      },
+      "ENVENOM_CARD": {
+        "all": {
+          "offers": 315,
+          "v6": 17,
+          "v6norm": 14,
+          "v7raw": 76,
+          "v7i": 23,
+          "v7base": 76,
+          "v7": 78,
+          "instinct": 138
+        }
+      },
+      "GRAND_FINALE": {
+        "all": {
+          "offers": 257,
+          "v6": 0,
+          "v6norm": 0,
+          "v7raw": 0,
+          "v7i": 0,
+          "v7base": 0,
+          "v7": 0,
+          "instinct": 0
+        }
+      },
+      "MASTER_PLANNER": {
+        "all": {
+          "offers": 261,
+          "v6": 29,
+          "v6norm": 31,
+          "v7raw": 1,
+          "v7i": 30,
+          "v7base": 1,
+          "v7": 1,
+          "instinct": 0
+        },
+        "discard_low": {
+          "offers": 179,
+          "v6": 20,
+          "v6norm": 22,
+          "v7raw": 0,
+          "v7i": 20,
+          "v7base": 0,
+          "v7": 0,
+          "instinct": 0
+        },
+        "discard_high": {
+          "offers": 82,
+          "v6": 9,
+          "v6norm": 9,
+          "v7raw": 1,
+          "v7i": 10,
+          "v7base": 1,
+          "v7": 1,
+          "instinct": 0
+        }
+      }
+    },
+    "late": {
+      "v6": {
+        "menus": 81,
+        "all_win": 47,
+        "all_win_take": 38,
+        "won": 61,
+        "take": 68,
+        "take_win_skip_loss": 4,
+        "take_loss_skip_win": 7,
+        "both_win": 46,
+        "only_take_highlight": 11,
+        "only_skip_highlight": 6
+      },
+      "v6norm": {
+        "menus": 81,
+        "all_win": 47,
+        "all_win_take": 38,
+        "won": 61,
+        "take": 68,
+        "take_win_skip_loss": 4,
+        "take_loss_skip_win": 7,
+        "both_win": 46,
+        "only_take_highlight": 11,
+        "only_skip_highlight": 6
+      },
+      "v7raw": {
+        "menus": 81,
+        "all_win": 47,
+        "all_win_take": 36,
+        "won": 61,
+        "take": 64,
+        "take_win_skip_loss": 4,
+        "take_loss_skip_win": 7,
+        "both_win": 42,
+        "only_take_highlight": 8,
+        "only_skip_highlight": 7
+      },
+      "v7i": {
+        "menus": 81,
+        "all_win": 47,
+        "all_win_take": 35,
+        "won": 61,
+        "take": 64,
+        "take_win_skip_loss": 4,
+        "take_loss_skip_win": 7,
+        "both_win": 43,
+        "only_take_highlight": 11,
+        "only_skip_highlight": 7
+      },
+      "v7base": {
+        "menus": 81,
+        "all_win": 47,
+        "all_win_take": 36,
+        "won": 61,
+        "take": 64,
+        "take_win_skip_loss": 4,
+        "take_loss_skip_win": 7,
+        "both_win": 42,
+        "only_take_highlight": 8,
+        "only_skip_highlight": 7
+      },
+      "v7": {
+        "menus": 81,
+        "all_win": 47,
+        "all_win_take": 37,
+        "won": 60,
+        "take": 65,
+        "take_win_skip_loss": 4,
+        "take_loss_skip_win": 8,
+        "both_win": 42,
+        "only_take_highlight": 8,
+        "only_skip_highlight": 8
+      },
+      "v6r": {
+        "menus": 81,
+        "all_win": 47,
+        "all_win_take": 34,
+        "won": 62,
+        "take": 63,
+        "take_win_skip_loss": 5,
+        "take_loss_skip_win": 7,
+        "both_win": 40,
+        "only_take_highlight": 8,
+        "only_skip_highlight": 7
+      },
+      "instinct": {
+        "menus": 81,
+        "all_win": 47,
+        "all_win_take": 30,
+        "won": 60,
+        "take": 58,
+        "take_win_skip_loss": 5,
+        "take_loss_skip_win": 9,
+        "both_win": 33,
+        "only_take_highlight": 5,
+        "only_skip_highlight": 5
+      }
+    }
+  }
+}

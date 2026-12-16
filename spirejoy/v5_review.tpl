@@ -60,6 +60,17 @@ function draw(){
   html+='<p class="sub">遗物　'+esc(x.relics.join('、')||'无')+'<br>药水　'+esc(x.potions.join('、')||'无')+'</p><h3>可选动作 · 金框是 V5 的选择</h3>'
   html+=x.alternatives.map((a,j)=>'<span class="tag '+(j===x.chosen?'selected':'')+'">'+esc(a)+'</span>').join('')
   html+='<p>原版在这个局面会选 <b>'+esc(x.alternatives[x.teacher])+'</b>。<br><small>这是在 V5 当前牌组上重新打分，原版独立爬塔可能不会走到这里。</small></p>'
+  if(x.gain){
+   html+='<div id="priorBox"><h3>同一局面，各选项如何打分？</h3><table><thead><tr><th>选项</th><th>原有头</th><th>续局增量</th><th>原版项</th><th>总分</th></tr></thead><tbody>'
+   const num=v=>v.toFixed(3)
+   for(let k=0;k<x.raw.length;k++){
+    const score=x.raw[k]+x.gain[k]+x.bound[k]
+    html+='<tr class="'+(k===x.chosen?'active':'')+'"><td>'+esc(x.alternatives[k])+'</td>'+[x.raw[k],x.gain[k],x.bound[k],score].map(v=>'<td>'+num(v)+'</td>').join('')+'</tr>'
+   }
+   const without=x.raw.map((v,k)=>v+x.bound[k])
+   const alt=without.indexOf(Math.max(...without))
+   html+='</tbody></table><p class="sub">总分取最高项。关闭续局增量时，首选为 <b>'+esc(x.alternatives[alt])+'</b>。此处仅重算本次选择。分数经过四舍五入，不能当作胜率。</p></div>'
+  }
   if(x.own)html+='<div id="priorBox"><h3>同一局面，改变原版权重会怎样？</h3><div class="bar"><label for="strength">原版抓牌分数权重 <b id="alpha"></b></label><output id="first" aria-live="polite"></output></div><input type="range" min="0" max="1" step="any" id="strength"><div class="bar"><button type="button" id="off">独立打分</button><button type="button" id="actual">还原实战</button><button type="button" id="full">完整叠加</button></div><p class="sub">固定新网络的分数，改变原版分数的系数。100% 时两者相加。下方仍展示实战记录，不会重跑后续对局。</p></div>'
   if('discard_count' in x){
    html+='<h3>谋划专家与弃牌</h3><p>拿牌前带弃牌标记的牌　<b>'+x.discard_count+' / '+x.size+'</b>（'+(100*x.discard_count/x.size).toFixed(1)+'%）</p>'

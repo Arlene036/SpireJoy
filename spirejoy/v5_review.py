@@ -67,6 +67,17 @@ def score_parts(d, j, model):
 
     p = d["path"][j]
     item = sample(d, j)
+    if hasattr(model, "planner"):
+        score, _, _, ref, _, own, gain, pred = model.parts(item)
+        torch.testing.assert_close(score, torch.tensor(p["new"]), atol=1e-6, rtol=1e-5)
+        if int(score.argmax()) != p["selected"]:
+            raise ValueError("Displayed action mismatch")
+        return {
+            "raw": own.tolist(),
+            "gain": gain.tolist(),
+            "bound": ref.tolist(),
+            "forecast": pred.tolist(),
+        }
     own = model((*item[:-1], torch.zeros_like(item[-1])))[0]
     prior = (item[-1] - item[-1].max()).div(2.5).asinh() * 1.45 * 0.55
     replay = own + getattr(model, "reward_scale", 0.0) * prior
@@ -78,6 +89,9 @@ def score_parts(d, j, model):
 
 def render(n, version="V5"):
     root = ROOT if version == "V5" else Path("runs/v6")
+    latest = version in ("V7", "V7i")
+    if latest:
+        root = Path("runs/v7")
     slug = version.lower().replace("-", "")
     panel = json.loads((root / f"paired-{n}.json").read_text())
     with (root / f"paired-{n}.csv").open() as f:
@@ -91,7 +105,12 @@ def render(n, version="V5"):
         from v6_train import restore
 
         torch.set_num_threads(1)
-        model = balanced() if version == "V6-R" else restore()
+        if latest:
+            from v7_train import restore as continuation
+
+            model = continuation(slug)
+        else:
+            model = balanced() if version == "V6-R" else restore()
         stamp = panel["models"][slug]
         if stamp != fingerprint(model):
             raise ValueError("Unexpected model for review")
@@ -120,7 +139,9 @@ def render(n, version="V5"):
                     group = (k, idx == a, p["act"])
                     # Evaluation only. Include all independent Planner picks in panel order.
                     planner = (
-                        version == "V6" and c == "Silent" and k == "MASTER_PLANNER"
+                        (latest or version == "V6")
+                        and c == "Silent"
+                        and k == "MASTER_PLANNER"
                     )
                     if counts[group] < 4 or (planner and idx == a):
                         row = case(d, j, idx)
@@ -143,7 +164,16 @@ def render(n, version="V5"):
     link = ""
     if version != "V5":
         html = html.replace("V5", version).replace("'v5'", repr(slug))
-        if version == "V6":
+        if latest:
+            link = (
+                '<a href="independent.html">独立打分 ↗</a>'
+                if version == "V7"
+                else '<a href="review.html">有限原版分数 ↗</a>'
+            )
+            html = html.replace(
+                "上表使用全部样本。", "谋划专家另收录全部抓取案例。上表使用全部样本。"
+            )
+        elif version == "V6":
             link = '<a href="review.html">切换至折中版 ↗</a>'
             html = html.replace(
                 "上表使用全部样本。",
@@ -151,13 +181,15 @@ def render(n, version="V5"):
             )
         else:
             link = '<a href="independent.html#picks">独立版 · 谋划专家复盘 ↗</a>'
-    page = "independent.html" if version == "V6" else "review.html"
+    page = "independent.html" if version in ("V6", "V7i") else "review.html"
     (root / page).write_text(html.replace("__LINK__", link).replace("__REPORT__", raw))
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--count", type=int, default=1000)
-    cli.add_argument("--version", choices=("V5", "V6", "V6-R"), default="V5")
+    cli.add_argument(
+        "--version", choices=("V5", "V6", "V6-R", "V7", "V7i"), default="V5"
+    )
     args = cli.parse_args()
     render(args.count, args.version)

@@ -1,72 +1,85 @@
-# SpireJoy V6-R
+# SpireJoy V7
 
-**Can a deck-building agent find satisfying ways to win?** SpireJoy plays Ironclad and Silent in an offline Slay the Spire 2 simulator. A trainable Transformer makes construction decisions. Frozen Instinct plays the fights. All training signals come from simulations.
+SpireJoy studies whether an agent can build a distinctive deck and still win in Slay the Spire 2. **Ironclad and Silent use one shared policy.** The agent ranks each card and skip by comparing alternative simulated futures during training. A frozen combat policy plays the fights.
 
-[Run locally](spirejoy/README.md) · [Model](spirejoy/v6_model.py) · [Training](spirejoy/v6_train.py) · [Scoring](spirejoy/v6_scale.py) · [Full pick table](spirejoy/results/v6-paired-1000.csv) · [Benchmark](spirejoy/results/v6-paired-1000.json) · [Detailed analysis in Chinese](spirejoy/V6_RESULTS.md)
+[Run locally](spirejoy/README.md) · [Architecture](spirejoy/V7_ARCHITECTURE.svg) · [Model](spirejoy/v7_model.py) · [Training](spirejoy/v7_train.py) · [Evaluation](spirejoy/v7_eval.py) · [Full card table](spirejoy/results/v7-paired-1000.csv) · [Analysis in Chinese](spirejoy/V7_RESULTS.md)
 
-## Ascension 10
+## Ascension 10 results
 
-Each character played 1,000 identical starting seeds per policy with greedy actions. The simulator and the Instinct checkpoint target game version 0.111.0. Each start counts once, including losses.
+Each policy plays the same 1,000 starts per character. **V7i** scores rewards independently of Instinct action logits at decision time. **V7** adds a bounded contribution from Instinct. Both use the same weights, simulator and greedy combat. This is a reused regression panel. It measures one trained checkpoint.
 
-| Character | Policy | Wins / starts | Highlights / wins | Highlights / starts | Cards per win | Skip rate |
+| Character | Policy | Wins / starts | Highlights / wins | Highlights / starts | Mean cards per win | Wins under 30 cards |
 |---|---|---:|---:|---:|---:|---:|
-| Ironclad | Instinct | 824/1000 (82.4%) | 528/824 (64.1%) | 52.8% | 32.89 | 24.2% |
-| Ironclad | V6-R | 774/1000 (77.4%) | 514/774 (66.4%) | 51.4% | 34.94 | 15.4% |
-| Silent | Instinct | 705/1000 (70.5%) | 282/705 (40.0%) | 28.2% | 36.26 | 18.9% |
-| Silent | V6-R | 633/1000 (63.3%) | 329/633 (52.0%) | 32.9% | 37.21 | 16.4% |
+| Ironclad | Instinct | 824/1000 (82.4%) | 528/824 (64.1%) | 52.8% | 32.89 | 164/824 (19.9%) |
+| Ironclad | V7i | 412/1000 (41.2%) | 246/412 (59.7%) | 24.6% | 37.02 | 11/412 (2.7%) |
+| Ironclad | V7 | 704/1000 (70.4%) | 464/704 (65.9%) | 46.4% | 35.41 | 40/704 (5.7%) |
+| Silent | Instinct | 705/1000 (70.5%) | 282/705 (40.0%) | 28.2% | 36.26 | 23/705 (3.3%) |
+| Silent | V7i | 329/1000 (32.9%) | 202/329 (61.4%) | 20.2% | 37.86 | 8/329 (2.4%) |
+| Silent | V7 | 540/1000 (54.0%) | 295/540 (54.6%) | 29.5% | 37.35 | 10/540 (1.9%) |
 
-Silent recorded 47 more highlight wins and 72 fewer wins overall than Instinct. Of the 541 starts both won, Silent produced a highlight exclusively under V6-R on 133 starts and exclusively under Instinct on 66. Ironclad recorded 14 fewer highlight wins and 50 fewer wins overall. Winning decks grew for both characters.
+A [highlight](spirejoy/metrics.py) is a win with a burst, quick finish, long chain or exhaust sequence in a late boss fight. Some terminal actions are missing from the logs. **Human enjoyment and learnability are unmeasured.** The goal is for more than 70% of wins to receive a blind rating of at least 3/5 and for enjoyable wins per start to beat Instinct. Rule-based highlights cannot certify that goal.
 
-**Human enjoyment and learnability remain unmeasured.** A [highlight](spirejoy/metrics.py) is a win containing an Act 2 or 3 boss fight with a burst, quick finish, long play sequence or exhaust chain. The final action can be missing. The metric may count wins that a person finds dull or miss ones they enjoy. The goal requires more than 70% of wins to earn at least 3/5 in blind review, with more enjoyable wins per start than Instinct.
+Changes from Instinct in percentage points with paired 95% bootstrap intervals over starts. These intervals exclude variation across training runs.
 
-Paired changes versus Instinct, in percentage points. Brackets show 95% bootstrap intervals across starting seeds. These intervals do not capture variation across training runs.
+| Character | Policy | Win rate | Highlights per win | Highlights per start |
+|---|---|---:|---:|---:|
+| Ironclad | V7i | -41.2 [-44.6, -37.7] | -4.4 [-9.9, +1.3] | -28.2 [-31.9, -24.3] |
+| Ironclad | V7 | -12.0 [-15.1, -9.0] | +1.8 [-2.7, +6.2] | -6.4 [-10.3, -2.5] |
+| Silent | V7i | -37.6 [-41.0, -34.1] | +21.4 [+15.7, +27.3] | -8.0 [-11.1, -4.8] |
+| Silent | V7 | -16.5 [-19.9, -13.2] | +14.6 [+9.6, +19.7] | +1.3 [-2.2, +4.8] |
 
-| Character | Win rate | Highlights per win | Highlights per start |
-|---|---:|---:|---:|
-| Ironclad | -5.0 [-7.9, -2.1] | +2.3 [-2.0, +6.6] | -1.4 [-5.2, +2.4] |
-| Silent | -7.2 [-10.3, -4.1] | +12.0 [+7.4, +16.6] | +4.7 [+1.4, +8.1] |
+[Paired results](spirejoy/results/v7-paired-1000.json) · [96-start controls](spirejoy/results/v7-ablate-96.json) · [Behavior audit](spirejoy/results/v7-natural-1000.json)
 
-## Network and inputs
+## Architecture and training
 
-![Frozen Instinct branch, two pre-norm Transformer blocks, candidate cross-attention, auxiliary heads and input shapes](spirejoy/V6_ARCHITECTURE.svg)
+![Public token shapes, frozen state encoders, candidate cross-attention and a trainable action Transformer](spirejoy/V7_ARCHITECTURE.svg)
 
-Read from the bottom up. Each of the N visible tokens carries 656 features, plus section and action-kind embeddings. The rows include the player state, deck with upgrade and modifier groups and counts, boss, relics, potions and legal options. Features include entity identity, structured rules, simulated effects, numerical fields, observed history and resource interactions. The local v0.115.0 effect extraction has partial coverage and a version mismatch with the simulator.
+Read from the bottom. The builder uses 656 features per visible token, plus section and action-type embeddings. It sees the concrete deck, upgrades, modifiers, copies, relics, potions, boss, resources, recorded history and legal actions. The 32-dimensional effect block uses the same monotone length compression on every reward-screen token.
 
-The **112,236-parameter** builder uses two 48-wide Transformer blocks with four attention heads each. Each action queries the contextual tokens and gets a scalar score. Auxiliary heads predict usage, outcome and combat events. Instinct plays combat, including discard selection.
+Two frozen four-head blocks encode the public state. Candidate cross-attention and auxiliary predictions supply part of each 168-dimensional action row. A trainable four-head Transformer compares all options and learns centered returns, survival, engine activity and burst potential. The construction policy has 128,463 parameters. The final fit updates 16,227. Frozen Instinct handles combat, including discard selection.
 
-The builder starts with random weights. Warm-up uses 61 simulated menus with 247 continuations and 5,238 auxiliary examples. PPO then uses 128 new runs and 3,497 construction decisions. The terminal return combines wins with repeatable card pairs, pace, burst, hand use and resource chains. Human decisions and ratings, community frequencies and explicit rewards for individual cards, skipping or small decks are excluded.
+The final fit uses **281 simulated menus and 1,740 continuations**. At 153 menus it tries every legal action under both greedy and randomized follow-up play. It also uses 128 early menus with one continuation per option. Every menu contributes once. The objective rewards wins with productive chains, repeated pairs, hand use and damage. There are no bonuses for specific cards, small decks, skipping, remaining HP or matching human choices. Ratings and community records stay outside training.
 
-On **card rewards**, the model learns during PPO without frozen action scores or reference KL. For evaluation, the frozen contribution is scaled to 20.31% of its standard compressed value. This is the ratio of the two median score ranges across 1,438 warm-up menus. Shopping, removals, upgrades and relic choices retain their full reference contribution.
+On 31 held-out menus the mean squared error of predicted within-menu return differences was 0.00943. Predicting zero differences gave 0.00922. This check measures a single changed decision followed by the data-collection policy. The simulator and weights target v0.111.0. Partial rule features come from local v0.115.0 mechanics and may differ across versions.
 
-[Training manifest](spirejoy/results/v6-training.json) · [Score calibration](spirejoy/results/v6-scales.json) · [Losses and data boundaries](spirejoy/README.md#data-boundaries-and-losses)
+Five-fold validation grouped by start on 153 training menus also found no clear predictive gain. The learned adjustment scored 0.01109 against 0.01104 for zero. Treat this checkpoint as experimental.
+
+[Training manifest](spirejoy/results/v7-training.json) · [Losses and data boundaries](spirejoy/README.md#data-boundaries-and-losses) · [Branch collector](spirejoy/v7_data.py) · [Reliability checks](spirejoy/results/v7-reliability.json)
 
 ## Picks when offered
 
-| Character | Card | Instinct | V6-R | Community |
-|---|---|---:|---:|---:|
-| Ironclad | Juggling | 17/662 (2.6%) | 212/647 (32.8%) | 1571/14151 (11.1%) |
-| Ironclad | Thrash | 18/303 (5.9%) | 11/289 (3.8%) | 2213/5572 (39.7%) |
-| Ironclad | Stoke | 278/337 (82.5%) | 251/315 (79.7%) | 2782/5602 (49.7%) |
-| Ironclad | Bloodletting | 149/613 (24.3%) | 59/600 (9.8%) | 7557/13184 (57.3%) |
-| Silent | Master Planner | 0/261 (0.0%) | 0/261 (0.0%) | 736/4847 (15.2%) |
-| Silent | Corrosive Wave | 0/288 (0.0%) | 0/290 (0.0%) | 617/4748 (13.0%) |
-| Silent | Grand Finale | 0/257 (0.0%) | 0/272 (0.0%) | 183/4907 (3.7%) |
-| Silent | Adrenaline | 216/272 (79.4%) | 235/259 (90.7%) | 3707/4877 (76.0%) |
-| Silent | Acrobatics | 275/596 (46.1%) | 234/609 (38.4%) | 4977/11060 (45.0%) |
-| Silent | Prepared | 623/1708 (36.5%) | 1122/1632 (68.8%) | 12205/32390 (37.7%) |
-| Silent | Envenom | 138/315 (43.8%) | 124/281 (44.1%) | 1372/4886 (28.1%) |
+| Character | Card | Instinct | V7i | V7 | Community |
+|---|---|---:|---:|---:|---:|
+| Ironclad | Juggling | 17/662 (2.6%) | 349/573 (60.9%) | 157/624 (25.2%) | 1571/14151 (11.1%) |
+| Ironclad | Thrash | 18/303 (5.9%) | 8/244 (3.3%) | 10/311 (3.2%) | 2213/5572 (39.7%) |
+| Ironclad | Stoke | 278/337 (82.5%) | 56/267 (21.0%) | 186/312 (59.6%) | 2782/5602 (49.7%) |
+| Ironclad | Bloodletting | 149/613 (24.3%) | 7/533 (1.3%) | 37/605 (6.1%) | 7557/13184 (57.3%) |
+| Silent | Master Planner | 0/261 (0.0%) | 23/213 (10.8%) | 0/253 (0.0%) | 736/4847 (15.2%) |
+| Silent | Corrosive Wave | 0/288 (0.0%) | 13/236 (5.5%) | 0/273 (0.0%) | 617/4748 (13.0%) |
+| Silent | Grand Finale | 0/257 (0.0%) | 0/230 (0.0%) | 0/264 (0.0%) | 183/4907 (3.7%) |
+| Silent | Adrenaline | 216/272 (79.4%) | 204/211 (96.7%) | 239/242 (98.8%) | 3707/4877 (76.0%) |
+| Silent | Acrobatics | 275/596 (46.1%) | 178/485 (36.7%) | 231/557 (41.5%) | 4977/11060 (45.0%) |
+| Silent | Prepared | 623/1708 (36.5%) | 1373/1453 (94.5%) | 1242/1562 (79.5%) | 12205/32390 (37.7%) |
+| Silent | Envenom | 138/315 (43.8%) | 12/220 (5.5%) | 91/255 (35.7%) | 1372/4886 (28.1%) |
 
-[Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) provided 494,730 records. The evaluation keeps 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0 without modifiers or abandonment. Simulator denominators count reward menus offering a card. Community denominators count non-shop offers, so duplicate entries and selection effects may matter. This sample does not represent every player.
+[Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) supplied 494,730 records. The comparison uses 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0 without modifiers or abandonment. Community denominators count non-shop offers. Simulated denominators count reward screens offering the card. Duplicate offers, route selection, survival and upload selection affect the comparison.
 
-For cards with at least 100 community offers and 20 offers per evaluated policy, the unweighted mean absolute gap from community pick rates is 21.3 percentage points for Ironclad and 19.6 for Silent. [Distribution statistics](spirejoy/results/v6-paired-1000.gaps.json) · [Aggregation code](spirejoy/community_eval.py)
+[Full distributions](spirejoy/results/v7-paired-1000.gaps.json) · [Aggregation code](spirejoy/community_eval.py)
 
-## Does the policy adapt to the deck?
+## Does the agent respond to context?
 
-Across 4,145 [fixed reward menus](spirejoy/results/v6-audit-1000.json) from 96 Instinct starts per character, the policy changed the top choice 916 times (22.1%), including 500 switches between cards. On its own trajectories Silent picked Master Planner 0/146 (0.0%) with fewer than 10% discard-tagged cards in the deck and 0/115 (0.0%) at or above that threshold. This split is descriptive. A pick alone cannot show that the agent built a working engine.
+Silent picked Master Planner at 14/106 (13.2%) below 10% discard density and 9/107 (8.4%) at or above 10% with V7i. With V7 the corresponding rates were 0/128 (0.0%) below 10% discard density and 0/125 (0.0%) at or above 10%. These are descriptive splits, with no density cutoff in the policy.
 
-A [late-game fork](spirejoy/results/v6-late-96.json) rolled out all 668 options at 167 eligible Act 3 menus, using the first standard card reward from floor 39 onward. On 131 menus the model took a card. Taking and skipping both won in 97 of those cases. Only taking won in 9, only skipping won in 9, and both lost in 16. One continuation per option gives limited evidence about whether a deck needs another card.
+On 4,145 common Instinct menus the learned adjustment changed the best action 133 times with the bounded prior and 182 times without it. We also scored fixed Act 3 menus on floor 39 or later with every alternative already played out. Each has one continuation per option under the same follow-up policy. The last two columns count menus where the model took a card and the two choices led to different outcomes.
 
-[Evaluation code](spirejoy/v6_eval.py) · [Late-game method](spirejoy/v5_late.py)
+| Character | Policy | Menus | Took a card when every option won | Only taking won | Only skipping won |
+|---|---|---:|---:|---:|---:|
+| Ironclad | V7i | 86 | 60/65 (92.3%) | 6 | 4 |
+| Ironclad | V7 | 86 | 53/65 (81.5%) | 6 | 2 |
+| Silent | V7i | 81 | 35/47 (74.5%) | 4 | 7 |
+| Silent | V7 | 81 | 37/47 (78.7%) | 4 | 8 |
+
+[Fixed-state comparisons](spirejoy/results/v7-fixed-1000.json) · [Audit code](spirejoy/v7_audit.py)
 
 ## Provenance
 

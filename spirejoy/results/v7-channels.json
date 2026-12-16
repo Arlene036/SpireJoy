@@ -1,0 +1,97 @@
+{
+  "policy": "32075e80cfeb981d014aa6afd8ea48c33b3d10620a2d13e19360847395d47d32",
+  "agent": "76d481ca5a2e6c61b61a1f2cbe596da408b2d3ad38268093c03c8707a3aa3ff7",
+  "per_role": 1000,
+  "nonzero_base_cards": {
+    "n": 523,
+    "median": 1.0196415185928345,
+    "max": 6.656744003295898,
+    "watch": {
+      "MASTER_PLANNER": 0.9126716256141663,
+      "CORROSIVE_WAVE": 4.073063373565674,
+      "GRAND_FINALE": 3.2351176738739014,
+      "ADRENALINE": 1.9368582963943481,
+      "ENVENOM_CARD": 2.1506824493408203,
+      "THRASH": 1.4414806365966797,
+      "JUGGLING_CARD": 6.656744003295898,
+      "STOKE": 1.5147337913513184,
+      "BLOODLETTING": 2.8530168533325195
+    }
+  },
+  "Silent": {
+    "ADRENALINE": {
+      "offers": 272,
+      "all": 246,
+      "without_rule_vector": 247,
+      "without_probes": 248,
+      "without_ID": 131,
+      "without_mechanisms": 247
+    },
+    "CORROSIVE_WAVE": {
+      "offers": 288,
+      "all": 41,
+      "without_rule_vector": 7,
+      "without_probes": 35,
+      "without_ID": 127,
+      "without_mechanisms": 55
+    },
+    "ENVENOM_CARD": {
+      "offers": 315,
+      "all": 17,
+      "without_rule_vector": 11,
+      "without_probes": 15,
+      "without_ID": 10,
+      "without_mechanisms": 37
+    },
+    "GRAND_FINALE": {
+      "offers": 257,
+      "all": 0,
+      "without_rule_vector": 0,
+      "without_probes": 0,
+      "without_ID": 0,
+      "without_mechanisms": 0
+    },
+    "MASTER_PLANNER": {
+      "offers": 261,
+      "all": 29,
+      "without_rule_vector": 28,
+      "without_probes": 33,
+      "without_ID": 111,
+      "without_mechanisms": 4
+    }
+  },
+  "Ironclad": {
+    "BLOODLETTING": {
+      "offers": 613,
+      "all": 0,
+      "without_rule_vector": 0,
+      "without_probes": 0,
+      "without_ID": 20,
+      "without_mechanisms": 0
+    },
+    "JUGGLING_CARD": {
+      "offers": 662,
+      "all": 512,
+      "without_rule_vector": 5,
+      "without_probes": 531,
+      "without_ID": 643,
+      "without_mechanisms": 500
+    },
+    "STOKE": {
+      "offers": 337,
+      "all": 86,
+      "without_rule_vector": 69,
+      "without_probes": 66,
+      "without_ID": 28,
+      "without_mechanisms": 107
+    },
+    "THRASH": {
+      "offers": 303,
+      "all": 15,
+      "without_rule_vector": 50,
+      "without_probes": 28,
+      "without_ID": 0,
+      "without_mechanisms": 61
+    }
+  }
+}
