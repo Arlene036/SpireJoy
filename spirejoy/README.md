@@ -1,5 +1,7 @@
 # SpireJoy
 
+[V3 英文架构图、训练目标与三策略同种子对照](ARCHITECTURE_V3.md)
+
 **Learning Human-Interpretable and Enjoyable Deck-Building Strategies through Multi-Objective Reinforcement Learning**
 
 [V3 构筑与战斗实验](V3_RESULTS.md) · [Aggregate results](results/) · [V3 simulation entry point](v3_play.py)

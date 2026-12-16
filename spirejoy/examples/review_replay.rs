@@ -85,6 +85,38 @@ fn main() {
                     json!({"events": events,"granted":granted,"n":cs.player.sly_this_combat.len(),"gap":null,"changed":false})
                 );
             }
+            if input["inspect_discards"] == true
+                && matches!(
+                    s["choice"]["kind"].as_str(),
+                    Some("discard_from_hand" | "discard_from_hand_and_draw")
+                )
+            {
+                let player = &env.rm().combat.as_ref().unwrap().player;
+                let hand: Vec<_> = player.hand.iter().enumerate().map(|(i, uid)| {
+                    json!({"name":s["hand"][i]["id"],"granted":player.sly_this_combat.contains(uid)})
+                }).collect();
+                let selections: Vec<Vec<usize>> = d
+                    .members
+                    .iter()
+                    .map(|group| {
+                        d.obs_actions[group[0]]["selection"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|idx| {
+                                let opt = &s["choice"]["options"][idx.as_u64().unwrap() as usize];
+                                let pos = opt["hand_index"].as_u64().unwrap() as usize;
+                                assert_eq!(opt["id"], hand[pos]["name"]);
+                                pos
+                            })
+                            .collect()
+                    })
+                    .collect();
+                println!(
+                    "{}",
+                    json!({"discard_row": t, "hand":hand, "choices":selections,"selected":c})
+                );
+            }
             if input["inspect_hand"] == true {
                 let h = &env.rm().combat.as_ref().unwrap().player.hand;
                 let cards: Vec<_> = h

@@ -1,0 +1,418 @@
+{
+  "checkpoints": {
+    "instinct": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+    "v2": "1f3d0843d8be281d3f3f04b9784b7947c91c5ccae15d98b2304dfef720186b93",
+    "upside": "48138380300c2740d51c226d95fa18394fbfd5fbe4d4ea256fe12f2a3db65670-0.14-0.8-e7f7f91ea353f6b4b7a179800cb9108d7f3e837cab38f4c1fd2a71b7a2acfaf0"
+  },
+  "branch_audit": {
+    "Ironclad": {
+      "total": 53,
+      "used": 50,
+      "first_better": 29,
+      "best_better": 38,
+      "included_only_with_extra_rollouts": 2
+    },
+    "Silent": {
+      "total": 9,
+      "used": 6,
+      "first_better": 0,
+      "best_better": 1,
+      "included_only_with_extra_rollouts": 1
+    },
+    "ordinary_used": 19
+  },
+  "Ironclad": {
+    "instinct": {
+      "n": 32,
+      "wins": 25,
+      "mean_win_size": 31.88,
+      "late_skip": 0.3778,
+      "human_joy": null,
+      "combat_changes": 0,
+      "cards": {
+        "BLOODLETTING": {
+          "offers": 25,
+          "picks": 2,
+          "runs": 2,
+          "played": 2,
+          "boss": 1,
+          "won": 2,
+          "won_boss": 1
+        },
+        "JUGGLING_CARD": {
+          "offers": 33,
+          "picks": 1,
+          "runs": 1,
+          "played": 1,
+          "boss": 1,
+          "won": 1,
+          "won_boss": 1
+        },
+        "THRASH": {
+          "offers": 11,
+          "picks": 1,
+          "runs": 1,
+          "played": 1,
+          "boss": 1,
+          "won": 1,
+          "won_boss": 1
+        },
+        "BATTLE_TRANCE": {
+          "offers": 19,
+          "picks": 15,
+          "runs": 10,
+          "played": 10,
+          "boss": 10,
+          "won": 8,
+          "won_boss": 8
+        }
+      },
+      "skip": 0.26081,
+      "shop_remove_per_run": 1.25,
+      "proxy": 0.68393,
+      "dead": 0.37959,
+      "repeat": 0.22745,
+      "peak": 0.72835,
+      "pace": 0.51027
+    },
+    "v2": {
+      "n": 32,
+      "wins": 30,
+      "mean_win_size": 30.33,
+      "late_skip": 0.4759,
+      "human_joy": null,
+      "combat_changes": 0,
+      "cards": {
+        "BLOODLETTING": {
+          "offers": 27,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "JUGGLING_CARD": {
+          "offers": 39,
+          "picks": 1,
+          "runs": 1,
+          "played": 1,
+          "boss": 1,
+          "won": 1,
+          "won_boss": 1
+        },
+        "THRASH": {
+          "offers": 11,
+          "picks": 1,
+          "runs": 1,
+          "played": 1,
+          "boss": 1,
+          "won": 1,
+          "won_boss": 1
+        },
+        "BATTLE_TRANCE": {
+          "offers": 20,
+          "picks": 16,
+          "runs": 12,
+          "played": 12,
+          "boss": 12,
+          "won": 11,
+          "won_boss": 11
+        }
+      },
+      "skip": 0.32836,
+      "shop_remove_per_run": 1.28125,
+      "proxy": 0.67214,
+      "dead": 0.39661,
+      "repeat": 0.22903,
+      "peak": 0.73739,
+      "pace": 0.47585
+    },
+    "upside": {
+      "n": 32,
+      "wins": 26,
+      "mean_win_size": 32,
+      "late_skip": 0.3492,
+      "human_joy": null,
+      "combat_changes": 343,
+      "retrieval_changes": 0,
+      "cards": {
+        "BLOODLETTING": {
+          "offers": 28,
+          "picks": 10,
+          "runs": 10,
+          "played": 10,
+          "boss": 9,
+          "won": 8,
+          "won_boss": 8
+        },
+        "JUGGLING_CARD": {
+          "offers": 33,
+          "picks": 3,
+          "runs": 3,
+          "played": 3,
+          "boss": 2,
+          "won": 1,
+          "won_boss": 1
+        },
+        "THRASH": {
+          "offers": 11,
+          "picks": 8,
+          "runs": 7,
+          "played": 7,
+          "boss": 7,
+          "won": 6,
+          "won_boss": 6
+        },
+        "BATTLE_TRANCE": {
+          "offers": 23,
+          "picks": 23,
+          "runs": 14,
+          "played": 13,
+          "boss": 13,
+          "won": 10,
+          "won_boss": 10
+        }
+      },
+      "skip": 0.25447,
+      "shop_remove_per_run": 1.21875,
+      "proxy": 0.66392,
+      "dead": 0.36628,
+      "repeat": 0.20629,
+      "peak": 0.69482,
+      "pace": 0.50691
+    },
+    "vs_instinct": {
+      "v2": {
+        "gained": 5,
+        "lost": 0,
+        "win_delta": 0.15625,
+        "paired_bootstrap_95": [
+          0.03125,
+          0.28125
+        ],
+        "shared_wins": 25,
+        "mean_deck_delta_shared": -1.92
+      },
+      "upside": {
+        "gained": 5,
+        "lost": 4,
+        "win_delta": 0.03125,
+        "paired_bootstrap_95": [
+          -0.15625,
+          0.21875
+        ],
+        "shared_wins": 21,
+        "mean_deck_delta_shared": -0.333
+      }
+    },
+    "upside_vs_v2": {
+      "gained": 1,
+      "lost": 5,
+      "win_delta": -0.125,
+      "paired_bootstrap_95": [
+        -0.28125,
+        0.0
+      ],
+      "shared_wins": 25,
+      "mean_deck_delta_shared": 1.68
+    }
+  },
+  "Silent": {
+    "instinct": {
+      "n": 32,
+      "wins": 25,
+      "mean_win_size": 36.16,
+      "late_skip": 0.2011,
+      "human_joy": null,
+      "combat_changes": 0,
+      "cards": {
+        "MASTER_PLANNER": {
+          "offers": 14,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "ADRENALINE": {
+          "offers": 13,
+          "picks": 8,
+          "runs": 8,
+          "played": 8,
+          "boss": 7,
+          "won": 7,
+          "won_boss": 6
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 11,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "NOXIOUS_FUMES_CARD": {
+          "offers": 21,
+          "picks": 12,
+          "runs": 10,
+          "played": 10,
+          "boss": 9,
+          "won": 6,
+          "won_boss": 6
+        }
+      },
+      "skip": 0.18545,
+      "shop_remove_per_run": 1.5,
+      "proxy": 0.65956,
+      "dead": 0.32641,
+      "repeat": 0.27113,
+      "peak": 0.47217,
+      "pace": 0.55794
+    },
+    "v2": {
+      "n": 32,
+      "wins": 22,
+      "mean_win_size": 34.09,
+      "late_skip": 0.434,
+      "human_joy": null,
+      "combat_changes": 0,
+      "cards": {
+        "MASTER_PLANNER": {
+          "offers": 14,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "ADRENALINE": {
+          "offers": 12,
+          "picks": 8,
+          "runs": 8,
+          "played": 8,
+          "boss": 8,
+          "won": 6,
+          "won_boss": 6
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 6,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "NOXIOUS_FUMES_CARD": {
+          "offers": 19,
+          "picks": 8,
+          "runs": 7,
+          "played": 7,
+          "boss": 6,
+          "won": 4,
+          "won_boss": 4
+        }
+      },
+      "skip": 0.27921,
+      "shop_remove_per_run": 1.28125,
+      "proxy": 0.66888,
+      "dead": 0.32843,
+      "repeat": 0.27831,
+      "peak": 0.53162,
+      "pace": 0.56807
+    },
+    "upside": {
+      "n": 32,
+      "wins": 20,
+      "mean_win_size": 35,
+      "late_skip": 0.3684,
+      "human_joy": null,
+      "combat_changes": 4,
+      "retrieval_changes": 0,
+      "cards": {
+        "MASTER_PLANNER": {
+          "offers": 12,
+          "picks": 1,
+          "runs": 1,
+          "played": 1,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "ADRENALINE": {
+          "offers": 11,
+          "picks": 9,
+          "runs": 9,
+          "played": 9,
+          "boss": 9,
+          "won": 6,
+          "won_boss": 6
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 7,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "NOXIOUS_FUMES_CARD": {
+          "offers": 20,
+          "picks": 6,
+          "runs": 6,
+          "played": 6,
+          "boss": 4,
+          "won": 2,
+          "won_boss": 2
+        }
+      },
+      "skip": 0.26316,
+      "shop_remove_per_run": 1.09375,
+      "proxy": 0.68263,
+      "dead": 0.32754,
+      "repeat": 0.27222,
+      "peak": 0.55217,
+      "pace": 0.59471
+    },
+    "vs_instinct": {
+      "v2": {
+        "gained": 1,
+        "lost": 4,
+        "win_delta": -0.09375,
+        "paired_bootstrap_95": [
+          -0.21875,
+          0.03125
+        ],
+        "shared_wins": 21,
+        "mean_deck_delta_shared": -2.571
+      },
+      "upside": {
+        "gained": 2,
+        "lost": 7,
+        "win_delta": -0.15625,
+        "paired_bootstrap_95": [
+          -0.34375,
+          0.03125
+        ],
+        "shared_wins": 18,
+        "mean_deck_delta_shared": -1.722
+      }
+    },
+    "upside_vs_v2": {
+      "gained": 3,
+      "lost": 5,
+      "win_delta": -0.0625,
+      "paired_bootstrap_95": [
+        -0.25,
+        0.09375
+      ],
+      "shared_wins": 17,
+      "mean_deck_delta_shared": 0.235
+    }
+  }
+}

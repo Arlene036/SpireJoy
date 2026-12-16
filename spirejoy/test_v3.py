@@ -104,3 +104,52 @@ def test_confirmation():
             assert all(
                 "viability" not in p for p in load(CAND / f"{c}-{seed}.gz")["path"]
             )
+
+
+def test_discard_opportunity_is_instance_specific():
+    from v3_discard import discard_report
+
+    def step(fight, name=None):
+        return [
+            fight,
+            "boss",
+            3,
+            80,
+            name,
+            0,
+            "play" if name else "choose",
+            20,
+            2,
+            [],
+            31,
+        ]
+
+    trace = [step(1), step(1, "MASTER_PLANNER"), step(1), step(1), step(2)]
+    menu = {
+        "hand": [
+            {"name": "DEFEND_SILENT", "granted": True},
+            {"name": "DEFEND_SILENT", "granted": False},
+        ],
+        "choices": [[0], [1]],
+        "selected": 1,
+    }
+    screens = [dict(menu, discard_row=i) for i in (0, 2, 4)]
+    screens.insert(2, dict(menu, discard_row=3, choices=[[1]], selected=0))
+    [report] = discard_report(trace, screens)
+    a, b = report["menus"]
+    assert a["eligible_granted"] == ["DEFEND_SILENT"] and not a["selected_granted"]
+    assert b["eligible_granted"] == []
+
+
+def test_paired_results_only_use_matched_wins():
+    pytest.importorskip("torch")
+    if not (ROOT / "entities.npy").exists():
+        pytest.skip("requires model inputs")
+    from v3_compare import paired
+
+    small = {"outcome": "won", "deck": [1]}
+    big = {"outcome": "won", "deck": [1, 2, 3]}
+    lost = {"outcome": "lost", "deck": []}
+    r = paired([big, small, lost], [small, lost, big])
+    assert r["gained"] == r["lost"] == 1
+    assert r["shared_wins"] == 1 and r["mean_deck_delta_shared"] == -2

@@ -1,5 +1,7 @@
 # SpireJoy
 
+[V3 英文架构图、训练目标与三策略同种子对照](spirejoy/ARCHITECTURE_V3.md)
+
 **Learning Human-Interpretable and Enjoyable Deck-Building Strategies through Multi-Objective Reinforcement Learning**
 
 Can we get more spectacular wins without giving up the strengths of an existing Slay the Spire 2 agent?

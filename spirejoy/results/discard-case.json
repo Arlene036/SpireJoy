@@ -1,0 +1,53 @@
+[
+  {
+    "floor": 17,
+    "play_turn": 4,
+    "menus": []
+  },
+  {
+    "floor": 19,
+    "play_turn": 4,
+    "menus": [
+      {
+        "turn": 5,
+        "eligible_granted": [],
+        "discarded": [
+          "STRIKE_SILENT"
+        ],
+        "selected_granted": false
+      }
+    ]
+  },
+  {
+    "floor": 31,
+    "play_turn": 1,
+    "menus": [
+      {
+        "turn": 4,
+        "eligible_granted": [],
+        "discarded": [
+          "DEFEND_SILENT"
+        ],
+        "selected_granted": false
+      },
+      {
+        "turn": 5,
+        "eligible_granted": [],
+        "discarded": [
+          "FRANTIC_ESCAPE"
+        ],
+        "selected_granted": false
+      },
+      {
+        "turn": 6,
+        "eligible_granted": [
+          "DEFEND_SILENT"
+        ],
+        "discarded": [
+          "STRIKE_SILENT"
+        ],
+        "selected_granted": false
+      }
+    ]
+  }
+]

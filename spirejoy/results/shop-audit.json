@@ -1,0 +1,102 @@
+[
+  {
+    "action": "投掷匕首",
+    "original": false,
+    "floor": 25,
+    "outcome": "lost",
+    "menus": 2,
+    "eligible": 1,
+    "used": 1,
+    "auto": 1
+  },
+  {
+    "action": "铭记死亡",
+    "original": false,
+    "floor": 25,
+    "outcome": "lost",
+    "menus": 4,
+    "eligible": 1,
+    "used": 1,
+    "auto": 2
+  },
+  {
+    "action": "本能反应",
+    "original": false,
+    "floor": 31,
+    "outcome": "lost",
+    "menus": 3,
+    "eligible": 0,
+    "used": 0,
+    "auto": 0
+  },
+  {
+    "action": "袖里乾坤",
+    "original": false,
+    "floor": 25,
+    "outcome": "lost",
+    "menus": 2,
+    "eligible": 1,
+    "used": 0,
+    "auto": 0
+  },
+  {
+    "action": "毒雾",
+    "original": false,
+    "floor": 25,
+    "outcome": "lost",
+    "menus": 0,
+    "eligible": 0,
+    "used": 0,
+    "auto": 0
+  },
+  {
+    "action": "连射",
+    "original": false,
+    "floor": 25,
+    "outcome": "lost",
+    "menus": 2,
+    "eligible": 0,
+    "used": 0,
+    "auto": 1
+  },
+  {
+    "action": "火焰药水",
+    "original": false,
+    "floor": 25,
+    "outcome": "lost",
+    "menus": 1,
+    "eligible": 0,
+    "used": 0,
+    "auto": 0
+  },
+  {
+    "action": "迅捷药水",
+    "original": true,
+    "floor": 31,
+    "outcome": "lost",
+    "menus": 4,
+    "eligible": 1,
+    "used": 0,
+    "auto": 0
+  },
+  {
+    "action": "虚弱药水",
+    "original": false,
+    "floor": 45,
+    "outcome": "lost",
+    "menus": 10,
+    "eligible": 2,
+    "used": 0,
+    "auto": 0
+  },
+  {
+    "action": "离店",
+    "original": false,
+    "floor": 25,
+    "outcome": "lost",
+    "menus": 4,
+    "eligible": 0,
+    "used": 0,
+    "auto": 0
+  }
+]

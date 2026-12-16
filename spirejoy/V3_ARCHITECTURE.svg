@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 926" width="1120" height="926" role="img" aria-labelledby="title desc">
+<title id="title">SpireJoy V3 Upside policy architecture</title>
+<desc id="desc">A frozen Instinct transformer and two generations of adapters score actions. A separate learned correction changes reward card scores. The combat override is limited to four card identities. Shop and discard decisions bypass V3.</desc>
+<defs>
+ <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#586875"/></marker>
+ <style>
+ text{font-family:Arial,Helvetica,sans-serif;fill:#192f41;font-size:19px}
+ .tiny{font-size:15px;font-weight:bold;letter-spacing:1.7px}
+ .head{font-size:23px;font-weight:bold}
+ .mid{font-weight:bold;font-size:19px}
+ .sub{fill:#465b69;font-size:17px}
+ .mono{font-family:Menlo,monospace;font-size:17px}
+ .a{fill:#24558a}.b{fill:#07685c}.c{fill:#64409d}
+ .edge{fill:none;stroke:#586875;stroke-width:2;marker-end:url(#arr)}
+ </style>
+</defs>
+<rect width="1120" height="926" rx="20" fill="#f8fafc"/>
+<text x="34" y="39" class="tiny a">SPIREJOY   /   V3 UPSIDE</text>
+<text x="34" y="80" style="font-size:34px;font-weight:bold">How the policy chooses an action</text>
+<text x="1084" y="77" text-anchor="end" class="sub">Greedy inference  ·  No route retrieval</text>
+<rect x="34" y="108" width="1052" height="85" rx="12" fill="#203849"/>
+<text x="560" y="143" text-anchor="middle" class="head" style="fill:white">Visible game state + legal actions</text>
+<text x="560" y="173" text-anchor="middle" style="fill:#dfebf2;font-size:18px">Role, floor, HP, gold, deck, upgrades, relics, potions, boss and current decision</text>
+<path class="edge" d="M190 193V229"/><path class="edge" d="M548 193V229"/><path class="edge" d="M919 193V229"/>
+<rect x="34" y="232" width="312" height="337" rx="13" fill="#e5effb" stroke="#b4cde9"/>
+<rect x="366" y="232" width="364" height="337" rx="13" fill="#e2f3ed" stroke="#accfc2"/>
+<rect x="750" y="232" width="336" height="337" rx="13" fill="#efeafd" stroke="#cfc0ed"/>
+<g transform="translate(53,0)">
+ <text y="265" class="tiny a">01   /   FROZEN BASELINE</text>
+ <text y="301" class="head a">Instinct · allchar</text>
+ <text y="340">Public state tokens</text>
+ <text y="368">Entity IDs + content priors</text>
+ <text y="396">Numeric and category fields</text>
+ <path d="M0 415H273" stroke="#b4cde9"/>
+ <text y="446" class="mid">4 Transformer blocks</text>
+ <text y="474" class="sub">256 hidden · 4 heads · FFN 704</text>
+ <text y="514" class="mid a">Base logits B</text>
+ <text y="542" class="sub">Combat and out-of-combat</text>
+</g>
+<g transform="translate(385,0)">
+ <text y="265" class="tiny b">02   /   V2 BLEND</text>
+ <text y="301" class="head b">Build adapter</text>
+ <text y="340">345-D entity features</text>
+ <text y="368">+ state and usage history</text>
+ <text y="396" class="sub">568-D input per visible token</text>
+ <path d="M0 415H326" stroke="#accfc2"/>
+ <text y="446" class="mid">48-D cross-attention</text>
+ <text y="474" class="sub">Each option queries visible tokens</text>
+ <text y="514" class="mid b">Build score S₂</text>
+ <text y="542" class="sub">Scaled B + residual + usage term*</text>
+</g>
+<g transform="translate(769,0)">
+ <text y="265" class="tiny c">03   /   V3 UPSIDE</text>
+ <text y="301" class="head c">Joint adapter</text>
+ <text y="340">Deck + relics + 6 scalars</text>
+ <text y="368">Action features + context</text>
+ <text y="396" class="sub">702 → 32 and 360 → 32</text>
+ <path d="M0 415H297" stroke="#cfc0ed"/>
+ <text y="446" class="mid">96-D interaction vector</text>
+ <text y="474" class="sub">[state, action, state × action]</text>
+ <text y="514" class="mid c">Build J · Combat C</text>
+ <text y="542" class="sub">Separate draft correction U</text>
+</g>
+<path class="edge" d="M190 569V604"/><path class="edge" d="M548 569V604"/><path class="edge" d="M919 569V604"/>
+<rect x="34" y="607" width="1052" height="232" rx="12" fill="#fff" stroke="#c5d0d8"/>
+<text x="55" y="641" class="tiny">DECISION</text><text x="432" y="641" class="tiny">ACTIVE SCORES AND ROUTING</text>
+<path d="M55 655H1065 M55 701H1065 M55 746H1065 M55 791H1065" stroke="#dce4e9"/>
+<text x="55" y="686" class="mid c">Card reward, including skip</text><text x="432" y="686" class="mono">argmax(S₂ + 0.14 J + U)</text>
+<text x="55" y="731" class="mid c">Campfire smith</text><text x="432" y="731" class="mono">argmax(S₂ + 0.14 J)</text>
+<text x="55" y="776" class="mid b">Shop, removal, relic, other upgrade</text><text x="432" y="776" class="mono">argmax(S₂)</text>
+<text x="55" y="821" class="mid a">Combat and remaining decisions</text><text x="432" y="821">Use B, except for four supported plays with C &gt; 0.8</text>
+<text x="34" y="872" class="sub">* The usage term applies on reward screens. V3 uses the most recent build snapshot in combat.</text>
+<text x="34" y="902" style="fill:#903f19;font-weight:bold;font-size:18px">Scope limit   /   Only four card IDs can override combat plays. Instinct still selects discards.</text>
+</svg>
