@@ -1,0 +1,315 @@
+{
+  "policy": "11c2e896c3007c37977fbb22c7b741fe7f344249c3663a27eb0cda2acf297685",
+  "unit": "e439a8d012b87cb16d7147a699f8a33dff96fc44413d402ab0dfe141f8b64a02",
+  "agent": "76d481ca5a2e6c61b61a1f2cbe596da408b2d3ad38268093c03c8707a3aa3ff7",
+  "labels": {
+    "train": {
+      "counts": {
+        "arms": 1740,
+        "no_fights": 85,
+        "fights_without_end_turn": 4,
+        "repeat_capped": 631,
+        "zero_repeat": 128,
+        "zero_utility": 587,
+        "tied_menus": 24,
+        "menus": 281,
+        "act3": 18
+      },
+      "weighted_loss": {
+        "forecasts": 0.08117800136676781,
+        "advantage": 0.01480207619998215,
+        "ranking": 0.017712166541988473,
+        "shrinkage": 6.138223042689237e-05
+      }
+    },
+    "held": {
+      "counts": {
+        "arms": 248,
+        "no_fights": 2,
+        "fights_without_end_turn": 0,
+        "repeat_capped": 113,
+        "zero_repeat": 8,
+        "zero_utility": 50,
+        "tied_menus": 1,
+        "menus": 31,
+        "act3": 4
+      },
+      "weighted_loss": {
+        "forecasts": 0.05650218690354978,
+        "advantage": 0.00943456005399874,
+        "ranking": 0.01388312195758185,
+        "shrinkage": 5.746586747033777e-05
+      }
+    }
+  },
+  "Ironclad": {
+    "skips": {
+      "all": {
+        "menus": 2171,
+        "ppo_0": 1117,
+        "ppo_1": 148,
+        "ppo_2": 784,
+        "ppo_3": 249,
+        "ppo_4": 218,
+        "instinct": 494,
+        "scaled": 218,
+        "v7i": 213,
+        "v7": 323,
+        "unit": 215,
+        "changed_by_gain": 104,
+        "gained_skip": 14,
+        "lost_skip": 19,
+        "gain_favors_skip": 357,
+        "gain_skip_overruled": 291
+      },
+      "act1": {
+        "menus": 843,
+        "ppo_0": 397,
+        "ppo_1": 78,
+        "ppo_2": 282,
+        "ppo_3": 80,
+        "ppo_4": 84,
+        "instinct": 88,
+        "scaled": 85,
+        "v7i": 81,
+        "v7": 77,
+        "unit": 85,
+        "changed_by_gain": 27,
+        "gained_skip": 1,
+        "lost_skip": 5,
+        "gain_favors_skip": 104,
+        "gain_skip_overruled": 74
+      },
+      "act2": {
+        "menus": 774,
+        "ppo_0": 409,
+        "ppo_1": 39,
+        "ppo_2": 274,
+        "ppo_3": 107,
+        "ppo_4": 78,
+        "instinct": 246,
+        "scaled": 77,
+        "v7i": 78,
+        "v7": 146,
+        "unit": 75,
+        "changed_by_gain": 42,
+        "gained_skip": 9,
+        "lost_skip": 8,
+        "gain_favors_skip": 162,
+        "gain_skip_overruled": 137
+      },
+      "act3": {
+        "menus": 554,
+        "ppo_0": 311,
+        "ppo_1": 31,
+        "ppo_2": 228,
+        "ppo_3": 62,
+        "ppo_4": 56,
+        "instinct": 160,
+        "scaled": 56,
+        "v7i": 54,
+        "v7": 100,
+        "unit": 55,
+        "changed_by_gain": 35,
+        "gained_skip": 4,
+        "lost_skip": 6,
+        "gain_favors_skip": 91,
+        "gain_skip_overruled": 80
+      }
+    },
+    "median_range": {
+      "draft": 0.3818362355232239,
+      "gain": 0.039586685597896576,
+      "prior": 0.31836503744125366
+    },
+    "late": {
+      "all_win": 65,
+      "same_highlight": 29,
+      "same_return": 0,
+      "skip_strict_best": 16,
+      "skip_best_ties_included": 16,
+      "took": 60,
+      "skip_higher": 25,
+      "take_higher": 35,
+      "same": 0,
+      "binary_disagrees_strictly": 9,
+      "mean_taken_minus_skip": 0.010926410896211883,
+      "illustration": {
+        "floor": 39,
+        "size": 31,
+        "index": 2,
+        "options": [
+          "NOT_YET",
+          "STOMP",
+          "IRON_WAVE",
+          "other_18"
+        ],
+        "draft": [
+          0.060795798897743225,
+          -0.4675360918045044,
+          -0.1680154651403427,
+          -0.37081781029701233
+        ],
+        "gain": [
+          -0.010773476213216782,
+          0.0001348741352558136,
+          -0.0008327700197696686,
+          0.011471368372440338
+        ],
+        "scores": [
+          0.050022322684526443,
+          -0.4674012064933777,
+          -0.16884823143482208,
+          -0.3593464493751526
+        ],
+        "utility": [
+          0.31067481584838297,
+          0.33264290968441423,
+          0.3772872249659742,
+          0.5088770074770057
+        ],
+        "highlight": [
+          true,
+          false,
+          false,
+          false
+        ]
+      }
+    }
+  },
+  "Silent": {
+    "skips": {
+      "all": {
+        "menus": 1974,
+        "ppo_0": 617,
+        "ppo_1": 111,
+        "ppo_2": 218,
+        "ppo_3": 201,
+        "ppo_4": 311,
+        "instinct": 394,
+        "scaled": 302,
+        "v7i": 300,
+        "v7": 348,
+        "unit": 283,
+        "changed_by_gain": 78,
+        "gained_skip": 14,
+        "lost_skip": 16,
+        "gain_favors_skip": 326,
+        "gain_skip_overruled": 194
+      },
+      "act1": {
+        "menus": 797,
+        "ppo_0": 234,
+        "ppo_1": 52,
+        "ppo_2": 83,
+        "ppo_3": 70,
+        "ppo_4": 89,
+        "instinct": 98,
+        "scaled": 87,
+        "v7i": 85,
+        "v7": 94,
+        "unit": 79,
+        "changed_by_gain": 36,
+        "gained_skip": 5,
+        "lost_skip": 7,
+        "gain_favors_skip": 108,
+        "gain_skip_overruled": 64
+      },
+      "act2": {
+        "menus": 691,
+        "ppo_0": 236,
+        "ppo_1": 37,
+        "ppo_2": 74,
+        "ppo_3": 82,
+        "ppo_4": 129,
+        "instinct": 172,
+        "scaled": 125,
+        "v7i": 125,
+        "v7": 155,
+        "unit": 118,
+        "changed_by_gain": 25,
+        "gained_skip": 5,
+        "lost_skip": 5,
+        "gain_favors_skip": 137,
+        "gain_skip_overruled": 79
+      },
+      "act3": {
+        "menus": 486,
+        "ppo_0": 147,
+        "ppo_1": 22,
+        "ppo_2": 61,
+        "ppo_3": 49,
+        "ppo_4": 93,
+        "instinct": 124,
+        "scaled": 90,
+        "v7i": 90,
+        "v7": 99,
+        "unit": 86,
+        "changed_by_gain": 17,
+        "gained_skip": 4,
+        "lost_skip": 4,
+        "gain_favors_skip": 81,
+        "gain_skip_overruled": 51
+      }
+    },
+    "median_range": {
+      "draft": 0.5555614829063416,
+      "gain": 0.05552219599485397,
+      "prior": 0.33185918629169464
+    },
+    "late": {
+      "all_win": 47,
+      "same_highlight": 23,
+      "same_return": 0,
+      "skip_strict_best": 12,
+      "skip_best_ties_included": 12,
+      "took": 35,
+      "skip_higher": 15,
+      "take_higher": 20,
+      "same": 0,
+      "binary_disagrees_strictly": 6,
+      "mean_taken_minus_skip": 0.008702396852863689,
+      "illustration": {
+        "floor": 41,
+        "size": 35,
+        "index": 45,
+        "options": [
+          "DODGE_AND_ROLL",
+          "SUCKER_PUNCH",
+          "DEADLY_POISON",
+          "other_18"
+        ],
+        "draft": [
+          0.533198356628418,
+          0.10014526546001434,
+          0.240926593542099,
+          0.12292921543121338
+        ],
+        "gain": [
+          -0.0019661588594317436,
+          0.008159158751368523,
+          -0.021812573075294495,
+          0.015619573183357716
+        ],
+        "scores": [
+          0.5312321782112122,
+          0.10830442607402802,
+          0.2191140204668045,
+          0.13854879140853882
+        ],
+        "utility": [
+          0.22171990070080877,
+          0.24717898156784748,
+          0.2449400202023499,
+          0.25567396251648145
+        ],
+        "highlight": [
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "counts": {
+    "Ironclad": {
+      "legacy_menus": 64,
+      "legacy_arms": 257,
+      "legacy_act1": 63,
+      "legacy_wins": 191,
+      "legacy_mixed": 29,
+      "legacy_act2": 1,
+      "new_menus": 78,
+      "new_arms": 626,
+      "new_act1": 40,
+      "new_wins": 435,
+      "new_mixed": 48,
+      "new_changed_outcome": 77,
+      "new_act2": 28,
+      "new_act3": 10,
+      "unreached": 3,
+      "held_menus": 15,
+      "held_arms": 120,
+      "held_act1": 8,
+      "held_wins": 93,
+      "held_mixed": 7,
+      "held_changed_outcome": 11,
+      "held_act2": 5,
+      "held_act3": 2
+    },
+    "Silent": {
+      "legacy_menus": 64,
+      "legacy_arms": 257,
+      "legacy_act1": 64,
+      "legacy_wins": 171,
+      "legacy_mixed": 36,
+      "new_menus": 75,
+      "new_arms": 600,
+      "new_act1": 40,
+      "new_wins": 356,
+      "new_mixed": 48,
+      "new_changed_outcome": 76,
+      "new_act2": 27,
+      "unreached": 5,
+      "new_act3": 8,
+      "held_menus": 16,
+      "held_arms": 128,
+      "held_act1": 8,
+      "held_wins": 105,
+      "held_mixed": 9,
+      "held_changed_outcome": 15,
+      "held_act2": 6,
+      "held_act3": 2
+    }
+  },
+  "source": "3f4305baa0efcd49bbe80ddcad294c4be403b18656e33effc6d29692702342dd",
+  "manifest": "c8edaa818236fcc1ce019f4de99d12c48e84b039493c86b22dfa800fb2bde7be",
+  "protocol": "joint-counterfactual-1",
+  "agent": "76d481ca5a2e6c61b61a1f2cbe596da408b2d3ad38268093c03c8707a3aa3ff7",
+  "inputs": {
+    "actor": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+    "table": "105ff3081637a5a86b4eb5c75a58855f7ed862be1a42e40c8c36bc81052dc0cc",
+    "effects": "e438d0f461ad54175ae1f073daffc37d59468f11868decf981599754e9c85b40",
+    "protocol": "simulation-v4.1"
+  },
+  "parent": "32075e80cfeb981d014aa6afd8ea48c33b3d10620a2d13e19360847395d47d32",
+  "scale": 0.0,
+  "radius": 1.0196415185928345,
+  "parameters": 128463,
+  "trainable": 16227,
+  "epochs": 12,
+  "loss": [
+    0.13151898126373088,
+    0.11967661101835055,
+    0.11853709742692017,
+    0.11810352030173739,
+    0.11741697995051795,
+    0.11671892015323096,
+    0.11639830247363162,
+    0.11639611804824707,
+    0.11605732821697018,
+    0.11573264437638144,
+    0.11494596456293533,
+    0.11383843018915306
+  ],
+  "train": {
+    "menus": 281,
+    "mean_squared_errors": {
+      "null_margin": 0.015780896500813164,
+      "margin": 0.014826474693070208,
+      "survival": 0.17513161608651015,
+      "engine": 0.032883828837848954,
+      "ceiling": 0.0354221144515451
+    },
+    "first_action": {
+      "base": {
+        "win": 0.702846975088968,
+        "utility": 0.30379062161857123,
+        "skipped": 0.12811387900355872
+      },
+      "independent_base": {
+        "win": 0.6957295373665481,
+        "utility": 0.2925103532408904,
+        "skipped": 0.13523131672597866
+      },
+      "bounded_base": {
+        "win": 0.6957295373665481,
+        "utility": 0.2925103532408904,
+        "skipped": 0.13523131672597866
+      },
+      "independent": {
+        "win": 0.6957295373665481,
+        "utility": 0.2941171831560729,
+        "skipped": 0.13167259786476868
+      },
+      "bounded": {
+        "win": 0.6957295373665481,
+        "utility": 0.2941171831560729,
+        "skipped": 0.13167259786476868
+      }
+    }
+  },
+  "held": {
+    "menus": 31,
+    "mean_squared_errors": {
+      "null_margin": 0.009215328388827696,
+      "margin": 0.009474202854401101,
+      "survival": 0.12055566822809557,
+      "engine": 0.018093757680617273,
+      "ceiling": 0.030615315006505096
+    },
+    "first_action": {
+      "base": {
+        "win": 0.8387096774193549,
+        "utility": 0.3566965946266728,
+        "skipped": 0.1935483870967742
+      },
+      "independent_base": {
+        "win": 0.7741935483870968,
+        "utility": 0.3302046796006541,
+        "skipped": 0.12903225806451613
+      },
+      "bounded_base": {
+        "win": 0.7741935483870968,
+        "utility": 0.3302046796006541,
+        "skipped": 0.12903225806451613
+      },
+      "independent": {
+        "win": 0.7741935483870968,
+        "utility": 0.3302046796006541,
+        "skipped": 0.12903225806451613
+      },
+      "bounded": {
+        "win": 0.7741935483870968,
+        "utility": 0.3302046796006541,
+        "skipped": 0.12903225806451613
+      }
+    }
+  },
+  "fingerprint": "e439a8d012b87cb16d7147a699f8a33dff96fc44413d402ab0dfe141f8b64a02",
+  "variants": {
+    "v7i-l2": "e439a8d012b87cb16d7147a699f8a33dff96fc44413d402ab0dfe141f8b64a02"
+  }
+}

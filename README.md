@@ -32,19 +32,33 @@ Changes from Instinct in percentage points with paired 95% bootstrap intervals o
 
 ## Architecture and training
 
-![Public token shapes, frozen state encoders, candidate cross-attention and a trainable action Transformer](spirejoy/V7_ARCHITECTURE.svg)
+[Six illustrated pages with Chinese notes](spirejoy/output/pdf/SpireJoy-V7.pdf) · [LaTeX source](spirejoy/V7_MODEL.tex) · [All 57 tokens in one decision](spirejoy/V7_TOKENS.png)
+
+![V7 draft Transformer, frozen and trainable layers, decision scores and loss](spirejoy/V7_ARCHITECTURE.svg)
 
 Read from the bottom. The builder uses 656 features per visible token, plus section and action-type embeddings. It sees the concrete deck, upgrades, modifiers, copies, relics, potions, boss, resources, recorded history and legal actions. The 32-dimensional effect block uses the same monotone length compression on every reward-screen token.
+
+In the example, 31 cards form 22 groups with matching identity, upgrade and modifier. The final four tokens are three offers and skip. The model projects those four contextual rows into queries, projects all 57 rows into keys and uses all 57 rows unchanged as values. Each result is combined with its own candidate and their elementwise product. A shared linear layer maps the 144 numbers back to 48 per choice.
 
 Two frozen four-head blocks encode the public state. Candidate cross-attention and auxiliary predictions supply part of each 168-dimensional action row. A trainable four-head Transformer compares all options and learns centered returns, survival, engine activity and burst potential. The construction policy has 128,463 parameters. The final fit updates 16,227. Frozen Instinct handles combat, including discard selection.
 
 The final fit uses **281 simulated menus and 1,740 continuations**. At 153 menus it tries every legal action under both greedy and randomized follow-up play. It also uses 128 early menus with one continuation per option. Every menu contributes once. The objective rewards wins with productive chains, repeated pairs, hand use and damage. There are no bonuses for specific cards, small decks, skipping, remaining HP or matching human choices. Ratings and community records stay outside training.
+
+### What the loss actually trains
+
+![Four loss terms, their motivations and the difference between training and action selection](spirejoy/V7_LOSS.svg)
+
+The [objective](spirejoy/v7_objective.py) fits a centered gain G and three forecasts F. The decision combines G with a frozen draft score D and, optionally, a bounded reference R. The loss never sees that sum. The binary highlight tag is for evaluation only. Both the training proxy and the tag emphasize damage and play volume. Neither establishes whether a player likes the build.
+
+On fixed Instinct menus the median range of D was about ten times that of G for both roles. Among menus where G alone ranked skip first, V7i ultimately took a card on 291/357 Ironclad and 194/326 Silent menus. These reversals measure how scores combine. They do not tell us which choice was better. [Loss and skip audit](spirejoy/results/v7-loss-audit.json) · [Worked examples in Chinese](spirejoy/V7_OBJECTIVE.md)
 
 On 31 held-out menus the mean squared error of predicted within-menu return differences was 0.00943. Predicting zero differences gave 0.00922. This check measures a single changed decision followed by the data-collection policy. The simulator and weights target v0.111.0. Partial rule features come from local v0.115.0 mechanics and may differ across versions.
 
 Five-fold validation grouped by start on 153 training menus also found no clear predictive gain. The learned adjustment scored 0.01109 against 0.01104 for zero. Treat this checkpoint as experimental.
 
 [Training manifest](spirejoy/results/v7-training.json) · [Losses and data boundaries](spirejoy/README.md#data-boundaries-and-losses) · [Branch collector](spirejoy/v7_data.py) · [Reliability checks](spirejoy/results/v7-reliability.json)
+
+A [96-start paired control](spirejoy/results/v7-unit-96.json) replaces compression with unit-length scaling of each nonzero rule vector and refits the action layer. On starts both policies won, the mean deck size changed by −0.03 cards for Ironclad and +0.20 for Silent. The control does not establish a reduction in deck size.
 
 ## Picks when offered
 

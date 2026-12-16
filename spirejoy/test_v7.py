@@ -118,3 +118,89 @@ def test_shared_rule_rescaling_is_monotone_and_preserves_other_fields(monkeypatc
     assert norms[0] == 0 and norms[-1] < x[-1, 304:336].norm()
     assert torch.equal(y[:, 304], -y[:, 305])
     assert torch.equal(x[:, :304], y[:, :304]) and torch.equal(x[:, 336:], y[:, 336:])
+
+
+def test_unit_rules_change_only_nonzero_effect_norms(monkeypatch):
+    from v7_model import rule_unit
+
+    _, item = example(monkeypatch)
+    x = item[0]
+    x[0, 304:336] = 0
+    x[1, 304:336] *= 100
+    y, *rest = rule_unit(item)
+    torch.testing.assert_close(
+        y[:, 304:336].norm(dim=-1), torch.tensor([0.0] + [1.0] * 7)
+    )
+    assert torch.equal(y[:, :304], x[:, :304])
+    assert torch.equal(y[:, 336:], x[:, 336:])
+    torch.testing.assert_close(rule_unit((y, *rest))[0], y)
+
+
+def test_rollout_utility_and_average_are_separate():
+    from v7_objective import rollout_targets
+
+    row = {
+        "fights": 1,
+        "dead": 0.5,
+        "chain": 0.75,
+        "repeat": 0.5,
+        "peak": 0.6,
+        "pace": 0.4,
+        "win": 1,
+    }
+    w, e, c, u = rollout_targets(row)
+    assert (w, e, c) == pytest.approx((1, 0.775, 0.51))
+    assert u == pytest.approx(0.16 + 0.84 * ((0.775 + 0.51) / 2) ** 3)
+    assert rollout_targets(dict(row, win=0)) == (0, e, c, 0)
+    assert rollout_targets(dict(row, repeat=0.25)) == (1, e, c, u)
+
+
+def test_exact_weighted_loss_uses_all_ordered_pairs():
+    import math
+
+    from v7_objective import loss_terms, objective
+
+    gain = torch.tensor([0.25, -0.25])
+    pred = torch.zeros(2, 3)
+    y = torch.tensor([[1.0, 1.0, 1.0, 1.0], [0.0, 0.0, 0.0, 0.0]])
+    expected = {
+        "forecasts": 0.5,
+        "advantage": 0.25**2,
+        "ranking": 0.5 * math.log1p(math.exp(-0.5)) / 4,
+        "shrinkage": 0.08 * 0.25**2,
+    }
+    terms = loss_terms(pred, gain, y)
+    assert {k: float(v) for k, v in terms.items()} == pytest.approx(expected)
+    assert float(objective(pred, gain, y)) == pytest.approx(sum(expected.values()))
+
+
+def test_reporting_tag_cannot_alter_training_return(monkeypatch):
+    import metrics
+    from v7_objective import targets
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Reporting code called from training")
+
+    monkeypatch.setattr(metrics, "measure", forbidden)
+    run = {"outcome": "won", "trace": [], "events": [], "fun": True}
+    assert targets(run, 0) == targets(dict(run, fun=False), 0)
+
+
+def test_unit_checkpoint_limits_changes_to_reward_menus():
+    from v7_train import OUT, restore
+
+    if not (OUT / "unit" / "policy.pt").exists():
+        pytest.skip("requires local V7 unit control")
+    a, b = restore("v7i"), restore("v7i-l2")
+    assert not b.scale and b.unit_rules
+    for name, p in a.named_parameters():
+        if not name.startswith("planner."):
+            torch.testing.assert_close(p, b.get_parameter(name), rtol=0, atol=0)
+    item = (
+        torch.randn(4, 656),
+        torch.arange(4),
+        torch.tensor([0, 0, 24, 27]),
+        torch.tensor([2, 3]),
+        torch.randn(2),
+    )
+    torch.testing.assert_close(a(item), b(item), rtol=0, atol=0)

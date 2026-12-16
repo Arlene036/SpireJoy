@@ -4,6 +4,7 @@ import math
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 from v6_model import DraftPolicy, reward_menu
 
@@ -17,6 +18,13 @@ def rule_rescale(item, radius):
     r = rules.norm(dim=-1, keepdim=True) / radius
     ratio = r.asinh() / r.clamp_min(torch.finfo(r.dtype).tiny) / math.asinh(1.0)
     return (torch.cat([x[:, :304], rules * ratio, x[:, 336:]], dim=1), *rest)
+
+
+def rule_unit(item):
+    """Normalize the combined 32-D rule block of each token, leaving zero rows zero."""
+    x, *rest = item
+    rules = F.normalize(x[:, 304:336], dim=-1)
+    return (torch.cat([x[:, :304], rules, x[:, 336:]], dim=1), *rest)
 
 
 def continuation_inputs(item, z, usage, events):
@@ -67,7 +75,7 @@ class Policy(DraftPolicy):
         self.register_buffer("gain_scale", torch.tensor(1.0))
 
     def components(self, item):
-        item = rule_rescale(item, self.radius)
+        item = self.rule_inputs(item)
         z = self.representation(item)
         usage = self.aux(z).sigmoid()
         events = self.engine(z)
@@ -79,6 +87,9 @@ class Policy(DraftPolicy):
             usage,
             events,
         )
+
+    def rule_inputs(self, item):
+        return rule_rescale(item, self.radius)
 
     def parts(self, item):
         x, own, v, usage, events = self.components(item)
@@ -98,3 +109,14 @@ class Policy(DraftPolicy):
         if not reward_menu(item):
             return super().forward(item)
         return self.parts(item)[:5]
+
+
+class UnitPolicy(Policy):
+    """Isolated L2 ablation. Mark the state so rollout caches cannot collide."""
+
+    def __init__(self):
+        super().__init__()
+        self.register_buffer("unit_rules", torch.tensor(True))
+
+    def rule_inputs(self, item):
+        return rule_unit(item)

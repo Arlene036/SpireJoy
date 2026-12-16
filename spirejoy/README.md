@@ -4,6 +4,10 @@ One shared construction policy plays Ironclad and Silent on Ascension 10. A publ
 
 [Model card](../README.md) · [Architecture](V7_ARCHITECTURE.svg) · [Policy](v7_model.py) · [Exploration](v7_data.py) · [Training](v7_train.py) · [Benchmark](v7_eval.py)
 
+[Six-page guide to a real decision](output/pdf/SpireJoy-V7.pdf) · [All input tokens](V7_TOKENS.png) · [LaTeX source](V7_MODEL.tex)
+
+The guide follows V7i from a 31-card deck to the final score and all four loss terms. To rebuild it, run `xelatex -jobname=SpireJoy-V7 -output-directory=output/pdf V7_MODEL.tex` twice with XeCJK, Fandol and TeX Gyre installed.
+
 ## Run locally
 
 Use Rust 1.99.1 and uv. Start at the project root in a fresh checkout. See the [game import guide](../docs/bring-your-own-game.md) and [weights documentation](../weights/README.md). Leave `STS2_E2E_GAME_VERSION` unset. The simulator and Instinct weights target v0.111.0. The local effect extractor uses a v0.115.0 game install, so some mechanism flags may be incomplete or inaccurate. This experiment ran on Apple Silicon with CPU inference.
@@ -40,6 +44,8 @@ The joint checkpoint is `runs/v4/train/v7/policy.pt`. Both scoring modes load th
 
 ## Data boundaries and losses
 
+[Model and gradient paths](V7_ARCHITECTURE.svg) · [Objective diagram](V7_LOSS.svg) · [Reward and loss code](v7_objective.py) · [Worked example and audit in Chinese](V7_OBJECTIVE.md)
+
 The [encoder](v4_net.py) uses typed objects for the visible state, card identity, upgrade, modifiers, copy counts, relics, potions, boss and legal actions. Each row contains 656 fields. The entity block has 256 frozen identity dimensions, 48 static features, a 32-dimensional partial effect encoding and nine simulation measurements. It is joined with 210 numerical fields, five per-object features, eight global values and 88 mechanism and interaction features. Section and action type have separate lookups. At reward screens the effect block of every token is scaled radially. If the original length is r and m is the median nonzero unupgraded entity length, the transformed length is m × asinh(r/m) / asinh(1). Zeros stay zero. This preserves direction and norm order while reducing dependence on outliers. No per-card coefficient is fitted. The encoder sees past plays and cards left in hand. It has no future draw order.
 
 - Two pre-norm blocks with four heads each encode the set of objects. Single-head cross-attention maps each candidate to a 48-dimensional embedding. The frozen draft head was fitted by simulator-only warm-up and PPO with no reference logits or KL on reward screens.
@@ -62,6 +68,8 @@ V7  reward score = D + G + .2031066 × tanh(P − menu_mean(P))
 D is the frozen independent draft logit, B the frozen Instinct score. The coefficient uses the median score ranges on training menus. V7i excludes B on rewards at inference. Its training continuations still depend on the reference policy. Other build actions retain the earlier frozen reference and draft terms. The final 12-epoch fit uses AdamW. The actor always takes the highest evaluation score.
 
 Human gameplay, reviews, community rates, favorite-card lists and benchmark trajectories never enter the fit. The mechanism dictionary uses names to identify effects. No reward or decision override depends on a specific name, small decks, skipping, HP remaining, changing the reference choice or matching human frequencies.
+
+The evaluation-only [binary highlight](metrics.py) includes thresholds and a named exhaust list. The label never enters the fit. The [event summary](v4_signal.py) and [turn statistics](v2_signal.py) supply partially overlapping continuous measures. The final gain objective never scores the combined decision logits. This distinction is important when interpreting skip rates.
 
 ## Paired evaluation
 
@@ -94,3 +102,17 @@ uv run --with torch python v5_review.py --version V7i --count 1000
 ```
 
 Open `runs/v7/independent/blind.html` for V7i or `runs/v7/blind.html` for V7 before looking at the labeled viewers. Each sample has 12 wins per role and policy, comparing one scoring mode with Instinct. The V7i sample excludes all starts in the V7 sample. Scores of at least 3/5 count as enjoyable. Summarize an export using `uv run --with torch python v4_blind.py --version V7i path/to/export.json` or select `--version V7` for the other sample. Scores and notes are for evaluation only. These small samples cannot establish the population target.
+
+## Reproduce the normalization control and loss audit
+
+After the paired evaluation, fit the same action layer with per-token L2 normalization of the 32 effect dimensions on reward screens. This separate checkpoint lives in `runs/v4/train/v7/unit/`. The state encoder retains its original weights. Replaying the frozen checkpoints on the same Instinct menus isolates scoring changes from differences in which offers were reached.
+
+```bash
+uv run --with torch python v7_train.py --unit
+uv run --with torch python v7_eval.py --unit --count 96 --jobs 8
+uv run --with torch python v7_history.py --recover
+uv run --with torch python v7_loss_audit.py
+uv run --with torch python v5_play.py Ironclad 29221001 --version V7i-L2
+```
+
+[Training manifest](results/v7-unit-training.json) · [Paired control](results/v7-unit-96.json) · [Score decomposition](results/v7-loss-audit.json)

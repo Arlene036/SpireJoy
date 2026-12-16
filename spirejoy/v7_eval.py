@@ -50,7 +50,13 @@ def collect(n, jobs, models, stamps, sim, variants):
     def one(label, c, s):
         path = ROOT / "paired" / stamps[label] / f"{c}-{s}.gz"
         if not path.exists():
-            parent = {"v7i": "v6", "v7": "v6r", "v7base": "v7", "v7raw": "v6r"}[label]
+            parent = {
+                "v7i": "v6",
+                "v7": "v6r",
+                "v7base": "v7",
+                "v7raw": "v6r",
+                "v7i-l2": "v7i",
+            }[label]
             orig = read(parent, c, s, stamps, sim)
             d = reuse(policies[label], orig)
             source = parent
@@ -75,11 +81,13 @@ def sizes(rows):
     }
 
 
-def report(n, stamps, sim, ablate):
+def report(n, stamps, sim, ablate, unit=False):
     labels = (*CONTROLS, *PRIMARY) + (("v7base", "v7raw") if ablate else ())
+    if unit:
+        labels = ("instinct", "v7i", "v7i-l2")
     out = {
         "models": {k: stamps[k] for k in labels},
-        "policy": stamps["v7"],
+        "policy": stamps["v7i-l2" if unit else "v7"],
         "agent": sim,
         "instinct_actor": inputs()["actor"],
         "per_role": n,
@@ -108,11 +116,14 @@ def report(n, stamps, sim, ablate):
             ("v6", "v7i"),
             ("v7i", "v7"),
             ("v7base", "v7"),
+            ("v7i", "v7i-l2"),
             ("v7raw", "v7base"),
         ]:
-            if a in runs:
+            if a in runs and b in runs:
                 out[c][b + "_vs_" + a] = paired(runs[a], runs[b])
     key = "ablate" if ablate else "paired"
+    if unit:
+        key = "unit"
     (ROOT / f"{key}-{n}.json").write_text(json.dumps(out, indent=2) + "\n")
 
 
@@ -121,7 +132,11 @@ if __name__ == "__main__":
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--count", type=int, default=1000)
     parser.add_argument("--mode", choices=("collect", "report", "both"), default="both")
-    parser.add_argument(
+    control = parser.add_mutually_exclusive_group()
+    control.add_argument(
+        "--unit", action="store_true", help="Compare the L2 fit with V7i"
+    )
+    control.add_argument(
         "--ablate",
         action="store_true",
         help="Add the no-gain control after the main panel",
@@ -130,6 +145,11 @@ if __name__ == "__main__":
     if not 1 <= args.count <= len(TEST):
         parser.error("Invalid evaluation panel")
     models, stamps, sim = setup()
+    variants = ("v7base", "v7raw") if args.ablate else PRIMARY
+    if args.unit:
+        models["v7i-l2"] = restore("v7i-l2")
+        stamps["v7i-l2"] = fingerprint(models["v7i-l2"])
+        variants = ("v7i-l2",)
     if args.mode != "report":
         collect(
             args.count,
@@ -137,7 +157,7 @@ if __name__ == "__main__":
             models,
             stamps,
             sim,
-            ("v7base", "v7raw") if args.ablate else PRIMARY,
+            variants,
         )
     if args.mode != "collect":
-        report(args.count, stamps, sim, args.ablate)
+        report(args.count, stamps, sim, args.ablate, args.unit)

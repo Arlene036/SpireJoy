@@ -1,0 +1,355 @@
+% Build with XeLaTeX twice. All diagrams are native TikZ and LaTeX math.
+\documentclass[10pt]{article}
+\usepackage[paperwidth=18.6cm,paperheight=22.4cm,margin=0pt]{geometry}
+\usepackage{amsmath,amssymb,lmodern,fontspec,xeCJK,tikz}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\setmainfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf]
+\setCJKmainfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={SpireJoy V7i | Inside a single card choice},pdfauthor={SpireJoy}}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{182D42}
+\definecolor{slate}{HTML}{4E6176}
+\definecolor{line}{HTML}{C3D1DE}
+\definecolor{cold}{HTML}{27589E}
+\definecolor{live}{HTML}{007361}
+\definecolor{card}{HTML}{286075}
+\definecolor{boss}{HTML}{784A9A}
+\definecolor{gold}{HTML}{9F4B0D}
+\definecolor{rose}{HTML}{9C3757}
+\definecolor{mist}{HTML}{F3F6FA}
+\newcommand{\s}[1]{\fontsize{#1}{\fpeval{1.32*#1}}\selectfont}
+\newcommand{\lbl}[4]{\node[anchor=west,text=#3] at ({#1},{#2}) {#4};}
+\newcommand{\rgt}[4]{\node[anchor=east,text=#3] at ({#1},{#2}) {#4};}
+\newcommand{\midtxt}[4]{\node[text=#3] at ({#1},{#2}) {#4};}
+\newcommand{\para}[5]{\node[anchor=north west,text width=#3cm,align=left,text=#4] at ({#1},{#2}) {#5};}
+\newcommand{\framebg}[6]{\path[draw=#5,fill=#6,rounded corners=2pt,line width=.52pt] (#1,#2) rectangle (#3,#4);}
+\newcommand{\ruleat}[1]{\draw[line,line width=.54pt] (0,#1)--(17,#1);}
+\newcommand{\boxrow}[6]{\framebg{#1}{#2-.345}{#3}{#2+.345}{#4!55}{#4!7}
+  \midtxt{(#1+#3)/2}{#2}{#4}{\s{#5}#6}}
+\newcommand{\pagehead}[4]{\clearpage\noindent\null
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)},>=Latex,
+  every node/.style={inner sep=0pt,outer sep=0pt,text=ink,align=center},
+  arr/.style={-{Latex[length=1.9mm,width=1.5mm]},line width=.72pt,draw=slate,rounded corners=1.3pt},
+  wire/.style={draw=slate,line width=.65pt,rounded corners=1pt}]
+\begin{scope}[shift={(.8,0)}]
+\lbl{0}{21.65}{cold}{\s{9}\bfseries SPIREJOY \ \ / \ \ V7i \ \ \textcolor{line}{\large |}\ \ #2}
+\rgt{17}{21.65}{slate}{\s{9}\bfseries #1 \ \ / \ \ 06}
+\ruleat{21.25}
+\lbl{0}{20.61}{ink}{\s{20}\bfseries #3}
+\lbl{0}{19.92}{slate}{\s{10.1}#4}
+\draw[line] (0,.85)--(17,.85);
+\lbl{0}{.46}{slate}{\s{8.5}IRONCLAD \ \ $\cdot$ \ \ A10 \ \ $\cdot$ \ \ ACT III \ \ $\cdot$ \ \ FLOOR 39}
+\rgt{17}{.46}{slate}{\s{8.5}#1 \ \ / \ \ #2}}
+\newcommand{\finishfigure}{\end{scope}\end{tikzpicture}}
+\newcommand{\striprow}[2]{\foreach \i in {0,...,56}{
+ \def\fillc{slate}
+ \ifnum\i>5\def\fillc{boss}\fi\ifnum\i>7\def\fillc{card}\fi
+ \ifnum\i>29\def\fillc{cold}\fi\ifnum\i>48\def\fillc{rose}\fi
+ \ifnum\i>52\def\fillc{gold}\fi
+ \pgfmathsetmacro{\tx}{.1+\i*.295}
+ \path[fill=\fillc!#2,draw=\fillc!88,line width=.33pt,rounded corners=.45pt] (\tx,#1-.122) rectangle ++(.244,.244);}}
+\newcommand{\four}[4]{\foreach \i/\name in {0/时候未到,1/踩踏,2/铁斩波,3/跳过}{
+ \pgfmathsetmacro{\tx}{#1+(\i+.5)*(#2-#1)/4}
+ \path[draw=#4!75,fill=#4!9,line width=.55pt,rounded corners=1.3pt] ({\tx-.116*(#2-#1)},#3-.255) rectangle ({\tx+.116*(#2-#1)},#3+.255);
+ \midtxt{\tx}{#3}{#4}{\s{8.8}\bfseries\name}}}
+\newcommand{\LN}{\operatorname{LN}}
+\newcommand{\SM}{\operatorname{softmax}}
+\newcommand{\lin}{\operatorname{Linear}}
+\newcommand{\spfun}{\operatorname{softplus}}
+\newcommand{\MSE}{\operatorname{MSE}}
+\newcommand{\loss}{\mathcal L}
+\begin{document}
+\pagehead{01}{MODEL ARCHITECTURE}{How the model picks one of four actions}{从下往上读。蓝色层已冻结，绿色层本轮更新。下方每个小方块都是这个局面里的一个 token。}
+% Inputs
+\striprow{1.48}{22}
+\foreach \x/\txt/\clr in {.94/{6 context}/slate,2.25/{2}/boss,5.69/{22 deck groups}/card,11.74/{19 relics}/cold,15.10/{4}/rose,16.29/{4}/gold}
+ \midtxt{\x}{1.12}{\clr}{\s{7.5}\bfseries \txt}
+\lbl{0}{1.97}{ink}{\s{10}\bfseries 57 input tokens \ \ $\cdot$ \ \ 656 features each}
+\rgt{17}{1.97}{slate}{\s{9}2 bosses \ \ $\cdot$ \ \ 4 potions \ \ $\cdot$ \ \ 3 cards + skip}
+\boxrow{0}{2.65}{17}{cold}{10}{\textbf{Linear} \ $656\!\to\!48$ \quad $+\,0.14\,($section embedding $+$ action embedding$)$}
+\draw[arr] (8.5,1.63)--(8.5,2.29);
+\boxrow{0}{3.59}{17}{cold}{10}{\textbf{Token MLP}\qquad LayerNorm \ $\to$ \ SiLU \ $\to$ \ Linear $48\!\to\!48$}
+\draw[arr](8.5,3)--(8.5,3.23);
+\framebg{0}{4.23}{17}{6.27}{cold!45}{cold!4}
+\lbl{.31}{5.64}{cold}{\s{10.2}\bfseries State encoder}
+\lbl{.31}{5.22}{cold}{\s{9}2 blocks, 4 heads}
+\lbl{.31}{4.79}{slate}{\s{8.5}All 57 tokens}
+\foreach \y/\op in {4.76/{4-head self-attention},5.72/{FFN $48\to192\to48$}}{
+ \boxrow{4}{\y}{14.68}{cold}{9.7}{LayerNorm \ $\to$ \ \textbf{\op}}
+ \draw[wire] (15.62,\y) circle(.159);
+ \midtxt{15.62}{\y}{cold}{\s{10}$+$}
+ \draw[arr](14.68,\y)--(15.44,\y);
+ \draw[arr](8.5,\y-.48)-|(15.62,\y-.17);
+}
+\draw[arr](8.5,3.94)--(8.5,4.4);
+\draw[arr](15.62,4.92)--(15.62,5.24)--(8.5,5.24)--(8.5,5.36);
+\draw[arr](15.62,5.88)--(15.62,6.17)--(8.5,6.17)--(8.5,6.43);
+\midtxt{8.5}{6.63}{cold}{\s{9.6}\textbf{LayerNorm}\quad $H$ contains 57 contextual vectors, each with 48 values}
+\striprow{7.00}{48}
+\foreach \x in {2.8,8.5}{\draw[arr](\x,7.15)--(\x,7.52);}
+\draw[arr](16.31,7.15)--(16.31,7.52);
+\boxrow{0}{7.89}{5.56}{cold}{9.6}{$V=H$ \quad all 57 rows}
+\boxrow{5.72}{7.89}{11.28}{cold}{9.6}{$K=\lin_K(H)$}
+\boxrow{11.44}{7.89}{17}{gold}{9.6}{$Q=\lin_Q(H_{53,54,55,56})$}
+\foreach \x in {2.8,8.5,14.2}{\draw[arr](\x,8.24)--(\x,8.52);}
+\boxrow{0}{8.88}{17}{cold}{10.5}{\textbf{Single-head cross-attention}\qquad $C_{\rm ctx}=\SM_{\rm row}(QK^{\mathsf T}/6.93)\,V$}
+\draw[arr](8.5,9.23)--(8.5,9.5);
+\boxrow{0}{9.87}{17}{cold}{9.9}{\textbf{Fusion}\quad $[h_i\,;\,c_i\,;\,h_i\odot c_i]$ \ $\to$ \ Linear $144\to48$ \ $\to$ \ SiLU \ $\to$ \ LayerNorm}
+\draw[arr](8.5,10.22)--(8.5,10.47);
+\four{0}{17}{10.75}{cold}
+\midtxt{8.5}{11.25}{slate}{\s{9.5}Each vector $z_i$ has 48 values and goes to both paths}
+\draw[arr](1.30,11.02)--(1.30,11.66);
+\draw[arr](15.66,11.02)--(15.66,11.66);
+\boxrow{0}{12.03}{5.06}{cold}{9.2}{\textbf{Linear} \ $48\to1$ \ $\to$ \ $3.5\tanh$}
+\boxrow{5.3}{12.03}{17}{live}{9.5}{\textbf{Append features}\quad $48+110+10=168$ per choice}
+\draw[arr](11.15,12.38)--(11.15,12.63);
+\boxrow{5.3}{13}{17}{live}{9.7}{\textbf{Linear} \ $168\to32$ \quad one vector per choice}
+\draw[arr](11.15,13.35)--(11.15,13.69);
+\framebg{5.3}{13.48}{17}{15.95}{live!48}{live!4}
+\boxrow{5.58}{14.06}{16.72}{live}{9.4}{LayerNorm \ $\to$ \ \textbf{4-head self-attention} \ $\to$ \ Add residual}
+\draw[arr](11.15,14.41)--(11.15,14.63);
+\boxrow{5.58}{15.00}{16.72}{live}{9.4}{LayerNorm \ $\to$ \ \textbf{FFN} $32\to96\to32$ \ $\to$ \ Add residual}
+\midtxt{11.15}{15.64}{live}{\s{9.5}\textbf{Action encoder}\quad 1 block over the 4 choices, then LayerNorm}
+\draw[arr](2.53,12.39)--(2.53,16.2);
+\draw[arr](11.15,15.96)--(11.15,16.05)-|(8.05,16.2);
+\draw[arr](11.15,16.05)-|(14.04,16.2);
+\foreach \l/\r/\clr/\ttl/\sub in {0/5.06/cold/{Old score $D_i$}/{Frozen preference},5.3/10.96/live/{Return gap $G_i$}/{Linear $32\to1$, center},11.2/17/live/{Predictions $F_i$}/{Linear $32\to3$, sigmoid}}{
+ \framebg{\l}{16.24}{\r}{17.37}{\clr!58}{\clr!8}
+ \midtxt{(\l+\r)/2}{16.99}{\clr}{\s{11.6}\bfseries \ttl}
+ \midtxt{(\l+\r)/2}{16.54}{ink}{\s{9}\sub}}
+\draw[arr](2.53,17.37)--(2.53,17.91);
+\draw[arr](8.13,17.37)--(8.13,17.64)-|(5.85,17.91);
+\draw[arr](8.13,17.64)-|(9.7,17.91);
+\draw[arr](14.10,17.37)--(14.10,17.91);
+\framebg{0}{17.95}{7.17}{19.34}{ink}{ink}
+\midtxt{3.585}{18.94}{white}{\s{9.1}\bfseries INFERENCE \ \ / \ \ V7i}
+\midtxt{3.585}{18.37}{white}{\s{13}$\displaystyle\operatorname*{arg\,max}_i (D_i+G_i)$}
+\framebg{7.42}{17.95}{17}{19.34}{gold!65}{gold!7}
+\midtxt{12.21}{18.94}{gold}{\s{9.1}\bfseries TRAINING \ \ / \ \ LOSS ON $G$ AND $F$}
+\midtxt{12.21}{18.37}{ink}{\s{11.7}$\loss_{\rm gain}+\frac12\loss_{\rm rank}+0.08\loss_{\rm shrink}+\loss_{\rm forecast}$}
+\finishfigure
+\newcommand{\tok}[5]{%
+ \pgfmathsetmacro{\px}{1.0625+2.125*(#1)}
+ \path[fill=#4!7,draw=#4!50,rounded corners=1.8pt,line width=.5pt]
+  (\px-.986,{#2-.47}) rectangle (\px+.986,{#2+.47});
+ \midtxt{\px}{#2+.207}{#4}{\s{7.7}\bfseries #3}
+ \midtxt{\px}{#2-.176}{ink}{\s{8.5}#5}}
+\newcommand{\tokset}[4]{\foreach \n/\desc [count=\j from 0] in {#4}{\tok{mod(\j,8)+#1}{#2-1.094*floor(\j/8)}{\n}{#3}{\desc}}}
+\pagehead{02}{INPUT TOKENS}{All 57 tokens, in the order the model sees them}{每格对应一行输入。上方编号从 0 开始。颜色表示这行来自哪类对象，方块长度不表示权重。}
+\lbl{0}{19.2}{slate}{\s{10}\bfseries RUN CONTEXT \& SUMMARIES \ \ / \ \ 6}
+\rgt{17}{19.2}{boss}{\s{10}\bfseries BOSSES \ \ / \ \ 2}
+\tokset{0}{18.39}{slate}{00/本局状态,01/抽牌堆,02/弃牌堆,03/消耗堆,04/牌组摘要,05/遗物摘要}
+\tokset{6}{18.39}{boss}{06/实验体,07/女王}
+\lbl{0}{17.46}{card}{\s{10}\bfseries DECK \ \ / \ \ 31 cards in 22 groups}
+\rgt{17}{17.46}{slate}{\s{9}同名、同升级、同附魔才合并。第 09 格是附魔防御。}
+\tokset{0}{16.69}{card}{08/打击 $\times5$,09/防御·涡旋,10/防御 $\times4$,11/痛击,12/进阶之灾,13/{\s{7.4}地狱之刃$+\!\times\! 2$},14/贪婪,15/岩石铠甲$+$,16/发现,17/愤怒,18/挑衅$+$,19/剑柄打击$\times 2$,20/头槌,21/坚定不移$+$,22/无情猛攻,23/破灭$+$,24/全身撞击$+$,25/绯红披风$+$,26/时候未到,27/凶恶$+$,28/狂怒,29/战斗专注$+$}
+\lbl{12.90}{14.52}{card}{\s{9.3}\bfseries 26 \quad 已经拥有的牌}
+\lbl{0}{13.58}{cold}{\s{10}\bfseries RELICS \ \ / \ \ 19}
+\tokset{0}{12.80}{cold}{30/燃烧之血,31/巨大扭蛋,32/音叉,33/弹珠袋,34/玉之剑,35/坚固钳子,36/佛珠手链,37/药水腰带,38/波纹水盆,39/发光珍珠,40/铜质鳞片,41/打击木偶,42/天选芝士,43/恶魔之舌,44/护喉甲,45/十字弓,46/李家华夫饼,47/锚,48/节日拉炮}
+\lbl{0}{9.67}{rose}{\s{10}\bfseries POTIONS \ \ / \ \ 4}
+\lbl{8.57}{9.67}{gold}{\s{10}\bfseries LEGAL ACTIONS \ \ / \ \ 4}
+\tokset{0}{8.90}{rose}{49/无色药水,50/鲜血药水,51/无色药水,52/鲜血药水}
+\tokset{4}{8.90}{gold}{53/时候未到,54/踩踏,55/铁斩波,56/跳过}
+\ruleat{8.07}
+\lbl{0}{7.57}{ink}{\s{13}\bfseries Inside a token \quad $x_j\in\mathbb R^{656}$}
+\rgt{17}{7.55}{slate}{\s{9.2}名称用于展示。模型读入数字特征。}
+\foreach \x/\y/\n/\t in {0/6.66/256/实体身份,4.27/6.66/48/静态特征,8.54/6.66/32/规则编码,12.81/6.66/9/模拟探针,0/5.65/210/状态数值,4.27/5.65/5/对象历史,8.54/5.65/8/全局信息,12.81/5.65/88/机制与交互}{
+ \framebg{\x}{\y-.40}{\x+4.06}{\y+.40}{line}{mist}
+ \lbl{\x+.24}{\y}{cold}{\s{11}\bfseries \n}
+ \lbl{\x+1.24}{\y}{ink}{\s{9.7}\t}}
+\para{0}{4.86}{17}{ink}{\s{10.1}\textbf{00 和 01--05}\quad 本局状态含楼层、血量、金币等。战斗外仍保留抽牌、弃牌和消耗堆摘要的位置，这三格此时没有非零牌堆数值。全局 8 维附在每一行，包含角色、幕、楼层、当前与最大生命、金币、牌数和已记录的战斗决策数。}
+\para{0}{3.45}{17}{ink}{\s{10.1}\textbf{26 和 53}\quad 都是未升级的「时候未到」。它们共享身份和出牌历史。26 属于牌组，53 属于奖励选项。外加的区段嵌入和动作类型嵌入让模型分清二者。56 没有卡牌身份，但有代表跳过的动作类型。}
+\para{0}{2.07}{17}{ink}{\s{10.1}\textbf{第 53 格的 5 个对象特征}\quad 未升级、已有 1 张、记录到打出 3 次、回合结束时留手 1 次、距上次相关选择 8 层。送入模型的是缩放后的 $(0,\,1/3,\,0.3,\,0.1,\,0.16)$。}
+\finishfigure
+\pagehead{03}{QUERY, KEY AND VALUE}{How four choices read 57 tokens}{先让全部 token 互相读取，再单独取出四个动作的行。没有额外插入可学习的查询向量。}
+\lbl{0}{19.22}{cold}{\s{11}\bfseries State self-attention \quad 57 queries, 57 keys, 57 values per head}
+\striprow{18.70}{30}
+\para{0}{18.27}{17}{ink}{\s{10}每个状态层有 4 个头。每个头从相同的 57 行分别投影得到 $Q,K,V$，每行 12 个数。每个头的注意力矩阵有 57 行、57 列。两层之后得到 $H$，即下方的 57 行，每行有 48 个数。}
+\striprow{17.06}{60}
+\draw[arr](2.79,16.90)--(2.79,16.35);
+\draw[arr](8.50,16.90)--(8.50,16.35);
+\draw[arr](16.32,16.90)--(16.32,16.65)-|(14.23,16.35);
+\foreach \l/\r/\clr/\ttl/\sub/\eq/\sz in {
+0/5.51/cold/{Values $V$}/{全部 57 行，直接使用}/{$v_j=h_j$}/{57 vectors of 48},
+5.745/11.255/cold/{Keys $K$}/{全部 57 行，线性投影}/{$k_j=W_Kh_j+b_K$}/{57 vectors of 48},
+11.49/17/gold/{Queries $Q$}/{只取第 53 至 56 行}/{$q_i=W_Qh_i+b_Q$}/{4 vectors of 48}}{
+\framebg{\l}{14.00}{\r}{16.31}{\clr!55}{\clr!6}
+\midtxt{(\l+\r)/2}{15.91}{\clr}{\s{11.6}\bfseries\ttl}
+\midtxt{(\l+\r)/2}{15.41}{ink}{\s{9.4}\sub}
+\midtxt{(\l+\r)/2}{14.85}{ink}{\s{10.7}\eq}
+\midtxt{(\l+\r)/2}{14.35}{slate}{\s{8.9}\sz}}
+\para{0}{13.63}{17}{ink}{\s{10}可学习的是投影矩阵及偏置。它们在本轮已冻结。第 53 格的查询来自当前局面里「时候未到」的表示。换一副牌，候选相同也可能得到不同的查询。下面这个读出层只有一个头。}
+\midtxt{8.5}{12.02}{ink}{\s{12.4}$\displaystyle
+ \alpha_{ij} = \frac{\exp(q_i^\top k_j/6.93)}{\sum_{m=0}^{56}\exp(q_i^\top k_m/6.93)}
+ \qquad c_i=\sum_{j=0}^{56}\alpha_{ij}\,v_j
+ \qquad i\in\{53,54,55,56\}$}
+\ruleat{11.23}
+\lbl{0}{10.77}{ink}{\s{12}\bfseries Recorded cross-attention}
+\rgt{17}{10.77}{slate}{\s{9}每行合计 100\%。颜色越深，权重越高。}
+\foreach \pos/\texta in {2.5/状态,6.5/首领,18.5/牌组,39/遗物,50.5/药水,54.5/选项}{
+  \midtxt{2.38+(\pos+.5)*.255}{10.21}{slate}{\s{7.7}\texta}}
+\foreach \i/\name in {0/时候未到,1/踩踏,2/铁斩波,3/跳过}{
+ \rgt{2.16}{9.69-.45*\i}{gold}{\s{9.1}\bfseries \name}}
+\foreach \v [count=\j from 0] in {24,37,36,23,42,28,30,25,22,24,24,25,25,46,22,55,51,57,47,55,40,48,44,43,47,50,45,42,50,56,38,39,37,44,33,42,30,34,40,65,46,36,39,41,49,72,21,58,48,38,27,38,27,34,24,34,26}{
+\fill[cold!\v] ({2.38+\j*.255},9.5) rectangle ++(.245,.38);}
+\foreach \v [count=\j from 0] in {22,25,22,17,37,14,27,20,14,24,23,16,23,47,13,64,45,61,57,64,51,68,60,50,60,65,48,40,57,66,45,10,27,34,35,55,13,42,22,59,56,34,41,50,46,85,22,61,61,30,27,30,27,32,23,33,24}{
+\fill[cold!\v] ({2.38+\j*.255},9.05) rectangle ++(.245,.38);}
+\foreach \v [count=\j from 0] in {19,28,23,16,40,15,25,18,13,20,19,15,19,49,12,66,50,65,56,65,47,67,56,49,59,67,48,41,59,71,40,13,31,38,31,52,15,38,27,69,54,33,42,47,48,95,18,68,60,31,23,31,23,30,19,31,21}{
+\fill[cold!\v] ({2.38+\j*.255},8.6) rectangle ++(.245,.38);}
+\foreach \v [count=\j from 0] in {18,27,25,17,35,15,22,16,12,18,17,15,19,50,12,68,56,67,51,64,44,62,51,46,58,64,49,43,59,75,39,16,31,40,31,50,16,35,30,79,52,30,39,45,50,97,20,72,55,32,29,32,29,32,19,28,21}{
+\fill[cold!\v] ({2.38+\j*.255},8.15) rectangle ++(.245,.38);}
+\foreach \i in {6,8,30,49,53}{\draw[white,line width=1.5pt] ({2.38+\i*.255},8.13)--++(0,1.79);}
+\foreach \idx in {0,8,16,26,30,39,45,49,53,56}{
+ \midtxt{2.38+(\idx+.5)*.255}{7.90}{slate}{\s{7.2}\idx}}
+\para{0}{7.48}{17}{ink}{\s{9.9}第 53 格对牌组里同名牌（26）的权重为 2.01\%，对自身（53）为 1.53\%，对跳过（56）为 1.17\%。权重说明向量如何混合，无法单独证明某张牌或遗物改变了选择。}
+\ruleat{6.31}
+\lbl{0}{5.87}{ink}{\s{12}\bfseries Why a linear layer after attention?}
+\foreach \x/\head/\body in {2.65/{Candidate $h_i$}/{候选本身，48 个数},8.5/{Context $c_i$}/{读到的上下文，48 个数},14.35/{Interaction $h_i\odot c_i$}/{对应位置相乘，48 个数}}{
+ \framebg{\x-2.64}{4.23}{\x+2.64}{5.36}{cold!40}{cold!5}
+ \midtxt{\x}{5.00}{cold}{\s{10}\bfseries\head}
+ \midtxt{\x}{4.54}{ink}{\s{9}\body}
+ \draw[arr](\x,4.23)--(\x,3.84);}
+\boxrow{0}{3.48}{17}{cold}{10.4}{$z_i=\LN\!\left(\operatorname{SiLU}\!\left(W_{\rm fuse}[h_i\,;\,c_i\,;\,h_i\odot c_i]+b_{\rm fuse}\right)\right)$ \ \ \textbf{Linear $144\to48$}}
+\four{0}{17}{2.57}{cold}
+\para{0}{2.03}{17}{ink}{\s{10}候选行和读出的上下文各有 48 个数。再拼一组逐维乘积，共 144 个数。共享的线性层把它们融合为 48 个数，产生四个向量，分别供旧打分层和新的动作层使用。}
+\finishfigure
+\pagehead{04}{DRAFT SCORE AND TWO HEADS}{Why compare the four options again?}{第一组自注意力混合全局信息。第二组只比较四个备选动作，尝试学出它们的相对收益。}
+\four{0}{17}{19.16}{cold}
+\foreach \i in {0,1,2,3}{\draw[arr] ({2.125+4.25*\i},18.89)--++(0,-.39);}
+\framebg{0}{17.47}{17}{18.48}{cold!50}{cold!5}
+\midtxt{8.5}{17.98}{cold}{\s{11}Each choice has a fused vector $z_i$ with 48 values. \textbf{ The same vector feeds both paths.}}
+\draw[arr](2.5,17.46)--(2.5,16.98);
+\draw[arr](11.18,17.46)--(11.18,16.98);
+\framebg{0}{11.80}{5.03}{16.93}{cold!50}{cold!4}
+\midtxt{2.515}{16.42}{cold}{\s{11}\bfseries Frozen draft score}
+\midtxt{2.515}{15.68}{ink}{\s{11}$D_i=3.5\tanh(w_D^\top z_i)$}
+\para{.28}{15.14}{4.47}{ink}{\s{9.6}旧构筑网络已经会给每个候选打分。V7 训练时把它的权重固定，保留旧模型的抓牌能力。}
+\para{.28}{13.57}{4.47}{ink}{\s{9.6}这个数是选牌偏好分。它没有概率单位，也没有经过本轮回报标定。它与原版 Instinct 的分数是两回事。}
+\framebg{5.34}{15.08}{17}{16.93}{live!45}{live!4}
+\midtxt{11.17}{16.44}{live}{\s{11}\bfseries One action token per choice}
+\midtxt{11.17}{15.68}{ink}{\s{10.5}$\underbrace{48}_{z_i}+\underbrace{9+5+8+88}_{\text{input features}}+\underbrace{2+8}_{\text{old predictions}}=168$}
+\draw[arr](11.17,15.08)--(11.17,14.68);
+\boxrow{5.34}{14.31}{17}{live}{10}{\textbf{Linear} $168\to32$ \quad $\to$ \quad \textbf{4-head self-attention} over 4 options}
+\draw[arr](11.17,13.96)--(11.17,13.55);
+\boxrow{5.34}{13.18}{17}{live}{10}{Residuals, FFN and LayerNorm \quad $\to$ \quad four vectors $u_i\in\mathbb R^{32}$}
+\draw[arr](11.17,12.82)--(11.17,12.47)-|(8.1,11.54);
+\draw[arr](11.17,12.47)-|(14.1,11.54);
+\draw[arr](2.52,11.8)--(2.52,10.93);
+\boxrow{0}{10.56}{5.03}{cold}{9.9}{\textbf{Old score} \quad $D_i$}
+\framebg{5.34}{9.00}{10.99}{11.5}{live!50}{live!5}
+\framebg{11.28}{9.00}{17}{11.5}{live!50}{live!5}
+\midtxt{8.165}{11.06}{live}{\s{10.8}\bfseries Relative return $G_i$}
+\midtxt{8.165}{10.45}{ink}{\s{10.7}$G_i=w_g^\top(u_i-\bar u)$}
+\para{5.63}{10.01}{5.12}{ink}{\s{9.3}这个选择比四个选项的平均回报高多少？四个增量之和为零。}
+\midtxt{14.14}{11.06}{live}{\s{10.8}\bfseries Forecasts $F_i$}
+\midtxt{14.14}{10.45}{ink}{\s{10.7}$F_i=\sigma(W_f u_i+b_f)$}
+\para{11.56}{10.01}{5.15}{ink}{\s{9.3}分别预测通关、运转和爆发。它们提供辅助监督，不直接投票选牌。}
+\draw[arr](2.52,10.21)--(2.52,8.44);
+\draw[arr](8.16,9)--(8.16,8.44);
+\draw[arr](14.14,9)--(14.14,8.44);
+\boxrow{0}{8.06}{10.99}{ink}{10.5}{\textbf{V7i picks the largest} \ \ $D_i + G_i$}
+\boxrow{11.28}{8.06}{17}{gold}{10.2}{\textbf{Training only} \quad $\loss_{\rm forecast}$}
+\para{0}{7.41}{17}{ink}{\s{9.8}补回原输入中的模拟探针、对象历史、全局信息、机制交互，再拼上旧模型关于利用率与滞留的 2 个预测、关于未来事件的 8 个预测。第二个 Linear 把这些信息压到 32 维，供新层比较。}
+\ruleat{6.18}
+\lbl{0}{5.74}{ink}{\s{11.6}\bfseries Actual network outputs}
+\rgt{17}{5.74}{slate}{\s{9.2}同一行对应同一个选项。最后三列是预测值。}
+\foreach \x/\n in {1.35/候选,4.0/旧分 $D$,6.35/增量 $G$,8.85/最终分 $D+G$,11.40/通关,13.73/运转,16/爆发}
+ {\midtxt{\x}{5.06}{slate}{\s{9.6}\bfseries \n}}
+\framebg{7.73}{4.07}{9.98}{4.66}{cold!7}{cold!9}
+\framebg{5.23}{2.17}{7.47}{2.76}{live!7}{live!9}
+\foreach \i/\name/\d/\g/\z/\w/\e/\c in {
+ 0/时候未到/+0.0608/-0.0108/+0.0500/0.840/0.670/0.656,
+ 1/踩踏/-0.4675/+0.0001/-0.4674/0.826/0.694/0.637,
+ 2/铁斩波/-0.1680/-0.0008/-0.1688/0.837/0.678/0.617,
+ 3/跳过/-0.3708/+0.0115/-0.3593/0.844/0.689/0.646}{
+ \pgfmathsetmacro{\py}{4.37-.632*\i}
+ \midtxt{1.35}{\py}{ink}{\s{9.8}\name}
+ \midtxt{4}{\py}{cold}{\s{10.8}$\d$}
+ \midtxt{6.35}{\py}{live}{\s{10.8}$\g$}
+ \midtxt{8.85}{\py}{ink}{\s{10.8}$\z$}
+ \midtxt{11.4}{\py}{slate}{\s{10.6}$\w$}
+ \midtxt{13.73}{\py}{slate}{\s{10.6}$\e$}
+ \midtxt{16}{\py}{slate}{\s{10.6}$\c$}}
+\para{0}{1.89}{17}{ink}{\s{9.8}增量首选跳过，可它只追回 0.0222 分，旧分差距有 0.4316。最终选择第二张「时候未到」。V7 参考版会另加原版分数的有界变换，图中的独立版不加。}
+\finishfigure
+\pagehead{05}{TRAINING TARGETS}{What earns a higher return?}{在同一个选牌界面尝试每个动作，再把各分支打完。用续局结果构造训练目标，不用玩家决定或评分。}
+\lbl{0}{19.13}{ink}{\s{12}\bfseries One continuation \quad $\longrightarrow$ \quad one return $U$}
+\framebg{0}{15.55}{17}{18.66}{gold!50}{gold!4}
+\midtxt{8.5}{18.20}{ink}{\s{11.7}$W=\mathbf{1}\{\text{win}\}$}
+\midtxt{8.5}{17.56}{ink}{\s{11.7}$E=0.40\,\mathrm{chain}+0.35\min(1,4\,\mathrm{repeat})+0.25\,\mathrm{handUse}$}
+\midtxt{8.5}{16.92}{ink}{\s{11.7}$C=0.55\,\mathrm{peak}+0.45\,\mathrm{pace}$}
+\midtxt{8.5}{16.10}{gold}{\s{12.6}$U=W\left[0.16+0.84\left(\frac{E+C}{2}\right)^{\!3}\right]$}
+\para{0}{15.14}{17}{ink}{\s{10.1}只统计分叉后第二、三幕精英与 Boss 战的前六回合。通关才有正回报。三次方会放大高分局的差距。这些系数都是人为设定的，尚未验证能否反映真实玩家的爽感。}
+\foreach \n/\term/\what in {
+0/chain/{抽牌、净回费后继续出牌或出现弃牌联动，并且同一回合削血。},
+1/repeat/{不同战斗都出现的近邻有序牌对，占所有不同牌对的比例。达到四分之一就封顶。},
+2/handUse/{一减去按牌名统计的回合末滞留比例。主动保留也可能被算作滞留。},
+3/peak/{最高可见单回合削血除以 230，封顶为 1。无法区分单击和多次小伤害。},
+4/pace/{用出牌张数和削血共同衡量连打。每战取最好一回合，再跨战斗平均。}}{
+ \pgfmathsetmacro{\py}{13.85-.689*\n}
+ \lbl{0}{\py}{live}{\s{10.5}\bfseries \term}
+ \lbl{2.2}{\py}{ink}{\s{9.3}\what}}
+\ruleat{10.56}
+\lbl{0}{10.05}{ink}{\s{12}\bfseries The target for each choice}
+\midtxt{8.5}{9.14}{ink}{\s{12.6}$\displaystyle
+  Y_i=\frac{1}{m_i}\sum_{r=1}^{m_i}(W_{ir},E_{ir},C_{ir}),\qquad
+  Q_i=\frac{1}{m_i}\sum_{r=1}^{m_i}U_{ir},\qquad
+  T_i=Q_i-\frac{1}{4}\sum_{j=1}^{4}Q_j.$}
+\para{0}{8.43}{17}{ink}{\s{10}每个选项有 $m_i$ 条续局。先算每条的 $U$ 再平均。$F_i$ 学三个结果的平均值 $Y_i$。$G_i$ 学的是 $T_i$，即这个选项比四个选项的平均回报高多少。这里的 $Q_i$ 是回报，与注意力查询 $Q$ 无关。}
+\ruleat{7.21}
+\lbl{0}{6.72}{ink}{\s{12}\bfseries Worked example \quad $\bar Q=0.3824$}
+\rgt{17}{6.72}{slate}{\s{9}测试集分叉，每项用 V6-R 续打一次，四条分支全部通关。}
+\foreach \x/\n in {1.32/选项,3.49/通关 $W$,5.32/运转 $E$,7.22/爆发 $C$,9.34/回报 $Q_i$,11.80/目标 $T_i$,15.29/报表高光}{
+ \midtxt{\x}{5.97}{slate}{\s{9.8}\bfseries \n}}
+\framebg{8.22}{3.00}{13.06}{3.58}{live!10}{live!9}
+\foreach \i/\name/\e/\c/\u/\t/\tag in {
+ 0/时候未到/0.525/0.603/0.3107/-0.0717/烧牌运转,
+ 1/踩踏/0.547/0.633/0.3326/-0.0497/无,
+ 2/铁斩波/0.627/0.647/0.3773/-0.0051/无,
+ 3/跳过/0.666/0.826/0.5089/+0.1265/无}{
+ \pgfmathsetmacro{\py}{5.39-.70*\i}
+ \midtxt{1.32}{\py}{ink}{\s{10}\name}
+ \midtxt{3.49}{\py}{ink}{\s{10.6}$1$}
+ \midtxt{5.32}{\py}{ink}{\s{10.6}$\e$}
+ \midtxt{7.22}{\py}{ink}{\s{10.6}$\c$}
+ \midtxt{9.34}{\py}{live}{\s{10.6}$\u$}
+ \midtxt{11.80}{\py}{live}{\s{10.6}$\t$}
+ \midtxt{15.29}{\py}{gold}{\s{9.5}\tag}}
+\para{0}{2.68}{17}{ink}{\s{10.1}\textbf{为什么会相反？}\quad 报表只要求某一场 Boss 战命中任一高光规则。训练回报会综合多场战斗的连续表现。这里「时候未到」是唯一命中高光的分支，跳过的回报却最高。两者都不能证明哪一局更好玩。这个例子专门选来展示冲突，不代表所有局面。}
+\finishfigure
+\pagehead{06}{OBJECTIVE AND MOTIVATION}{How each loss trains the new layer}{这是 V7 动作层实际最小化的损失。以下用四个选项，若选项数改变，公式里的 4 随之改变。}
+\framebg{0}{17.82}{17}{19.36}{gold!60}{gold!6}
+\midtxt{8.5}{18.60}{ink}{\s{14.7}$\displaystyle
+ \loss=\underbrace{\loss_{\rm forecast}}_{\text{head }F}
+       +\underbrace{\loss_{\rm gain}+0.5\,\loss_{\rm rank}+0.08\,\loss_{\rm shrink}}_{\text{head }G}$}
+\newcommand{\termtitle}[3]{\lbl{0}{#1}{live}{\s{11.5}\bfseries #2}\rgt{17}{#1}{slate}{\s{9.1}#3}}
+\termtitle{17.21}{1 \ \ Predict the outcomes}{本例贡献 \quad 0.015734}
+\midtxt{8.5}{16.36}{ink}{\s{12.9}$\displaystyle
+ \loss_{\rm forecast}=\frac{1}{4\cdot 3}\sum_{i=1}^4\lVert F_i-Y_i\rVert_2^2,\qquad F_i=(\hat W_i,\hat E_i,\hat C_i).$}
+\para{0}{15.57}{17}{ink}{\s{10}让共享层同时预测胜负、运转和爆发。失败时 $U$ 都是零，辅助预测仍可从失败局的战斗表现中学习。它没有直接比较选项之间的回报差。}
+\ruleat{14.46}
+\termtitle{14.00}{2 \ \ Estimate the relative return}{本例贡献 \quad 0.004862}
+\midtxt{8.5}{13.16}{ink}{\s{12.9}$\displaystyle
+ \loss_{\rm gain}=\frac{1}{4}\sum_{i=1}^4 (G_i-T_i)^2,\qquad T_i=Q_i-\bar Q.$}
+\para{0}{12.36}{17}{ink}{\s{10}去掉局面本身的难度，直接比较这四个选项的收益差。例如跳过的目标是 $+0.1265$，模型只预测了 $+0.0115$。这项损失会推动预测靠近实际分叉差距。}
+\ruleat{11.29}
+\termtitle{10.83}{3 \ \ Rank the alternatives}{本例贡献 \quad 已乘 0.5 \quad 0.013708}
+\midtxt{8.5}{9.93}{ink}{\s{12.8}$\displaystyle
+ \loss_{\rm rank}=\frac{1}{4^2}\sum_{i=1}^4\sum_{j=1}^4
+       \max(0,Q_i-Q_j)\,\log\!\left(1+e^{G_j-G_i}\right).$}
+\para{0}{9.11}{17}{ink}{\s{10}如果选项 $i$ 的回报更高，就推动 $G_i$ 超过 $G_j$。差距越大，这对选项的权重越高。分母是全部 16 个有序对。相同回报没有排序信号。一次幸运续局也可能被放大。}
+\ruleat{8.02}
+\termtitle{7.54}{4 \ \ Keep corrections small}{本例贡献 \quad 已乘 0.08 \quad 0.000005}
+\midtxt{8.5}{6.71}{ink}{\s{12.9}$\displaystyle
+ \loss_{\rm shrink}=\frac{1}{4}\sum_{i=1}^4 G_i^2.$}
+\para{0}{5.93}{17}{ink}{\s{10}在每个选项仅有一两条续局时，限制模型对单次结果的过度反应。代价是新增量更难改变旧排序。还没有单独验证 0.08 的效果。}
+\framebg{0}{1.19}{17}{4.76}{cold!45}{cold!5}
+\lbl{.36}{4.29}{cold}{\s{11.3}\bfseries The optimizer never compares the final scores}
+\rgt{16.65}{4.29}{ink}{\s{10.8}本例合计 \quad $\loss=0.034310$}
+\midtxt{8.50}{3.46}{ink}{\s{12.0}$\displaystyle
+   \text{Training compares }\;G_i-G_j \qquad
+   \text{Inference compares }\;(D_i+G_i)-(D_j+G_j).$}
+\para{.36}{2.89}{16.28}{ink}{\s{10}旧分 $D$ 没有进入这四项损失。即使 $G$ 学对了排序，部署时也能被旧分压过。战士 2,171 个固定菜单中，$G$ 将跳过排第一的有 357 个，其中 291 个最终拿牌。这里只说明打分方式的影响，无法证明跳过更好。}
+\finishfigure
+\end{document}

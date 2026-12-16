@@ -18,7 +18,7 @@ def play(role, seed, version="V5"):
 
         root = current
     torch.set_num_threads(1)
-    if version in ("V7", "V7i"):
+    if version in ("V7", "V7i", "V7i-L2"):
         from v7_eval import ROOT as current
         from v7_train import restore as continuation
 
@@ -43,6 +43,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("role", choices=ROLES)
     cli.add_argument("seed", type=int)
-    cli.add_argument("--version", choices=("V5", "V6-R", "V7", "V7i"), default="V5")
+    cli.add_argument(
+        "--version", choices=("V5", "V6-R", "V7", "V7i", "V7i-L2"), default="V5"
+    )
     args = cli.parse_args()
     print(play(args.role, args.seed, args.version))

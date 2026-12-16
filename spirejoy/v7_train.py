@@ -1,5 +1,6 @@
 """Fit one continuation Transformer to all actions, with no actor imitation."""
 
+import argparse
 import json
 import random
 import sys
@@ -8,43 +9,25 @@ from hashlib import sha256
 
 import numpy as np
 import torch
-from torch.nn import functional as F
 
 from v2_env import ROLES, load
 from v2_net import entities
 from v2_train import digest
 from v4_data import TRAIN, D
 from v4_explore import schedule, validate
-from v4_signal import summarize
 from v4_train import AGENT, fingerprint, guard, inputs, sample
 from v6_scale import balanced
 from v6_train import restore as independent
 from v7_data import OUT, STARTS, location, unpack
-from v7_model import Policy
+from v7_model import Policy, UnitPolicy
+from v7_objective import center, objective, targets
 
 PROTOCOL = "joint-counterfactual-1"
 EPOCHS = 12
 
 
-def targets(d, seen):
-    """Only post-fork observations. Terminal hits are not imputed."""
-    s = summarize(
-        {
-            "trace": d["trace"][seen:],
-            "events": d["events"][seen:],
-            "outcome": d["outcome"],
-            "deck": (),
-        }
-    )
-    utility_hand = 1 - s["dead"] if s["fights"] else 0.0
-    engine = 0.40 * s["chain"] + 0.35 * min(1.0, 4 * s["repeat"]) + 0.25 * utility_hand
-    ceiling = 0.55 * s["peak"] + 0.45 * s["pace"]
-    value = s["win"] * (0.16 + 0.84 * (0.5 * engine + 0.5 * ceiling) ** 3)
-    return s["win"], engine, ceiling, value
-
-
-def build():
-    model = Policy()
+def build(*, unit=False):
+    model = UnitPolicy() if unit else Policy()
     old = independent()
     model.load_state_dict({**model.state_dict(), **old.state_dict()})
     model.scale.copy_(balanced().reward_scale)
@@ -136,24 +119,6 @@ def examples(model):
     )
 
 
-def center(t):
-    return t - t.mean(-1, keepdim=True)
-
-
-def objective(pred, gain, y):
-    """Dense future targets and all-action return differences within each state."""
-    q = y[..., 3]
-    diff = q.unsqueeze(-1) - q.unsqueeze(-2)
-    margin = gain.unsqueeze(-1) - gain.unsqueeze(-2)
-    pair = (F.softplus(-margin) * diff.clamp_min(0)).mean()
-    return (
-        F.mse_loss(pred, y[..., :3])
-        + F.mse_loss(gain, center(q))
-        + 0.5 * pair
-        + 0.08 * gain.square().mean()
-    )
-
-
 def batches(rows):
     sizes = defaultdict(list)
     for x, y, *_ in rows:
@@ -238,8 +203,10 @@ def fit(model, rows):
 
 
 def restore(variant="v7"):
-    obj = torch.load(OUT / "policy.pt", weights_only=True)
-    m = Policy()
+    unit = variant == "v7i-l2"
+    folder = OUT / "unit" if unit else OUT
+    obj = torch.load(folder / "policy.pt", weights_only=True)
+    m = UnitPolicy() if unit else Policy()
     m.load_state_dict(obj["state"])
     if (
         obj["protocol"] != PROTOCOL
@@ -249,7 +216,7 @@ def restore(variant="v7"):
         or bool(m.draft_prior)
     ):
         raise ValueError("V7 provenance mismatch")
-    if variant == "v7i":
+    if variant in ("v7i", "v7i-l2"):
         m.scale.zero_()
     elif variant == "v7base":
         m.gain_scale.zero_()
@@ -261,12 +228,16 @@ def restore(variant="v7"):
     return m.eval()
 
 
-def main():
+def main(unit=False):
     sys.addaudithook(guard)
     torch.set_num_threads(1)
     torch.manual_seed(7051)
     random.seed(7052)
-    model = build()
+    folder = OUT / "unit" if unit else OUT
+    folder.mkdir(exist_ok=True, parents=True)
+    model = build(unit=unit)
+    if unit:
+        model.scale.zero_()
     train, held, record = examples(model)
     if not train or not held:
         raise ValueError("Expected a held-out fork panel")
@@ -286,14 +257,15 @@ def main():
         held=evaluate(model, held),
         fingerprint=fingerprint(model),
     )
-    torch.save({**out, "state": model.state_dict()}, OUT / "policy.part")
-    (OUT / "policy.part").replace(OUT / "policy.pt")
-    out["variants"] = {
-        k: fingerprint(restore(k)) for k in ("v7", "v7i", "v7base", "v7raw")
-    }
-    (OUT / "training.json").write_text(json.dumps(out, indent=2) + "\n")
+    torch.save({**out, "state": model.state_dict()}, folder / "policy.part")
+    (folder / "policy.part").replace(folder / "policy.pt")
+    labels = ("v7i-l2",) if unit else ("v7", "v7i", "v7base", "v7raw")
+    out["variants"] = {k: fingerprint(restore(k)) for k in labels}
+    (folder / "training.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2), flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--unit", action="store_true", help="Fit separate L2 control")
+    main(parser.parse_args().unit)
