@@ -4,9 +4,13 @@
 
 **结论**　抓牌时已关闭分叉检索，数据采集和战斗执行仍有卡名特例。战士选牌分布变化明显，猎人的弃牌运转没有得到验证。没有完成真人爽胜与教学迁移验收。
 
-## 1　Inference architecture
+> 历史版。V3 使用过真人选牌和依赖真人反馈的父模型。当前训练流程及重新初始化的权重见 [V4](MODEL_V4.md)。
 
-![SpireJoy V3 architecture and action routing](V3_ARCHITECTURE.svg)
+## 1　Neural network architecture
+
+下图只展开抓牌时的网络。三路在候选分数层合并。V2 和 V3 复用静态实体表，均未直接读取 Instinct 的 Transformer 隐状态。橙色标出最后一步训练的 Upside 头。注意力矩阵仅示意张量形状。
+
+![SpireJoy V3 Transformer, cross-attention and joint scoring networks](V3_ARCHITECTURE.svg)
 
 | 组件 | 权重与输入 | 输出与训练范围 |
 |---|---|---|
@@ -14,11 +18,11 @@
 | [效果编码](effect_train.py) | 实体特征共 345 维，包含 ID 256、先验 48、规则表示 32、实测变化均值 8、覆盖度 1 | 共享规则编码器预测一步效果。静态表按实体及升级状态索引，未使用文本向量 |
 | [V2 Blend](v2_net.py) | 50,980 参数。345 + 数值槽 210 + 历史与实体细节 5 + 全局 8 = 568 维，另加区域和动作类别。48 维候选查询对可见 token 做交叉注意力 | 经缩放的 B 加上学习的修正。奖励选牌还加入相对使用预测。保留值预测与使用预测头。训练 V3 时冻结 |
 | [V3 Joint](v3_joint.py) | 37,218 参数。牌组与遗物分别求和再除以数量平方根。实体加入弃牌、抽牌、能量 3 个标志。状态 702 → 32，动作 360 → 32 | 拼接状态、动作及逐元素乘积得 96 维，输出构筑修正 J 与战斗分数 C。训练最后一层时冻结 |
-| [V3 Upside](v3_distill.py) | 3,136 参数，96 → 32 → 1，共享 MLP | 对奖励选牌的所有候选加居中修正 U，包含跳过。仅训练该头 |
+| [V3 Upside](https://github.com/Arlene036/SpireJoy/blob/3d7277840a7ec35cb92634fd558a1e6aa1e02243/spirejoy/v3_distill.py) | 3,136 参数，96 → 32 → 1，共享 MLP | 对奖励选牌的所有候选加居中修正 U，包含跳过。仅训练该头 |
 
 三层适配模块合计 91,334 个参数，不含原版和离线特征表。V3 没有输入预先标好的核心牌，也没有训练出名为 CORE 的显式规划 token。V2 保留过往出牌、留手、获取时间的统计。V3 直接读取的信息比 V2 少，战斗端沿用上次构筑决策的快照，补充当前回合、能量、血量、是否 Boss、原版动作分差和手牌相关计数。V3 战斗修正没有独立读取每张手牌的奇巧标记。原版对合法战斗候选的评分仍在使用。
 
-[实际决策路由](v3_eval.py)由 [Rust 接口](examples/build_agent.rs)和 [Upside 头](v3_distill.py)共同决定。营火锻造才应用 J，其他升级、商店和删牌走 V2。只有杂耍、痛殴、放血、谋划专家的合法出牌可被 C 覆盖，比较的是原始分数阈值 0.8，不是 80% 概率。同牌瞄准、具体弃牌对象等沿用 Instinct。
+[实际决策路由](v3_eval.py)由 [Rust 接口](examples/build_agent.rs)和 [Upside 头](https://github.com/Arlene036/SpireJoy/blob/3d7277840a7ec35cb92634fd558a1e6aa1e02243/spirejoy/v3_distill.py)共同决定。营火锻造才应用 J，其他升级、商店和删牌走 V2。只有杂耍、痛殴、放血、谋划专家的合法出牌可被 C 覆盖，比较的是原始分数阈值 0.8，不是 80% 概率。同牌瞄准、具体弃牌对象等沿用 Instinct。
 
 ## 2　训练目标
 
@@ -34,9 +38,9 @@ L₂ = PPOclip(0.15) + 0.40 MSE(value) + 0.025 KL(policy || scaled baseline)
      − 0.006 entropy + 0.12 MSE(usage, when observed)
 ```
 
-随后对 2 局的 4 项明确否定选择做[局部微调](v2_taste.py)，每局内平均 −log(1−π(被否定动作))，另加 5 倍保持旧策略的 KL 项。没有给中途剩余血量单独加分。这里讨论的是本项目适配层，未逆推上游完整训练配方。
+随后对 2 局的 4 项明确否定选择做[局部微调](https://github.com/Arlene036/SpireJoy/blob/3d7277840a7ec35cb92634fd558a1e6aa1e02243/spirejoy/v2_taste.py)，每局内平均 −log(1−π(被否定动作))，另加 5 倍保持旧策略的 KL 项。没有给中途剩余血量单独加分。这里讨论的是本项目适配层，未逆推上游完整训练配方。
 
-**V3 Joint**　[离线构筑排序和战斗分类](v3_fit.py)用成对损失 softplus(差选项分数 − 优选项分数)。分叉按效用差加权，真人选择先按局归一，后续构筑来自猎人探针的通关轨迹。战斗二分类预测样本是否改动原版选择，标签来自干预轨迹，不能当成每步最优动作。
+**V3 Joint**　[离线构筑排序和战斗分类](https://github.com/Arlene036/SpireJoy/blob/3d7277840a7ec35cb92634fd558a1e6aa1e02243/spirejoy/v3_fit.py)用成对损失 softplus(差选项分数 − 优选项分数)。分叉按效用差加权，真人选择先按局归一，后续构筑来自猎人探针的通关轨迹。战斗二分类预测样本是否改动原版选择，标签来自干预轨迹，不能当成每步最优动作。
 
 ```text
 R₃ = W (0.35 + 0.65 q³)
@@ -44,7 +48,7 @@ Ljoint = Lfork + 0.45 Lhuman + 0.40 Lfollow + 0.70 BCEcombat
          + 0.008 (mean(rank_gap²) + mean(combat_logit²))
 ```
 
-**V3 Upside**　[最后阶段](v3_distill.py)冻结前面模块。只在已测试候选间计算分叉交叉熵，目标按各动作尝试过的后续中最高效用构造。全败分叉不进入这个损失。另用真人选牌的单选标签和旧策略的软分布。此处没有 DPO，也没有拟合 0–5 分奖励模型。
+**V3 Upside**　[最后阶段](https://github.com/Arlene036/SpireJoy/blob/3d7277840a7ec35cb92634fd558a1e6aa1e02243/spirejoy/v3_distill.py)冻结前面模块。只在已测试候选间计算分叉交叉熵，目标按各动作尝试过的后续中最高效用构造。全败分叉不进入这个损失。另用真人选牌的单选标签和旧策略的软分布。此处没有 DPO，也没有拟合 0–5 分奖励模型。
 
 ```text
 target(a | s) = softmax_a(4 max_rollout R₃(s, a, rollout))

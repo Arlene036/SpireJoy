@@ -119,13 +119,17 @@ class Adapter(nn.Module):
         self.aux = nn.Linear(48, 2)
         self.v = nn.Linear(48, 2)
 
-    def forward(self, item):
-        x, sec, kind, idx, logits = item
+    def representation(self, item):
+        x, sec, kind, idx, _ = item
         h = self.mix(self.inp(x) + 0.14 * (self.sec(sec) + self.kind(kind)))
         query = h[idx]
         attn = (self.q(query) @ self.key(h).T / 6.93).softmax(-1)
         context = attn @ h
-        mix = self.body(torch.cat((query, context, query * context), dim=1))
+        return self.body(torch.cat((query, context, query * context), dim=1))
+
+    def forward(self, item):
+        _, _, kind, idx, logits = item
+        mix = self.representation(item)
         delta = 3.5 * torch.tanh(self.policy(mix).flatten())
         # Rescale the teacher for both training and serving. Zero residual preserves ranking.
         scores = torch.asinh((logits - logits.max()) / 2.5) * 1.45

@@ -13,7 +13,8 @@ from v2_report import summarize
 from v2_train import digest
 from v3_confirm import BASE, CAND, CONFIRM
 from v3_data import D
-from v3_distill import teacher_rows, utility
+from v3_distill import teacher_rows
+from v3_fit import utility
 from v3_report import summary
 
 ORIGINAL = BASE.parent / "instinct"

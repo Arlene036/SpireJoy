@@ -3,6 +3,7 @@ name="spirejoy"
 version="0.1.0"
 edition="2021"
 [dependencies]
+sts2-core={path="../sts2-rs/crates/sts2-core"}
 sts2-e2e={path="../sts2-rs/crates/sts2-e2e"}
 serde_json="1"
 [profile.release]

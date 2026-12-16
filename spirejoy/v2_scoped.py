@@ -1,18 +1,10 @@
 """Scope sparse local preferences to similar visible build decisions, never combat."""
 
-import json
-from collections import defaultdict
-
-import numpy as np
 import torch
 from torch import nn
 
-from v2_context import group
-from v2_env import DEV, ROLES, ROOT, load
+from v2_env import ROOT
 from v2_net import Adapter
-from v2_signal import V, opt
-from v2_taste import examples
-from v2_train import generate, restore, sample, save
 
 
 def context(x):
@@ -71,54 +63,6 @@ class Scoped(nn.Module):
         if weight > 0:
             logits = torch.lerp(logits, self.personal(x)[0], weight)
         return logits, v, aux, ref
-
-
-@torch.no_grad()
-def compare(net):
-    buckets = defaultdict(list)
-    for role in ROLES:
-        for f in sorted((ROOT / "dev_base").glob(role + "-*.gz")):
-            d = load(f)
-            for j, p in enumerate(d["path"]):
-                if p["type"] != 10:
-                    continue
-                x = sample(d, j)
-                w = net.gate(x).item()
-                probs = torch.stack(
-                    [m(x)[0].softmax(-1) for m in (net.raw, net.personal, net)]
-                )
-                a = probs.argmax(-1)
-                buckets[f"{role}_act_{p['act']}"].append(
-                    (w, float(a[1] != a[0]), float(a[2] != a[0]))
-                )
-                for i in range(len(p["kinds"])):
-                    if role == "Silent" and V[opt(p, i)][1] == "NOXIOUS_FUMES_CARD":
-                        supported, _keys = group(p, i)
-                        buckets["offer_" + str(supported)].append(
-                            tuple(probs[:, i].tolist())
-                        )
-    result = {}
-    for k, vals in buckets.items():
-        result[k] = {"n": len(vals), "means": np.mean(vals, 0).tolist()}
-        if k.startswith("offer"):
-            result[k]["reduced"] = sum(c < a - 1e-6 for a, b, c in vals)
-    print(result, flush=True)
-    (ROOT / "scoped_diagnostic.json").write_text(json.dumps(result, indent=2))
-    for x, a, _ in examples():
-        print(
-            "training check", net.gate(x).item(), a, int(net(x)[0].argmax()), flush=True
-        )
-
-
-if __name__ == "__main__":
-    torch.set_num_threads(1)
-    anchors = torch.stack([context(x) for x, _, _ in examples()])
-    net = Scoped(anchors)
-    net.raw.load_state_dict(restore("open1").state_dict())
-    net.personal.load_state_dict(restore("blend").state_dict())
-    compare(net)
-    save(net, "scoped")
-    generate(net, "scoped", [(c, s) for s in DEV for c in ROLES], False, 2)
 
 
 def restore_scoped():

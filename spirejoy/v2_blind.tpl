@@ -9,7 +9,7 @@ textarea:focus{outline:2px solid #edc77f;outline-offset:1px}textarea::placeholde
 #saved{min-height:20px}#saved.error{color:#ffd181}
 @media(max-height:730px){aside{position:static}}
 @media(max-width:750px){main{padding:14px}section{display:block}aside{position:static}article,aside{padding:12px}button{font-size:14px;padding:8px}span{font-size:14px}}
-table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #42645e}.buttons{flex-wrap:wrap}.line{overflow-wrap:anywhere}</style><main><header><small>SPIREJOY　/　A10 · 构筑盲评</small><small>第二轮　·　开发集</small></header><div id="app"></div><p>每个角色各抽取原版和候选策略的 12 场胜利，可能出现相同种子。请按你想不想亲自玩这副牌评分。开发集只用于校准。评分和备注保留在当前浏览器，不上传。请导出 JSON 以便后续训练。</p></main>
+table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #42645e}.buttons{flex-wrap:wrap}.line{overflow-wrap:anywhere}</style><main><header><small>SPIREJOY　/　A10 · 构筑盲评</small><small>第二轮　·　开发集</small></header><div id="app"></div><p>每个角色各抽取原版和候选策略的 12 场胜利，可能出现相同种子。请按你想不想亲自玩这副牌评分。开发集只用于校准。评分和备注保留在当前浏览器，不上传。导出的选牌、评分和备注仅用于评估与设计复盘，不进入训练。</p></main>
 <script>
 const cases=__CASES__,app=document.getElementById('app'),labels=['普通均卡过关','有点联动，打得舒服','构筑明显成型','精彩操作或强力 Combo','想截图、录视频给朋友','离谱到想专门投稿 B 站']
 const key='spirejoy-v2-__RUN__',chosenHeros={Ironclad:'战士',Silent:'猎人'}

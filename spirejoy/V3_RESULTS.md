@@ -1,3 +1,5 @@
+> 历史实验，仅供对照。V2 Blend 和 V3 使用过真人决策，相关训练入口已移除。[当前模型与模拟训练](MODEL_V4.md)
+
 # SpireJoy V3 · 战士与猎人的构筑和战斗
 
 [V3 英文架构图、训练目标与三策略同种子对照](ARCHITECTURE_V3.md)
@@ -72,9 +74,9 @@ A10 单人模拟。两个新面板各有 32 个种子，两个角色各跑一次
 
 - [V2](v2_net.py) 冻结 Instinct，保留原有候选动作、公开状态与历史特征。输入包括 ID 向量、静态先验、[部分效果规则](effect_rules.py)、[分支实验学习的表示](effect_train.py)和实测统计。模拟器与原权重为 v0.111.0，部分离线规则和调用信号来自本机 v0.115.0。跨版本效果可能不一致，覆盖不完整。
 - [V3](v3_joint.py) 用同一个 32 维构筑向量给奖励选牌、升级和部分战斗动作打分，叠加在已有模型上。构筑向量汇总牌组、遗物、楼层、血量、金币等信息，战斗端使用最近一次构筑快照、手牌效果计数和合法动作差距。它不能独立访问原模型的每个细节。战斗提案仅覆盖四张有分叉数据的牌，其他出牌、选目标和弃哪张仍主要由原版决定。
-- [训练](v3_fit.py) 是离线排序加战斗行为分类。62 对同状态分叉中有 53 对效用不同，另有 902 个后续决策比较、38 次真人选牌拆出的 114 个比较。每局真人选择按局归一。使用胜负与战斗代理效用，没有训练真人爽感预测器。调整为每场首次有分歧的合法机会后，战斗样本从 1,901 降至 708。对猎人通关样本按观察到的自动出牌次数提高权重，最高 5 倍。分叉和后续决策存在相关性。
+- [训练](https://github.com/Arlene036/SpireJoy/blob/3d7277840a7ec35cb92634fd558a1e6aa1e02243/spirejoy/v3_fit.py) 是离线排序加战斗行为分类。62 对同状态分叉中有 53 对效用不同，另有 902 个后续决策比较、38 次真人选牌拆出的 114 个比较。每局真人选择按局归一。使用胜负与战斗代理效用，没有训练真人爽感预测器。调整为每场首次有分歧的合法机会后，战斗样本从 1,901 降至 708。对猎人通关样本按观察到的自动出牌次数提高权重，最高 5 倍。分叉和后续决策存在相关性。
 - [检索](v3_memory.py) 有明确的选牌干预。训练分叉特意围绕杂耍、痛殴、放血和谋划专家采集。检索仅覆盖这些牌，条件为近邻证据量至少 1.5 且调整分至少 0.37，达到条件可覆盖模型首选。该分数使用同名牌至少两次出牌、第三幕精英或 Boss 使用及胜负等信息，取可行后续的最大值，有乐观偏差。抓率上升不能归为纯网络学习。
-- [蒸馏](v3_distill.py) 把已有策略分数纳入训练，推理时所有奖励候选共享同一修正网络，无按牌名检索。使用 75 个至少一条路线通关的局面、38 次选牌与 191 个约束原行为的局面。均值版对抓牌要求后续使用，对其他动作以胜负替代该项，存在不对称。上限版移除了这项，只取每个候选后续中最大的通关加战斗效用，不给小卡组、跳过或指定牌加分。不同动作的尝试次数不等，最大值可能高估探索多的动作。两版均有定向采样偏差。
+- [蒸馏](https://github.com/Arlene036/SpireJoy/blob/3d7277840a7ec35cb92634fd558a1e6aa1e02243/spirejoy/v3_distill.py) 把已有策略分数纳入训练，推理时所有奖励候选共享同一修正网络，无按牌名检索。使用 75 个至少一条路线通关的局面、38 次选牌与 191 个约束原行为的局面。均值版对抓牌要求后续使用，对其他动作以胜负替代该项，存在不对称。上限版移除了这项，只取每个候选后续中最大的通关加战斗效用，不给小卡组、跳过或指定牌加分。不同动作的尝试次数不等，最大值可能高估探索多的动作。两版均有定向采样偏差。
 
 ## 原版与 V2 的历史面板
 
@@ -97,23 +99,4 @@ uv run --with torch python v3_play.py Silent 123456 --upside
 uv run --with torch python v3_play.py Ironclad 123456 --retrieval
 uv run --locked python -m pytest -q
 uv run --with torch --with dnfile --with dncil python -m pytest -q
-```
-
-使用原有 V2 训练轨迹、分叉、开发集与本地盲评导出时，实验顺序如下。v3_data.py 对本轮已核验的 38 个选牌标签做数量断言，v3_fit.py 锁定 62 对分叉。更换数据集应重新登记样本量与版本。训练测试分开保存，重新训练不可沿用旧轨迹缓存。
-
-```sh
-uv run --with torch python v2_routes.py
-uv run --with torch python v2_engine_probe.py
-uv run --with torch python v3_data.py
-uv run --with torch python v3_collect.py
-uv run --with torch python v3_fit.py --credit
-uv run --with torch python v3_eval.py credit 170 0.14 0.8 test
-uv run --locked python v3_report.py credit test
-uv run --with torch python v3_replay.py
-uv run --with torch python v3_distill.py --upside
-uv run --with torch python v3_ablation.py --upside
-uv run --with torch python v3_confirm.py
-uv run --with torch python v3_replay.py --upside
-uv run --with torch python v3_cards.py
-uv run --with torch python v3_blind.py --upside
 ```

@@ -373,6 +373,7 @@ name = "spirejoy"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+ "sts2-core",
  "sts2-e2e",
 ]
 

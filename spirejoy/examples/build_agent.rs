@@ -23,6 +23,11 @@ fn main() {
     // A separate research mode. No change to the normal actor or replay protocol.
     let mut params = std::env::args().skip(1);
     let mut probe = params.next();
+    let observe = probe.as_deref() == Some("--observe");
+    if observe {
+        probe = None;
+        assert!(sts2_core::event_log::forced_by_env());
+    }
     // A learned combat adapter may propose a legal play. The teacher still picks targets.
     let joint = if probe.as_deref() == Some("--joint") {
         probe = None;
@@ -74,6 +79,9 @@ fn main() {
                     if probe.is_some() {
                         terminal["evidence"] = json!(evidence);
                     }
+                    if observe {
+                        terminal["events"] = json!(evidence);
+                    }
                     send(terminal);
                     let reply = read();
                     if reply == "done" {
@@ -83,6 +91,10 @@ fn main() {
                     env = e.clone();
                     cache = k.clone();
                     trace.truncate(*n);
+                    if observe {
+                        evidence.truncate(*n);
+                        log_at = (usize::MAX, 0);
+                    }
                     last = *n;
                     mistakes = *m;
                     step = env.step(reply.parse().unwrap());
@@ -179,6 +191,85 @@ fn main() {
                                 );
                                 c = chosen;
                             }
+                        }
+                        if observe {
+                            use sts2_core::event_log::EventLogEntry::*;
+                            let cs = env.rm().combat.as_ref().unwrap();
+                            let log = cs.combat_log.event_log.rows();
+                            if log_at.0 != v.fight {
+                                log_at = (v.fight, 0);
+                            }
+                            let mut drawn = 0;
+                            let mut exhausted = 0;
+                            let mut discards = Vec::new();
+                            let mut linked = 0;
+                            let mut flashes = 0;
+                            for row in &log[log_at.1..] {
+                                match row.entry {
+                                    CardDrawn {
+                                        from_hand_draw: false,
+                                        ..
+                                    } => drawn += 1,
+                                    CardExhausted { .. } => exhausted += 1,
+                                    CardDiscarded { card, upgraded } => {
+                                        discards.push((card, upgraded))
+                                    }
+                                    CardPlayStarted {
+                                        card,
+                                        upgraded,
+                                        auto_played: true,
+                                        ..
+                                    } => {
+                                        if let Some(k) =
+                                            discards.iter().position(|x| *x == (card, upgraded))
+                                        {
+                                            linked += 1;
+                                            discards.swap_remove(k);
+                                        }
+                                    }
+                                    PowerFlashed {
+                                        creature: sts2_core::event_log::LogCreature::Player(_),
+                                        ..
+                                    } => flashes += 1,
+                                    _ => {}
+                                }
+                            }
+                            log_at.1 = log.len();
+                            // Slots, not names. Two same-name cards can have different keywords.
+                            let mut offered = false;
+                            let mut taken = false;
+                            let menu = matches!(
+                                s["choice"]["kind"].as_str(),
+                                Some("discard_from_hand" | "discard_from_hand_and_draw")
+                            );
+                            if menu {
+                                for (i, group) in d.members.iter().enumerate() {
+                                    let act = &d.obs_actions[group[0]];
+                                    let Some(indices) = act["selection"].as_array() else {
+                                        continue;
+                                    };
+                                    let hit = indices.iter().any(|index| {
+                                        let opt = &s["choice"]["options"]
+                                            [index.as_u64().unwrap() as usize];
+                                        let Some(n) =
+                                            opt["hand_index"].as_u64().map(|x| x as usize)
+                                        else {
+                                            return false;
+                                        };
+                                        cs.player.hand.get(n).is_some_and(|uid| {
+                                            opt["id"] == s["hand"][n]["id"]
+                                                && sts2_core::card_effects::card_is_sly(cs, *uid)
+                                        })
+                                    });
+                                    offered |= hit;
+                                    taken |= hit && i == c;
+                                }
+                            }
+                            evidence.push(json!({
+                                "menu":menu, "offered":offered, "taken":taken,
+                                "draw":drawn, "exhaust":exhausted, "discard":discards.len()+linked,
+                                "linked":linked,"flash":flashes,"energy":s["player"]["energy"]
+                            }));
                         }
                         if let Some(focus) = &probe {
                             let cs = env.rm().combat.as_ref().unwrap();

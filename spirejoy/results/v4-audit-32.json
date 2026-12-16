@@ -1,0 +1,2712 @@
+{
+  "policy": "20535fc4ce3206059e196c568a9136e64ef1eb2fe07787d4d066c9b60d253560",
+  "per_role": 32,
+  "Ironclad": {
+    "training_rewards": {
+      "ADRENALINE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "AFTERIMAGE_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "AGGRESSION_CARD": {
+        "taken": 13,
+        "offered": 18,
+        "before_floor_17": 6
+      },
+      "ALIGNMENT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ALL_FOR_ONE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ANGER": {
+        "taken": 30,
+        "offered": 105,
+        "before_floor_17": 23
+      },
+      "ARMAMENTS": {
+        "taken": 16,
+        "offered": 98,
+        "before_floor_17": 11
+      },
+      "ASHEN_STRIKE": {
+        "taken": 16,
+        "offered": 42,
+        "before_floor_17": 4
+      },
+      "AUTOMATION": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "BACKSTAB": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BALL_LIGHTNING": {
+        "taken": 0,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "BARRICADE_CARD": {
+        "taken": 9,
+        "offered": 17,
+        "before_floor_17": 1
+      },
+      "BATTLE_TRANCE": {
+        "taken": 28,
+        "offered": 38,
+        "before_floor_17": 13
+      },
+      "BEAM_CELL": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BLADE_DANCE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BLIGHT_STRIKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BLOODLETTING": {
+        "taken": 7,
+        "offered": 30,
+        "before_floor_17": 3
+      },
+      "BLOOD_WALL": {
+        "taken": 9,
+        "offered": 99,
+        "before_floor_17": 4
+      },
+      "BLUDGEON": {
+        "taken": 11,
+        "offered": 41,
+        "before_floor_17": 8
+      },
+      "BODY_SLAM": {
+        "taken": 18,
+        "offered": 116,
+        "before_floor_17": 3
+      },
+      "BONE_SHARDS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BOOST_AWAY": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "BOOT_SEQUENCE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "BRAND": {
+        "taken": 1,
+        "offered": 16,
+        "before_floor_17": 1
+      },
+      "BREAKTHROUGH": {
+        "taken": 2,
+        "offered": 105,
+        "before_floor_17": 1
+      },
+      "BUBBLE_BUBBLE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BULLY": {
+        "taken": 17,
+        "offered": 38,
+        "before_floor_17": 10
+      },
+      "BULWARK": {
+        "taken": 1,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "BURNING_PACT": {
+        "taken": 13,
+        "offered": 41,
+        "before_floor_17": 3
+      },
+      "BURY": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CASCADE": {
+        "taken": 9,
+        "offered": 20,
+        "before_floor_17": 7
+      },
+      "CATASTROPHE": {
+        "taken": 1,
+        "offered": 3,
+        "before_floor_17": 1
+      },
+      "CELESTIAL_MIGHT": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "CHAOS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CHARGE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CHARGE_BATTERY": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "CHILD_OF_THE_STARS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CINDER": {
+        "taken": 25,
+        "offered": 112,
+        "before_floor_17": 14
+      },
+      "CLOAK_AND_DAGGER": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "CLOAK_OF_STARS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "COLOSSUS_CARD": {
+        "taken": 21,
+        "offered": 38,
+        "before_floor_17": 6
+      },
+      "COMPACT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "COMPILE_DRIVER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CONFLAGRATION": {
+        "taken": 1,
+        "offered": 16,
+        "before_floor_17": 0
+      },
+      "CONSUMING_SHADOW": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "COOLHEADED": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "CRESCENT_SPEAR": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "CRIMSON_MANTLE": {
+        "taken": 12,
+        "offered": 20,
+        "before_floor_17": 6
+      },
+      "CRUELTY_CARD": {
+        "taken": 6,
+        "offered": 37,
+        "before_floor_17": 2
+      },
+      "CRUSH_UNDER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DAGGER_SPRAY": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DARK_EMBRACE_CARD": {
+        "taken": 2,
+        "offered": 15,
+        "before_floor_17": 0
+      },
+      "DARK_SHACKLES": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "DEADLY_POISON": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DEATHBRINGER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DEBILITATE_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DEFRAGMENT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DEMON_FORM_CARD": {
+        "taken": 16,
+        "offered": 25,
+        "before_floor_17": 8
+      },
+      "DEVASTATE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DISCOVERY": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "DISMANTLE": {
+        "taken": 6,
+        "offered": 39,
+        "before_floor_17": 2
+      },
+      "DODGE_AND_ROLL": {
+        "taken": 0,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "DOMINATE": {
+        "taken": 6,
+        "offered": 15,
+        "before_floor_17": 3
+      },
+      "DRAIN_POWER": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "DRAMATIC_ENTRANCE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DRUM_OF_BATTLE_CARD": {
+        "taken": 12,
+        "offered": 42,
+        "before_floor_17": 0
+      },
+      "EQUILIBRIUM": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "EVIL_EYE": {
+        "taken": 13,
+        "offered": 42,
+        "before_floor_17": 7
+      },
+      "EXPECT_A_FIGHT": {
+        "taken": 21,
+        "offered": 44,
+        "before_floor_17": 5
+      },
+      "EXPOSE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FASTEN": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "FEED": {
+        "taken": 1,
+        "offered": 25,
+        "before_floor_17": 1
+      },
+      "FEEL_NO_PAIN_CARD": {
+        "taken": 20,
+        "offered": 37,
+        "before_floor_17": 7
+      },
+      "FIEND_FIRE": {
+        "taken": 6,
+        "offered": 19,
+        "before_floor_17": 2
+      },
+      "FIGHT_ME": {
+        "taken": 24,
+        "offered": 42,
+        "before_floor_17": 12
+      },
+      "FINESSE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FINISHER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FISTICUFFS": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "FLAK_CANNON": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FLAME_BARRIER_CARD": {
+        "taken": 12,
+        "offered": 49,
+        "before_floor_17": 8
+      },
+      "FLASH_OF_STEEL": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FOCUSED_STRIKE_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FOREGONE_CONCLUSION": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FORGOTTEN_RITUAL": {
+        "taken": 28,
+        "offered": 47,
+        "before_floor_17": 14
+      },
+      "GAMMA_BLAST": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "GATHER_LIGHT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "GO_FOR_THE_EYES": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "GUIDING_STAR": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "GUNK_UP": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "HAVOC": {
+        "taken": 29,
+        "offered": 99,
+        "before_floor_17": 11
+      },
+      "HEADBUTT": {
+        "taken": 14,
+        "offered": 115,
+        "before_floor_17": 11
+      },
+      "HELLRAISER_CARD": {
+        "taken": 1,
+        "offered": 21,
+        "before_floor_17": 1
+      },
+      "HEMOKINESIS": {
+        "taken": 4,
+        "offered": 41,
+        "before_floor_17": 2
+      },
+      "HIGH_FIVE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "HOLOGRAM": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HOTFIX": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HOWL_FROM_BEYOND": {
+        "taken": 3,
+        "offered": 30,
+        "before_floor_17": 0
+      },
+      "IMPATIENCE": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "IMPERVIOUS": {
+        "taken": 10,
+        "offered": 18,
+        "before_floor_17": 5
+      },
+      "INFERNAL_BLADE": {
+        "taken": 10,
+        "offered": 40,
+        "before_floor_17": 6
+      },
+      "INFERNO_CARD": {
+        "taken": 2,
+        "offered": 42,
+        "before_floor_17": 0
+      },
+      "INFLAME": {
+        "taken": 13,
+        "offered": 42,
+        "before_floor_17": 5
+      },
+      "IRON_WAVE": {
+        "taken": 27,
+        "offered": 108,
+        "before_floor_17": 15
+      },
+      "ITERATION_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "JACK_OF_ALL_TRADES": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "JUGGERNAUT_CARD": {
+        "taken": 7,
+        "offered": 21,
+        "before_floor_17": 4
+      },
+      "JUGGLING_CARD": {
+        "taken": 3,
+        "offered": 34,
+        "before_floor_17": 0
+      },
+      "LEAP": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "LEG_SWEEP": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "LIGHTNING_ROD": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "LOOP_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MACHINE_LEARNING_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MAKE_IT_SO": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MANGLE": {
+        "taken": 10,
+        "offered": 27,
+        "before_floor_17": 5
+      },
+      "MANIFEST_AUTHORITY": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "METEOR_STRIKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MIND_BLAST": {
+        "taken": 0,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "MOLTEN_FIST": {
+        "taken": 14,
+        "offered": 98,
+        "before_floor_17": 13
+      },
+      "MOMENTUM_STRIKE": {
+        "taken": 0,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "NOT_YET": {
+        "taken": 3,
+        "offered": 14,
+        "before_floor_17": 3
+      },
+      "OFFERING": {
+        "taken": 9,
+        "offered": 14,
+        "before_floor_17": 4
+      },
+      "OMNISLICE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "ONE_TWO_PUNCH_CARD": {
+        "taken": 1,
+        "offered": 17,
+        "before_floor_17": 0
+      },
+      "ORBIT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "OUTBREAK_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PACTS_END": {
+        "taken": 0,
+        "offered": 15,
+        "before_floor_17": 0
+      },
+      "PAGESTORM": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PALE_BLUE_DOT": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PANACHE_CARD": {
+        "taken": 1,
+        "offered": 3,
+        "before_floor_17": 1
+      },
+      "PARSE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PATTER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PERFECTED_STRIKE": {
+        "taken": 9,
+        "offered": 99,
+        "before_floor_17": 4
+      },
+      "PHOTON_CUT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PILLAGE": {
+        "taken": 9,
+        "offered": 39,
+        "before_floor_17": 4
+      },
+      "POKE": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "POMMEL_STRIKE": {
+        "taken": 42,
+        "offered": 104,
+        "before_floor_17": 27
+      },
+      "PREDATOR": {
+        "taken": 1,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "PREPARED": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PREP_TIME": {
+        "taken": 0,
+        "offered": 4,
+        "before_floor_17": 0
+      },
+      "PRIMAL_FORCE": {
+        "taken": 0,
+        "offered": 12,
+        "before_floor_17": 0
+      },
+      "PRODUCTION": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PROLONG": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "PROWESS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PURITY": {
+        "taken": 1,
+        "offered": 6,
+        "before_floor_17": 0
+      },
+      "PYRE": {
+        "taken": 9,
+        "offered": 21,
+        "before_floor_17": 5
+      },
+      "RAGE_CARD": {
+        "taken": 7,
+        "offered": 22,
+        "before_floor_17": 1
+      },
+      "RAINBOW": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "RAMPAGE": {
+        "taken": 5,
+        "offered": 35,
+        "before_floor_17": 3
+      },
+      "REBOOT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "RESTLESSNESS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "RIGHT_HAND_HAND": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ROCKET_PUNCH": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "RUPTURE_CARD": {
+        "taken": 4,
+        "offered": 39,
+        "before_floor_17": 0
+      },
+      "SALVO": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "SCOURGE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SCULPTING_STRIKE": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "SECOND_WIND": {
+        "taken": 11,
+        "offered": 34,
+        "before_floor_17": 0
+      },
+      "SEEKER_STRIKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SEEKING_EDGE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SERPENT_FORM_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SETUP_STRIKE_CARD": {
+        "taken": 13,
+        "offered": 121,
+        "before_floor_17": 5
+      },
+      "SHADOWMELD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SHADOW_SHIELD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SHATTER": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SHOCKWAVE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "SHRUG_IT_OFF": {
+        "taken": 52,
+        "offered": 110,
+        "before_floor_17": 20
+      },
+      "SNAKEBITE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SOUL_STORM": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SPINNER_CARD": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "SPITE": {
+        "taken": 14,
+        "offered": 49,
+        "before_floor_17": 6
+      },
+      "SPOILS_OF_BATTLE": {
+        "taken": 0,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "STAMPEDE_CARD": {
+        "taken": 14,
+        "offered": 40,
+        "before_floor_17": 10
+      },
+      "STOKE": {
+        "taken": 15,
+        "offered": 19,
+        "before_floor_17": 8
+      },
+      "STOMP": {
+        "taken": 9,
+        "offered": 36,
+        "before_floor_17": 7
+      },
+      "STONE_ARMOR": {
+        "taken": 25,
+        "offered": 44,
+        "before_floor_17": 12
+      },
+      "STRATAGEM": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "SUBROUTINE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SUNDER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SWORD_BOOMERANG": {
+        "taken": 14,
+        "offered": 93,
+        "before_floor_17": 3
+      },
+      "SWORD_SAGE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SYNCHRONIZE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SYNTHESIS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "TAUNT": {
+        "taken": 51,
+        "offered": 122,
+        "before_floor_17": 25
+      },
+      "TEAR_ASUNDER": {
+        "taken": 2,
+        "offered": 12,
+        "before_floor_17": 0
+      },
+      "TEMPEST": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "TESLA_COIL": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "THE_BOMB_CARD": {
+        "taken": 0,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "THINKING_AHEAD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "THRASH": {
+        "taken": 4,
+        "offered": 20,
+        "before_floor_17": 1
+      },
+      "THRUMMING_HATCHET": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "THUNDERCLAP": {
+        "taken": 14,
+        "offered": 96,
+        "before_floor_17": 8
+      },
+      "TREMBLE": {
+        "taken": 18,
+        "offered": 93,
+        "before_floor_17": 9
+      },
+      "TRUE_GRIT": {
+        "taken": 14,
+        "offered": 107,
+        "before_floor_17": 1
+      },
+      "TURBO": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "TWIN_STRIKE": {
+        "taken": 12,
+        "offered": 103,
+        "before_floor_17": 9
+      },
+      "ULTIMATE_DEFEND": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "ULTIMATE_STRIKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "UNMOVABLE": {
+        "taken": 6,
+        "offered": 16,
+        "before_floor_17": 2
+      },
+      "UNRELENTING": {
+        "taken": 24,
+        "offered": 46,
+        "before_floor_17": 13
+      },
+      "UPPERCUT": {
+        "taken": 13,
+        "offered": 27,
+        "before_floor_17": 5
+      },
+      "UPROAR": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "VEILPIERCER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "VICIOUS_CARD": {
+        "taken": 9,
+        "offered": 43,
+        "before_floor_17": 3
+      },
+      "VOLTAIC": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "WHIRLWIND": {
+        "taken": 2,
+        "offered": 41,
+        "before_floor_17": 1
+      },
+      "WHITE_NOISE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "WISP": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "WROUGHT_IN_WAR": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "other_18": {
+        "taken": 286,
+        "offered": 1353,
+        "before_floor_17": 70
+      }
+    },
+    "warm_fork_screens": {
+      "ANGER": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "ARMAMENTS": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "ASHEN_STRIKE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "BARRICADE_CARD": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 3
+      },
+      "BLOOD_WALL": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 2
+      },
+      "BODY_SLAM": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "BREAKTHROUGH": {
+        "taken": 4,
+        "offered": 4,
+        "before_floor_17": 2
+      },
+      "BULLY": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "CASCADE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "CINDER": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "COLOSSUS_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "CRIMSON_MANTLE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "CRUELTY_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DARK_EMBRACE_CARD": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 2
+      },
+      "DOMINATE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "EVIL_EYE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "FEED": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "HAVOC": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "HEADBUTT": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 3
+      },
+      "HELLRAISER_CARD": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 3
+      },
+      "HEMOKINESIS": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HOWL_FROM_BEYOND": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "INFERNAL_BLADE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "INFLAME": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "IRON_WAVE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "JUGGERNAUT_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "JUGGLING_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MANGLE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "MOLTEN_FIST": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "OFFERING": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "ONE_TWO_PUNCH_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "PERFECTED_STRIKE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "POMMEL_STRIKE": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 1
+      },
+      "PYRE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "SETUP_STRIKE_CARD": {
+        "taken": 4,
+        "offered": 4,
+        "before_floor_17": 3
+      },
+      "SHRUG_IT_OFF": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "SPITE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "STOMP": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "STONE_ARMOR": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "SWORD_BOOMERANG": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 2
+      },
+      "TAUNT": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "TEAR_ASUNDER": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "THRASH": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "THUNDERCLAP": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "TREMBLE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "TRUE_GRIT": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 3
+      },
+      "TWIN_STRIKE": {
+        "taken": 6,
+        "offered": 6,
+        "before_floor_17": 5
+      },
+      "UNMOVABLE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "VICIOUS_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "WHIRLWIND": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "other_18": {
+        "taken": 31,
+        "offered": 31,
+        "before_floor_17": 24
+      }
+    },
+    "held_out": {
+      "screens": 672,
+      "top1_changes": {
+        "vs_instinct": 42,
+        "without_products": 2,
+        "without_new_features": 11
+      },
+      "forecast_mse": {
+        "draw": {
+          "mean": 0.8717758655548096,
+          "predicted": 0.750801146030426,
+          "v4": 0.0860382467508316,
+          "constant": 0.07848653942346573
+        },
+        "energy": {
+          "mean": 0.4595733880996704,
+          "predicted": 0.33555543422698975,
+          "v4": 0.16810473799705505,
+          "constant": 0.18880942463874817
+        },
+        "menu": {
+          "mean": 0.0277777798473835,
+          "predicted": 0.16692069172859192,
+          "v4": 0.043124228715896606,
+          "constant": 0.02150803804397583
+        },
+        "offered": {
+          "mean": 0.0,
+          "predicted": 0.04889841377735138,
+          "v4": 0.0027725559193640947,
+          "constant": 0.0
+        },
+        "taken": {
+          "mean": 0.0,
+          "predicted": 0.05896281078457832,
+          "v4": 0.0038825045339763165,
+          "constant": 0.0
+        },
+        "linked": {
+          "mean": 0.0,
+          "predicted": 0.05948406085371971,
+          "v4": 0.004198428243398666,
+          "constant": 0.0
+        },
+        "exhaust": {
+          "mean": 0.8757440447807312,
+          "predicted": 0.9003806114196777,
+          "v4": 0.068736232817173,
+          "constant": 0.0715794488787651
+        },
+        "flash": {
+          "mean": 0.1951884925365448,
+          "predicted": 0.15879008173942566,
+          "v4": 0.08196226507425308,
+          "constant": 0.08637513220310211
+        }
+      }
+    }
+  },
+  "Silent": {
+    "training_rewards": {
+      "ABRASIVE": {
+        "taken": 6,
+        "offered": 16,
+        "before_floor_17": 1
+      },
+      "ACCELERANT": {
+        "taken": 3,
+        "offered": 38,
+        "before_floor_17": 1
+      },
+      "ACCURACY_CARD": {
+        "taken": 21,
+        "offered": 33,
+        "before_floor_17": 8
+      },
+      "ACROBATICS": {
+        "taken": 15,
+        "offered": 42,
+        "before_floor_17": 3
+      },
+      "ADRENALINE": {
+        "taken": 8,
+        "offered": 15,
+        "before_floor_17": 4
+      },
+      "AFTERIMAGE_CARD": {
+        "taken": 16,
+        "offered": 18,
+        "before_floor_17": 10
+      },
+      "AGGRESSION_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ANGER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ANTICIPATE": {
+        "taken": 6,
+        "offered": 102,
+        "before_floor_17": 1
+      },
+      "ASHEN_STRIKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ASSASSINATE": {
+        "taken": 6,
+        "offered": 21,
+        "before_floor_17": 5
+      },
+      "AUTOMATION": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BACKFLIP": {
+        "taken": 70,
+        "offered": 115,
+        "before_floor_17": 25
+      },
+      "BACKSTAB": {
+        "taken": 15,
+        "offered": 39,
+        "before_floor_17": 11
+      },
+      "BALL_LIGHTNING": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BLACK_HOLE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BLADE_DANCE": {
+        "taken": 27,
+        "offered": 112,
+        "before_floor_17": 10
+      },
+      "BLADE_OF_INK": {
+        "taken": 7,
+        "offered": 17,
+        "before_floor_17": 4
+      },
+      "BLOODLETTING": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BLOOD_WALL": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BLUR_CARD": {
+        "taken": 19,
+        "offered": 41,
+        "before_floor_17": 5
+      },
+      "BOUNCING_FLASK": {
+        "taken": 7,
+        "offered": 35,
+        "before_floor_17": 4
+      },
+      "BREAKTHROUGH": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BUBBLE_BUBBLE": {
+        "taken": 2,
+        "offered": 38,
+        "before_floor_17": 1
+      },
+      "BUFFER_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "BULLET_TIME": {
+        "taken": 1,
+        "offered": 21,
+        "before_floor_17": 1
+      },
+      "BULWARK": {
+        "taken": 1,
+        "offered": 4,
+        "before_floor_17": 0
+      },
+      "BURST": {
+        "taken": 0,
+        "offered": 15,
+        "before_floor_17": 0
+      },
+      "CALCULATED_GAMBLE": {
+        "taken": 21,
+        "offered": 35,
+        "before_floor_17": 8
+      },
+      "CASCADE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CATASTROPHE": {
+        "taken": 0,
+        "offered": 4,
+        "before_floor_17": 0
+      },
+      "CELESTIAL_MIGHT": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CINDER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CLOAK_AND_DAGGER": {
+        "taken": 64,
+        "offered": 109,
+        "before_floor_17": 24
+      },
+      "COLD_SNAP": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "COLLISION_COURSE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "COMET": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "COMPACT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "COMPILE_DRIVER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CONVERGENCE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "COOLHEADED": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "CORROSIVE_WAVE": {
+        "taken": 2,
+        "offered": 15,
+        "before_floor_17": 1
+      },
+      "COSMIC_INDIFFERENCE": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "CRUELTY_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DAGGER_SPRAY": {
+        "taken": 2,
+        "offered": 105,
+        "before_floor_17": 2
+      },
+      "DAGGER_THROW": {
+        "taken": 13,
+        "offered": 94,
+        "before_floor_17": 9
+      },
+      "DARK_SHACKLES": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "DASH": {
+        "taken": 16,
+        "offered": 45,
+        "before_floor_17": 5
+      },
+      "DEADLY_POISON": {
+        "taken": 11,
+        "offered": 94,
+        "before_floor_17": 9
+      },
+      "DEATHS_DOOR": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DEBILITATE_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DECISIONS_DECISIONS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DEFILE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DEFLECT": {
+        "taken": 49,
+        "offered": 121,
+        "before_floor_17": 22
+      },
+      "DEVASTATE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DISCOVERY": {
+        "taken": 1,
+        "offered": 3,
+        "before_floor_17": 1
+      },
+      "DISMANTLE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DODGE_AND_ROLL": {
+        "taken": 30,
+        "offered": 102,
+        "before_floor_17": 8
+      },
+      "DOMINATE": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "DREDGE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "DRUM_OF_BATTLE_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ECHOING_SLASH": {
+        "taken": 6,
+        "offered": 32,
+        "before_floor_17": 3
+      },
+      "ENVENOM_CARD": {
+        "taken": 11,
+        "offered": 19,
+        "before_floor_17": 4
+      },
+      "EQUILIBRIUM": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ESCAPE_PLAN": {
+        "taken": 26,
+        "offered": 44,
+        "before_floor_17": 12
+      },
+      "EXPECT_A_FIGHT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "EXPERTISE": {
+        "taken": 6,
+        "offered": 35,
+        "before_floor_17": 1
+      },
+      "EXPOSE": {
+        "taken": 27,
+        "offered": 44,
+        "before_floor_17": 11
+      },
+      "FAN_OF_KNIVES_CARD": {
+        "taken": 6,
+        "offered": 25,
+        "before_floor_17": 4
+      },
+      "FASTEN": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 2
+      },
+      "FEEL_NO_PAIN_CARD": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "FINESSE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FINISHER": {
+        "taken": 6,
+        "offered": 43,
+        "before_floor_17": 1
+      },
+      "FISTICUFFS": {
+        "taken": 3,
+        "offered": 4,
+        "before_floor_17": 2
+      },
+      "FLASH_OF_STEEL": {
+        "taken": 1,
+        "offered": 3,
+        "before_floor_17": 1
+      },
+      "FLECHETTES": {
+        "taken": 7,
+        "offered": 47,
+        "before_floor_17": 4
+      },
+      "FLICK_FLACK": {
+        "taken": 8,
+        "offered": 100,
+        "before_floor_17": 4
+      },
+      "FOOTWORK": {
+        "taken": 45,
+        "offered": 46,
+        "before_floor_17": 18
+      },
+      "GATHER_LIGHT": {
+        "taken": 2,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "GLITTERSTREAM": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "GRAND_FINALE": {
+        "taken": 0,
+        "offered": 22,
+        "before_floor_17": 0
+      },
+      "GUIDING_STAR": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "GUNK_UP": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HAND_TRICK": {
+        "taken": 9,
+        "offered": 46,
+        "before_floor_17": 1
+      },
+      "HANG": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HAZE": {
+        "taken": 3,
+        "offered": 38,
+        "before_floor_17": 0
+      },
+      "HEADBUTT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HEAVENLY_DRILL": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HEIRLOOM_HAMMER": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HELIX_DRILL": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "HEMOKINESIS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HIDDEN_DAGGERS": {
+        "taken": 24,
+        "offered": 37,
+        "before_floor_17": 8
+      },
+      "HIGH_FIVE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "IMPATIENCE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "IMPERVIOUS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "INFINITE_BLADES_CARD": {
+        "taken": 24,
+        "offered": 35,
+        "before_floor_17": 10
+      },
+      "IRON_WAVE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "JACK_OF_ALL_TRADES": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "JUGGLING_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "KNIFE_TRAP": {
+        "taken": 6,
+        "offered": 20,
+        "before_floor_17": 3
+      },
+      "KNOW_THY_PLACE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "LEADING_STRIKE": {
+        "taken": 43,
+        "offered": 117,
+        "before_floor_17": 17
+      },
+      "LEAP": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "LEG_SWEEP": {
+        "taken": 21,
+        "offered": 31,
+        "before_floor_17": 12
+      },
+      "LIGHTNING_ROD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MAKE_IT_SO": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MALAISE": {
+        "taken": 7,
+        "offered": 10,
+        "before_floor_17": 2
+      },
+      "MANGLE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MASTER_PLANNER": {
+        "taken": 2,
+        "offered": 22,
+        "before_floor_17": 0
+      },
+      "MELANCHOLY": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MEMENTO_MORI": {
+        "taken": 2,
+        "offered": 40,
+        "before_floor_17": 0
+      },
+      "MIND_BLAST": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "MIRAGE": {
+        "taken": 3,
+        "offered": 31,
+        "before_floor_17": 0
+      },
+      "MURDER": {
+        "taken": 2,
+        "offered": 13,
+        "before_floor_17": 0
+      },
+      "NEGATIVE_PULSE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "NIGHTMARE": {
+        "taken": 1,
+        "offered": 19,
+        "before_floor_17": 0
+      },
+      "NOXIOUS_FUMES_CARD": {
+        "taken": 28,
+        "offered": 46,
+        "before_floor_17": 10
+      },
+      "ONE_TWO_PUNCH_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "OUTBREAK_CARD": {
+        "taken": 0,
+        "offered": 19,
+        "before_floor_17": 0
+      },
+      "OVERCLOCK": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PAGESTORM": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PALE_BLUE_DOT": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PANACHE_CARD": {
+        "taken": 2,
+        "offered": 3,
+        "before_floor_17": 2
+      },
+      "PANIC_BUTTON": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PARSE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "PARTICLE_WALL": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "PATTER": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "PERFECTED_STRIKE": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "PHANTOM_BLADES_CARD": {
+        "taken": 18,
+        "offered": 38,
+        "before_floor_17": 8
+      },
+      "PHOTON_CUT": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "PIERCING_WAIL": {
+        "taken": 27,
+        "offered": 117,
+        "before_floor_17": 7
+      },
+      "PINPOINT": {
+        "taken": 1,
+        "offered": 35,
+        "before_floor_17": 1
+      },
+      "POISONED_STAB": {
+        "taken": 17,
+        "offered": 112,
+        "before_floor_17": 12
+      },
+      "POKE": {
+        "taken": 0,
+        "offered": 3,
+        "before_floor_17": 0
+      },
+      "POMMEL_STRIKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "POUNCE": {
+        "taken": 6,
+        "offered": 42,
+        "before_floor_17": 3
+      },
+      "PRECISE_CUT": {
+        "taken": 5,
+        "offered": 29,
+        "before_floor_17": 3
+      },
+      "PREDATOR": {
+        "taken": 23,
+        "offered": 110,
+        "before_floor_17": 17
+      },
+      "PREPARED": {
+        "taken": 30,
+        "offered": 92,
+        "before_floor_17": 5
+      },
+      "PREP_TIME": {
+        "taken": 0,
+        "offered": 4,
+        "before_floor_17": 0
+      },
+      "PRODUCTION": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "PROWESS": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "PURITY": {
+        "taken": 0,
+        "offered": 5,
+        "before_floor_17": 0
+      },
+      "RADIATE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "RAGE_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "RATTLE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "REFINE_BLADE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "REFLEX": {
+        "taken": 2,
+        "offered": 32,
+        "before_floor_17": 1
+      },
+      "RESTLESSNESS": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "RICOCHET": {
+        "taken": 2,
+        "offered": 98,
+        "before_floor_17": 2
+      },
+      "RIGHT_HAND_HAND": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ROYALTIES_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ROYAL_GAMBLE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SALVO": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "SCAVENGE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SCULPTING_STRIKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SECRET_TECHNIQUE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SERPENT_FORM_CARD": {
+        "taken": 17,
+        "offered": 19,
+        "before_floor_17": 9
+      },
+      "SETUP_STRIKE_CARD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SEVEN_STARS": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SHADOWMELD": {
+        "taken": 0,
+        "offered": 19,
+        "before_floor_17": 0
+      },
+      "SHADOW_SHIELD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SHADOW_STEP": {
+        "taken": 2,
+        "offered": 15,
+        "before_floor_17": 2
+      },
+      "SHOCKWAVE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "SIDESTEP": {
+        "taken": 6,
+        "offered": 38,
+        "before_floor_17": 2
+      },
+      "SKEWER": {
+        "taken": 3,
+        "offered": 37,
+        "before_floor_17": 1
+      },
+      "SLEIGHT_OF_FLESH": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "SLICE": {
+        "taken": 20,
+        "offered": 107,
+        "before_floor_17": 9
+      },
+      "SNAKEBITE": {
+        "taken": 27,
+        "offered": 111,
+        "before_floor_17": 17
+      },
+      "SOLAR_STRIKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SOW": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SPEEDSTER_CARD": {
+        "taken": 1,
+        "offered": 42,
+        "before_floor_17": 0
+      },
+      "SPOILS_OF_BATTLE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "STAMPEDE_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "STOKE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "STORM_OF_STEEL": {
+        "taken": 1,
+        "offered": 21,
+        "before_floor_17": 0
+      },
+      "STRANGLE": {
+        "taken": 4,
+        "offered": 27,
+        "before_floor_17": 2
+      },
+      "STRATAGEM": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "SUCKER_PUNCH": {
+        "taken": 15,
+        "offered": 95,
+        "before_floor_17": 10
+      },
+      "SUMMON_FORTH": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "TACTICIAN": {
+        "taken": 3,
+        "offered": 45,
+        "before_floor_17": 1
+      },
+      "TAUNT": {
+        "taken": 2,
+        "offered": 4,
+        "before_floor_17": 0
+      },
+      "TEAR_ASUNDER": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "TERRAFORMING": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "THE_BOMB_CARD": {
+        "taken": 2,
+        "offered": 4,
+        "before_floor_17": 2
+      },
+      "THE_HUNT": {
+        "taken": 1,
+        "offered": 23,
+        "before_floor_17": 1
+      },
+      "THINKING_AHEAD": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "THRUMMING_HATCHET": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "TOOLS_OF_THE_TRADE": {
+        "taken": 13,
+        "offered": 19,
+        "before_floor_17": 3
+      },
+      "TRACKING": {
+        "taken": 5,
+        "offered": 18,
+        "before_floor_17": 4
+      },
+      "TRUE_GRIT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "ULTIMATE_DEFEND": {
+        "taken": 0,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "ULTIMATE_STRIKE": {
+        "taken": 1,
+        "offered": 3,
+        "before_floor_17": 1
+      },
+      "UNMOVABLE": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "UNRELENTING": {
+        "taken": 1,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "UNTOUCHABLE": {
+        "taken": 8,
+        "offered": 110,
+        "before_floor_17": 1
+      },
+      "UPPERCUT": {
+        "taken": 0,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "UP_MY_SLEEVE": {
+        "taken": 5,
+        "offered": 40,
+        "before_floor_17": 4
+      },
+      "VOLLEY": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "WELL_LAID_PLANS": {
+        "taken": 12,
+        "offered": 17,
+        "before_floor_17": 4
+      },
+      "WHITE_NOISE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "other_18": {
+        "taken": 268,
+        "offered": 1358,
+        "before_floor_17": 87
+      }
+    },
+    "warm_fork_screens": {
+      "ABRASIVE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "ACCELERANT": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "ADRENALINE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "ANTICIPATE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "ASSASSINATE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "BACKFLIP": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "BLUR_CARD": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "BOUNCING_FLASK": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "BUBBLE_BUBBLE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "BULLET_TIME": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "BURST": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "CALCULATED_GAMBLE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "CLOAK_AND_DAGGER": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "CORROSIVE_WAVE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "DAGGER_SPRAY": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "DAGGER_THROW": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "DEADLY_POISON": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "DEFLECT": {
+        "taken": 4,
+        "offered": 4,
+        "before_floor_17": 2
+      },
+      "DODGE_AND_ROLL": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "ENVENOM_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "ESCAPE_PLAN": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "FAN_OF_KNIVES_CARD": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 3
+      },
+      "FINISHER": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "FLECHETTES": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "GRAND_FINALE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "HAND_TRICK": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "HIDDEN_DAGGERS": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "INFINITE_BLADES_CARD": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "KNIFE_TRAP": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "LEADING_STRIKE": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 2
+      },
+      "MALAISE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "MURDER": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "NIGHTMARE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "PIERCING_WAIL": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "POISONED_STAB": {
+        "taken": 4,
+        "offered": 4,
+        "before_floor_17": 2
+      },
+      "POUNCE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "PREPARED": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "REFLEX": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "RICOCHET": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 0
+      },
+      "SHADOW_STEP": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "SKEWER": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "SLICE": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 1
+      },
+      "SNAKEBITE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "STORM_OF_STEEL": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "STRANGLE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 0
+      },
+      "SUCKER_PUNCH": {
+        "taken": 3,
+        "offered": 3,
+        "before_floor_17": 3
+      },
+      "TACTICIAN": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "THE_HUNT": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "TOOLS_OF_THE_TRADE": {
+        "taken": 1,
+        "offered": 1,
+        "before_floor_17": 1
+      },
+      "TRACKING": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "UNTOUCHABLE": {
+        "taken": 4,
+        "offered": 4,
+        "before_floor_17": 2
+      },
+      "UP_MY_SLEEVE": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 1
+      },
+      "WELL_LAID_PLANS": {
+        "taken": 2,
+        "offered": 2,
+        "before_floor_17": 2
+      },
+      "other_18": {
+        "taken": 30,
+        "offered": 30,
+        "before_floor_17": 22
+      }
+    },
+    "held_out": {
+      "screens": 652,
+      "top1_changes": {
+        "vs_instinct": 36,
+        "without_products": 1,
+        "without_new_features": 3
+      },
+      "forecast_mse": {
+        "draw": {
+          "mean": 0.876022458076477,
+          "predicted": 0.7787662148475647,
+          "v4": 0.0808575376868248,
+          "constant": 0.08520413935184479
+        },
+        "energy": {
+          "mean": 0.26278120279312134,
+          "predicted": 0.3261425197124481,
+          "v4": 0.1406640261411667,
+          "constant": 0.14817005395889282
+        },
+        "menu": {
+          "mean": 0.8297545909881592,
+          "predicted": 0.5782498717308044,
+          "v4": 0.14245401322841644,
+          "constant": 0.06837120652198792
+        },
+        "offered": {
+          "mean": 0.08077710121870041,
+          "predicted": 0.09505029022693634,
+          "v4": 0.04566401615738869,
+          "constant": 0.04614739492535591
+        },
+        "taken": {
+          "mean": 0.07822085916996002,
+          "predicted": 0.08388163894414902,
+          "v4": 0.04374362528324127,
+          "constant": 0.045106079429388046
+        },
+        "linked": {
+          "mean": 0.08563394844532013,
+          "predicted": 0.07855109125375748,
+          "v4": 0.0480031743645668,
+          "constant": 0.04920938238501549
+        },
+        "exhaust": {
+          "mean": 0.9432515501976013,
+          "predicted": 0.8968852162361145,
+          "v4": 0.03645141050219536,
+          "constant": 0.03484642133116722
+        },
+        "flash": {
+          "mean": 0.03220859169960022,
+          "predicted": 0.1665981560945511,
+          "v4": 0.033969536423683167,
+          "constant": 0.018005749210715294
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Paired combat exploration. Experimental interventions are training data only."""
+"""Legacy combat probes. Diagnostic only, never imported by the V4 trainer."""
 
 import json
 import subprocess
@@ -6,12 +6,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import torch
 
-from v2_choices import intervention
 from v2_env import load, store
 from v2_routes import OUT, jobs, prefix_actor
 from v2_signal import V, opt
 from v2_train import actor_for, restore
-from v3_data import D, labels
+from v3_data import D
 
 
 def rollout(d, actor, focus, margin):
@@ -65,11 +64,6 @@ def one(task, policy):
 if __name__ == "__main__":
     torch.set_num_threads(1)
     policy = actor_for(restore("blend").eval())
-    for d, j, b in labels():
-        if d["role"] == "Ironclad":
-            result = intervention((d, "base", j, b, "选牌"), policy)
-            print(result, flush=True)
-            (D / "alternative.json").write_text(json.dumps(result, ensure_ascii=False))
     with ThreadPoolExecutor(max_workers=6) as pool:
         tasks = list(jobs("Ironclad", policy))
         fs = [pool.submit(one, t, policy) for t in tasks]

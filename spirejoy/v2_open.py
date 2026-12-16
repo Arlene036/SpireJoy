@@ -5,7 +5,6 @@ import random
 import torch
 
 from v2_env import ROLES, ROOT, load
-from v2_taste import fit
 from v2_train import TRAIN, generate, ppo, restore, save
 
 if __name__ == "__main__":
@@ -21,4 +20,3 @@ if __name__ == "__main__":
     generate(m, "open", cases, True, 6)
     m = ppo(m, [load(ROOT / f"train_open/{c}-{s}.gz") for c, s in cases])
     save(m, "open1")
-    fit("open1", "blend")

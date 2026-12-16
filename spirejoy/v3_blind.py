@@ -63,7 +63,6 @@ def render():
             "每个角色混排两种策略各 6 场胜利，同一角色不重复种子。",
         )
         .replace("开发集只用于校准。", "3 分及以上算爽局。")
-        .replace("以便后续训练", "用于独立评估")
         .replace("__RUN__", BANK)
         .replace(
             "__CASES__", json.dumps(cases, ensure_ascii=False).replace("</", "<\\/")

@@ -1,6 +1,10 @@
 # SpireJoy
 
-[V3 英文架构图、训练目标与三策略同种子对照](ARCHITECTURE_V3.md)
+**[V4 · 纯模拟训练、模型结构与配对结果](MODEL_V4.md)**　[英文网络结构图](V4_ARCHITECTURE.svg) · [单局运行](v4_play.py) · [盲评](v4_blind.py)
+
+当前 V4 构筑策略从随机初始化开始，只使用模拟器数据。原版 Instinct 自博弈权重保持冻结。旧版 V2 Blend、V3 含真人决策，仅供历史对照。
+
+[历史 V3 结构、训练目标与三策略对照](ARCHITECTURE_V3.md)
 
 **Learning Human-Interpretable and Enjoyable Deck-Building Strategies through Multi-Objective Reinforcement Learning**
 

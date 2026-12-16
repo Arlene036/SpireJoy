@@ -2,6 +2,7 @@
 
 import gzip
 import json
+import os
 import random
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -27,7 +28,7 @@ def load(path):
     return json.loads(gzip.decompress(path.read_bytes()))
 
 
-def run(role, seed, actor=None, soft=False, fork=None, paired=False):
+def run(role, seed, actor=None, soft=False, fork=None, paired=False, observe=False):
     if paired:
         if fork or soft:
             raise ValueError("Paired test uses greedy combat and first divergence")
@@ -36,7 +37,12 @@ def run(role, seed, actor=None, soft=False, fork=None, paired=False):
             return p["selected"] != p["teacher"]
 
     with subprocess.Popen(
-        ["target/release/examples/build_agent"], stdin=-1, stdout=-1, text=True
+        ["target/release/examples/build_agent"] + (["--observe"] if observe else []),
+        stdin=-1,
+        stdout=-1,
+        text=True,
+        env=dict(os.environ, STS2_COMBAT_LOG="1") if observe else None,
+        stderr=subprocess.DEVNULL if observe else None,
     ) as proc:
 
         def send(a):

@@ -59,7 +59,6 @@ def audit_cases():
             "每个角色各抽取原版和候选策略的 12 场胜利，可能出现相同种子。请按你想不想亲自玩这副牌评分。开发集只用于校准。",
             "每个角色 25 组，每 8 局混排两种策略各 4 场胜利。可以随时暂停和导出。",
         )
-        .replace("以便后续训练", "以便统计独立盲评结果")
         .replace(
             "__CASES__",
             json.dumps(cases, ensure_ascii=False, separators=(",", ":")).replace(
