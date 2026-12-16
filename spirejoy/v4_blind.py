@@ -14,6 +14,8 @@ BANK = D / "blind-key.json"
 
 
 def folder(version):
+    if version == "V7i":
+        return Path("runs/v7/independent")
     return (
         D
         if version == "V4"
@@ -23,6 +25,15 @@ def folder(version):
 
 def render(version="V4"):
     root = folder(version)
+    source = root
+    exclude = set()
+    if version == "V7i":
+        source = folder("V7")
+        other = source / "blind-key.json"
+        if not other.exists():
+            render("V7")
+        exclude = {seed for _, _, seed in json.loads(other.read_text()).values()}
+        root.mkdir(parents=True, exist_ok=True)
     bank = root / "blind-key.json"
     if version == "V5":
         from v5_train import OUTPUT
@@ -32,18 +43,22 @@ def render(version="V4"):
         from v6_scale import CONFIG
 
         latest = json.loads(CONFIG.read_text())["policy"]
-    if version == "V7":
+    if version in ("V7", "V7i"):
         from v7_data import OUT
 
-        latest = json.loads((OUT / "training.json").read_text())["fingerprint"]
+        latest = json.loads((OUT / "training.json").read_text())["variants"][
+            version.lower()
+        ]
     stamp = json.loads((D / "training.json").read_text())["fingerprint"]
-    rng = random.Random({"V4": 47439, "V5": 57439, "V6-R": 67439, "V7": 77439}[version])
+    rng = random.Random(
+        {"V4": 47439, "V5": 57439, "V6-R": 67439, "V7": 77439, "V7i": 77440}[version]
+    )
     cases = {}
     key = {}
     for c in ROLES:
         seeds = list(TEST[:64] if version == "V4" else TEST[:96])
-        if version in ("V6-R", "V7"):
-            seeds = list(TEST)
+        if version in ("V6-R", "V7", "V7i"):
+            seeds = [s for s in TEST if s not in exclude]
         rng.shuffle(seeds)
         rows = []
         for i, arm in enumerate(("Instinct", version)):
@@ -54,7 +69,7 @@ def render(version="V4"):
                     raise ValueError("Mismatched validation runs")
                 d = pair if i else pair["reference"]
                 if i and version != "V4":
-                    d = load(root / "paired" / latest / f"{c}-{s}.gz")
+                    d = load(source / "paired" / latest / f"{c}-{s}.gz")
                     if d["policy"] != latest or (d["seed"], d["role"], d["agent"]) != (
                         s,
                         c,
@@ -63,7 +78,7 @@ def render(version="V4"):
                         raise ValueError("Mismatched blind comparison")
                 if d["outcome"] == "won":
                     group.append(d)
-                    if version in ("V6-R", "V7") and len(group) == 12:
+                    if version in ("V6-R", "V7", "V7i") and len(group) == 12:
                         break
             for d in rng.sample(group, 12):
                 k = f"{rng.getrandbits(64):016x}"
@@ -120,7 +135,9 @@ def score(path, version="V4"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("export", nargs="?", type=Path)
-    parser.add_argument("--version", choices=("V4", "V5", "V6-R", "V7"), default="V4")
+    parser.add_argument(
+        "--version", choices=("V4", "V5", "V6-R", "V7", "V7i"), default="V4"
+    )
     args = parser.parse_args()
     if args.export:
         print(score(args.export, args.version))

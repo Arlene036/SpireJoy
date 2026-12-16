@@ -88,8 +88,9 @@ mkdir -p runs/v5
 curl -fLsS https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz | uv run --with orjson python community_eval.py
 uv run --locked python v5_compare.py runs/v7/paired-1000.json
 uv run --with torch python v4_blind.py --version V7
+uv run --with torch python v4_blind.py --version V7i
 uv run --with torch python v5_review.py --version V7 --count 1000
 uv run --with torch python v5_review.py --version V7i --count 1000
 ```
 
-Open `runs/v7/blind.html` before the labeled viewer `runs/v7/review.html`. The blind sample has 12 wins per role and policy, comparing V7 with Instinct on disjoint starts. Scores of at least 3/5 count as enjoyable. Summarize an export using `uv run --with torch python v4_blind.py --version V7 path/to/export.json`. Scores and notes are for evaluation only. This small sample cannot establish the population target.
+Open `runs/v7/independent/blind.html` for V7i or `runs/v7/blind.html` for V7 before looking at the labeled viewers. Each sample has 12 wins per role and policy, comparing one scoring mode with Instinct. The V7i sample excludes all starts in the V7 sample. Scores of at least 3/5 count as enjoyable. Summarize an export using `uv run --with torch python v4_blind.py --version V7i path/to/export.json` or select `--version V7` for the other sample. Scores and notes are for evaluation only. These small samples cannot establish the population target.
