@@ -4,9 +4,15 @@
 
 Can we get more spectacular wins without giving up the strengths of an existing Slay the Spire 2 agent?
 
+**[V3 实验结果与局限](spirejoy/V3_RESULTS.md) · [汇总数据](spirejoy/results/) · [模拟入口](spirejoy/v3_play.py)**
+
+V3 combines learned build and combat decisions. An ablation checks how much of the effect depends on retrieving targeted branches. Human enjoyment remains unmeasured on the new panel.
+
+## Original pilot
+
 SpireJoy combines a frozen Instinct policy with a small, inspectable card-reward model. Instinct ranks legal choices. SpireJoy can promote its runner-up using deck concepts learned from simulated wins and Boss highlights. All combat decisions stay with Instinct.
 
-**[Run the experiment](spirejoy/README.md) · [Results](spirejoy/RESULTS.md) · [Per-seed CSV](spirejoy/evaluation.csv) · [Why a pick changed](spirejoy/overrides.csv)**
+**[Run the original pilot](spirejoy/README.md)**
 
 ## 研究问题
 

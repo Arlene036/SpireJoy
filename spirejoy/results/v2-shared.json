@@ -1,0 +1,56 @@
+{
+  "Ironclad": {
+    "same_screen_on_v2_path": {
+      "1": {
+        "same": 8398,
+        "different_card": 185,
+        "now_skip": 174,
+        "now_pick": 11
+      },
+      "2": {
+        "same": 7257,
+        "now_skip": 509,
+        "different_card": 181,
+        "now_pick": 25
+      },
+      "3": {
+        "now_skip": 799,
+        "same": 5072,
+        "different_card": 173,
+        "now_pick": 36
+      }
+    },
+    "both_won": 782,
+    "smaller": 533,
+    "same_size": 163,
+    "larger": 86,
+    "mean_size_change": -1.79923273657289
+  },
+  "Silent": {
+    "same_screen_on_v2_path": {
+      "1": {
+        "same": 7651,
+        "different_card": 327,
+        "now_skip": 395,
+        "now_pick": 2
+      },
+      "2": {
+        "same": 6430,
+        "now_skip": 664,
+        "different_card": 163,
+        "now_pick": 3
+      },
+      "3": {
+        "same": 4254,
+        "different_card": 167,
+        "now_skip": 869,
+        "now_pick": 3
+      }
+    },
+    "both_won": 601,
+    "smaller": 479,
+    "same_size": 83,
+    "larger": 39,
+    "mean_size_change": -2.470881863560732
+  }
+}

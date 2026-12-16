@@ -1,0 +1,10 @@
+credit joint170 0.14 0.8 freeze. 32 paired A10 runs per role. V2 blend reference. No reselection on test.
+48138380300c2740d51c226d95fa18394fbfd5fbe4d4ea256fe12f2a3db65670  runs/v3/joint170.pt
+1f3d0843d8be281d3f3f04b9784b7947c91c5ccae15d98b2304dfef720186b93  runs/v2/blend.pt
+105ff3081637a5a86b4eb5c75a58855f7ed862be1a42e40c8c36bc81052dc0cc  runs/v2/entities.npy
+30b348db6f6d81fb5563909f83a62148abcb4393f067c11c2b8c99e912bee408  v3_eval.py
+8f35915f8ef8752b533082551abe4b42b98dbec1c3b9bd0d4efe065848b358af  v3_fit.py
+02f4e4e883f25322ecdb6ff9bfe9cdb50203759483a71090b5f605794bfa58a5  v3_joint.py
+cf0645523b3576df616af71eca52500bcd8917783d16f28cf30a4f69c0bedd78  v3_memory.py
+267829dceea103baaeff1a4296d58debf29fd51eb31018bd6bcad6c77f754174  v3_data.py
+42fcc4d3683367c5fb89e253ad0f6e75cea8c75fb86287142f8fd115fea54f20  examples/build_agent.rs

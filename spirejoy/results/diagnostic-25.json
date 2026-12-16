@@ -1,0 +1,34 @@
+[
+  {
+    "option": "闪躲翻滚",
+    "original": false,
+    "floor": 31,
+    "outcome": "lost",
+    "events": 0,
+    "basic": 0
+  },
+  {
+    "option": "战术大师",
+    "original": false,
+    "floor": 31,
+    "outcome": "lost",
+    "events": 0,
+    "basic": 0
+  },
+  {
+    "option": "灵动步法",
+    "original": true,
+    "floor": 31,
+    "outcome": "lost",
+    "events": 0,
+    "basic": 0
+  },
+  {
+    "option": "跳过",
+    "original": false,
+    "floor": 31,
+    "outcome": "lost",
+    "events": 0,
+    "basic": 0
+  }
+]

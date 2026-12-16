@@ -1,0 +1,15 @@
+{
+  "pairs": 62,
+  "rank": {
+    "fork": 53,
+    "follow": 902,
+    "click": 114
+  },
+  "combat": 708,
+  "support": [
+    "BLOODLETTING",
+    "JUGGLING_CARD",
+    "MASTER_PLANNER",
+    "THRASH"
+  ]
+}

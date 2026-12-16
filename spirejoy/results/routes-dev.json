@@ -1,0 +1,196 @@
+{
+  "Ironclad": {
+    "v2": {
+      "n": 16,
+      "wins": 11,
+      "mean_win_size": 30.64,
+      "late_skip": 0.4535,
+      "human_joy": null,
+      "combat_changes": 0,
+      "cards": {
+        "BLOODLETTING": {
+          "offers": 11,
+          "picks": 4,
+          "runs": 4,
+          "played": 4,
+          "boss": 3,
+          "won": 3,
+          "won_boss": 2
+        },
+        "JUGGLING_CARD": {
+          "offers": 9,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "THRASH": {
+          "offers": 2,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "BATTLE_TRANCE": {
+          "offers": 11,
+          "picks": 10,
+          "runs": 7,
+          "played": 7,
+          "boss": 6,
+          "won": 5,
+          "won_boss": 5
+        }
+      }
+    },
+    "v3": {
+      "n": 16,
+      "wins": 12,
+      "mean_win_size": 32.67,
+      "late_skip": 0.3465,
+      "human_joy": null,
+      "combat_changes": 207,
+      "retrieval_changes": 11,
+      "cards": {
+        "BLOODLETTING": {
+          "offers": 12,
+          "picks": 8,
+          "runs": 7,
+          "played": 7,
+          "boss": 7,
+          "won": 6,
+          "won_boss": 6
+        },
+        "JUGGLING_CARD": {
+          "offers": 8,
+          "picks": 3,
+          "runs": 3,
+          "played": 3,
+          "boss": 3,
+          "won": 3,
+          "won_boss": 3
+        },
+        "THRASH": {
+          "offers": 5,
+          "picks": 2,
+          "runs": 2,
+          "played": 2,
+          "boss": 2,
+          "won": 2,
+          "won_boss": 2
+        },
+        "BATTLE_TRANCE": {
+          "offers": 13,
+          "picks": 11,
+          "runs": 8,
+          "played": 8,
+          "boss": 8,
+          "won": 7,
+          "won_boss": 7
+        }
+      }
+    },
+    "gained": 1,
+    "lost": 0
+  },
+  "Silent": {
+    "v2": {
+      "n": 16,
+      "wins": 10,
+      "mean_win_size": 33.2,
+      "late_skip": 0.3544,
+      "human_joy": null,
+      "combat_changes": 0,
+      "cards": {
+        "MASTER_PLANNER": {
+          "offers": 8,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "ADRENALINE": {
+          "offers": 9,
+          "picks": 7,
+          "runs": 7,
+          "played": 7,
+          "boss": 7,
+          "won": 7,
+          "won_boss": 7
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 3,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "NOXIOUS_FUMES_CARD": {
+          "offers": 10,
+          "picks": 4,
+          "runs": 4,
+          "played": 4,
+          "boss": 3,
+          "won": 3,
+          "won_boss": 3
+        }
+      }
+    },
+    "v3": {
+      "n": 16,
+      "wins": 9,
+      "mean_win_size": 32.67,
+      "late_skip": 0.3626,
+      "human_joy": null,
+      "combat_changes": 1,
+      "retrieval_changes": 4,
+      "cards": {
+        "MASTER_PLANNER": {
+          "offers": 7,
+          "picks": 4,
+          "runs": 4,
+          "played": 1,
+          "boss": 0,
+          "won": 1,
+          "won_boss": 0
+        },
+        "ADRENALINE": {
+          "offers": 8,
+          "picks": 7,
+          "runs": 7,
+          "played": 7,
+          "boss": 7,
+          "won": 6,
+          "won_boss": 6
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 3,
+          "picks": 0,
+          "runs": 0,
+          "played": 0,
+          "boss": 0,
+          "won": 0,
+          "won_boss": 0
+        },
+        "NOXIOUS_FUMES_CARD": {
+          "offers": 11,
+          "picks": 3,
+          "runs": 3,
+          "played": 3,
+          "boss": 3,
+          "won": 2,
+          "won_boss": 2
+        }
+      }
+    },
+    "gained": 1,
+    "lost": 2
+  }
+}

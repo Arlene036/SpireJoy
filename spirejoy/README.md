@@ -2,11 +2,15 @@
 
 **Learning Human-Interpretable and Enjoyable Deck-Building Strategies through Multi-Objective Reinforcement Learning**
 
+[V3 构筑与战斗实验](V3_RESULTS.md) · [Aggregate results](results/) · [V3 simulation entry point](v3_play.py)
+
+## Original pilot
+
 SpireJoy is an experimental card-reward policy for Ironclad and Silent. It keeps Spire Mentor’s Instinct network frozen. Instinct proposes two choices, including skip when it ranks high enough. A small adapter trained on game outcomes can replace the first choice with the second. The simulator still handles a whole run. No game mod or live play is involved.
 
 **Status:** pilot. Enjoyment is a rule-based proxy. The adapter has interpretable features, but the original network still determines the shortlist. No human learning or preference claim is made.
 
-[Results in Chinese](RESULTS.md) · [Per-seed data](evaluation.csv) · [Training log](models/training.json) · [Upstream weights](../weights/README.md)
+[Training log](models/training.json) · [Upstream weights](../weights/README.md)
 
 ## Joint decision
 
@@ -97,4 +101,4 @@ SpireJoy builds on [tfriedel/spire-mentor](https://github.com/tfriedel/spire-men
 
 ### Inspect a recommendation
 
-[overrides.csv](overrides.csv) lists every joint decision that changed Instinct’s first choice. It includes the observed deck bins, the alternative, and the exact contribution of each adapter feature to the margin. Positive terms support switching and negative terms support keeping the original action. The fixed original-choice bonus subtracts 1.5 from each margin. This explains the scoring rule. Effects on outcomes require a separate intervention.
+The locally generated `overrides.csv` lists every joint decision that changed Instinct’s first choice. It includes the observed deck bins, the alternative, and the exact contribution of each adapter feature to the margin. Positive terms support switching and negative terms support keeping the original action. The fixed original-choice bonus subtracts 1.5 from each margin. This explains the scoring rule. Effects on outcomes require a separate intervention.

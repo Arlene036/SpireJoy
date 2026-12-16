@@ -1,0 +1,9 @@
+Fixed upside vs V2. No route retrieval. Fresh 32 seeds per role. No tuning.
+dcf1b66088a6f7e4bbf366f041637854def6931e32d7fccc839e3fafbd693c82  v3_confirm.py
+92a169e93cd476d4589ee099c14480600e5df5d53c6c1f1c0cee3e0552389220  v3_ablation.py
+1413090caf4ab7e022b2a5ec22ca95a98b910dd6293e922b8c85fb247d2a9b6d  v3_distill.py
+31bd4a67e8397d63abd26c70a2506daf15c9204eaddaec10d128b7e53c63b1e5  v3_report.py
+48138380300c2740d51c226d95fa18394fbfd5fbe4d4ea256fe12f2a3db65670  runs/v3/joint170.pt
+e7f7f91ea353f6b4b7a179800cb9108d7f3e837cab38f4c1fd2a71b7a2acfaf0  runs/v3/upside.pt
+1f3d0843d8be281d3f3f04b9784b7947c91c5ccae15d98b2304dfef720186b93  runs/v2/blend.pt
+105ff3081637a5a86b4eb5c75a58855f7ed862be1a42e40c8c36bc81052dc0cc  runs/v2/entities.npy
