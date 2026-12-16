@@ -1,0 +1,46 @@
+{
+ "cb4-Ironclad": {
+  "decisions": 1454,
+  "loss": 1295.6208961730279,
+  "steps": 64
+ },
+ "cb4-Silent": {
+  "decisions": 1267,
+  "loss": 951.0457069815681,
+  "steps": 69
+ },
+ "cb8-Ironclad": {
+  "decisions": 1454,
+  "loss": 1243.227340701605,
+  "steps": 83
+ },
+ "cb8-Silent": {
+  "decisions": 1267,
+  "loss": 912.1171804049894,
+  "steps": 79
+ },
+ "rl0-Ironclad": {
+  "fun": 7,
+  "gradient_norm": 1.7783915729825372,
+  "mean_return": 1.1875,
+  "wins": 9
+ },
+ "rl0-Silent": {
+  "fun": 3,
+  "gradient_norm": 1.561817823065884,
+  "mean_return": 0.7708333333333334,
+  "wins": 7
+ },
+ "rl1-Ironclad": {
+  "fun": 5,
+  "gradient_norm": 1.7631205008400597,
+  "mean_return": 1.0625,
+  "wins": 9
+ },
+ "rl1-Silent": {
+  "fun": 3,
+  "gradient_norm": 1.201756479057867,
+  "mean_return": 0.7708333333333334,
+  "wins": 7
+ }
+}

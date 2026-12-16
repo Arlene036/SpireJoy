@@ -1,0 +1,7 @@
+/target/
+/runs/
+/net.e2ew
+/.tools/
+/.venv/
+__pycache__/
+*.log
