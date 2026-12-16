@@ -2,7 +2,7 @@
 
 SpireJoy studies whether an agent can build a distinctive deck and still win in Slay the Spire 2. **Ironclad and Silent use one shared policy.** The agent ranks each card and skip by comparing alternative simulated futures during training. A frozen combat policy plays the fights.
 
-[Source code](https://github.com/Arlene036/SpireJoy/tree/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy) · [Run locally](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/README.md) · [Architecture](https://raw.githubusercontent.com/Arlene036/SpireJoy/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/V7_ARCHITECTURE.svg) · [Model](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/v7_model.py) · [Training](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/v7_train.py) · [Evaluation](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/v7_eval.py) · [Full card table](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/results/v7-paired-1000.csv) · [Analysis in Chinese](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/V7_RESULTS.md)
+[Source code](https://github.com/Arlene036/SpireJoy/tree/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy) · [Run locally](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/README.md) · [Architecture](https://raw.githubusercontent.com/Arlene036/SpireJoy/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/V7_ARCHITECTURE.svg) · [Model](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/v7_model.py) · [Training](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/v7_train.py) · [Evaluation](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/v7_eval.py) · [Full card table](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/results/v7-paired-1000.csv) · [Analysis in Chinese](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/V7_RESULTS.md)
 
 ## Ascension 10 results
 
@@ -17,7 +17,7 @@ Each policy plays the same 1,000 starts per character. **V7i** scores rewards in
 | Silent | V7i | 329/1000 (32.9%) | 202/329 (61.4%) | 20.2% | 37.86 | 8/329 (2.4%) |
 | Silent | V7 | 540/1000 (54.0%) | 295/540 (54.6%) | 29.5% | 37.35 | 10/540 (1.9%) |
 
-A [highlight](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/metrics.py) is a win with a burst, quick finish, long chain or exhaust sequence in a late boss fight. Some terminal actions are missing from the logs. **Human enjoyment and learnability are unmeasured.** The goal is for more than 70% of wins to receive a blind rating of at least 3/5 and for enjoyable wins per start to beat Instinct. Rule-based highlights cannot certify that goal.
+A [highlight](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/metrics.py) is a win with a burst, quick finish, long chain or exhaust sequence in a late boss fight. Some terminal actions are missing from the logs. **Human enjoyment and learnability are unmeasured.** The goal is for more than 70% of wins to receive a blind rating of at least 3/5 and for enjoyable wins per start to beat Instinct. Rule-based highlights cannot certify that goal.
 
 Changes from Instinct in percentage points with paired 95% bootstrap intervals over starts. These intervals exclude variation across training runs.
 
@@ -28,11 +28,11 @@ Changes from Instinct in percentage points with paired 95% bootstrap intervals o
 | Silent | V7i | -37.6 [-41.0, -34.1] | +21.4 [+15.7, +27.3] | -8.0 [-11.1, -4.8] |
 | Silent | V7 | -16.5 [-19.9, -13.2] | +14.6 [+9.6, +19.7] | +1.3 [-2.2, +4.8] |
 
-[Paired results](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/results/v7-paired-1000.json) · [96-start controls](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/results/v7-ablate-96.json) · [Behavior audit](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/results/v7-natural-1000.json)
+[Paired results](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/results/v7-paired-1000.json) · [96-start controls](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/results/v7-ablate-96.json) · [Behavior audit](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/results/v7-natural-1000.json)
 
 ## Architecture and training
 
-![Public token shapes, frozen state encoders, candidate cross-attention and a trainable action Transformer](https://raw.githubusercontent.com/Arlene036/SpireJoy/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/V7_ARCHITECTURE.svg)
+![Public token shapes, frozen state encoders, candidate cross-attention and a trainable action Transformer](https://raw.githubusercontent.com/Arlene036/SpireJoy/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/V7_ARCHITECTURE.svg)
 
 Read from the bottom. The builder uses 656 features per visible token, plus section and action-type embeddings. It sees the concrete deck, upgrades, modifiers, copies, relics, potions, boss, resources, recorded history and legal actions. The 32-dimensional effect block uses the same monotone length compression on every reward-screen token.
 
@@ -44,7 +44,7 @@ On 31 held-out menus the mean squared error of predicted within-menu return diff
 
 Five-fold validation grouped by start on 153 training menus also found no clear predictive gain. The learned adjustment scored 0.01109 against 0.01104 for zero. Treat this checkpoint as experimental.
 
-[Training manifest](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/results/v7-training.json) · [Losses and data boundaries](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/README.md#data-boundaries-and-losses) · [Branch collector](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/v7_data.py) · [Reliability checks](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/results/v7-reliability.json)
+[Training manifest](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/results/v7-training.json) · [Losses and data boundaries](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/README.md#data-boundaries-and-losses) · [Branch collector](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/v7_data.py) · [Reliability checks](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/results/v7-reliability.json)
 
 ## Picks when offered
 
@@ -64,7 +64,7 @@ Five-fold validation grouped by start on 153 training menus also found no clear 
 
 [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) supplied 494,730 records. The comparison uses 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0 without modifiers or abandonment. Community denominators count non-shop offers. Simulated denominators count reward screens offering the card. Duplicate offers, route selection, survival and upload selection affect the comparison.
 
-[Full distributions](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/results/v7-paired-1000.gaps.json) · [Aggregation code](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/community_eval.py)
+[Full distributions](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/results/v7-paired-1000.gaps.json) · [Aggregation code](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/community_eval.py)
 
 ## Does the agent respond to context?
 
@@ -79,7 +79,7 @@ On 4,145 common Instinct menus the learned adjustment changed the best action 13
 | Silent | V7i | 81 | 35/47 (74.5%) | 4 | 7 |
 | Silent | V7 | 81 | 37/47 (78.7%) | 4 | 8 |
 
-[Fixed-state comparisons](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/results/v7-fixed-1000.json) · [Audit code](https://github.com/Arlene036/SpireJoy/blob/d68e2dfe36d4be32cab188aa8a96927a2107c301/spirejoy/v7_audit.py)
+[Fixed-state comparisons](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/results/v7-fixed-1000.json) · [Audit code](https://github.com/Arlene036/SpireJoy/blob/cd279608517b3c723fb4dd8f5cb8d4a955c86a4f/spirejoy/v7_audit.py)
 
 ## Provenance
 
