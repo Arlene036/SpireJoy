@@ -47,6 +47,7 @@ def analyze(d, j):
     out["all_lost"] += int(all(e["outcome"] == "lost" for e in arms))
     out["multiple_wins"] += int(sum(e["outcome"] == "won" for e in arms) > 1)
     out["took" if take else "skipped"] += 1
+    out["all_won_and_took"] += int(take and out["all_won"])
     if take:
         got = d["outcome"] == "won"
         out[
@@ -54,9 +55,13 @@ def analyze(d, j):
         ] += 1
         k = clean(V[opt(p, p["selected"])][1])
         tail = d["trace"][p["seen"] :]
-        out["taken_name_manually_played"] += int(
-            any(r[6] == "play" and r[4] and clean(r[4]) == k for r in tail)
-        )
+        played = any(r[6] == "play" and r[4] and clean(r[4]) == k for r in tail)
+        out["taken_name_manually_played"] += int(played)
+        if all(clean(key) != k for key, _ in p["deck"]):
+            out["new_name"] += 1
+            out["new_name_played"] += int(played)
+            out["new_name_played_both_win"] += int(played and win and got)
+
         if win and got:
 
             def highlight(e):

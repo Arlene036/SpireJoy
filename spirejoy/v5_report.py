@@ -69,9 +69,44 @@ def render(n):
         )
     decisions = sum(b["decisions"] for b in train["ppo"])
     run_count = sum(b["episodes"] for b in train["ppo"])
+
+    def ratio_interval(c):
+        lo, hi = panel[c]["v5_vs_instinct"]["highlight_per_win_delta95"]
+        d = (
+            panel[c]["v5"]["highlights_per_win"]
+            - panel[c]["instinct"]["highlights_per_win"]
+        )
+        return (
+            f"{100 * d:+.1f} points (95% interval {100 * lo:+.1f} to {100 * hi:+.1f})"
+        )
+
+    missed = [
+        name
+        for name in ("MASTER_PLANNER", "CORROSIVE_WAVE", "GRAND_FINALE")
+        if int(cards["Silent", name]["v5_taken"]) == 0
+    ]
+    names = [k.title().replace("_", " ") for k in missed]
+    missed_text = (
+        "Silent never selected "
+        + (", ".join(names[:-1]) + " or " + names[-1] if len(names) > 1 else names[0])
+        + " on reward screens. "
+        if missed
+        else ""
+    )
     leaderboard = "\n".join(cells)
     dist = "\n".join(picks)
     interim = "Interim results from the first " if n < 1000 else "Results from "
+    late = json.loads(Path("results/v5-late-96.json").read_text())
+    audit = json.loads(Path(f"results/v5-audit-{n}.json").read_text())
+    if late["policy"] != panel["policy"] or audit["models"]["v5"] != panel["policy"]:
+        raise ValueError("Mixed diagnostics")
+
+    def total(key):
+        return sum(late[c][key] for c in ROLES)
+
+    fixed = [audit[c]["fixed"]["changes"]["v5"] for c in ROLES]
+    changes = sum(row["changes"] for row in fixed)
+    screens = sum(row["screens"] for row in fixed)
     return f"""# SpireJoy V5
 
 **Can an agent learn to assemble a deck that feels satisfying to play?** SpireJoy trains a Transformer to build decks for Ironclad and Silent in *Slay the Spire 2*. It can pick, skip, shop, remove, upgrade and select relics. A frozen Instinct policy handles combat. All training targets come from simulations.
@@ -87,6 +122,8 @@ def render(n):
 {leaderboard}
 
 The paired win-rate differences versus Instinct were {" and ".join(effect)}. Parentheses show 95% bootstrap intervals in percentage points.
+
+The change in highlights per win was {ratio_interval("Silent")} for Silent and {ratio_interval("Ironclad")} for Ironclad. {missed_text}Winning decks grew by {panel["Ironclad"]["v5"]["won_means"]["size"] - panel["Ironclad"]["instinct"]["won_means"]["size"]:.2f} cards on average for Ironclad and {panel["Silent"]["v5"]["won_means"]["size"] - panel["Silent"]["instinct"]["won_means"]["size"]:.2f} for Silent.
 
 **Human enjoyment remains unmeasured.** The goal is for over 70% of wins to score at least 3 out of 5 in a blind review, while increasing enjoyable wins per start. The separate [highlight metric](spirejoy/metrics.py) counts a win once if an Act 2 or 3 boss fight shows a large burst, fast finish, long play sequence or exhaust chain. It can miss finishing blows and may reward a deck the player dislikes. Human learnability also requires a separate test.
 
@@ -111,6 +148,23 @@ The model learns from {train["warm"]["forks"]} forked reward screens with {train
 The [Spire Codex export]({cv["source"]}) contains {cv["community_records"]:,} records. The comparison keeps {cv["Ironclad"]["n"]:,} Ironclad and {cv["Silent"]["n"]:,} Silent standard solo A10 runs on v0.111.0 without run modifiers or abandonments. Community rates count non-shop offer entries. Simulator rates count card-reward screens containing the card. Repeated offers, player selection and differences in routes can affect these denominators. This comparison describes the sample and cannot establish mastery of a combo.
 
 [Community aggregation](spirejoy/community_eval.py) · [Distribution statistics](spirejoy/{path}.gaps.json) · [Behavior probes](spirejoy/results/v5-audit-{n}.json)
+
+## Does V5 know when to stop picking?
+
+On the same {screens:,} reward screens from the first {audit["fixed_per_role"]} Instinct runs per character, V5 changed the top choice {changes} times ({pct(changes / screens)}). Across cards with at least 100 community offers and 20 offers per simulated policy, V5’s mean absolute pick-rate gap to Instinct was {100 * cv["Ironclad"]["mean_absolute_gap_to_instinct"]["v5"]:.1f} percentage points for Ironclad and {100 * cv["Silent"]["mean_absolute_gap_to_instinct"]["v5"]:.1f} for Silent.
+
+A [late-game fork test](spirejoy/results/v5-late-96.json) replayed all {total("arms")} options at {total("menus")} eligible Act 3 screens. We used the first standard card reward at floor 39 or later for each of {late["per_role"]} starts per character. Every continuation used the same V5 policy.
+
+| When V5 took a card | Screens |
+|---|---:|
+| Both taking and skipping won | {total("take_win_skip_win")} |
+| Only taking won | {total("take_win_skip_loss")} |
+| Only skipping won | {total("take_loss_skip_win")} |
+| Both lost | {total("take_loss_skip_loss")} |
+
+Among {total("new_name")} picks of a card name previously absent from the deck, {total("new_name_played")} were followed by a manual play of that name. In {total("new_name_played_both_win")} of those cases, skipping also won. Playing a card is weak evidence that the deck needed it. One continuation per option cannot establish which choice is best under different draws.
+
+[Late-game methodology](spirejoy/v5_late.py) · [Model capacity and controlled probes](spirejoy/CAPACITY.md)
 
 ## Provenance
 

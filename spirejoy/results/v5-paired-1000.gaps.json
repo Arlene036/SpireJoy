@@ -1,0 +1,49 @@
+{
+  "source": "https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz",
+  "community_records": 494730,
+  "per_role": 1000,
+  "Ironclad": {
+    "n": 30624,
+    "wins": 7007,
+    "mean": 32.258455829884404,
+    "median": 31,
+    "quartiles": [
+      27.0,
+      31.0,
+      34.0
+    ],
+    "common_cards": 111,
+    "mean_absolute_gap_to_community": {
+      "instinct": 0.17394055235617237,
+      "v4": 0.1720413605265666,
+      "v5": 0.17385829067081823
+    },
+    "mean_absolute_gap_to_instinct": {
+      "instinct": 0.0,
+      "v4": 0.02038058558270825,
+      "v5": 0.011783927628543977
+    }
+  },
+  "Silent": {
+    "n": 25772,
+    "wins": 5721,
+    "mean": 34.670162558993184,
+    "median": 33,
+    "quartiles": [
+      30.0,
+      33.0,
+      37.0
+    ],
+    "common_cards": 107,
+    "mean_absolute_gap_to_community": {
+      "instinct": 0.174211833545081,
+      "v4": 0.16972164550665933,
+      "v5": 0.17529734064595018
+    },
+    "mean_absolute_gap_to_instinct": {
+      "instinct": 0.0,
+      "v4": 0.018910523902146262,
+      "v5": 0.008060521057082732
+    }
+  }
+}

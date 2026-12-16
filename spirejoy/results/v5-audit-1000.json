@@ -1,0 +1,726 @@
+{
+  "per_role": 1000,
+  "fixed_per_role": 96,
+  "models": {
+    "v4": "20535fc4ce3206059e196c568a9136e64ef1eb2fe07787d4d066c9b60d253560",
+    "v5": "55689688402c65e3992ad2bdfc5b001764a75969e7c8bc9c5988ac18c89e7560"
+  },
+  "Ironclad": {
+    "fixed": {
+      "changes": {
+        "v4": {
+          "screens": 2171,
+          "changes": 131,
+          "changed_to_skip": 96,
+          "card_to_card": 29,
+          "product_flips": 6
+        },
+        "v5": {
+          "screens": 2171,
+          "changes": 46,
+          "changed_to_skip": 7,
+          "card_to_card": 17,
+          "product_flips": 6
+        }
+      },
+      "mse_fixed_instinct_future": {
+        "v4": {
+          "draw": 0.08447512984275818,
+          "energy": 0.15793348848819733,
+          "menu": 0.05125501751899719,
+          "offered": 0.0036061264108866453,
+          "taken": 0.004569855984300375,
+          "linked": 0.004665602929890156,
+          "exhaust": 0.07444354891777039,
+          "flash": 0.09117989987134933
+        },
+        "v5": {
+          "draw": 0.10402283072471619,
+          "energy": 0.1303996443748474,
+          "menu": 0.03959650918841362,
+          "offered": 0.0037291180342435837,
+          "taken": 0.004587558098137379,
+          "linked": 0.003831668756902218,
+          "exhaust": 0.06239600107073784,
+          "flash": 0.08664614707231522
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "v4": {
+            "picks": 79,
+            "offers": 180,
+            "mean_margin": -0.35513541396293374,
+            "mean_change": -0.14629516222824654
+          },
+          "instinct": {
+            "picks": 80,
+            "offers": 180,
+            "mean_margin": -0.20884025173468723,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 83,
+            "offers": 180,
+            "mean_margin": -0.09053860960735215,
+            "mean_change": 0.11830164212733507
+          }
+        },
+        "energy_by_draw/at_least_15pct": {
+          "v4": {
+            "picks": 11,
+            "offers": 28,
+            "mean_margin": -0.2709525828914983,
+            "mean_change": -0.06711358896323613
+          },
+          "instinct": {
+            "picks": 12,
+            "offers": 28,
+            "mean_margin": -0.20383899392826216,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 13,
+            "offers": 28,
+            "mean_margin": -0.07317872771195003,
+            "mean_change": 0.13066026621631213
+          }
+        },
+        "ENVENOM_CARD_by_skull/absent": {
+          "v4": {
+            "picks": 0,
+            "offers": 1,
+            "mean_margin": -1.6192697286605835,
+            "mean_change": 0.07155823707580566
+          },
+          "instinct": {
+            "picks": 0,
+            "offers": 1,
+            "mean_margin": -1.6908279657363892,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 0,
+            "offers": 1,
+            "mean_margin": -2.6200547218322754,
+            "mean_change": -0.9292267560958862
+          }
+        },
+        "planner_by_discard/below_10pct": {
+          "v4": {
+            "picks": 0,
+            "offers": 2,
+            "mean_margin": -3.081193208694458,
+            "mean_change": -0.573034405708313
+          },
+          "instinct": {
+            "picks": 0,
+            "offers": 2,
+            "mean_margin": -2.508158802986145,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 0,
+            "offers": 2,
+            "mean_margin": -2.6541574001312256,
+            "mean_change": -0.14599859714508057
+          }
+        }
+      }
+    },
+    "instinct": {
+      "followup": {
+        "THRASH": {
+          "offers": 303,
+          "picks": 18,
+          "wins": 16,
+          "early": 12,
+          "played_later": 18,
+          "played_two_fights": 17,
+          "later_boss_play": 17
+        },
+        "JUGGLING_CARD": {
+          "offers": 662,
+          "picks": 17,
+          "wins": 16,
+          "early": 0,
+          "played_later": 17,
+          "played_two_fights": 17,
+          "later_boss_play": 17
+        },
+        "STOKE": {
+          "offers": 337,
+          "picks": 278,
+          "wins": 247,
+          "early": 130,
+          "played_later": 278,
+          "played_two_fights": 270,
+          "later_boss_play": 272
+        },
+        "BLOODLETTING": {
+          "offers": 613,
+          "picks": 149,
+          "wins": 122,
+          "early": 32,
+          "played_later": 147,
+          "played_two_fights": 137,
+          "later_boss_play": 145
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "offers": 1724,
+          "picks": 711
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 395,
+          "picks": 193
+        },
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 4,
+          "picks": 1
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 10,
+          "picks": 0
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 2,
+          "picks": 0
+        }
+      }
+    },
+    "v4": {
+      "followup": {
+        "THRASH": {
+          "offers": 302,
+          "picks": 18,
+          "wins": 16,
+          "early": 13,
+          "played_later": 18,
+          "played_two_fights": 18,
+          "later_boss_play": 18
+        },
+        "JUGGLING_CARD": {
+          "offers": 651,
+          "picks": 23,
+          "wins": 22,
+          "early": 0,
+          "played_later": 22,
+          "played_two_fights": 21,
+          "later_boss_play": 22
+        },
+        "STOKE": {
+          "offers": 313,
+          "picks": 244,
+          "wins": 219,
+          "early": 123,
+          "played_later": 244,
+          "played_two_fights": 240,
+          "later_boss_play": 241
+        },
+        "BLOODLETTING": {
+          "offers": 595,
+          "picks": 136,
+          "wins": 111,
+          "early": 32,
+          "played_later": 135,
+          "played_two_fights": 128,
+          "later_boss_play": 132
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "offers": 1722,
+          "picks": 690
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 372,
+          "picks": 168
+        },
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 5,
+          "picks": 2
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 9,
+          "picks": 0
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 2,
+          "picks": 0
+        }
+      }
+    },
+    "v5": {
+      "followup": {
+        "THRASH": {
+          "offers": 311,
+          "picks": 21,
+          "wins": 20,
+          "early": 13,
+          "played_later": 21,
+          "played_two_fights": 21,
+          "later_boss_play": 21
+        },
+        "JUGGLING_CARD": {
+          "offers": 655,
+          "picks": 15,
+          "wins": 14,
+          "early": 0,
+          "played_later": 15,
+          "played_two_fights": 14,
+          "later_boss_play": 15
+        },
+        "STOKE": {
+          "offers": 319,
+          "picks": 262,
+          "wins": 239,
+          "early": 128,
+          "played_later": 261,
+          "played_two_fights": 253,
+          "later_boss_play": 258
+        },
+        "BLOODLETTING": {
+          "offers": 614,
+          "picks": 170,
+          "wins": 139,
+          "early": 39,
+          "played_later": 167,
+          "played_two_fights": 157,
+          "later_boss_play": 159
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "offers": 1748,
+          "picks": 751
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 387,
+          "picks": 195
+        },
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 5,
+          "picks": 1
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 10,
+          "picks": 0
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 2,
+          "picks": 0
+        }
+      }
+    }
+  },
+  "Silent": {
+    "fixed": {
+      "changes": {
+        "v4": {
+          "screens": 1974,
+          "changes": 90,
+          "changed_to_skip": 61,
+          "card_to_card": 27,
+          "product_flips": 2
+        },
+        "v5": {
+          "screens": 1974,
+          "changes": 49,
+          "changed_to_skip": 9,
+          "card_to_card": 20,
+          "product_flips": 3
+        }
+      },
+      "mse_fixed_instinct_future": {
+        "v4": {
+          "draw": 0.09156312793493271,
+          "energy": 0.12590815126895905,
+          "menu": 0.1322677731513977,
+          "offered": 0.03231823444366455,
+          "taken": 0.03133918717503548,
+          "linked": 0.03479131683707237,
+          "exhaust": 0.03233186900615692,
+          "flash": 0.04123162105679512
+        },
+        "v5": {
+          "draw": 0.11509428173303604,
+          "energy": 0.10685517638921738,
+          "menu": 0.1287287175655365,
+          "offered": 0.03295879811048508,
+          "taken": 0.032966017723083496,
+          "linked": 0.036852989345788956,
+          "exhaust": 0.029872769489884377,
+          "flash": 0.037429146468639374
+        }
+      },
+      "contexts": {
+        "ENVENOM_CARD_by_skull/absent": {
+          "v4": {
+            "picks": 16,
+            "offers": 32,
+            "mean_margin": 0.09683642350137234,
+            "mean_change": 0.2255173046141863
+          },
+          "instinct": {
+            "picks": 16,
+            "offers": 32,
+            "mean_margin": -0.12868088111281395,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 16,
+            "offers": 32,
+            "mean_margin": -0.30472858250141144,
+            "mean_change": -0.1760477013885975
+          }
+        },
+        "energy_by_draw/below_15pct": {
+          "v4": {
+            "picks": 20,
+            "offers": 88,
+            "mean_margin": -1.695381928573955,
+            "mean_change": -0.32379878854209726
+          },
+          "instinct": {
+            "picks": 20,
+            "offers": 88,
+            "mean_margin": -1.3715831400318579,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 20,
+            "offers": 88,
+            "mean_margin": -1.4317872822284698,
+            "mean_change": -0.06020414219661192
+          }
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "v4": {
+            "picks": 0,
+            "offers": 17,
+            "mean_margin": -2.9577027208664837,
+            "mean_change": -0.13808713239781997
+          },
+          "instinct": {
+            "picks": 0,
+            "offers": 17,
+            "mean_margin": -2.819615588468664,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 0,
+            "offers": 17,
+            "mean_margin": -3.106734920950497,
+            "mean_change": -0.2871193324818331
+          }
+        },
+        "planner_by_discard/below_10pct": {
+          "v4": {
+            "picks": 0,
+            "offers": 22,
+            "mean_margin": -3.529208931055936,
+            "mean_change": -0.5274755467068065
+          },
+          "instinct": {
+            "picks": 0,
+            "offers": 22,
+            "mean_margin": -3.0017333843491296,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 0,
+            "offers": 22,
+            "mean_margin": -3.1922230178659614,
+            "mean_change": -0.19048963351683182
+          }
+        },
+        "energy_by_draw/at_least_15pct": {
+          "v4": {
+            "picks": 3,
+            "offers": 10,
+            "mean_margin": -1.2572708129882812,
+            "mean_change": -0.2964142680168152
+          },
+          "instinct": {
+            "picks": 3,
+            "offers": 10,
+            "mean_margin": -0.9608565449714661,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 3,
+            "offers": 10,
+            "mean_margin": -1.0392247676849364,
+            "mean_change": -0.07836822271347046
+          }
+        },
+        "planner_by_discard/at_least_10pct": {
+          "v4": {
+            "picks": 0,
+            "offers": 5,
+            "mean_margin": -3.779513883590698,
+            "mean_change": -0.634332275390625
+          },
+          "instinct": {
+            "picks": 0,
+            "offers": 5,
+            "mean_margin": -3.1451816082000734,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 0,
+            "offers": 5,
+            "mean_margin": -3.1775261878967287,
+            "mean_change": -0.03234457969665527
+          }
+        },
+        "ENVENOM_CARD_by_skull/present": {
+          "v4": {
+            "picks": 0,
+            "offers": 4,
+            "mean_margin": -1.9457546472549438,
+            "mean_change": 0.06640800833702087
+          },
+          "instinct": {
+            "picks": 0,
+            "offers": 4,
+            "mean_margin": -2.0121626555919647,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 0,
+            "offers": 4,
+            "mean_margin": -2.0438700020313263,
+            "mean_change": -0.03170734643936157
+          }
+        },
+        "CORROSIVE_WAVE_by_skull/present": {
+          "v4": {
+            "picks": 0,
+            "offers": 3,
+            "mean_margin": -3.175283749898275,
+            "mean_change": -0.26140133539835614
+          },
+          "instinct": {
+            "picks": 0,
+            "offers": 3,
+            "mean_margin": -2.9138824144999185,
+            "mean_change": 0.0
+          },
+          "v5": {
+            "picks": 0,
+            "offers": 3,
+            "mean_margin": -3.034944931666056,
+            "mean_change": -0.1210625171661377
+          }
+        }
+      }
+    },
+    "instinct": {
+      "followup": {
+        "MASTER_PLANNER": {
+          "offers": 261,
+          "picks": 0
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 288,
+          "picks": 0
+        },
+        "GRAND_FINALE": {
+          "offers": 257,
+          "picks": 0
+        },
+        "ADRENALINE": {
+          "offers": 272,
+          "picks": 216,
+          "wins": 182,
+          "early": 109,
+          "played_later": 216,
+          "played_two_fights": 213,
+          "later_boss_play": 212
+        },
+        "ENVENOM_CARD": {
+          "offers": 315,
+          "picks": 138,
+          "wins": 106,
+          "early": 55,
+          "played_later": 137,
+          "played_two_fights": 134,
+          "later_boss_play": 133
+        }
+      },
+      "contexts": {
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 272,
+          "picks": 122
+        },
+        "energy_by_draw/below_15pct": {
+          "offers": 891,
+          "picks": 222
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 266,
+          "picks": 0
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 179,
+          "picks": 0
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 115,
+          "picks": 25
+        },
+        "planner_by_discard/at_least_10pct": {
+          "offers": 82,
+          "picks": 0
+        },
+        "ENVENOM_CARD_by_skull/present": {
+          "offers": 43,
+          "picks": 16
+        },
+        "CORROSIVE_WAVE_by_skull/present": {
+          "offers": 22,
+          "picks": 0
+        }
+      }
+    },
+    "v4": {
+      "followup": {
+        "MASTER_PLANNER": {
+          "offers": 262,
+          "picks": 0
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 290,
+          "picks": 0
+        },
+        "GRAND_FINALE": {
+          "offers": 261,
+          "picks": 0
+        },
+        "ADRENALINE": {
+          "offers": 287,
+          "picks": 230,
+          "wins": 184,
+          "early": 112,
+          "played_later": 230,
+          "played_two_fights": 227,
+          "later_boss_play": 226
+        },
+        "ENVENOM_CARD": {
+          "offers": 327,
+          "picks": 150,
+          "wins": 120,
+          "early": 58,
+          "played_later": 150,
+          "played_two_fights": 146,
+          "later_boss_play": 146
+        }
+      },
+      "contexts": {
+        "energy_by_draw/below_15pct": {
+          "offers": 926,
+          "picks": 229
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 267,
+          "picks": 0
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 177,
+          "picks": 0
+        },
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 282,
+          "picks": 131
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 110,
+          "picks": 26
+        },
+        "planner_by_discard/at_least_10pct": {
+          "offers": 85,
+          "picks": 0
+        },
+        "ENVENOM_CARD_by_skull/present": {
+          "offers": 45,
+          "picks": 19
+        },
+        "CORROSIVE_WAVE_by_skull/present": {
+          "offers": 23,
+          "picks": 0
+        }
+      }
+    },
+    "v5": {
+      "followup": {
+        "MASTER_PLANNER": {
+          "offers": 268,
+          "picks": 0
+        },
+        "CORROSIVE_WAVE": {
+          "offers": 286,
+          "picks": 0
+        },
+        "GRAND_FINALE": {
+          "offers": 261,
+          "picks": 0
+        },
+        "ADRENALINE": {
+          "offers": 267,
+          "picks": 216,
+          "wins": 174,
+          "early": 110,
+          "played_later": 216,
+          "played_two_fights": 213,
+          "later_boss_play": 213
+        },
+        "ENVENOM_CARD": {
+          "offers": 321,
+          "picks": 138,
+          "wins": 103,
+          "early": 56,
+          "played_later": 137,
+          "played_two_fights": 136,
+          "later_boss_play": 133
+        }
+      },
+      "contexts": {
+        "ENVENOM_CARD_by_skull/absent": {
+          "offers": 276,
+          "picks": 120
+        },
+        "energy_by_draw/below_15pct": {
+          "offers": 879,
+          "picks": 222
+        },
+        "CORROSIVE_WAVE_by_skull/absent": {
+          "offers": 264,
+          "picks": 0
+        },
+        "planner_by_discard/at_least_10pct": {
+          "offers": 90,
+          "picks": 0
+        },
+        "planner_by_discard/below_10pct": {
+          "offers": 178,
+          "picks": 0
+        },
+        "energy_by_draw/at_least_15pct": {
+          "offers": 123,
+          "picks": 28
+        },
+        "ENVENOM_CARD_by_skull/present": {
+          "offers": 45,
+          "picks": 18
+        },
+        "CORROSIVE_WAVE_by_skull/present": {
+          "offers": 22,
+          "picks": 0
+        }
+      }
+    }
+  }
+}
