@@ -1,74 +1,72 @@
-# SpireJoy V5
+# SpireJoy V6-R
 
-**Can an agent learn to assemble a deck that feels satisfying to play?** SpireJoy trains a Transformer to build decks for Ironclad and Silent in *Slay the Spire 2*. It can pick, skip, shop, remove, upgrade and select relics. A frozen Instinct policy handles combat. All training targets come from simulations.
+**Can a deck-building agent find satisfying ways to win?** SpireJoy plays Ironclad and Silent in an offline Slay the Spire 2 simulator. A trainable Transformer makes construction decisions. Frozen Instinct plays the fights. All training signals come from simulations.
 
-[Source code](https://github.com/Arlene036/SpireJoy/tree/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy) · [Run locally](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/README.md) · [Network](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/v5_model.py) · [Training](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/v5_train.py) · [Full pick table](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/results/v5-paired-1000.csv) · [Benchmark data](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/results/v5-paired-1000.json)
+[Source code](https://github.com/Arlene036/SpireJoy/tree/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy) · [Run locally](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/README.md) · [Model](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/v6_model.py) · [Training](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/v6_train.py) · [Scoring](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/v6_scale.py) · [Full pick table](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/results/v6-paired-1000.csv) · [Benchmark](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/results/v6-paired-1000.json) · [Detailed analysis in Chinese](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/V6_RESULTS.md)
 
-## A10 results
+## Ascension 10
 
-Results from 1,000 paired starts per character, using one greedy run per policy and seed. The simulator and Instinct checkpoint target v0.111.0.
+Each character played 1,000 identical starting seeds per policy with greedy actions. The simulator and the Instinct checkpoint target game version 0.111.0. Each start counts once, including losses.
 
 | Character | Policy | Wins / starts | Highlights / wins | Highlights / starts | Cards per win | Skip rate |
 |---|---|---:|---:|---:|---:|---:|
 | Ironclad | Instinct | 824/1000 (82.4%) | 528/824 (64.1%) | 52.8% | 32.89 | 24.2% |
-| Ironclad | V5 | 830/1000 (83.0%) | 543/830 (65.4%) | 54.3% | 33.08 | 23.5% |
+| Ironclad | V6-R | 774/1000 (77.4%) | 514/774 (66.4%) | 51.4% | 34.94 | 15.4% |
 | Silent | Instinct | 705/1000 (70.5%) | 282/705 (40.0%) | 28.2% | 36.26 | 18.9% |
-| Silent | V5 | 696/1000 (69.6%) | 307/696 (44.1%) | 30.7% | 36.57 | 18.1% |
+| Silent | V6-R | 633/1000 (63.3%) | 329/633 (52.0%) | 32.9% | 37.21 | 16.4% |
 
-The paired win-rate differences versus Instinct were Ironclad +0.6 pp (-0.9 to +2.0) and Silent -0.9 pp (-2.3 to +0.5). Parentheses show 95% bootstrap intervals in percentage points.
+Silent recorded 47 more highlight wins and 72 fewer wins overall than Instinct. Of the 541 starts both won, Silent produced a highlight exclusively under V6-R on 133 starts and exclusively under Instinct on 66. Ironclad recorded 14 fewer highlight wins and 50 fewer wins overall. Winning decks grew for both characters.
 
-The change in highlights per win was +4.1 points (95% interval +1.1 to +7.1) for Silent and +1.3 points (95% interval -1.3 to +4.1) for Ironclad. Silent never selected Master Planner, Corrosive Wave or Grand Finale on reward screens. Winning decks grew by 0.18 cards on average for Ironclad and 0.31 for Silent.
+**Human enjoyment and learnability remain unmeasured.** A [highlight](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/metrics.py) is a win containing an Act 2 or 3 boss fight with a burst, quick finish, long play sequence or exhaust chain. The final action can be missing. The metric may count wins that a person finds dull or miss ones they enjoy. The goal requires more than 70% of wins to earn at least 3/5 in blind review, with more enjoyable wins per start than Instinct.
 
-**Human enjoyment remains unmeasured.** The goal is for over 70% of wins to score at least 3 out of 5 in a blind review, while increasing enjoyable wins per start. The separate [highlight metric](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/metrics.py) counts a win once if an Act 2 or 3 boss fight shows a large burst, fast finish, long play sequence or exhaust chain. It can miss finishing blows and may reward a deck the player dislikes. Human learnability also requires a separate test.
+Paired changes versus Instinct, in percentage points. Brackets show 95% bootstrap intervals across starting seeds. These intervals do not capture variation across training runs.
 
-## Model architecture
+| Character | Win rate | Highlights per win | Highlights per start |
+|---|---:|---:|---:|
+| Ironclad | -5.0 [-7.9, -2.1] | +2.3 [-2.0, +6.6] | -1.4 [-5.2, +2.4] |
+| Silent | -7.2 [-10.3, -4.1] | +12.0 [+7.4, +16.6] | +4.7 [+1.4, +8.1] |
 
-![Frozen Instinct, trainable two-layer set Transformer, candidate cross-attention and input tokens](https://raw.githubusercontent.com/Arlene036/SpireJoy/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/V5_ARCHITECTURE.svg)
+## Network and inputs
 
-Read from the bottom up. The construction network has **112,236 trainable parameters**. Two pre-norm blocks with four heads each let cards, relics and available actions exchange information. A candidate query reads the entire set, then a shared linear head adjusts each Instinct score. The auxiliary heads predict card use, value and eight combat events. They affect training only.
+![Frozen Instinct branch, two pre-norm Transformer blocks, candidate cross-attention, auxiliary heads and input shapes](https://raw.githubusercontent.com/Arlene036/SpireJoy/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/V6_ARCHITECTURE.svg)
 
-Each 656-dimensional row contains a 345-dimensional entity vector, 210 visible numerical fields, five entity and history features, eight global values and 88 mechanism and interaction features. Deck rows distinguish upgrades and enchantments and carry copy counts. Other rows include the boss, relics, potions and legal actions. Mechanic tags are partial and come from a local v0.115.0 game build. The policy cannot read future draws.
+Read from the bottom up. Each of the N visible tokens carries 656 features, plus section and action-kind embeddings. The rows include the player state, deck with upgrade and modifier groups and counts, boss, relics, potions and legal options. Features include entity identity, structured rules, simulated effects, numerical fields, observed history and resource interactions. The local v0.115.0 effect extraction has partial coverage and a version mismatch with the simulator.
 
-[Training manifest](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/results/v5-training.json) · [Objectives and data boundaries](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/README.md#data-boundaries-and-losses)
+The **112,236-parameter** builder uses two 48-wide Transformer blocks with four attention heads each. Each action queries the contextual tokens and gets a scalar score. Auxiliary heads predict usage, outcome and combat events. Instinct plays combat, including discard selection.
 
-The model learns from 61 forked reward screens with 247 continuations, then 128 fresh PPO runs covering 4,846 build decisions. The terminal return combines victory with repeated card pairs, pace, burst, hand use and observed resource chains. No reward targets a particular card, smaller deck, skip, remaining HP or human choice frequency.
+The builder starts with random weights. Warm-up uses 61 simulated menus with 247 continuations and 5,238 auxiliary examples. PPO then uses 128 new runs and 3,497 construction decisions. The terminal return combines wins with repeatable card pairs, pace, burst, hand use and resource chains. Human decisions and ratings, community frequencies and explicit rewards for individual cards, skipping or small decks are excluded.
 
-## Pick rates when offered
+On **card rewards**, the model learns during PPO without frozen action scores or reference KL. For evaluation, the frozen contribution is scaled to 20.31% of its standard compressed value. This is the ratio of the two median score ranges across 1,438 warm-up menus. Shopping, removals, upgrades and relic choices retain their full reference contribution.
 
-| Character | Card | Instinct | V5 | Community |
+[Training manifest](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/results/v6-training.json) · [Score calibration](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/results/v6-scales.json) · [Losses and data boundaries](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/README.md#data-boundaries-and-losses)
+
+## Picks when offered
+
+| Character | Card | Instinct | V6-R | Community |
 |---|---|---:|---:|---:|
-| Ironclad | Juggling | 17/662 (2.6%) | 15/655 (2.3%) | 1571/14151 (11.1%) |
-| Ironclad | Thrash | 18/303 (5.9%) | 21/311 (6.8%) | 2213/5572 (39.7%) |
-| Ironclad | Stoke | 278/337 (82.5%) | 262/319 (82.1%) | 2782/5602 (49.7%) |
-| Ironclad | Bloodletting | 149/613 (24.3%) | 170/614 (27.7%) | 7557/13184 (57.3%) |
-| Silent | Master Planner | 0/261 (0.0%) | 0/268 (0.0%) | 736/4847 (15.2%) |
-| Silent | Corrosive Wave | 0/288 (0.0%) | 0/286 (0.0%) | 617/4748 (13.0%) |
-| Silent | Grand Finale | 0/257 (0.0%) | 0/261 (0.0%) | 183/4907 (3.7%) |
-| Silent | Adrenaline | 216/272 (79.4%) | 216/267 (80.9%) | 3707/4877 (76.0%) |
-| Silent | Acrobatics | 275/596 (46.1%) | 275/588 (46.8%) | 4977/11060 (45.0%) |
-| Silent | Prepared | 623/1708 (36.5%) | 674/1705 (39.5%) | 12205/32390 (37.7%) |
-| Silent | Envenom | 138/315 (43.8%) | 138/321 (43.0%) | 1372/4886 (28.1%) |
+| Ironclad | Juggling | 17/662 (2.6%) | 212/647 (32.8%) | 1571/14151 (11.1%) |
+| Ironclad | Thrash | 18/303 (5.9%) | 11/289 (3.8%) | 2213/5572 (39.7%) |
+| Ironclad | Stoke | 278/337 (82.5%) | 251/315 (79.7%) | 2782/5602 (49.7%) |
+| Ironclad | Bloodletting | 149/613 (24.3%) | 59/600 (9.8%) | 7557/13184 (57.3%) |
+| Silent | Master Planner | 0/261 (0.0%) | 0/261 (0.0%) | 736/4847 (15.2%) |
+| Silent | Corrosive Wave | 0/288 (0.0%) | 0/290 (0.0%) | 617/4748 (13.0%) |
+| Silent | Grand Finale | 0/257 (0.0%) | 0/272 (0.0%) | 183/4907 (3.7%) |
+| Silent | Adrenaline | 216/272 (79.4%) | 235/259 (90.7%) | 3707/4877 (76.0%) |
+| Silent | Acrobatics | 275/596 (46.1%) | 234/609 (38.4%) | 4977/11060 (45.0%) |
+| Silent | Prepared | 623/1708 (36.5%) | 1122/1632 (68.8%) | 12205/32390 (37.7%) |
+| Silent | Envenom | 138/315 (43.8%) | 124/281 (44.1%) | 1372/4886 (28.1%) |
 
-The [Spire Codex export](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) contains 494,730 records. The comparison keeps 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0 without run modifiers or abandonments. Community rates count non-shop offer entries. Simulator rates count card-reward screens containing the card. Repeated offers, player selection and differences in routes can affect these denominators. This comparison describes the sample and cannot establish mastery of a combo.
+[Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) provided 494,730 records. The evaluation keeps 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0 without modifiers or abandonment. Simulator denominators count reward menus offering a card. Community denominators count non-shop offers, so duplicate entries and selection effects may matter. This sample does not represent every player.
 
-[Community aggregation](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/community_eval.py) · [Distribution statistics](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/results/v5-paired-1000.gaps.json) · [Behavior probes](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/results/v5-audit-1000.json)
+For cards with at least 100 community offers and 20 offers per evaluated policy, the unweighted mean absolute gap from community pick rates is 21.3 percentage points for Ironclad and 19.6 for Silent. [Distribution statistics](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/results/v6-paired-1000.gaps.json) · [Aggregation code](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/community_eval.py)
 
-## Does V5 know when to stop picking?
+## Does the policy adapt to the deck?
 
-On the same 4,145 reward screens from the first 96 Instinct runs per character, V5 changed the top choice 95 times (2.3%). Across cards with at least 100 community offers and 20 offers per simulated policy, V5’s mean absolute pick-rate gap to Instinct was 1.2 percentage points for Ironclad and 0.8 for Silent.
+Across 4,145 [fixed reward menus](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/results/v6-audit-1000.json) from 96 Instinct starts per character, the policy changed the top choice 916 times (22.1%), including 500 switches between cards. On its own trajectories Silent picked Master Planner 0/146 (0.0%) with fewer than 10% discard-tagged cards in the deck and 0/115 (0.0%) at or above that threshold. This split is descriptive. A pick alone cannot show that the agent built a working engine.
 
-A [late-game fork test](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/results/v5-late-96.json) replayed all 687 options at 170 eligible Act 3 screens. We used the first standard card reward at floor 39 or later for each of 96 starts per character. Every continuation used the same V5 policy.
+A [late-game fork](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/results/v6-late-96.json) rolled out all 668 options at 167 eligible Act 3 menus, using the first standard card reward from floor 39 onward. On 131 menus the model took a card. Taking and skipping both won in 97 of those cases. Only taking won in 9, only skipping won in 9, and both lost in 16. One continuation per option gives limited evidence about whether a deck needs another card.
 
-| When V5 took a card | Screens |
-|---|---:|
-| Both taking and skipping won | 99 |
-| Only taking won | 7 |
-| Only skipping won | 10 |
-| Both lost | 13 |
-
-Among 79 picks of a card name previously absent from the deck, 77 were followed by a manual play of that name. In 59 of those cases, skipping also won. Playing a card is weak evidence that the deck needed it. One continuation per option cannot establish which choice is best under different draws.
-
-[Late-game methodology](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/v5_late.py) · [Model capacity and controlled probes](https://github.com/Arlene036/SpireJoy/blob/6681efb9d2820836fe246a89fc60750a7c13b92a/spirejoy/CAPACITY.md)
+[Evaluation code](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/v6_eval.py) · [Late-game method](https://github.com/Arlene036/SpireJoy/blob/d9919e8326bb61632710972d546a748d636c4eaf/spirejoy/v5_late.py)
 
 ## Provenance
 
