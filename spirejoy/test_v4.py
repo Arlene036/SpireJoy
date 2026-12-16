@@ -163,3 +163,39 @@ def test_auxiliary_forecast_ignores_future_actions():
     d["trace"][1][6] = "play"
     assert summarize(d)["chain"] == 0.75
     assert later(fights(d), 0)[TARGETS.index("energy")] == 1
+
+
+def test_forecast_is_a_candidate_afterstate(monkeypatch):
+    pytest.importorskip("torch")
+    import v4_forecast
+
+    table = np.zeros((3, 8), np.float32)
+    table[1, 0] = 1
+    table[2, 1] = 1
+    monkeypatch.setattr(v4_forecast, "tags", lambda: (table, {"DRAW": 1, "DISCARD": 2}))
+    p = {
+        "type": 10,
+        "tokens": [[0, 32, 2], [1, 32, 0]],
+        "kinds": [17, 18],
+        "indices": [0, 1],
+        "deck": [("DRAW", False)],
+        "floor": 2,
+        "act": 1,
+    }
+    take = v4_forecast.projection(p, 0)
+    skip = v4_forecast.projection(p, 1)
+    assert take.shape == skip.shape == (63,)
+    assert take[4] > skip[4] and take[3] == skip[3]
+    p.update(selected=1, teacher=1)
+    np.testing.assert_array_equal(take, v4_forecast.projection(p, 0))
+
+
+def test_paired_forecasts_remove_shared_state():
+    pytest.importorskip("torch")
+    from v4_contrast import contrast_loss, regression
+
+    y = np.asarray([[0.2, 0.1], [0.6, 0.1]])
+    np.testing.assert_allclose(contrast_loss(y + 0.3, y), 0, atol=1e-12)
+    assert contrast_loss(np.zeros_like(y), y)[0] > 0
+    no_information = {"x": y, "r": np.array([0.5, 0.5])}
+    np.testing.assert_array_equal(regression([no_information]), np.zeros(2))

@@ -200,7 +200,7 @@ def update(model, opt, losses):
     return loss.item()
 
 
-def rollouts(model, seeds):
+def rollouts(model, seeds, workers=7):
     model.eval()
     stamp = fingerprint(model)
     sim = digest(AGENT)
@@ -222,7 +222,7 @@ def rollouts(model, seeds):
         return c, s, d["outcome"]
 
     jobs = [(c, s) for s in seeds for c in ROLES]
-    batch(one, jobs, 7)
+    batch(one, jobs, workers)
     return [load(D / "train" / stamp / f"{c}-{s}.gz") for c, s in jobs]
 
 

@@ -13,22 +13,36 @@ from v4_data import TEST, D
 BANK = D / "blind-key.json"
 
 
-def render():
+def render(version="V4"):
+    root = D if version == "V4" else Path("runs/v5")
+    bank = root / "blind-key.json"
+    if version == "V5":
+        from v5_train import OUTPUT
+
+        latest = json.loads((OUTPUT / "training.json").read_text())["fingerprint"]
     stamp = json.loads((D / "training.json").read_text())["fingerprint"]
-    rng = random.Random(47439)
+    rng = random.Random(47439 if version == "V4" else 57439)
     cases = {}
     key = {}
     for c in ROLES:
-        seeds = list(TEST[:64])
+        seeds = list(TEST[:64] if version == "V4" else TEST[:96])
         rng.shuffle(seeds)
         rows = []
-        for i, arm in enumerate(("Instinct", "V4")):
+        for i, arm in enumerate(("Instinct", version)):
             group = []
             for s in seeds[i::2]:
                 pair = load(D / "paired" / stamp / f"{c}-{s}.gz")
                 if pair["policy"] != stamp:
                     raise ValueError("Mismatched validation runs")
                 d = pair if i else pair["reference"]
+                if i and version == "V5":
+                    d = load(root / "paired" / latest / f"{c}-{s}.gz")
+                    if d["policy"] != latest or (d["seed"], d["role"], d["agent"]) != (
+                        s,
+                        c,
+                        pair["agent"],
+                    ):
+                        raise ValueError("Mismatched blind comparison")
                 if d["outcome"] == "won":
                     group.append(d)
             for d in rng.sample(group, 12):
@@ -37,9 +51,9 @@ def render():
                 rows.append(example(d, k))
         rng.shuffle(rows)
         cases[c] = rows
-    if BANK.exists() and json.loads(BANK.read_text()) != key:
+    if bank.exists() and json.loads(bank.read_text()) != key:
         raise ValueError("The local comparison already exists for another model")
-    BANK.write_text(json.dumps(key, indent=2))
+    bank.write_text(json.dumps(key, indent=2))
     page = Path("v2_blind.tpl").read_text()
     page = page[: page.index("let feedback={}")] + page[page.index("function usage(") :]
     for a, b in [
@@ -47,27 +61,29 @@ def render():
         (",choices:feedback", ""),
         ("，或直接点你想选的牌", ""),
         ("导出的选牌、评分和备注", "导出的评分和备注"),
-        ("第二轮　·　开发集", "V4　·　胜局盲评"),
+        ("第二轮　·　开发集", f"{version}　·　胜局盲评"),
         ("可能出现相同种子", "同一角色不重复种子"),
         ("开发集只用于校准。", "3 分及以上计为爽局。"),
         (
             "哪一抓你会换？你想围绕哪张牌来打？",
             "这局的核心是什么？哪里让你觉得爽，或者不够爽？",
         ),
-        ("spirejoy-v2-__RUN__", "spirejoy-v4-review"),
+        ("spirejoy-v2-__RUN__", f"spirejoy-{version.lower()}-review"),
         ("__CASES__", json.dumps(cases, ensure_ascii=False).replace("</", "<\\/")),
     ]:
         page = page.replace(a, b)
     if any(x in page for x in ("__RUN__", "choice(x,n,y)", "feedback", "__CASES__")):
         raise ValueError("Unresolved template")
-    (D / "blind.html").write_text(page)
+    (root / "blind.html").write_text(page)
 
 
-def score(path):
-    bank = json.loads(BANK.read_text())
+def score(path, version="V4"):
+    bank = json.loads(
+        (BANK if version == "V4" else Path("runs/v5/blind-key.json")).read_text()
+    )
     data = json.loads(path.read_text())
-    if data["version"] != "spirejoy-v4-review" or "choices" in data:
-        raise ValueError("Expected the V4 rating-only survey")
+    if data["version"] != f"spirejoy-{version.lower()}-review" or "choices" in data:
+        raise ValueError("Expected the matching rating-only survey")
     result = defaultdict(lambda: {"rated": 0, "joy": 0})
     for k, v in data["ratings"].items():
         c, m, _ = bank[k]
@@ -84,8 +100,9 @@ def score(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("export", nargs="?", type=Path)
+    parser.add_argument("--version", choices=("V4", "V5"), default="V4")
     args = parser.parse_args()
     if args.export:
-        print(score(args.export))
+        print(score(args.export, args.version))
     else:
-        render()
+        render(args.version)
