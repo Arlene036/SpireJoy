@@ -1,0 +1,1573 @@
+{
+  "continuation": "20535fc4ce3206059e196c568a9136e64ef1eb2fe07787d4d066c9b60d253560",
+  "policy": "55689688402c65e3992ad2bdfc5b001764a75969e7c8bc9c5988ac18c89e7560",
+  "Ironclad": {
+    "menus": 64,
+    "arms": 257,
+    "policies": {
+      "instinct": {
+        "changed_vs_v5": 0,
+        "wins": 46,
+        "highlights": 35,
+        "mean_utility": 0.31157957336711156,
+        "utility_delta_vs_v5_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "v5": {
+        "changed_vs_v5": 0,
+        "wins": 46,
+        "highlights": 35,
+        "mean_utility": 0.31157957336711156,
+        "utility_delta_vs_v5_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "half_prior": {
+        "changed_vs_v5": 2,
+        "wins": 46,
+        "highlights": 34,
+        "mean_utility": 0.3109368191480316,
+        "utility_delta_vs_v5_95": [
+          -0.004859530162789108,
+          0.002931267505549187
+        ]
+      },
+      "no_prior": {
+        "changed_vs_v5": 39,
+        "wins": 50,
+        "highlights": 33,
+        "mean_utility": 0.32549007425298315,
+        "utility_delta_vs_v5_95": [
+          -0.021229082732735445,
+          0.0503465381931578
+        ]
+      },
+      "paired_readout": {
+        "changed_vs_v5": 43,
+        "wins": 50,
+        "highlights": 32,
+        "mean_utility": 0.33619824321893976,
+        "utility_delta_vs_v5_95": [
+          -0.01528800631637732,
+          0.06599738952436691
+        ]
+      }
+    },
+    "within_menu_mse": {
+      "no_change": {
+        "draw": 0.040533848106861115,
+        "energy": 0.03287459537386894,
+        "menu": 0.000732421875,
+        "offered": 0.0,
+        "taken": 0.0,
+        "linked": 0.0,
+        "exhaust": 0.03566646948456764,
+        "flash": 0.006987365894019604
+      },
+      "v5": {
+        "draw": 0.042715445160865784,
+        "energy": 0.03460351377725601,
+        "menu": 0.0009061638847924769,
+        "offered": 0.00023181692813523114,
+        "taken": 0.0003460382577031851,
+        "linked": 0.0003889231011271477,
+        "exhaust": 0.03791148215532303,
+        "flash": 0.007108025252819061
+      },
+      "paired_readout": {
+        "draw": 0.03174986983789944,
+        "energy": 0.01978601283163944,
+        "menu": 0.0007710638463251468,
+        "offered": 0.0,
+        "taken": 0.0,
+        "linked": 0.0,
+        "exhaust": 0.03226191294526026,
+        "flash": 0.006933509196440432
+      }
+    },
+    "utility_mse": {
+      "no_change": 0.017307600018041484,
+      "paired_readout": 0.01801363418616367
+    },
+    "forced_card_arms": {
+      "ANGER": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 95,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "ARMAMENTS": {
+        "arms": 3,
+        "wins": 2,
+        "played": 3,
+        "manual_plays": 36,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BATTLE_TRANCE": {
+        "arms": 4,
+        "wins": 4,
+        "played": 4,
+        "manual_plays": 114,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BLOODLETTING": {
+        "arms": 5,
+        "wins": 3,
+        "played": 5,
+        "manual_plays": 43,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BLOOD_WALL": {
+        "arms": 8,
+        "wins": 4,
+        "played": 8,
+        "manual_plays": 50,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BLUDGEON": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 16,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BODY_SLAM": {
+        "arms": 3,
+        "wins": 1,
+        "played": 3,
+        "manual_plays": 36,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BRAND": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 12,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BREAKTHROUGH": {
+        "arms": 3,
+        "wins": 2,
+        "played": 3,
+        "manual_plays": 25,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BULLY": {
+        "arms": 3,
+        "wins": 3,
+        "played": 3,
+        "manual_plays": 116,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BURNING_PACT": {
+        "arms": 8,
+        "wins": 8,
+        "played": 8,
+        "manual_plays": 106,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "CINDER": {
+        "arms": 4,
+        "wins": 4,
+        "played": 4,
+        "manual_plays": 74,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "COLOSSUS_CARD": {
+        "arms": 3,
+        "wins": 2,
+        "played": 3,
+        "manual_plays": 39,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "CRIMSON_MANTLE": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 21,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "CRUELTY_CARD": {
+        "arms": 3,
+        "wins": 2,
+        "played": 3,
+        "manual_plays": 36,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "DARK_EMBRACE_CARD": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 10,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "DISMANTLE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 19,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "DRUM_OF_BATTLE_CARD": {
+        "arms": 7,
+        "wins": 7,
+        "played": 7,
+        "manual_plays": 87,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "EVIL_EYE": {
+        "arms": 3,
+        "wins": 3,
+        "played": 3,
+        "manual_plays": 41,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "EXPECT_A_FIGHT": {
+        "arms": 3,
+        "wins": 3,
+        "played": 3,
+        "manual_plays": 24,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FASTEN": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 14,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FEED": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 8,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FEEL_NO_PAIN_CARD": {
+        "arms": 9,
+        "wins": 4,
+        "played": 9,
+        "manual_plays": 118,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FIGHT_ME": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 46,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FLAME_BARRIER_CARD": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 11,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FORGOTTEN_RITUAL": {
+        "arms": 9,
+        "wins": 6,
+        "played": 9,
+        "manual_plays": 166,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "HAVOC": {
+        "arms": 5,
+        "wins": 4,
+        "played": 5,
+        "manual_plays": 141,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "HEADBUTT": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 36,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "HEMOKINESIS": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 3,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "HOWL_FROM_BEYOND": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 3,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "IMPERVIOUS": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 7,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "INFERNAL_BLADE": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 2,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "INFERNO_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 6,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "IRON_WAVE": {
+        "arms": 6,
+        "wins": 5,
+        "played": 6,
+        "manual_plays": 251,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "JUGGERNAUT_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 3,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "JUGGLING_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 9,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "MOLTEN_FIST": {
+        "arms": 4,
+        "wins": 4,
+        "played": 4,
+        "manual_plays": 59,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "NOT_YET": {
+        "arms": 2,
+        "wins": 0,
+        "played": 2,
+        "manual_plays": 12,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "OFFERING": {
+        "arms": 6,
+        "wins": 6,
+        "played": 6,
+        "manual_plays": 79,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "ONE_TWO_PUNCH_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 13,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PERFECTED_STRIKE": {
+        "arms": 4,
+        "wins": 3,
+        "played": 4,
+        "manual_plays": 64,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PILLAGE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 18,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "POMMEL_STRIKE": {
+        "arms": 8,
+        "wins": 6,
+        "played": 8,
+        "manual_plays": 219,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PRIMAL_FORCE": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 11,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PRODUCTION": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 14,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PURITY": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 12,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PYRE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 12,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "RAGE_CARD": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 35,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "RAMPAGE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 11,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "RESTLESSNESS": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 5,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "RUPTURE_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 11,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "SETUP_STRIKE_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 17,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "SHRUG_IT_OFF": {
+        "arms": 9,
+        "wins": 7,
+        "played": 9,
+        "manual_plays": 273,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "SPITE": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 44,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "STAMPEDE_CARD": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 20,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "STOKE": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 29,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "STOMP": {
+        "arms": 3,
+        "wins": 3,
+        "played": 3,
+        "manual_plays": 34,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "STONE_ARMOR": {
+        "arms": 3,
+        "wins": 0,
+        "played": 3,
+        "manual_plays": 31,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "STRATAGEM": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 20,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "SWORD_BOOMERANG": {
+        "arms": 6,
+        "wins": 3,
+        "played": 6,
+        "manual_plays": 90,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "TAUNT": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 38,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "TEAR_ASUNDER": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 7,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "THUNDERCLAP": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 8,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "TREMBLE": {
+        "arms": 5,
+        "wins": 2,
+        "played": 5,
+        "manual_plays": 64,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "TRUE_GRIT": {
+        "arms": 4,
+        "wins": 3,
+        "played": 4,
+        "manual_plays": 49,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "TWIN_STRIKE": {
+        "arms": 5,
+        "wins": 4,
+        "played": 5,
+        "manual_plays": 82,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "UNRELENTING": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 81,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "VICIOUS_CARD": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 27,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      }
+    },
+    "any_winning_branch": 61,
+    "any_highlight_branch": 55
+  },
+  "Silent": {
+    "menus": 64,
+    "arms": 257,
+    "policies": {
+      "instinct": {
+        "changed_vs_v5": 0,
+        "wins": 48,
+        "highlights": 21,
+        "mean_utility": 0.35692038538250553,
+        "utility_delta_vs_v5_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "v5": {
+        "changed_vs_v5": 0,
+        "wins": 48,
+        "highlights": 21,
+        "mean_utility": 0.35692038538250553,
+        "utility_delta_vs_v5_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "half_prior": {
+        "changed_vs_v5": 2,
+        "wins": 48,
+        "highlights": 20,
+        "mean_utility": 0.3505884990949275,
+        "utility_delta_vs_v5_95": [
+          -0.015974817740664025,
+          0.0
+        ]
+      },
+      "no_prior": {
+        "changed_vs_v5": 39,
+        "wins": 46,
+        "highlights": 19,
+        "mean_utility": 0.33012321550140505,
+        "utility_delta_vs_v5_95": [
+          -0.06983784994202133,
+          0.017328813626194213
+        ]
+      },
+      "paired_readout": {
+        "changed_vs_v5": 28,
+        "wins": 48,
+        "highlights": 25,
+        "mean_utility": 0.3565627088533512,
+        "utility_delta_vs_v5_95": [
+          -0.04040981077392102,
+          0.04212089811827026
+        ]
+      }
+    },
+    "within_menu_mse": {
+      "no_change": {
+        "draw": 0.035138893872499466,
+        "energy": 0.02771267667412758,
+        "menu": 0.02863124944269657,
+        "offered": 0.021835939958691597,
+        "taken": 0.021944446489214897,
+        "linked": 0.025416670367121696,
+        "exhaust": 0.01822916604578495,
+        "flash": 0.005485629662871361
+      },
+      "v5": {
+        "draw": 0.051113370805978775,
+        "energy": 0.027660060673952103,
+        "menu": 0.03056153655052185,
+        "offered": 0.016085272654891014,
+        "taken": 0.016653725877404213,
+        "linked": 0.019412025809288025,
+        "exhaust": 0.024540986865758896,
+        "flash": 0.006893394980579615
+      },
+      "paired_readout": {
+        "draw": 0.028463567284448082,
+        "energy": 0.017405105649575956,
+        "menu": 0.02976551525066047,
+        "offered": 0.014586804817365887,
+        "taken": 0.014662702649628103,
+        "linked": 0.017641724725143755,
+        "exhaust": 0.0191916220562551,
+        "flash": 0.005131978252358557
+      }
+    },
+    "utility_mse": {
+      "no_change": 0.025621846590971952,
+      "paired_readout": 0.024867181854671676
+    },
+    "forced_card_arms": {
+      "ABRASIVE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 1,
+        "subsequent_links": 6,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "ACCELERANT": {
+        "arms": 3,
+        "wins": 1,
+        "played": 3,
+        "manual_plays": 40,
+        "subsequent_links": 10,
+        "links_in_fight_after_play": 3,
+        "arms_with_link_after_play": 2
+      },
+      "ACCURACY_CARD": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 22,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "ACROBATICS": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 12,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "ADRENALINE": {
+        "arms": 6,
+        "wins": 6,
+        "played": 6,
+        "manual_plays": 85,
+        "subsequent_links": 1,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "AFTERIMAGE_CARD": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 38,
+        "subsequent_links": 3,
+        "links_in_fight_after_play": 2,
+        "arms_with_link_after_play": 1
+      },
+      "ANTICIPATE": {
+        "arms": 3,
+        "wins": 2,
+        "played": 3,
+        "manual_plays": 85,
+        "subsequent_links": 2,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "ASSASSINATE": {
+        "arms": 4,
+        "wins": 2,
+        "played": 4,
+        "manual_plays": 59,
+        "subsequent_links": 6,
+        "links_in_fight_after_play": 6,
+        "arms_with_link_after_play": 1
+      },
+      "AUTOMATION": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 17,
+        "subsequent_links": 9,
+        "links_in_fight_after_play": 5,
+        "arms_with_link_after_play": 1
+      },
+      "BACKFLIP": {
+        "arms": 4,
+        "wins": 3,
+        "played": 4,
+        "manual_plays": 289,
+        "subsequent_links": 21,
+        "links_in_fight_after_play": 17,
+        "arms_with_link_after_play": 3
+      },
+      "BACKSTAB": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 19,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "BLADE_DANCE": {
+        "arms": 3,
+        "wins": 1,
+        "played": 3,
+        "manual_plays": 41,
+        "subsequent_links": 25,
+        "links_in_fight_after_play": 15,
+        "arms_with_link_after_play": 2
+      },
+      "BLADE_OF_INK": {
+        "arms": 3,
+        "wins": 3,
+        "played": 3,
+        "manual_plays": 64,
+        "subsequent_links": 5,
+        "links_in_fight_after_play": 3,
+        "arms_with_link_after_play": 1
+      },
+      "BLUR_CARD": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 28,
+        "subsequent_links": 4,
+        "links_in_fight_after_play": 3,
+        "arms_with_link_after_play": 1
+      },
+      "BOUNCING_FLASK": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 46,
+        "subsequent_links": 4,
+        "links_in_fight_after_play": 4,
+        "arms_with_link_after_play": 1
+      },
+      "BULLET_TIME": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 1,
+        "subsequent_links": 1,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "CALCULATED_GAMBLE": {
+        "arms": 3,
+        "wins": 3,
+        "played": 3,
+        "manual_plays": 41,
+        "subsequent_links": 4,
+        "links_in_fight_after_play": 4,
+        "arms_with_link_after_play": 1
+      },
+      "CATASTROPHE": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 23,
+        "subsequent_links": 5,
+        "links_in_fight_after_play": 4,
+        "arms_with_link_after_play": 1
+      },
+      "CLOAK_AND_DAGGER": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 124,
+        "subsequent_links": 6,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "CORROSIVE_WAVE": {
+        "arms": 2,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 5,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "DAGGER_SPRAY": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 40,
+        "subsequent_links": 13,
+        "links_in_fight_after_play": 8,
+        "arms_with_link_after_play": 1
+      },
+      "DAGGER_THROW": {
+        "arms": 3,
+        "wins": 2,
+        "played": 3,
+        "manual_plays": 142,
+        "subsequent_links": 9,
+        "links_in_fight_after_play": 9,
+        "arms_with_link_after_play": 2
+      },
+      "DEADLY_POISON": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 43,
+        "subsequent_links": 4,
+        "links_in_fight_after_play": 3,
+        "arms_with_link_after_play": 1
+      },
+      "DEFLECT": {
+        "arms": 5,
+        "wins": 4,
+        "played": 5,
+        "manual_plays": 276,
+        "subsequent_links": 23,
+        "links_in_fight_after_play": 18,
+        "arms_with_link_after_play": 2
+      },
+      "DODGE_AND_ROLL": {
+        "arms": 3,
+        "wins": 2,
+        "played": 3,
+        "manual_plays": 84,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "ECHOING_SLASH": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 25,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "ENVENOM_CARD": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 6,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "ESCAPE_PLAN": {
+        "arms": 3,
+        "wins": 3,
+        "played": 3,
+        "manual_plays": 100,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "EXPERTISE": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 26,
+        "subsequent_links": 16,
+        "links_in_fight_after_play": 7,
+        "arms_with_link_after_play": 1
+      },
+      "EXPOSE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 19,
+        "subsequent_links": 5,
+        "links_in_fight_after_play": 4,
+        "arms_with_link_after_play": 1
+      },
+      "FAN_OF_KNIVES_CARD": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 13,
+        "subsequent_links": 2,
+        "links_in_fight_after_play": 2,
+        "arms_with_link_after_play": 1
+      },
+      "FASTEN": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 10,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FISTICUFFS": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 39,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FLASH_OF_STEEL": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 34,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "FLECHETTES": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 21,
+        "subsequent_links": 17,
+        "links_in_fight_after_play": 10,
+        "arms_with_link_after_play": 1
+      },
+      "FLICK_FLACK": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 16,
+        "subsequent_links": 9,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "FOOTWORK": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 31,
+        "subsequent_links": 14,
+        "links_in_fight_after_play": 7,
+        "arms_with_link_after_play": 2
+      },
+      "GRAND_FINALE": {
+        "arms": 1,
+        "wins": 0,
+        "played": 0,
+        "manual_plays": 0,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "HAND_TRICK": {
+        "arms": 10,
+        "wins": 8,
+        "played": 10,
+        "manual_plays": 208,
+        "subsequent_links": 42,
+        "links_in_fight_after_play": 35,
+        "arms_with_link_after_play": 9
+      },
+      "HAZE": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 29,
+        "subsequent_links": 6,
+        "links_in_fight_after_play": 4,
+        "arms_with_link_after_play": 1
+      },
+      "HIDDEN_DAGGERS": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 54,
+        "subsequent_links": 9,
+        "links_in_fight_after_play": 6,
+        "arms_with_link_after_play": 1
+      },
+      "KNIFE_TRAP": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 12,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "LEADING_STRIKE": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 66,
+        "subsequent_links": 1,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "LEG_SWEEP": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 26,
+        "subsequent_links": 18,
+        "links_in_fight_after_play": 7,
+        "arms_with_link_after_play": 1
+      },
+      "MALAISE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 11,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "MASTER_PLANNER": {
+        "arms": 5,
+        "wins": 4,
+        "played": 4,
+        "manual_plays": 11,
+        "subsequent_links": 14,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "MEMENTO_MORI": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 45,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "MIRAGE": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 2,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "MURDER": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 7,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "NIGHTMARE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 1,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "NOXIOUS_FUMES_CARD": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 24,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "OUTBREAK_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 5,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PANACHE_CARD": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 43,
+        "subsequent_links": 2,
+        "links_in_fight_after_play": 2,
+        "arms_with_link_after_play": 2
+      },
+      "PHANTOM_BLADES_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 17,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PIERCING_WAIL": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 26,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PINPOINT": {
+        "arms": 3,
+        "wins": 1,
+        "played": 3,
+        "manual_plays": 30,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "POISONED_STAB": {
+        "arms": 2,
+        "wins": 0,
+        "played": 2,
+        "manual_plays": 42,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "POUNCE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 29,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PRECISE_CUT": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 47,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PREDATOR": {
+        "arms": 3,
+        "wins": 3,
+        "played": 3,
+        "manual_plays": 41,
+        "subsequent_links": 6,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PREPARED": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 28,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PREP_TIME": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 15,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "PRODUCTION": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 20,
+        "subsequent_links": 1,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "PURITY": {
+        "arms": 5,
+        "wins": 1,
+        "played": 5,
+        "manual_plays": 50,
+        "subsequent_links": 1,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "REFLEX": {
+        "arms": 11,
+        "wins": 5,
+        "played": 7,
+        "manual_plays": 14,
+        "subsequent_links": 123,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "RESTLESSNESS": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 2,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "RICOCHET": {
+        "arms": 4,
+        "wins": 1,
+        "played": 4,
+        "manual_plays": 19,
+        "subsequent_links": 30,
+        "links_in_fight_after_play": 5,
+        "arms_with_link_after_play": 3
+      },
+      "SERPENT_FORM_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 20,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "SHADOW_STEP": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 28,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "SHOCKWAVE": {
+        "arms": 1,
+        "wins": 0,
+        "played": 1,
+        "manual_plays": 13,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "SIDESTEP": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 29,
+        "subsequent_links": 3,
+        "links_in_fight_after_play": 2,
+        "arms_with_link_after_play": 1
+      },
+      "SLICE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 29,
+        "subsequent_links": 3,
+        "links_in_fight_after_play": 2,
+        "arms_with_link_after_play": 1
+      },
+      "SNAKEBITE": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 22,
+        "subsequent_links": 5,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "SPEEDSTER_CARD": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 8,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "STORM_OF_STEEL": {
+        "arms": 5,
+        "wins": 3,
+        "played": 5,
+        "manual_plays": 56,
+        "subsequent_links": 5,
+        "links_in_fight_after_play": 4,
+        "arms_with_link_after_play": 1
+      },
+      "STRANGLE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 29,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "STRATAGEM": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 18,
+        "subsequent_links": 1,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "TACTICIAN": {
+        "arms": 11,
+        "wins": 6,
+        "played": 3,
+        "manual_plays": 3,
+        "subsequent_links": 122,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "THE_BOMB_CARD": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 15,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "THE_HUNT": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 8,
+        "subsequent_links": 9,
+        "links_in_fight_after_play": 4,
+        "arms_with_link_after_play": 1
+      },
+      "TOOLS_OF_THE_TRADE": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 14,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "TRACKING": {
+        "arms": 2,
+        "wins": 2,
+        "played": 2,
+        "manual_plays": 20,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      },
+      "UNTOUCHABLE": {
+        "arms": 4,
+        "wins": 2,
+        "played": 4,
+        "manual_plays": 9,
+        "subsequent_links": 49,
+        "links_in_fight_after_play": 3,
+        "arms_with_link_after_play": 3
+      },
+      "UP_MY_SLEEVE": {
+        "arms": 2,
+        "wins": 1,
+        "played": 2,
+        "manual_plays": 27,
+        "subsequent_links": 2,
+        "links_in_fight_after_play": 1,
+        "arms_with_link_after_play": 1
+      },
+      "WELL_LAID_PLANS": {
+        "arms": 1,
+        "wins": 1,
+        "played": 1,
+        "manual_plays": 12,
+        "subsequent_links": 0,
+        "links_in_fight_after_play": 0,
+        "arms_with_link_after_play": 0
+      }
+    },
+    "any_winning_branch": 58,
+    "any_highlight_branch": 41
+  }
+}

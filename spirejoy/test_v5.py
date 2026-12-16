@@ -160,3 +160,35 @@ def test_late_fork_requires_a_skip_and_all_arms():
         result["skipped_lost_winning_alternative"] == 1 and result["multiple_wins"] == 1
     )
     assert result["skip_won"] == 0 and result["arms"] == 3
+
+
+def test_centered_readout_ignores_state_level_offsets():
+    pytest.importorskip("torch")
+    import numpy as np
+
+    from v5_fork_probe import design
+
+    x = np.array([[1.0, 2.0], [2.0, 1.0], [3.0, 0.0]])
+    g = {"x": x, "utility": np.array([0.0, 0.0, 1.0]), "observed": x}
+    shifted = dict(g, x=x + 4.0, utility=g["utility"] - 2.0, observed=x + 3.0)
+    np.testing.assert_allclose(design([g]), design([shifted]), atol=1e-12)
+    same = dict(g, utility=np.ones(3))
+    np.testing.assert_array_equal(design([same])[:, 0], np.zeros(2))
+
+
+def test_realization_requires_prior_manual_play_in_same_fight():
+    pytest.importorskip("torch")
+    from v5_fork_probe import realization
+
+    def turn(fight, card):
+        return [fight, "boss", 1, 10, card, 0, "play"]
+
+    d = {
+        "outcome": "won",
+        "trace": [turn(1, "A"), turn(1, "B"), turn(2, "B")],
+        "events": [{"linked": 4}, {"linked": 2}, {"linked": 1}],
+    }
+    result = realization(d, 0, "A")
+    assert result["subsequent_links"] == 7
+    assert result["links_in_fight_after_play"] == 2
+    assert realization(d, 1, "A")["links_in_fight_after_play"] == 0

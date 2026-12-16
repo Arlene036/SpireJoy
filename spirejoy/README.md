@@ -98,4 +98,5 @@ uv run --with torch python capacity.py
 uv run --with torch python capacity_eval.py
 uv run --with torch python v4_explore.py
 uv run --with torch python v4_contrast.py
+uv run --with torch python v5_fork_probe.py
 ```
