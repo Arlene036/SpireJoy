@@ -1,110 +1,101 @@
-# SpireJoy
+# SpireJoy V5
 
-**[V4 · 纯模拟训练、模型结构与配对结果](MODEL_V4.md)**　[英文网络结构图](V4_ARCHITECTURE.svg) · [单局运行](v4_play.py) · [盲评](v4_blind.py)
+SpireJoy learns to build decks for Ironclad and Silent on Ascension 10 in an offline Slay the Spire 2 simulator. The construction policy can choose any legal card, skip, shop, remove, upgrade, or select a relic. Frozen Instinct plays the fights. Training uses simulator outcomes only. Community records and blind ratings stay outside the training pipeline.
 
-当前 V4 构筑策略从随机初始化开始，只使用模拟器数据。原版 Instinct 自博弈权重保持冻结。旧版 V2 Blend、V3 含真人决策，仅供历史对照。
-
-[历史 V3 结构、训练目标与三策略对照](ARCHITECTURE_V3.md)
-
-**Learning Human-Interpretable and Enjoyable Deck-Building Strategies through Multi-Objective Reinforcement Learning**
-
-[V3 构筑与战斗实验](V3_RESULTS.md) · [Aggregate results](results/) · [V3 simulation entry point](v3_play.py)
-
-## Original pilot
-
-SpireJoy is an experimental card-reward policy for Ironclad and Silent. It keeps Spire Mentor’s Instinct network frozen. Instinct proposes two choices, including skip when it ranks high enough. A small adapter trained on game outcomes can replace the first choice with the second. The simulator still handles a whole run. No game mod or live play is involved.
-
-**Status:** pilot. Enjoyment is a rule-based proxy. The adapter has interpretable features, but the original network still determines the shortlist. No human learning or preference claim is made.
-
-[Training log](models/training.json) · [Upstream weights](../weights/README.md)
-
-## Joint decision
-
-```mermaid
-flowchart LR
-    state[Public game state] --> base[Frozen Instinct]
-    base -->|All other actions| game[Simulator]
-    base -->|Top two card choices| gate{Keep or swap}
-    state --> bins[Deck concepts]
-    bins --> head[Learned scoring function]
-    offers[Card identities and role tags] --> head
-    head --> gate
-    gate --> game
-    game --> ret[Win and highlight returns]
-    ret -. REINFORCE .-> head
-```
-
-Let A be Instinct's favorite card action and B its runner-up. For the adapter score s, choose B when
-
-```text
-alpha * (s(B) - s(A)) > 1.5
-```
-
-Ties keep A. Other legal actions cannot enter the shortlist. In particular a never-shortlisted combo piece gets no exploration here. This design preserves the original policy on all combat, map, shop, removal and upgrade screens. A different deck can still change future decisions.
+[Results and model card](../README.md) · [Architecture](V5_ARCHITECTURE.svg) · [Network](v5_model.py) · [Training](v5_train.py) · [Evaluation](v5_eval.py)
 
 ## Run locally
 
-From the repository root, use Rust 1.99.1 and uv. The pilot ran on macOS ARM64, CPU only. This research tool is for players who own the game. See the upstream [license](../LICENSE) and [notice](../NOTICE).
+Use Rust 1.99.1 and uv. The simulator and the frozen checkpoint target game version 0.111.0. The rule extractor needs your local copy of the game. See the [import guide](../docs/bring-your-own-game.md) and [weight documentation](../weights/README.md). Leave `STS2_E2E_GAME_VERSION` unset. The numbers in the model card come from an Apple Silicon CPU run.
+
+Start at the repository root in a fresh checkout. This is a research harness. Local checkpoints and private run logs stay in the working directory.
 
 ```bash
 rustup toolchain install 1.99.1 --profile minimal
 uv run --no-project scripts/fetch_weights.py --net allchar
 cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
-cargo +1.99.1 build --release --locked
+cargo +1.99.1 build --release --locked --examples
 uv sync --locked
-uv run python -m pytest -q
-# Evaluate the released adapters. Adjust JOBS to limit CPU use.
-JOBS=6 uv run python study.py eval
-uv run python report.py
-uv run python explain.py
+uv run --with torch --with dnfile --with dncil python -m pytest -q
 ```
 
-For a smaller comparison use `uv run python study.py eval teacher joint`. The full report expects all six conditions. The runner checks the Instinct SHA-256. The simulator defaults to v0.111.0. Leave STS2_E2E_GAME_VERSION unset.
-
-### Retrain
-
-In a separate clean checkout with the same setup, run the following commands inside spirejoy. Training replaces the local adapter checkpoints. Do not reuse cached runs across protocol changes.
+Build the frozen feature table, generate simulator forks and train the policy. The feature extractor uses the local v0.115.0 assembly. Use the version checks in the scripts to catch incompatible game installs. Version differences can cause missing or incorrect mechanic flags.
 
 ```bash
-JOBS=6 uv run python study.py train
-JOBS=6 uv run python study.py eval
-uv run python report.py
-uv run python explain.py
+uv run --with dnfile --with dncil python extract_effects.py
+uv run --locked python collect_effects.py
+uv run --with torch python effect_train.py
+uv run --with torch python v2_net.py
+uv run --with torch python v4_data.py
+uv run --with torch python v5_train.py --jobs 2
+uv run --with torch python v5_play.py Silent 29221001
 ```
 
-- Warm start uses 32 seeds (30000–30031) per character, once greedy and once with occasional top-two exploration. The latter uniformly samples the top two at 25% of card rewards. This pilot reused those 128 simulator runs from an earlier study at the same upstream revision. The runner regenerates them on a fresh checkout.
-- A regularized conditional logit model learns from each card choice. The relative per-action weights are 4 for a highlight win, 1 for another win and 0.35 for a loss. Normalize to mean one. Minimize weighted cross-entropy plus 1.5 times squared parameter norm with L-BFGS.
-- The eight-concept adapter then gets two on-policy REINFORCE updates per character. Each batch has 12 fresh episodes (41000–41023). Sample B with probability sigmoid(s(B) − s(A) − 1.5). Use the undiscounted return **win + 0.75 × highlight win**, a leave-one-out batch baseline, global gradient norm clip 1 and learning rate 0.18. This is fixed scalarization of two objectives. It does not train a critic or fine-tune Instinct. Two steps test the training path and cannot establish convergence.
-- Evaluation is greedy, single attempt per condition on 20 new seeds per character, sampled once with Python Random(1729). No test seed is used to fit the weights. The same seeds appear across all policies. No search or retry after losses. Simulator errors stop the experiment. Results can vary with numerical libraries.
+The checkpoint lives at `runs/v4/train/v5/policy.pt` under the simulation-only training directory. The actor checks the model fingerprint, frozen feature hashes, Instinct checkpoint and local simulator binary. Different compilers or numerical kernels can change rollouts. Use a fresh run directory when changing the protocol.
 
-## Questions and controls
+## Paired evaluation
 
-| Mode | Test |
-|---|---|
-| teacher | Original Instinct |
-| joint | Primary model, alpha 1 after online training |
-| warm | Same decision rule, before online updates |
-| strong | Same trained weights, alpha 2 at inference |
-| cb4 / cb8 | Standalone warm-start models, all card options, no teacher logits at the reward screen |
+The benchmark requires a local shallow attention control to supply the paired Instinct rollouts. It does not initialize the V5 policy. Use the same sample count for the three commands. Reduce the worker counts if needed.
 
-**RQ1.** How much win rate is retained when deck state is compressed? Both standalone models see act, deck-size bin, card options and functional tags. CB4 adds low/medium/high bins for offense, defense, draw and exhaust. CB8 also adds discard, energy, expensive cards and powers. These are hand-coded concepts with imperfect keyword matches. Candidate IDs are still visible. See [policy.py](policy.py). The two controls measure information restriction, not actual human learning.
+```bash
+uv run --with torch python v4_train.py
+uv run --with torch python v4_eval.py --count 1000 --jobs 8
+uv run --with torch python v5_eval.py --count 1000 --jobs 6
+uv run --with torch python v5_audit.py --count 1000 --probe 96
+uv run --with torch python v5_late.py --count 96 --jobs 2
+uv run --with torch python v4_blind.py --version V5
+```
 
-**RQ2.** Does giving the adapter more influence improve highlight wins per attempt without reducing win rate? Compare teacher, joint and strong. This is a three-point inference sweep, not an estimated Pareto frontier. Compare warm and joint separately to isolate the two online updates. Combat operator skill is held fixed throughout.
+Full runs are stored under the model fingerprint. If a cached trajectory matches every construction decision under the new policy, the same deterministic events are reused. Any disagreement triggers a new run from the start. The benchmark keeps losses and reports paired intervals by resampling starts. It uses the first 96 Instinct starts for fixed-state probes. These diagnostics hold the public state constant, including the other legal choices.
 
-## What counts as a highlight win?
+The late fork test takes the first standard Act 3 reward at floor 39 or later on each eligible start. It rolls every legal option out with the frozen policy, including skip. A single winning continuation cannot establish that the deck is complete.
 
-A victory with any one event against an Act 2 or 3 boss, deduplicated per run.
+The local blind page samples 12 wins per agent per character, randomizes display order and hides the policy identity. Exported scores and notes are for evaluation only. Rate a run from 0 to 5, with 3 or more counting as an enjoyable win. Use `uv run --with torch python v4_blind.py --version V5 path/to/export.json` to score the export locally. A small rating panel cannot certify a population target.
 
-- Burst: at least 210 net enemy HP loss between the first and last decision in one turn, or 125 across adjacent decisions in that turn.
-- Fast finish: last observed decision by turn three.
-- Ironclad exhaust: a listed exhaust-related enabler has been played in that fight, then by turn four a turn has at least eight exhausted cards at its final snapshot, seven plays and 45 net HP loss.
-- Long chain: fourteen plays in one turn, or eleven with an eligible card name repeated three times. Shivs, Anger and basic strikes/defends are excluded from the repeat check.
+## Data boundaries and losses
 
-Snapshots are taken before actions. They may miss lethal hits, include temporary cards or count enemy departures. A repeated name does not establish an infinite loop. These proxies may favor Ironclad and should not be used to rank characters. Inspect [metrics.py](metrics.py) for exact definitions. Report both highlight wins per win and per attempt, since the former can rise just by losing more games.
+Each visible row combines entity ID features, numerical card attributes, partial rule encodings and simulation measurements with local history and resource interactions. Distinct upgrade and enchantment groups receive separate deck tokens. Duplicate counts are preserved. There are no future draws or human decision labels. The policy does not receive a human build plan.
 
-SpireJoy builds on [tfriedel/spire-mentor](https://github.com/tfriedel/spire-mentor/tree/afe80c52af115e71fb256d9357bad2a326ea2c2d). This independent fork has no affiliation with Mega Crit.
+The shared candidate projection produces a policy correction and three auxiliary predictions. Only the correction enters action selection. Instinct logits are compressed by `1.45 asinh((B − max B) / 2.5)` with an additional factor of 0.55 on card reward menus. The policy adds `3.5 tanh(Δ)` to the compressed scores.
 
-### Inspect a recommendation
+- Warm-up uses future play and hand retention rates plus win and return regression. The policy head learns a pairwise ranking weighted by the difference in simulator returns at a fork. Warm-up uses the base quality score below.
+- Four batches of 32 new runs use the current stochastic build policy. About a third of training starts allow occasional lower-scoring legal plays during combat. Evaluation uses greedy combat.
+- All build decisions within a run receive the same undiscounted terminal return, with inverse run-length weighting. Extra actions in a long combo do not incur a per-action discount.
 
-The locally generated `overrides.csv` lists every joint decision that changed Instinct’s first choice. It includes the observed deck bins, the alternative, and the exact contribution of each adapter feature to the margin. Positive terms support switching and negative terms support keeping the original action. The fixed original-choice bonus subtracts 1.5 from each margin. This explains the scoring rule. Effects on outcomes require a separate intervention.
+```text
+base     = .30 repeat + .25 pace + .25 peak + .20 hand_use
+quality  = .75 base + .25 chain
+return   = win × (.16 + .84 quality³)
+loss     = PPOclip(.15) + .40 MSE(value) + .025 KL(policy || scaled Instinct)
+         − .006 entropy + .12 MSE(usage) + .20 BCE(events)
+```
+
+[Base quality](v2_signal.py) measures repeated play pairs, play volume with damage, peak visible damage and cards remaining unused in hand. [Chain](v4_signal.py) uses the first six turns of Act 2–3 elite and boss fights. It tracks a discard followed by a matching automatic play, or extra draw or net energy gain followed by another play. Credit is capped by visible enemy HP reduction. A match cannot establish causality. The last action before combat ends can be missing.
+
+The auxiliary event head predicts the frequency of eight events in up to three subsequent fights. They cover effect draws, net energy gains, discard prompts, eligible cards, cards selected, matched automatic plays, exhausts and player power flashes. The model gets no explicit bonus for a card name, a skip, a small deck, remaining HP, or agreement with a person.
+
+## Optional evaluation tools
+
+The public comparison streams the [Spire Codex export](https://github.com/ptrlrd/spire-codex) and retains aggregate counts only. Use a shell with pipeline error checks. This is a large download.
+
+```bash
+set -o pipefail
+mkdir -p runs/v5
+curl -fLsS https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz | uv run --with orjson python community_eval.py
+uv run --locked python v5_compare.py runs/v5/paired-1000.json
+uv run --with torch python v5_review.py --count 1000
+```
+
+The local `runs/v5/review.html` page shows examples with the actual deck, options, relics and later play counts. It is unblinded. Use the blind page first to preserve independent ratings.
+
+For the separate event-prediction and early fork diagnostics, run the following after the benchmark. The predictors use simulated choices and future events. Their predictions do not change the deployed policy.
+
+```bash
+uv run --with torch python v4_forecast.py
+uv run --with torch python v4_forecast_eval.py
+uv run --with torch python capacity.py
+uv run --with torch python capacity_eval.py
+uv run --with torch python v4_explore.py
+uv run --with torch python v4_contrast.py
+```
