@@ -1,25 +1,23 @@
-# SpireJoy · Delta
+# SpireJoy · Stride
 
-A solo A10 simulator experiment for Ironclad and Silent. A shared Transformer learns combat and deck building together. A deterministic score at the end of the run measures burst, productive cycling and linked output. The last draft layer estimates how much changing an offer helps under a common continuation policy. Human gameplay informs the design only. No human decisions, ratings, card-specific incentives, deck-size target or player HP bonus enter training.
+A shared Transformer learns deck building and combat for Ironclad and Silent in the solo A10 simulator. A fixed rule scores each run once at the end. A separate training task asks how the next few fights would change if the agent took another card or skipped. Human gameplay informs the design. No human moves or ratings enter training.
 
-[Report in Chinese](spirejoy/DELTA.md) · [Aggregate results](spirejoy/results/delta.json) · [Gameplay observations](spirejoy/DELTA_VIDEO.md) · [Reward](spirejoy/delta_data.py) · [Joint training](spirejoy/delta_joint.py) · [Draft correction](spirejoy/delta_fit.py) · [Evaluation](spirejoy/delta_report.py)
+[Chinese report](spirejoy/STRIDE.md) · [Gameplay observations](spirejoy/STRIDE_VIDEO.md) · [Aggregate results](spirejoy/results/stride.json) · [Terminal reward](spirejoy/delta_data.py) · [Joint PPO](spirejoy/stride_fit.py) · [Forecast](spirejoy/stride_forecast.py) · [Evaluation](spirejoy/stride_report.py)
 
 ## Results
 
-**Delta won 94/128 (73.4%). Fixed high scores accounted for 24/94 (25.5%) of wins and 24/128 (18.8%) of starts.** Compared with win-only training, the paired difference per 100 starts was +0.000 [-6.250, +6.250] high-score wins. The goal requires both over 70% high-score wins among victories and more per start than win-only training. This pilot falls short. Enjoyment and teachability are unmeasured.
+**Stride won 87/128 (68.0%). High scores accounted for 19/87 (21.8%) of wins and 19/128 (14.8%) of starts.** The paired change in high-score wins per 100 starts was +0.781 [-5.469, +7.031] against Win only and -0.781 [-2.344, +0.000] against Rules only. The target requires both more than 70% high scores among wins and more high scores per start than Win only. This pilot falls short. Enjoyment and teachability still require human evaluation.
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
-| Instinct | 102/128 (79.7%) | 24/102 (23.5%) | 24/128 (18.8%) | 54 · 17 | 48 · 7 |
-| Win only | 96/128 (75.0%) | 24/96 (25.0%) | 24/128 (18.8%) | 51 · 18 | 45 · 6 |
-| Joint | 95/128 (74.2%) | 25/95 (26.3%) | 25/128 (19.5%) | 49 · 16 | 46 · 9 |
-| Delta | 94/128 (73.4%) | 24/94 (25.5%) | 24/128 (18.8%) | 48 · 15 | 46 · 9 |
+| Instinct | 94/128 (73.4%) | 24/94 (25.5%) | 24/128 (18.8%) | 54 · 16 | 40 · 8 |
+| Win only | 95/128 (74.2%) | 18/95 (18.9%) | 18/128 (14.1%) | 53 · 12 | 42 · 6 |
+| Rules only | 86/128 (67.2%) | 20/86 (23.3%) | 20/128 (15.6%) | 49 · 14 | 37 · 6 |
+| Stride | 87/128 (68.0%) | 19/87 (21.8%) | 19/128 (14.8%) | 50 · 13 | 37 · 6 |
 
-W and H are wins and high-score wins in 64 fresh development openings per character. All four agents played the same openings using the highest-scoring legal action in v0.111.0. The 95% bootstrap interval resamples 64 opening indices 5,000 times, keeping characters and policies together. It excludes training variance. The 1,000 final openings per character remain held out. Instinct is the upstream reference. Win only uses the win signal in both stages. The comparison of Delta with Win only matches the training stages. Joint is an ablation of the correction within rule-guided training. Joint stops after joint rule-guided PPO. Delta adds the rule-guided draft correction to Joint.
+W and H are wins and high-score wins in 64 fresh development openings per character. All four agents took their top legal actions under the same openings in v0.111.0. The 95% intervals resample 64 opening indices 5,000 times with both roles and all policies together. They exclude training variance. The 1,000 final openings per role remain held out.
 
-A high score requires a win and Pulse at least the 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This endpoint overlaps with training. The continuous rule return per start was 0.4155 for Win only, 0.4004 for Joint and 0.4062 for Delta.
-
-The correction changed 35 of 2,054 first choices on fixed menus. In a separate panel of 43 unseen menus it changed three. Each of 173 legal options received four complete simulations. We used two new streams on every opening with a disagreement. On one 24-card Silent deck, the probability of skipping exceeded the competing option by 0.009 percentage points after correction. Skipping lost six times. The competing option won four times with high scores. This is one state under a shared continuation policy.
+Instinct is the upstream reference. All other agents start from the same archived win-only policy. Win only uses W. Rules only uses R. Stride uses R and a training-only forecast. A high score requires a win with Pulse at or above the 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. Pulse overlaps the training objective. Mean continuous R per start was 0.3785 for Win only, 0.3594 for Rules only and 0.3616 for Stride.
 
 ## Architecture
 
@@ -66,16 +64,22 @@ COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
  Joint PPO on simulated decisions from both towers
    L = clipped policy loss + 0.5 value MSE − 0.002 entropy
 
- Draft calibration after PPO only
-   [Offer A]  [Offer B]  [Offer C]  [Skip]
-       │          │          │          │
-     [h₁]       [h₂]       [h₃]       [h₄]    last hidden layer per option
-       └──────────┴──────────┴──────────┘
-               Center within this menu       paired terminal advantages
-                           └──────────────────────────┘
-                                 Ridge regression
-                               w ← w + gain × b
-   At inference the same draft head still produces one logit per option.
+ Training-only branch from the normalized output of block 4B
+    [h_A]   [h_B]   [h_C]   [h_skip]        all legal reward options
+      └────────┴───────┴─────────┘
+                  │ subtract the menu mean
+        [x_A] [x_B] [x_C] [x_skip]        256 features each
+                  │
+          linear readout B on three folds   ← paired simulator targets
+                  │
+        predictions on the remaining fold
+        [resupply] [energy] [generation] [exhaust]
+                  │
+           normalized squared error
+                  │
+        gradients to block 4B and shared layers
+
+ Deployment uses only the policy logits. No simulation or readout at play time.
 ```
 
 At each head, combine the option representation, first state token and action-kind embedding with three learned linear maps. Apply SiLU to their sum. The last projection maps the resulting 256 activations to one logit. Reward menus and other build actions use distinct final projections over the same hidden representation. The query, key and value inputs all come from the active token sequence.
@@ -120,54 +124,106 @@ For I, take damage before the first enemy action each turn. Require a same-turn 
 
 ## Training
 
-1. Collect 1,807 continuations from 307 reward menus across 144 simulated parent runs. Cover all 1,234 legal options. Use one shared policy stream per option on 260 menus and four on 47 menus. Include 128 unforced runs in the PPO pool. Forced actions and repeated prefixes are excluded from PPO.
-2. Use 7,680 sampled positions, 6,961 distinct, balanced across heroes and towers. Train both towers for three PPO updates from a shared win-only checkpoint. Mix terminal advantages for victory and quality with weights 0.2 and 0.8, standardize by hero and tower, clip ratios to [0.8, 1.2], add half the weighted value MSE and subtract 0.002 times normalized legal entropy. The control uses only victory.
-3. Center each option's return against the menu average in the same stream, then average over streams. Regress this advantage on the centered 256-dimensional activation entering the final draft projection. Weight character and act cells equally, then menus, then options. Use a ridge penalty of trace(XᵀWX)/32. Fold the coefficient into the draft projection with gain at most 1/0.035 and a mean total variation limit of 0.10 on 999 training menus. Observed mean variation was 0.0194 for Delta.
-4. Splitting opening indices into four folds for the regression alone gives RMSE 0.15891 versus 0.15861 for zero. The PPO backbone saw this pool. The separate unseen forks test transfer without this overlap. The policy needs no simulations at inference.
+Both towers learn from the same 96 complete on-policy runs, 48 per character. The collector sampled up to 16 decisions per tower per run, yielding 3,058 examples. Three full-batch Adam updates reuse the same behavior probabilities and fixed terminal advantages. Learning rates are 0.00006 for the shared and tower parameters and 0.0006 for the final draft projection. A mean training-menu KL above 0.03 aborts the run.
+
+```text
+a        = 0 for Win only, 0.8 for both rule agents
+R        = (1 − a) W + a Q
+A        = standardize((1 − a)(W − V_W_old) + a(Q − V_Q_old))
+ratio    = current action probability / behavior action probability
+L_policy = −min(ratio × A, clip(ratio, 0.8, 1.2) × A)
+L_value  = (1 − a)(V_W − W)² + a(V_Q − Q)²
+L_PPO    = mean(L_policy + 0.5 L_value − 0.002 normalized_entropy)
+```
+
+Standardization is separate per character and tower on decisions with multiple legal actions. Forced moves receive zero policy advantage. Entropy is divided by log(max(2, legal count)). Terminal outcomes are undiscounted. No short-term branch enters PPO.
+
+### Paired forecasting
+
+Sample one reward menu per act with offers. At 266 such menus, run all 1,065 legal options twice for 2,130 short continuations, sharing a policy stream across options within each repetition. Use the common prefix length of up to three observed fights at that menu. The environment seed is held fixed. Trajectories can diverge. For each fight and axis use √(n / (n + turns)), where n counts distinct plays contributing to effective damage or spent block on a same-turn path. The axes track extra draws or discard-triggered plays, regenerated energy that is spent, cards generated into hand and played, and exhausting other cards before a linked outcome. The [observer](spirejoy/stride_events.py) can miss delayed, passive or unlinked output.
+
+Center both the final option vectors X and the observed scores Y within each menu after averaging fights and repetitions. Give equal mass to character-act groups, then menus, then their options. Split the training openings into four folds, keeping both roles together. Fit on three folds and predict the fourth, rotating through all four.
+
+```text
+G        = X_fitᵀ D_fit X_fit                     D holds observation weights
+B        = solve(G + trace(G) I / 32, X_fitᵀ D_fit Y_fit)
+scale_j  = max(0.025, weighted RMS of Y_fit on axis j)
+L_aux    = weighted mean over rows and axes of ((X_other B − Y_other) / scale)²
+c        = min(0.2, ‖g_PPO‖ / (‖g_aux‖ + 1e−12)) on common parameters
+g        = clip_global_norm(g_PPO + c g_aux, 0.5)
+```
+
+Gradients pass through the solve and the predictions into the build and shared blocks. The auxiliary objective measures prediction error equally in either direction. None of the four quantities is directly maximized. The auxiliary head has no role at deployment.
+
+### Generalization
+
+On 92 menus from 32 separate runs, refit each linear readout on the 96 training runs and report held-out R² against predicting zero within-menu change. Input uses Stride option embeddings before attention. The other columns use the normalized final build block. Order checks the sign of the predicted difference on pairs whose observations differ. Pairs within a menu are correlated.
+
+| Role | Axis | Input | Parent | Win only | Rules only | Stride | Stride order |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | resupply | 0.03364 | 0.04200 | 0.04202 | 0.04184 | 0.04189 | 150/266 (56.4%) |
+| Ironclad | energy | -0.01227 | 0.00135 | 0.00126 | 0.00127 | 0.00127 | 72/155 (46.5%) |
+| Ironclad | generation | 0.03094 | -0.00726 | -0.00778 | -0.00751 | -0.00747 | 37/65 (56.9%) |
+| Ironclad | exhaust | 0.06422 | 0.02514 | 0.02523 | 0.02528 | 0.02531 | 73/122 (59.8%) |
+| Silent | resupply | 0.03766 | 0.01632 | 0.01635 | 0.01637 | 0.01638 | 152/272 (55.9%) |
+| Silent | energy | 0.01756 | 0.00094 | 0.00039 | 0.00060 | 0.00060 | 45/109 (41.3%) |
+| Silent | generation | 0.10268 | 0.03517 | 0.03527 | 0.03513 | 0.03521 | 139/271 (51.3%) |
+| Silent | exhaust | -0.42066 | -0.16595 | -0.16559 | -0.16670 | -0.16699 | 2/5 (40.0%) |
+
+Stride changed 0/92 top actions compared with Rules only on this panel and 0/2054 on a separate fixed-menu panel. Only 1 of the 46 Silent menus had any observed difference in exhaustion. Sparse targets make their R² particularly unstable. A [diagnostic copy](spirejoy/stride_stress.py) trained only on predictions for twelve extra steps reduced fit loss from 1.0093 to 0.9837. Both energy readouts then underperformed the zero prediction on held-out openings. The diagnostic copy was discarded.
+
+### What the actors experienced
+
+Of 2,049 natural training menus, 443 were included in the PPO subsample and 266 in the short-fork task. The two subsets can overlap. In the 96 training runs, Master Planner and Corrosive Wave appeared 16 and 13 times respectively. Neither appeared in the forecast training menus. In the held-out subset each had one menu. Forcing the former yielded ten recorded draws and zero plays across both continuations. Forcing the latter yielded no draws. This distinction matters when interpreting an apparent failure to use a card. The [exposure audit](spirejoy/stride_coverage.py) uses names after fitting only.
 
 ## Pick rates
 
 Counts are accepted offers divided by menus containing the card. Shop purchases are excluded. The [community reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent A10 solo runs. The distributions cover different routes. No community counts enter fitting.
 
 
-| Card | Community | Instinct | Win only | Joint | Delta |
+| Card | Community | Instinct | Win only | Rules only | Stride |
 | --- | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 0/42 (0.0%) | 0/34 (0.0%) | 0/36 (0.0%) | 0/33 (0.0%) |
-| Thrash | 2213/5572 (39.7%) | 1/16 (6.2%) | 2/18 (11.1%) | 2/17 (11.8%) | 2/17 (11.8%) |
-| Stoke | 2782/5602 (49.7%) | 15/15 (100.0%) | 21/21 (100.0%) | 20/20 (100.0%) | 19/19 (100.0%) |
-| Bloodletting | 7557/13184 (57.3%) | 14/40 (35.0%) | 13/39 (33.3%) | 13/37 (35.1%) | 11/37 (29.7%) |
-| Master Planner | 736/4847 (15.2%) | 0/19 (0.0%) | 0/19 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/18 (0.0%) | 0/17 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/14 (0.0%) | 0/16 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 17/21 (81.0%) | 14/18 (77.8%) | 16/20 (80.0%) | 15/19 (78.9%) |
-| Acrobatics | 4977/11060 (45.0%) | 18/36 (50.0%) | 15/37 (40.5%) | 17/38 (44.7%) | 15/35 (42.9%) |
-| Prepared | 12205/32390 (37.7%) | 41/122 (33.6%) | 48/115 (41.7%) | 50/114 (43.9%) | 49/117 (41.9%) |
-| Envenom | 1372/4886 (28.1%) | 18/30 (60.0%) | 12/21 (57.1%) | 11/22 (50.0%) | 9/21 (42.9%) |
+| Juggling | 1571/14151 (11.1%) | 3/34 (8.8%) | 2/39 (5.1%) | 2/42 (4.8%) | 2/42 (4.8%) |
+| Thrash | 2213/5572 (39.7%) | 2/27 (7.4%) | 2/21 (9.5%) | 2/23 (8.7%) | 2/23 (8.7%) |
+| Stoke | 2782/5602 (49.7%) | 11/16 (68.8%) | 11/11 (100.0%) | 13/13 (100.0%) | 13/13 (100.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 7/50 (14.0%) | 10/52 (19.2%) | 11/53 (20.8%) | 10/53 (18.9%) |
+| Master Planner | 736/4847 (15.2%) | 0/17 (0.0%) | 0/13 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/18 (0.0%) | 0/13 (0.0%) | 0/13 (0.0%) | 0/13 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/21 (0.0%) | 0/18 (0.0%) | 0/21 (0.0%) | 0/21 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 24/29 (82.8%) | 25/27 (92.6%) | 25/28 (89.3%) | 25/28 (89.3%) |
+| Acrobatics | 4977/11060 (45.0%) | 23/50 (46.0%) | 22/51 (43.1%) | 19/48 (39.6%) | 19/48 (39.6%) |
+| Prepared | 12205/32390 (37.7%) | 47/114 (41.2%) | 53/111 (47.7%) | 55/116 (47.4%) | 55/116 (47.4%) |
+| Envenom | 1372/4886 (28.1%) | 9/14 (64.3%) | 8/14 (57.1%) | 8/16 (50.0%) | 8/16 (50.0%) |
 
 ## Reproduction
 
 Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run from `spirejoy`. Generate the [fixed public menus](spirejoy/README.md#run-the-four-update-diagnostic) with `v8_fork.py fork`. The historical reference policies and panels used by the report are built with the [reference commands](https://github.com/Arlene036/SpireJoy/blob/9a54de3f94f3e232167daf4a9c7c47fa58196a36/README.md#reproduction). The training stage requires the matching local simulator, the archived trajectories through `orbit_balance.py` (including the Switch sweeps and Tempo trajectories) and the win-only checkpoint. Preserve the original v9 binary. The observer builds a separate executable. The archive, private weights and local pages are external to this checkout. Hashes depend on the build environment.
 
+
+The observer checks the full natural trajectory and 32 short suffixes against the long-run observer. Keep the reference actor files unchanged. The eight pilot openings per role are separate from training, transfer checks and evaluation.
+
 ```sh
-uv run --locked --with torch python delta_joint.py
-uv run --locked --with torch python delta_fit.py binary delta joint
 uv run --locked python -c 'from horizon_collect import build; build()'
 uv run --locked python delta_collect.py --jobs 7
-uv run --locked python delta_trial.py instinct binary joint delta --jobs 6
-uv run --locked --with torch python delta_views.py choices
-uv run --locked --with torch python delta_audit.py
-uv run --locked --with torch python delta_forks.py
-uv run --locked python delta_confirm.py
-uv run --locked python delta_report.py
-uv run --locked python delta_views.py review
-uv run --locked python -m pytest -q test_delta.py
+uv run --locked python stride_collect.py --build --jobs 9
+uv run --locked python stride_events.py
+uv run --locked --with torch python stride_fit.py stride binary joint
+uv run --locked python stride_trial.py instinct stride binary joint --jobs 8
+uv run --locked --with torch python stride_views.py choices
+uv run --locked --with torch python stride_transfer.py
+uv run --locked --with torch python stride_stress.py
+uv run --locked --with torch python stride_layers.py
+uv run --locked --with torch python stride_coverage.py
+uv run --locked python stride_report.py
+uv run --locked python stride_views.py review
+uv run --locked --with torch python -m pytest -q test_stride.py
 ```
 
 ### Run one game
 
-Use all three policy views from the same directory with the matching simulator. Add `--full` for the event log.
+For the evaluated release, `uv run --locked python stride_package.py` builds a local archive and checks three model hashes per arm plus six replays against the published summary and matching evaluation logs. See [usage](spirejoy/STRIDE_USAGE.md). Use all three policy views from a single model directory with the matching simulator. Add `--full` for the event log. Local HTML files in `runs/stride` include a deck and relic browser for independent forecasts (`transfer.html`), a fixed-menu policy comparison (`choices.html`) and paired autonomous runs (`review.html`).
 
 ```sh
-uv run --locked python delta_views.py play Silent 96897000 --folder runs/delta/delta
-uv run --locked python delta_views.py play Ironclad 96897000 --folder runs/delta/joint
+uv run --locked python stride_views.py play Silent 96899000 --folder runs/stride/stride
+uv run --locked python stride_views.py play Ironclad 96899000 --folder runs/stride/joint
 ```

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpireJoy · 运转预测复盘</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f4ed;color:#162e2d;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1020px;margin:28px auto;padding:0 22px}
+header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between}header b{letter-spacing:2px;font-size:13px}h1{font:700 clamp(26px,4vw,40px)/1.3 system-ui;margin:14px 0}
+h2{font-size:20px;margin:14px 0}p{margin:6px 0 15px;color:#405958}
+button,select,input{font:inherit;color:inherit;border:1px solid #a3b4ab;background:#fffef9;padding:6px 12px;border-radius:7px;max-width:100%}
+button,select{cursor:pointer}button:hover,button:focus-visible{background:#d2eee3}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:#174a40;color:white;border-color:#174a40}
+nav{border-block:1px solid #c9d4cc;padding:14px 0;margin-bottom:20px}
+#counter{margin-left:auto}
+#cards{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:15px}
+#cards span{background:#e2e9e1;border-radius:5px;padding:4px 9px;font-weight:550}
+#cards .plus{background:#d4eee2;color:#00684c}
+#relics{font-size:15px}
+section{background:#fffef9;border:1px solid #d1dad3;padding:14px 20px;border-radius:12px;margin:16px 0}
+section p,.caption,footer{font-size:14px;line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}
+th,td{text-align:right;padding:11px 9px;border-bottom:1px solid #e4e7df}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:650}
+.pos{color:#056550}.neg{color:#a64824}
+.best{box-shadow:inset 4px 0 #18674e;background:#eaf4e9}
+.old{border-radius:4px;color:#365b95;font-weight:600}
+.scroll{overflow-x:auto}footer{padding:5px 0 22px;color:#47605c}
+#axes{margin-bottom:10px}
+@media(max-width:640px){main{padding:0 12px}section{padding:10px}nav{gap:6px}table{font-size:14px}th,td{padding:10px 7px}#counter{margin-left:0}}
+</style>
+<main>
+<header><b>SPIREJOY　/　STRIDE</b><span>模拟器 A10 · 留出开局</span></header>
+<h1>这张牌能让接下来几场运转得更好吗？</h1>
+<p>同一局面，每个合法选项都续打两次。用选牌时的模型表示预测接下来的战斗，逐项与模拟结果核对。</p>
+<nav>
+<select id="role" aria-label="角色"><option value="">全部角色</option><option value="Ironclad">战士</option><option value="Silent">猎人</option></select>
+<select id="filter" aria-label="分歧"><option value="all">全部局面</option><option value="flip">与终局规则 首选不同</option><option value="error">预测最高与实测最高不同</option></select>
+<input type="search" id="name" placeholder="搜牌组、选项或遗物" aria-label="搜索" size="17">
+<span id="counter"></span>
+<button id="prev">上一个</button><button id="next">下一个</button>
+</nav>
+<div class="row" id="axes"></div>
+<div id="content">
+<h2 id="title"></h2>
+<div id="cards"></div>
+<p id="relics"></p>
+<section>
+<div class="row"><b id="metric"></b><select id="model" aria-label="模型"><option value="stride">Stride</option><option value="joint">终局规则</option><option value="binary">纯胜负</option><option value="parent">训练起点</option></select></div>
+<p id="description"></p>
+<div class="scroll"><table><thead><tr><th>选项</th><th>抽到 / 打出</th><th>策略概率</th><th>预测差值</th><th>实测差值</th><th>模拟一</th><th>模拟二</th></tr></thead><tbody id="body"></tbody></table></div>
+<p id="verdict"></p>
+</section>
+<p id="detail"></p>
+</div>
+<footer>绿色行是策略首选。抽到和打出是强制选择该选项后，两次续局共同观测窗口内同名牌的事件总次数，包含原有副本与自动打出。实测差值是两次模拟均值相对所有选项均值的差。每次模拟先对每场记录的有效事件次数 n 和回合数 t 计算 √(n / (t + n))，再对共同可观察的场次取平均。预测差值由训练局拟合的线性预测器读出，推理时不会加到策略分数中。策略概率是模型的相对倾向。短期差值不能解读为胜率或真人喜好，样本只有两次。</footer>
+</main>
+<script id="data" type="application/json">__ROWS__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent)
+const labels=['补牌兑现','回费兑现','生成牌兑现','消耗兑现']
+const desc=['额外抽到的牌或主动弃牌后自动打出的牌，随后参与有效出伤或实际挡伤。','出牌产生的费用被花在了能追溯到有效结果的动作上。','出牌时生成到手里的牌，在同回合打出并参与有效结果。','消耗其他牌的动作随后参与有效结果。自身消耗和先前伤害不计入。']
+const nameOf=k=>k==='Silent'?'猎人':'战士'
+const best=v=>v.indexOf(Math.max(...v))
+const signed=v=>Math.abs(v)<.0005?'0.000':(v>0?'+':'')+v.toFixed(3)
+const value=v=>Math.abs(v)<.0005?'':v>0?'pos':'neg'
+function put(p,tag,text,cls=''){const e=document.createElement(tag);e.textContent=text;e.className=cls;p.append(e);return e}
+let mode=0,pos=0,rows=[]
+function miss(r){const i=best(r.pred[$('model').value].map(v=>v[mode])),truth=r.target.map(v=>v[mode]);return truth[i]<Math.max(...truth)-1e-8}
+function show(){
+ $('counter').textContent=rows.length?(pos+1)+' / '+rows.length:'无匹配局面'
+ $('prev').disabled=pos===0;$('next').disabled=pos+1>=rows.length
+ $('content').hidden=!rows.length
+ if(!rows.length)return
+ const r=rows[pos],m=$('model').value,n=r.cards.reduce((sum,pair)=>sum+pair[1],0)
+ $('title').textContent=nameOf(r.role)+'　·　第 '+r.act+' 幕 '+r.floor+' 层　·　'+n+' 张牌'
+ $('cards').replaceChildren()
+ for(const [c,k] of r.cards)put($('cards'),'span',c+(k>1?' ×'+k:''),c.endsWith('+')?'plus':'')
+ $('relics').textContent='遗物　'+(r.relics.join('、')||'无')
+ $('metric').textContent=labels[mode]+'　·　随后 '+r.length+' 场'
+ $('description').textContent=desc[mode]
+ $('body').replaceChildren()
+ const pick=best(r.prob[m]), t=r.target.map(z=>z[mode]),p=r.pred[m].map(z=>z[mode])
+ r.options.forEach((choice,i)=>{
+   const tr=put($('body'),'tr','',pick===i?'best':'')
+   put(tr,'td',choice)
+   const event=r.events[i]
+   put(tr,'td',event?event.draw+' / '+event.play:'—')
+   put(tr,'td',r.prob[m][i]>0&&r.prob[m][i]<0.00005?'<0.01%':(r.prob[m][i]*100).toFixed(2)+'%')
+   put(tr,'td',signed(p[i]),value(p[i]));put(tr,'td',signed(t[i]),value(t[i]))
+   for(const s of r.streams)put(tr,'td',s[i][mode].toFixed(3))
+ })
+ const tied=Math.max(...t)-Math.min(...t)<1e-8
+ $('verdict').textContent=tied?'这个维度的实测表现相同，不能据此区分选项。':'预测最高为'+r.options[best(p)]+'，实测最高为'+r.options.filter((_,i)=>t[i]>=Math.max(...t)-1e-8).join('、')+'。'
+ $('detail').textContent='开局 '+r.opening+'　·　Stride 选 '+r.options[best(r.prob.stride)]+'，终局规则 选 '+r.options[best(r.prob.joint)]+'，纯胜负选 '+r.options[best(r.prob.binary)]+'。'
+}
+function filter(){
+ const q=$('name').value.trim(),f=$('filter').value
+ rows=data.filter(r=>(!$('role').value||r.role===$('role').value)&&[...r.cards.map(x=>x[0]),...r.options,...r.relics].some(v=>v.includes(q))&&
+   (f==='all'||(f==='flip'&&best(r.prob.stride)!==best(r.prob.joint))||(f==='error'&&miss(r))))
+ pos=0;show()
+}
+const keys=labels.map((l,j)=>{const b=put($('axes'),'button',l);b.setAttribute('aria-pressed',j===mode);b.onclick=()=>{mode=j;keys.forEach((x,i)=>x.setAttribute('aria-pressed',i===j));if($('filter').value==='error')filter();else show()};return b})
+$('role').onchange=filter;$('filter').onchange=filter;$('name').oninput=filter
+$('model').onchange=()=>{if($('filter').value==='error')filter();else show()}
+$('prev').onclick=()=>{if(pos>0){pos--;show()}}
+$('next').onclick=()=>{if(pos+1<rows.length){pos++;show()}}
+filter()
+</script>
+</html>

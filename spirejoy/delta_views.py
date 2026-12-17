@@ -21,10 +21,10 @@ LABELS = {
 }
 
 
-def run(folder, role, opening, *, full=False):
+def run(folder, role, opening, *, full=False, allowed=ARMS):
     from delta_data import returns
 
-    out = replay(folder, role, opening, full=full, allowed=ARMS)
+    out = replay(folder, role, opening, full=full, allowed=allowed)
     if not full:
         out["terminal_reward"] = float(
             returns(
@@ -50,7 +50,15 @@ def choices():
     horizon_choices.generate(root=ROOT, policies=files, labels=LABELS)
 
 
-def review():
+def review(
+    *,
+    root=ROOT,
+    seeds=DEV,
+    policies=POLICIES,
+    checker=verify,
+    names=LABELS,
+    main_key="delta",
+):
     from delta_report import follow_through
 
     def game(g, role):
@@ -64,14 +72,16 @@ def review():
     template = Path("horizon_review.html").read_text()
     line = next(s for s in template.splitlines() if s.startswith("const labels="))
     labels = {
-        ("delta" if k == "rules" else k): v for k, v in LABELS.items() if k != "parent"
+        (main_key if k == "rules" else k): v for k, v in names.items() if k != "parent"
     }
-    if set(labels) != set(POLICIES):
+    if set(labels) != set(policies):
         raise ValueError("policy label mismatch")
     template = template.replace(
         line, "const labels=" + json.dumps(labels, ensure_ascii=False)
     )
-    template = template.replace("HORIZON", "DELTA").replace("'horizon'", "'delta'")
+    template = template.replace("HORIZON", main_key.upper()).replace(
+        "'horizon'", repr(main_key)
+    )
     template = template.replace("旧版对照没有逐战数据。", "")
     template = template.replace(
         " if(g.prior){",
@@ -81,10 +91,10 @@ def review():
  if(g.prior){""",
     )
     horizon_review.generate(
-        root=ROOT,
-        seeds=DEV,
-        policies=POLICIES,
-        verify=verify,
+        root=root,
+        seeds=seeds,
+        policies=policies,
+        verify=checker,
         describe_game=game,
         template=template,
     )

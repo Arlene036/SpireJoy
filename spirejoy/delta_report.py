@@ -63,6 +63,18 @@ def metrics(runs):
     }
 
 
+def measure_policy(folder, role, openings):
+    runs = list(games(folder, role, openings))
+    rows, meta = measure(role, runs, extended=True)
+    meta["follow_through"] = metrics(runs)
+    reward = returns([[x["win"], x["pulse"], x["finale"]] for x in rows], False)
+    meta["per_start"]["rule_return"] = float(reward.mean())
+    meta["means_won"]["rule_return"] = float(reward.sum() / meta["wins"])
+    for row, value in zip(rows, reward, strict=True):
+        row["rule_return"] = float(value)
+    return rows, meta
+
+
 def report():
     training = {k: validate(k) for k in LABELS}
     if any(d["training"] != training["delta"]["training"] for d in training.values()):
@@ -100,14 +112,7 @@ def report():
                     "community": ref["roles"][role]["community"],
                 },
             )
-            runs = list(games(folder, role, DEV))
-            rows, meta = measure(role, runs, extended=True)
-            meta["follow_through"] = metrics(runs)
-            reward = returns([[x["win"], x["pulse"], x["finale"]] for x in rows], False)
-            meta["per_start"]["rule_return"] = float(reward.mean())
-            meta["means_won"]["rule_return"] = float(reward.sum() / meta["wins"])
-            for row, value in zip(rows, reward, strict=True):
-                row["rule_return"] = float(value)
+            rows, meta = measure_policy(folder, role, DEV)
             all_rows[label][role] = rows
             cohort["policies"][label] = meta
     if actors["instinct"] != ref["actors"]["instinct"]:
