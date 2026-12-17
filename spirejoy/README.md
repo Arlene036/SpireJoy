@@ -1,6 +1,6 @@
-# SpireJoy V9.13 · Reproduction
+# SpireJoy V9.14 · Reproduction
 
-[Model card](../README.md) · [Report](V913_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V914_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,23 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py
 ```
+
+## Fixed exploration adjustment
+
+Prepare the matched control and both frozen exploration batches below. From `spirejoy/` run
+
+```bash
+uv run --locked --with torch python -u v914_run.py
+uv run --locked --with torch python v9_usage.py runs/v914 V9.14 runs/v913 V9.13
+```
+
+Both policies start from the same original weights and optimizer. The runner checks the recorded menus, every simulated reward draw, the training budget, ranking counts and checkpoint lineage. It reuses the same two batches across four joint updates. The frozen model and optimizer are local in `runs/v914/V9/`. The `complete` marker covers the primary comparison. Rerunning resumes verified checkpoints.
+
+The standalone audit reads both evaluation panels only after the models are frozen and checks reward counts against the pooled table. It writes `runs/v914/usage.csv` for every card. The suffix `_runs` counts distinct starts. Within combat, instance IDs are scoped to one Act III boss. Repeated manual play requires the same instance on at least two turns of one fight without an observed generation event. A reward choice and a later play on the same run do not prove the same copy was used.
+
+For a separate diagnostic, use `uv run --locked --with torch python -u v914_cross.py`. It holds each full Build or Combat export fixed in turn while switching the other export. The two original arms reuse all 96 starts per character. Two additional arms replay the same starts without exploration. The standalone evaluation writes `runs/v914/cross/summary.json` and never updates model weights.
 
 ## Exploration on autonomous card rewards
 

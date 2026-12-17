@@ -42,6 +42,7 @@ def run(
     *,
     second=None,
     second_folder=None,
+    first_folder=None,
     boss_pool="peak",
     tail=False,
 ):
@@ -51,7 +52,13 @@ def run(
     summary, details = {}, {}
     law = "tail4_all" if tail else "explore4_all"
     panels = [
-        ("training", (dest / "A" if tail else PREV) / "train", True, law, BLOCK),
+        (
+            "training",
+            ((first_folder or dest / "A") if tail else PREV) / "train",
+            True,
+            law,
+            BLOCK,
+        ),
         (
             "historical_disjoint",
             ARCHIVE / "train",

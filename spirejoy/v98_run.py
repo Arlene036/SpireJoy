@@ -93,7 +93,12 @@ def train(
     boss_pool="peak",
     reset_build_momentum=False,
     tail=False,
+    fixed_bias=False,
+    rollout_folder=None,
 ):
+    rollouts = rollout_folder or out
+    if (fixed_bias or rollout_folder is not None) and not tail:
+        raise ValueError("expected tail rollouts")
     model_dir = out / "V9"
     if (out == OUT) == fix_spread:
         raise ValueError("refusing to mix ranking treatments")
@@ -112,12 +117,15 @@ def train(
     if reset_build_momentum and boss_pool != "mean":
         raise ValueError("requires the mean-score experiment from the rollout source")
     if tail and (
-        reset_build_momentum or boss_pool != "mean" or second_folder != out / "B"
+        reset_build_momentum or boss_pool != "mean" or second_folder != rollouts / "B"
     ):
         raise ValueError("tail behavior requires matching data and inherited momentum")
     batches = {
         "A": sample(
-            control, folder=out / "A" if tail else PREV, boss_pool=boss_pool, tail=tail
+            control,
+            folder=rollouts / "A" if tail else PREV,
+            boss_pool=boss_pool,
+            tail=tail,
         )
     }
     parent = SOURCE if fix_spread else CONTROL
@@ -164,6 +172,7 @@ def train(
                 or info.get("boss_pool", "peak") != boss_pool
                 or info.get("reset_build_momentum", False) != reset_build_momentum
                 or info.get("tail", False) != tail
+                or info.get("fixed_bias", False) != fixed_bias
                 or info["training"] != totals
                 or info["parent"] != prev
                 or info.get("fix_spread", False) != fix_spread
@@ -194,6 +203,7 @@ def train(
             0.8,
             suffix_temperature=4.0,
             tail=tail,
+            fixed_bias=fixed_bias,
             all_rewards=dense,
             replay=epoch > 1,
         )
@@ -248,6 +258,8 @@ def train(
             )
         if tail:
             info["tail"] = True
+        if fixed_bias:
+            info["fixed_bias"] = True
         if reset_build_momentum:
             info["reset_build_momentum"] = True
             if epoch == 1:
@@ -287,7 +299,7 @@ def train(
         raise ValueError("checkpoint missing")
 
 
-def assess(*, out=OUT, prev=PREV, name="V9.8", anchor="V9.7"):
+def assess(*, out=OUT, prev=PREV, name="V9.8", anchor="V9.7", rollout_folder=None):
     model, control = out / "V9", prev / "V9"
     if not done(model) or not done(control):
         raise ValueError("missing assessment models")
@@ -332,7 +344,7 @@ def assess(*, out=OUT, prev=PREV, name="V9.8", anchor="V9.7"):
         model,
         control,
         out,
-        folder=out / "A"
+        folder=(rollout_folder or out) / "A"
         if json.loads((model / "summary.json").read_text()).get("tail")
         else PREV,
     )

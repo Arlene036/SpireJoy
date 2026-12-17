@@ -1,15 +1,15 @@
-# SpireJoy V9.13
+# SpireJoy V9.14
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V913_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V914_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.13 ·  Public-state Transformer
+                         V9.14 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -52,7 +52,7 @@ The policy scores each legal representative with a projection of the candidate, 
 
 ## Objective
 
-For each Act III boss, V9.13 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the strongest dimension within each encounter. Let $s_1$ and $s_2$ be the resulting scores. The terminal objective averages these two scores. A win with just one exceptional encounter no longer receives the same credit as two exceptional encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
+For each Act III boss, V9.14 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the strongest dimension within each encounter. Let $s_1$ and $s_2$ be the resulting scores. The terminal objective averages these two scores. A win with just one exceptional encounter no longer receives the same credit as two exceptional encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
 
 $$
 M=\tfrac{1}{2}(s_1+s_2),\quad J=WM,\quad R_\alpha=(1-\alpha)W+\alpha J,\qquad
@@ -81,7 +81,14 @@ d & d\leq 2 \\
 \qquad \pi_i=\operatorname{softmax}(-f(d))_i
 $$
 
-For these decisions, the PPO numerator evaluates this distribution on current scores and the denominator evaluates it on the original scores. The entropy term uses the current distribution. Other decisions and the entire unbranched trajectory retain the source temperature of one. Evaluation takes the highest-scoring option without exploration. The forced choice contributes only to ranking. Autonomous decisions train both towers, with equal weight for the two characters and for natural play and continuations.
+Let $u^0_i=-f(d^0_i)$ be the original sampling logits. During optimization the exploration adjustment stays fixed for each recorded menu. For the autonomous card rewards after a fork, the PPO denominator uses the original probabilities and the numerator uses the following current probabilities.
+
+$$
+\pi_0=\operatorname{softmax}(u^0),\qquad
+\pi_\theta=\operatorname{softmax}\left(u^0+(z_\theta-z^0)/4\right)
+$$
+
+Both distributions agree at the rollout scores. The local derivative of the sampled log probability with respect to its score is $(1-\pi_{\theta,i})/4$. The entropy term uses the current distribution. Other decisions and the entire unbranched trajectory retain the source temperature of one. Evaluation takes the highest-scoring option without exploration. The forced choice contributes only to ranking. Autonomous decisions train both towers, with equal weight for the two characters and for natural play and continuations.
 
 All training signals come from simulated play. Card names carry no preference weights. Deck size, skips, remaining HP, community rates, personal ratings and audience reactions have no direct reward or selection role. A high automatic score does not establish that a person would enjoy or learn the strategy.
 
@@ -91,26 +98,34 @@ After a fork, all autonomous card reward screens contribute to PPO. The total lo
 
 ## Results
 
-Two disjoint training batches, A and B, contain 32 natural runs, 91 fork menus, all 370 legal choices and 1,480 continuations. The joint model alternates A, B, A, B. Each update has weight 4,096. Batch A uses 11,005 rows including 7,179 autonomous card rewards. Batch B uses 10,433 rows including 6,548 autonomous card rewards. Both use the same frozen rollout policy. Advantages and targets are fixed within each batch. At the start of the fourth update, 2.47% of the sampling weight had a probability ratio outside [0.8, 1.2]. The weighted mean KL divergence from the behavior policy was 0.00251 nats.
+Two disjoint training batches, A and B, contain 32 natural runs, 91 fork menus, all 370 legal choices and 1,480 continuations. The joint model alternates A, B, A, B. Each update has weight 4,096. Batch A uses 11,005 rows including 7,179 autonomous card rewards. Batch B uses 10,433 rows including 6,548 autonomous card rewards. Both use the same frozen rollout policy. Advantages and targets are fixed within each batch. At the start of the fourth update, 2.58% of the sampling weight had a probability ratio outside [0.8, 1.2]. The weighted mean KL divergence from the behavior policy was 0.00281 nats.
 
-Two disjoint validation panels contribute 48 paired starts each per character. Both have been used for diagnostics. The 1,000-start test split remains untouched. The primary automatic score is the two-encounter mean M. The evaluation also tracks peak $S=\max(s_1,s_2)$ for comparison. The historical fields S_win and J in the pooled evaluation refer to the peak and its win-weighted value. Use the [two-boss table](spirejoy/results/v913-boss.json) for M and WM. Human enjoyment and learning transfer remain unmeasured.
+Two disjoint validation panels contribute 48 paired starts each per character. Both have been used for diagnostics. The 1,000-start test split remains untouched. The primary automatic score is the two-encounter mean M. The evaluation also tracks peak $S=\max(s_1,s_2)$ for comparison. The historical fields S_win and J in the pooled evaluation refer to the peak and its win-weighted value. Use the [two-boss table](spirejoy/results/v914-boss.json) for M and WM. Human enjoyment and learning transfer remain unmeasured.
 
 | Character | Policy | Community pick gap (pp) | Changed first choices vs V8-B | Wins | Cards per win | Skip rate | Mean M on wins | Mean WM per start | Peak S on wins |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Ironclad | V8-B | 13.85 | — | 78/96 | 33.96 | 21.4% | 0.426 | 0.346 | 0.522 |
-| Ironclad | V9.13 | 13.53 | 32/1,044 | 86/96 | 33.69 | 21.7% | 0.425 | 0.381 | 0.595 |
+| Ironclad | V9.14 | 13.52 | 32/1,044 | 83/96 | 33.65 | 21.9% | 0.427 | 0.369 | 0.600 |
 | Silent | V8-B | 14.17 | — | 67/96 | 36.18 | 18.6% | 0.457 | 0.319 | 0.579 |
-| Silent | V9.13 | 14.41 | 29/1,010 | 65/96 | 36.48 | 18.4% | 0.488 | 0.330 | 0.660 |
+| Silent | V9.14 | 14.36 | 27/1,010 | 65/96 | 36.66 | 17.9% | 0.540 | 0.365 | 0.713 |
 
-### Matched exploration control
+### Matched control
 
-The control uses ordinary temperature-four sampling on the same types of decisions. Both arms use the same initial weights, optimizer state, natural paths, fork menus and random streams. Later states can differ. Actions with untempered source probability below 0.1% accounted for 1,048 of 13,727 autonomous reward decisions, up from 642 of 13,682 in the control. Distinct cards taken across at least two parent runs rose from 78 to 79 for Ironclad and from 70 to 73 for Silent.
+The comparison uses identical trajectories, initial weights, optimizer state and fork labels. The control recomputes the exploration adjustment on current scores. Silent won 65 of 96 starts in both arms. Its WM per start rose by 0.035 with a paired bootstrap 95% interval of [0.008, 0.070]. Ironclad won three fewer starts and its WM changed by −0.012 [−0.035, 0.009]. These exploratory intervals use one training seed and repeatedly inspected validation panels.
 
-On the paired validation panels Ironclad won 7 more starts and Silent won 4 fewer than the control. Changes in WM per start were −0.015 and −0.014. Both paired bootstrap intervals include zero. The model changed 23 of 2,054 first choices on fixed reward menus. Only six switches replaced one card with another. Agreement with simulation rankings on disjoint historical starts fell from 35 to 34 of 54. The evidence supports wider sampling. It does not establish improved build selection.
+The first choice changed on four of 2,054 fixed reward menus. Three changes went from skipping to taking a card. Only one changed the preferred card. Both arms agreed with 34 of 54 comparisons from disjoint historical runs. The measured Silent improvement alone gives little evidence of a different drafting strategy.
 
-At the rollout policy, the median ratio of local derivatives across those 1,048 rare samples was 43.9%. Each ratio compares the derivative of log choice probability with respect to the sampled score against a fixed exploration adjustment at identical probabilities. This describes local sensitivity. It does not measure the full policy gradient.
+### Independent card-use audit
 
-[All card counts](spirejoy/results/v913-pooled.csv) · [Paired intervals](spirejoy/results/v913-pooled.json) · [First panel](spirejoy/results/v913-paired.json) · [Second panel](spirejoy/results/v913-repeat.json) · [Fixed menus](spirejoy/results/v913-menus-v8.json) · [Matched control](spirejoy/results/v913-menus.json) · [Training](spirejoy/results/v913-training.json) · [Exploration coverage](spirejoy/results/v913-combined.csv) · [Sensitivity](spirejoy/results/v913-sensitivity.json) · [Rank agreement](spirejoy/results/v913-mean-transfer.json) · [Card ranking](spirejoy/results/v913-motion.json)
+The [all-card audit](spirejoy/results/v914-usage.csv) reads completed greedy runs only. Each row distinguishes reward menus, distinct starts, copies in the final deck, automatic plays and manual plays. Only Act III boss events are available for combat. The audit separates cards visibly generated in that fight by instance ID. Absence of a generation event does not establish how the card was obtained. Multiple plays of the same instance on different turns count as a repeat within one encounter. No result from this audit is used for sampling, training or checkpoint selection.
+
+| Silent card | Reward takes / offers | Starts with offers | Starts with card in final deck | Manual plays without recorded generation | Manual plays after generation |
+|---|---:|---:|---:|---:|---:|
+| Master Planner | 0/18 | 17 | 0 | 0 | 0 |
+| Corrosive Wave | 0/36 | 33 | 1 | 2 | 0 |
+| Grand Finale | 0/30 | 28 | 0 | 0 | 1 |
+
+[All card counts](spirejoy/results/v914-pooled.csv) · [Paired intervals](spirejoy/results/v914-pooled.json) · [First panel](spirejoy/results/v914-paired.json) · [Second panel](spirejoy/results/v914-repeat.json) · [Fixed menus](spirejoy/results/v914-menus-v8.json) · [Matched control](spirejoy/results/v914-menus.json) · [Training](spirejoy/results/v914-training.json) · [Rank agreement](spirejoy/results/v914-mean-transfer.json) · [Card ranking](spirejoy/results/v914-motion.json)
 
 The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 98.1% of Ironclad and 98.3% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
 

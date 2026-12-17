@@ -188,8 +188,10 @@ def checked_forward(model, batch, t, summary, *, replay=False):
     return z, v, old
 
 
-def behavior_logits(batch, z, old, temperature, *, tail=False):
+def behavior_logits(batch, z, old, temperature, *, tail=False, fixed_bias=False):
     """Apply the same collection temperature to both policies, after logit checks."""
+    if fixed_bias and not tail:
+        raise ValueError("fixed exploration bias requires tail sampling")
     heated = [
         bool(r.get("suffix")) and not r["is_combat"] and r["dtype"] == 10 for r in batch
     ]
@@ -199,9 +201,17 @@ def behavior_logits(batch, z, old, temperature, *, tail=False):
         if temperature != 4.0:
             raise ValueError("tail behavior requires temperature four")
         mask = torch.tensor(heated, device=z.device)[:, None]
+        ref = tail_logits(old.detach())
+        if fixed_bias:
+            # Hold the exploration adjustment at the sampled menu's reference scores.
+            valid = torch.isfinite(old)
+            shift = z.masked_fill(~valid, 0) - old.detach().masked_fill(~valid, 0)
+            current = ref + shift / temperature
+        else:
+            current = tail_logits(z)
         return (
-            torch.where(mask, tail_logits(z), z),
-            torch.where(mask, tail_logits(old), old),
+            torch.where(mask, current, z),
+            torch.where(mask, ref, old),
             sum(heated),
         )
     scale = z.new_tensor([temperature if flag else 1.0 for flag in heated])[:, None]
@@ -225,7 +235,10 @@ def ppo(
     all_rewards=None,
     replay=False,
     tail=False,
+    fixed_bias=False,
 ):
+    if fixed_bias and not tail:
+        raise ValueError("fixed exploration bias requires tail sampling")
     model.zero_grad(set_to_none=True)
     summary = Counter()
     w = np.array([1 - alpha, alpha])
@@ -254,7 +267,12 @@ def ppo(
                 z, v, old = checked_forward(model, batch, t, summary, replay=replay)
                 if suffix_temperature != 1 or tail:
                     z, old, count = behavior_logits(
-                        batch, z, old, suffix_temperature, tail=tail
+                        batch,
+                        z,
+                        old,
+                        suffix_temperature,
+                        tail=tail,
+                        fixed_bias=fixed_bias,
                     )
                     summary["heated_draws"] += count
                 lp = z.log_softmax(-1)
