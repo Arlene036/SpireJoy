@@ -2,13 +2,15 @@
 
 When two builds both win, which one would players rather play? This branch explores that question for Ironclad and Silent at A10. The [rule-based reward experiment](https://github.com/Arlene036/SpireJoy/tree/codex/spirejoy) remains the control.
 
-**Status** · A small Transformer has completed self-supervised pretraining on simulated boss fights. Verified player comparisons are still missing. The offline pairwise scorer remains separate and no learned reward has entered PPO.
+**Status** · The [human gameplay dataset](spirejoy/preferences/README.md) contains 38 first-person reports from 36 videos across 13 channels. Seven statements compare experiences, including a comparison across patches. None identifies two complete, matched encounters suitable for the reward model. The turn encoder has completed simulator pretraining. The policy has received no learned reward.
+
+[Player self-reports](spirejoy/preferences/experiences.csv) · [Review the comparisons](spirejoy/preferences/INDEX.md) · [Source register](spirejoy/preferences/sources.csv) · [Timestamp checks](spirejoy/preferences/checks.csv) · [Audit code](spirejoy/firejoy_preferences.py)
 
 [Research design](spirejoy/V9_SOCIAL_REWARD.md) · [Pairwise scorer](spirejoy/v9_social_rm.py) · [Event audit](spirejoy/v9_social_events.py) · [Tests](spirejoy/test_v9_social.py)
 
 ## RLHF experiment
 
-1. Compare anonymous combat outcomes using explicit first-hand player preferences. Danmaku can help locate a clip during review. It has no role in training, weighting or evaluation.
+1. Collect explicit comparisons by people describing their own play. Exclude AI runs, AI reviews, comments, danmaku, audience counts and player actions. Keep single-run impressions and isolated frames separate from paired encounter outcomes.
 2. Evaluate the scorer on held-out players and blinded simulator replays. Freeze it before policy training.
 3. Train the build and combat towers together with PPO on simulator trajectories. Compare all legal options from the same sampled states, keeping the training budget matched to the control.
 
@@ -44,7 +46,8 @@ Ridge uses the current turn, running mean and log turn number. Across these star
 
 ```sh
 cd spirejoy
-uv run --with torch python -m pytest -q test_v9_social.py test_firejoy_pretrain.py
+uv run --locked python firejoy_preferences.py
+uv run --with torch python -m pytest -q test_v9_social.py test_firejoy_pretrain.py test_firejoy_preferences.py
 uv run --with torch python firejoy_pretrain.py --data runs/firejoy2/cal
 ```
 
