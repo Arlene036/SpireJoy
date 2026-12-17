@@ -140,3 +140,54 @@ def test_snapshot_requires_correct_recipient_increment_and_instance():
     for b in (trace(target=52), trace(uid=11), trace(after=14), trace(by=55)):
         assert recurrent(bind(b)) == 0
     assert recurrent(bind(trace()), 1) == 0
+
+
+def test_menu_distance_accounts_for_more_than_two_contenders():
+    from relay_coverage import tie_cost
+
+    p = np.array([0.45, 0.4, 0.1, 0.05])
+    assert tie_cost(p, 0) == 0
+    q = np.array([0.425, 0.425, 0.1, 0.05])
+    assert tie_cost(p, 1) == pytest.approx((p * np.log(p / q)).sum())
+    q = np.array([0.3, 0.3, 0.1, 0.3])
+    assert tie_cost(p, 3) == pytest.approx((p * np.log(p / q)).sum())
+    assert tie_cost(p[::-1], 0) == pytest.approx(tie_cost(p, 3))
+    with pytest.raises(ValueError):
+        tie_cost([0.3, 0.8], 1)
+
+
+def test_mixture_treats_legal_positions_equally():
+    from relay_explore import EPS, mixed
+
+    z = np.array([-19.0, 0.0, -1.0, 2.0])
+    a, b = mixed(z)
+    assert b.sum() == pytest.approx(1.0)
+    assert (b >= EPS / 4).all()
+    assert b.argmax() == a.argmax()
+    ix = [2, 1, 3, 0]
+    assert np.allclose(b[ix], mixed(z[ix])[1])
+    assert mixed([1])[1][0] == 1
+    with pytest.raises(ValueError):
+        mixed([])
+
+
+def test_delayed_summary_includes_missed_wins_and_losses():
+    from flux_eval import summarize
+
+    row = {
+        "won": 1,
+        "replayed": 1,
+        "high": 0,
+        "bound": 35,
+        "rotated": 1.0,
+        "ordinary": 0.02,
+        "adjusted": 0.12,
+        "delayed": 0.6,
+    }
+    loss = dict.fromkeys(row, 0)
+    counts = summarize([row, loss])
+    assert counts["starts"] == 2
+    assert counts["wins"] == counts["matched"] == counts["changed"] == 1
+    assert counts["matched_high"] == 0
+    assert counts["per_start"]["adjusted"] == 0.06
+    assert counts["per_start"]["delayed"] == 0.3
