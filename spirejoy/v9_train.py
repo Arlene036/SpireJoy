@@ -339,7 +339,30 @@ def matched_scale(scores, reference):
     return (scores - current.mean()).masked_fill(~valid, 0) * scale
 
 
-def ranking(model, menus, alpha, *, select_pairs=pairs, replay=False, fix_spread=False):
+def rank_penalty(gaps, reference_gaps=None):
+    """Per-pair logistic loss. A fixed offset makes gradients depend on margin change."""
+    if reference_gaps is not None:
+        if (
+            reference_gaps.shape != gaps.shape
+            or not torch.isfinite(reference_gaps).all()
+        ):
+            raise ValueError("invalid reference gaps")
+        gaps = gaps - reference_gaps.detach()
+    return F.softplus(-gaps)
+
+
+def ranking(
+    model,
+    menus,
+    alpha,
+    *,
+    select_pairs=pairs,
+    replay=False,
+    fix_spread=False,
+    relative_rank=False,
+):
+    if relative_rank and not fix_spread:
+        raise ValueError("relative ranking requires matched spread")
     summary = Counter()
     losses = []
     for role in ROLES:
@@ -366,7 +389,8 @@ def ranking(model, menus, alpha, *, select_pairs=pairs, replay=False, fix_spread
                     scores = matched_scale(scores, ref)
                 i, j = zip(*r["preferred"], strict=True)
                 gaps = scores[list(i)] - scores[list(j)]
-                losses.append(F.softplus(-gaps).mean() / (2 * len(valid)))
+                anchor = ref[list(i)] - ref[list(j)] if relative_rank else None
+                losses.append(rank_penalty(gaps, anchor).mean() / (2 * len(valid)))
                 summary["correct_before"] += int((gaps > 0).sum())
                 summary["margin_sum"] += gaps.detach().sum().item()
     if not losses:

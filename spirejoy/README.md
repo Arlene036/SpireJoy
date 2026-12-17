@@ -1,6 +1,6 @@
-# SpireJoy V9.16 · Reproduction
+# SpireJoy V9.17 · Reproduction
 
-[Model card](../README.md) · [Report](V916_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V917_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,19 +13,18 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py
 ```
 
-## Final Build block learning rate
+## Relative fork margins
 
-Prepare the fixed exploration control below. The trial starts from the same original joint checkpoint with the same optimizer state. It uses the same rollout batches and reward as the control. Run the joint training and evaluation first, then the read-only margin diagnostic.
+Prepare the fixed exploration control below. Use its original joint checkpoint, optimizer state and frozen batches. Run the matched treatment from this directory.
 
 ~~~bash
-uv run --locked --with torch python -u v916_run.py
-uv run --locked --with torch python v916_gaps.py runs/v916
+uv run --locked --with torch python -u v917_run.py
 ~~~
 
-The runner checks the initial gradient norms, histories, labels and sample counts. It saves weights and optimizer state under runs/v916/V9 and writes the primary marker runs/v916/complete. After the frozen all-card audit and eight-way layer replay it writes runs/v916/usage.complete. The margin diagnostic verifies the training and historical comparison counts and ordering against the independent transfer audit. Its results are in runs/v916/gaps.json. Neither evaluation data nor individual cards determine the learning rates or checkpoint.
+The runner verifies the first loss against ln(2) and checks the original pair ordering, source data and budget against the matched control. It saves weights and optimizer state in `runs/v917/V9/`. The `complete` marker covers primary evaluation. The `usage.complete` marker covers the post-freeze usage audit and layer replay. The last step writes `gaps.json` after checking the training and historical comparison counts against the separate transfer audit. The initial slope counts there describe the loss without the offset. The frozen offset only enters the training objective.
 
 ## Fixed exploration adjustment
 

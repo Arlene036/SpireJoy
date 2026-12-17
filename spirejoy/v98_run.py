@@ -97,8 +97,18 @@ def train(
     fixed_bias=False,
     reward_spread=False,
     build_block_scale=1.0,
+    relative_rank=False,
     rollout_folder=None,
 ):
+    if relative_rank and (
+        not fixed_bias
+        or not fix_spread
+        or reward_spread
+        or build_block_scale != 1
+        or alternate is None
+        or alternate[1] is not None
+    ):
+        raise ValueError("relative rank requires the unchanged fixed-bias control")
     if not math.isfinite(build_block_scale) or build_block_scale <= 0:
         raise ValueError("invalid Build block learning rate")
     if build_block_scale != 1 and (
@@ -191,6 +201,7 @@ def train(
                 or info.get("tail", False) != tail
                 or info.get("fixed_bias", False) != fixed_bias
                 or info.get("reward_spread", False) != reward_spread
+                or info.get("relative_rank", False) != relative_rank
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
                 or info["parent"] != prev
@@ -215,6 +226,7 @@ def train(
             select_pairs=stable_pairs,
             replay=epoch > 1,
             fix_spread=fix_spread,
+            relative_rank=relative_rank,
         )
         stats = ppo(
             model,
@@ -282,6 +294,8 @@ def train(
             info["tail"] = True
         if fixed_bias:
             info["fixed_bias"] = True
+        if relative_rank:
+            info["relative_rank"] = True
         if build_block_scale != 1:
             info["build_block_lr_multiplier"] = build_block_scale
         if reward_spread:
