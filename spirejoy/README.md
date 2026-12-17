@@ -25,7 +25,7 @@ uv run --locked python v8_collect.py warm warm2 train train2 --jobs 6
 uv run --locked --with torch python -u v8_train.py
 ```
 
-## Train the four arms
+## Run the four-update diagnostic
 
 Run the following commands in this directory. Use the same Rust executable for all groups. An existing run resumes at the first incomplete checkpoint. A lock prevents concurrent supervisors in the same directory.
 
@@ -34,9 +34,9 @@ uv run --locked --with torch python -u v9_run.py --jobs 8 --threads 3
 uv run --locked python v9_audit.py
 ```
 
-Use `--first-only` to stop after the first equal-budget update. Progress and failures are recorded in `runs/v9/status.json`. The first rollout grid is shared because all four policies start with identical logits. Subsequent grids use each arm's own weights. Each update uses 8 natural starts per character. The complete state chain drives both GAE calculations. To bound memory, the sampler uniformly retains up to 128 rows per tower per natural trajectory and four per tower per suffix, plus every natural menu for ranking. The training step draws 4,096 weighted rows across character, tower and source strata. Short strata can reuse rows. Each step fits a single accumulated gradient, so clipping has little effect at the initial on-policy ratio. The KL in the training summary is measured **after** the step on the selected menus.
+The default run preserves all four first-step checkpoints, continues only the main arm through update 4, and compares it with V8-B at updates 1 and 4. Use `--first-only` to stop after the first equal-budget update. The larger study is paused and requires an explicit `--full` flag. Progress and failures are recorded in `runs/v9/status.json`. The first rollout grid is shared because all four policies start with identical logits. Subsequent grids use each arm's own weights. Each update uses 8 natural starts per character. The complete state chain drives both GAE calculations. To bound memory, the sampler uniformly retains up to 128 rows per tower per natural trajectory and four per tower per suffix, plus every natural menu for ranking. The training step draws 4,096 weighted rows across character, tower and source strata. Short strata can reuse rows. Each step fits a single accumulated gradient, so clipping has little effect at the initial on-policy ratio. The KL in the training summary is measured **after** the step on the selected menus.
 
-The independent calibration, pilot and final splits have 160, 48 and 1,000 starts per character. The evaluation also reads the three frozen reference policies and a fixed set of historical public menus. Rebuilding those local fixtures requires the parent setup above and the following commands. Skip these commands when the exports and screens already exist.
+The calibration and paired diagnostic panels use 160 and 48 starts per character. The 1,000-start final split is reserved for the larger study. The evaluation also reads the three frozen reference policies and a fixed set of historical public menus. Rebuilding those local fixtures requires the parent setup above and the following commands. Skip these commands when the exports and screens already exist.
 
 ```bash
 cargo +1.99.1 build --release --locked --example v8_fork --example v8_late
@@ -56,4 +56,4 @@ Checkpoints live under `runs/v9/r{0,1,2}/{00..31}/{V9,W,P,F}/`. Each includes op
 target/release/examples/v9 runs/v9/r0/00/V9/build.e2ew runs/v9/r0/00/V9/combat.e2ew Silent 96109999 eval -
 ```
 
-The pilot and final folders contain paired outcome summaries, unconditional per-card offer and pick counts, and matched-menu diagnostics. Public aggregates omit raw trajectories. Training stops on incomplete grids, missing winning boss logs, invalid replay or non-finite gradients. Inspect the offending run before resuming. Rerunning with changed input hashes requires a separate experiment directory.
+The `quick-1` and `quick-4` folders contain paired outcome summaries, per-card offer and pick counts, and matched-menu diagnostics. Follow `runs/v9/progress.md` for local updates. Public aggregates omit raw trajectories. Training stops on incomplete grids, missing winning boss logs, invalid replay or non-finite gradients. Inspect the offending run before resuming. Rerunning with changed input hashes requires a separate experiment directory.

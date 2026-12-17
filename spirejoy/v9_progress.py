@@ -25,7 +25,7 @@ def publish():
     report = [
         "# SpireJoy V9-3 · 本地训练监控",
         "",
-        f"已保存 {len(rows)} / 384 份检查点。最近一次写入的阶段为 `{info['phase']}`。这份记录按阶段刷新，进程退出后可能保留旧状态。",
+        f"主组第一个训练种子已完成 {sum(p.parent.name == 'V9' and p.parts[-4] == 'r0' for p in rows)} 次更新。当前快速验证目标为 4 次。共保存 {len(rows)} 份检查点。最近一次写入的阶段为 `{info['phase']}`。这份记录按阶段刷新，进程退出后可能保留旧状态。",
         "",
     ]
     if "error" in info:
@@ -47,7 +47,7 @@ def publish():
         "真人爽胜率和学习迁移均未测。下表只取独立评测文件，训练母线与强制试选分支不计入胜率。",
         "",
     ]
-    for phase in ["pilot", "final"]:
+    for phase in ["quick-1", "quick-4"]:
         p = ROOT / phase / "results.json"
         if not p.exists():
             report += [f"{phase} 尚未完成。", ""]

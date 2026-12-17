@@ -67,6 +67,8 @@ def summarize(games, role, table):
     take, offer = Counter(), Counter()
     skips, menus = Counter(), Counter()
     samples = []
+    battles = []
+    sensitivity = []
     for g in games:
         for act, _, opts, c, _ in g["picks"]:
             names = {
@@ -82,7 +84,11 @@ def summarize(games, role, table):
             if c in names:
                 take[names[c]] += 1
         w = int(g["won"])
-        s = score(fights(g), table, role)["S"]
+        raw = fights(g, detail=True)
+        s = score(raw, table, role)["S"]
+        if w:
+            battles.extend(raw)
+            sensitivity.append(score(fights(g, 12), table, role)["S"])
         samples.append([w, w * s, len(g["deck"]), g["removals"]])
     a = np.array(samples)
     wins = a[:, 0] == 1
@@ -103,6 +109,20 @@ def summarize(games, role, table):
         "human_joy": None,
         "human_transfer": None,
     }
+    summary["skips"] = [sum(skips.values()), sum(menus.values())]
+    if battles:
+        summary["boss_count"] = len(battles)
+        summary["win_boss_means"] = {
+            k: float(np.mean([b[k] for b in battles]))
+            for k in ("access", "sustain", "link", "turns")
+        }
+        summary["win_boss_means"]["effective_extra_per_turn"] = sum(
+            sum(b["extra"]) for b in battles
+        ) / sum(len(b["extra"]) for b in battles)
+        summary["discard_auto_full"] = sum(
+            b["stats"].get("discard_auto", 0) for b in battles
+        )
+        summary["S12_win"] = float(np.mean(sensitivity))
     return summary, (take, offer), a
 
 
@@ -150,6 +170,21 @@ def report(paths, stem):
         for name, v in vectors.items():
             if name != "V8-B" and "V8-B" in vectors:
                 stats[name]["delta_vs_parent_95"] = paired(v, vectors["V8-B"])
+        if "V8-B" in vectors:
+            base = vectors["V8-B"]
+            for name, v in vectors.items():
+                common = (v[:, 0] == 1) & (base[:, 0] == 1)
+                stats[name]["common_wins"] = int(common.sum())
+                stats[name]["common_delta_S"] = (
+                    float((v[common, 1] - base[common, 1]).mean())
+                    if common.any()
+                    else None
+                )
+                stats[name]["common_delta_size"] = (
+                    float((v[common, 2] - base[common, 2]).mean())
+                    if common.any()
+                    else None
+                )
         result[role] = {"community_gap": gap(cnt, role), "policies": stats}
         human = community(role)
         for card in sorted(

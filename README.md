@@ -67,7 +67,7 @@ All training signals come from simulated play. Card names carry no preference we
 
 The frozen calibration panel contains 320 independent starts and 504 boss encounters on winning runs. Single-boss strata held 70–98 observations each, so the preregistered character-level fallback applies throughout. The reference policy scored 0.529 on Ironclad wins and 0.577 on Silent wins. Extending the window to twelve turns raised these means to 0.553 and 0.649 respectively.
 
-See the [current results](spirejoy/V9_RESULTS.md) for measured runs, exclusions and open validation work. The fixed endpoint is update 32 for each of three training replicates per arm. Human enjoyment and transfer remain unmeasured.
+See the [current results](spirejoy/V9_RESULTS.md) for measured runs, exclusions and open validation work. The current diagnostic run uses one replicate with paired checks at updates 1 and 4. Only the main policy continues past the first common update. The larger factorial study is paused. Human enjoyment and transfer remain unmeasured.
 
 Simulated offers count a card once per reward menu. The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Survival, route changes and upload selection affect these comparisons. Only evaluation consumes these aggregates.
 

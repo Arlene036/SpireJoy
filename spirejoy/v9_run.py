@@ -12,6 +12,7 @@ import torch
 
 from v9_collect import (
     CAL,
+    PANEL,
     PARENT,
     ROOT,
     TEST,
@@ -86,12 +87,52 @@ def assessment(where, policy, starts, jobs):
     evaluate(policy, starts, where, jobs)
 
 
+def quick(args):
+    # Only the first step has common gradients across the four treatments.
+    # The fast experiment never extends W/P/F or chooses a winner by its score.
+    from v9_audit import audit
+    from v9_eval import matched, report
+
+    parent = ROOT / "r0"
+    update(0, 0, list(ARMS), PARENT, parent / "00", args.jobs)
+    if args.first_only:
+        return
+    reference = collect(
+        ROOT / "pilot" / "V8-B", weights(PARENT), PANEL, "eval", args.jobs
+    )
+    for num in range(4):
+        where = parent / f"{num:02d}"
+        if num:
+            update(0, num, ["V9"], parent / f"{num - 1:02d}" / "V9", where, args.jobs)
+        if num not in (0, 3):
+            continue
+        dest = ROOT / f"quick-{num + 1}"
+        dest.mkdir(exist_ok=True)
+        if (dest / "complete").exists():
+            continue
+        start = time.time()
+        status("menu_replay", update=num + 1)
+        policy = {"V8-B": weights(PARENT), "V9": weights(where / "V9")}
+        matched(policy, dest / "menus.json")
+        evidence = audit(where / ("initial" if num == 0 else "V9-data"))
+        (dest / "audit.json").write_text(json.dumps(evidence, indent=2))
+        status("paired_evaluation", update=num + 1, per_role=len(PANEL))
+        tests = collect(dest / "V9", policy["V9"], PANEL, "eval", args.jobs)
+        outcomes = report({"V8-B": reference, "V9": tests}, dest / "results")
+        for role, metrics in outcomes.items():
+            print(role, metrics["policies"], flush=True)
+        (dest / "complete").write_text(str(time.time() - start))
+        status("evaluation_complete", update=num + 1, seconds=time.time() - start)
+
+
 def run(args):
     torch.set_num_threads(args.threads)
     if not (ROOT / "calibration.json").exists():
         status("calibration")
         collect(ROOT / "cal", weights(PARENT), CAL, "cal", args.jobs)
     calibrate()
+    if not args.full:
+        return quick(args)
     for rep in range(3):
         for num in range(32):
             where = ROOT / f"r{rep}" / f"{num:02d}"
@@ -131,6 +172,9 @@ def main():
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--threads", type=int, default=3)
     parser.add_argument("--first-only", action="store_true")
+    parser.add_argument(
+        "--full", action="store_true", help="Extend to the full factorial protocol"
+    )
     args = parser.parse_args()
     ROOT.mkdir(parents=True, exist_ok=True)
     with (ROOT / "supervisor.lock").open("w") as lock:
