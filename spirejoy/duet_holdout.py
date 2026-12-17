@@ -59,25 +59,26 @@ def compare(y, old, new):
     return d
 
 
-def audit():
-    files = policies()
-    data = {k: {a + "_vs_" + b: Counter() for a, b in COMPARE} for k in ROLES}
+def audit(*, root=ROOT, files=None, pairs=COMPARE):
+    files = files or policies()
+    labels = sorted({k for pair in pairs for k in pair})
+    data = {k: {a + "_vs_" + b: Counter() for a, b in pairs} for k in ROLES}
     for block in range(len(BLOCKS)):
-        tasks, logits = checked_predictions(block, files, answer_root=ROOT)
+        tasks, logits = checked_predictions(block, files, answer_root=root)
         for k, _, p in tasks:
             _, *branches = read(p)
             grids = observations(Duet(k), branches)
             for i, y in grids.items():
-                z = {key: logits[key][f"{p.stem}-{i}"] for key in LABELS}
+                z = {key: logits[key][f"{p.stem}-{i}"] for key in labels}
                 if any(
                     len(v) != y.shape[1] or not np.isfinite(v).all() for v in z.values()
                 ):
                     raise ValueError("bad predictions")
-                for a, b in COMPARE:
+                for a, b in pairs:
                     data[k][a + "_vs_" + b].update(
                         compare(y, np.argmax(z[b]), np.argmax(z[a]))
                     )
-    probe = json.loads((ROOT / "probe.json").read_text())
+    probe = json.loads((root / "probe.json").read_text())
     if probe["actors"] != {k: digest(v) for k, v in files.items()}:
         raise ValueError("changed policy")
     for k, arms in data.items():
@@ -87,7 +88,7 @@ def audit():
                 "counts"
             ].get("changed", 0):
                 raise ValueError("different menu decisions")
-    return {"probe": digest(ROOT / "probe.json"), "roles": data}
+    return {"probe": digest(root / "probe.json"), "roles": data}
 
 
 if __name__ == "__main__":

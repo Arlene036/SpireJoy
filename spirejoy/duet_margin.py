@@ -14,7 +14,7 @@ from v5_report import CARDS
 from v9_collect import ROLES, digest
 
 
-def compression(before, after):
+def compression(before, after, *, detail=False):
     """A diagnostic scale-only fit, centered within each held-out menu."""
     pairs = []
     for p, q in zip(before, after, strict=True):
@@ -26,13 +26,30 @@ def compression(before, after):
     if x @ x == 0 or y @ y == 0:
         raise ValueError("no alternatives")
     slope = max(0.0, float(x @ y / (x @ x)))
-    return {
+    base = {
         "slope": slope,
         "fraction": float(1 - ((y - slope * x) ** 2).sum() / (y @ y)),
     }
+    if not detail:
+        return base
+
+    def concentration(series):
+        ss = np.array([z @ z for z in series])
+        n = max(1, int(np.ceil(len(ss) / 20)))
+        return {
+            "largest_5pct_share": float(np.sort(ss)[-n:].sum() / ss.sum()),
+            "median_range": float(np.median([np.ptp(z) for z in series])),
+        }
+
+    return {
+        "spread_before": concentration([z[0] for z in pairs]),
+        "spread_after": concentration([z[1] for z in pairs]),
+        "rms_ratio": float(np.linalg.norm(y) / np.linalg.norm(x)),
+        **base,
+    }
 
 
-def audit():
+def audit(*, root=ROOT, files=None, arms=None, detail=False):
     import torch
 
     from v8_fork import TEST, path
@@ -40,8 +57,9 @@ def audit():
     from v8_model import read_policy
 
     torch.set_num_threads(2)
-    files = policies()
-    p = ROOT / "probe.json"
+    files = files or policies()
+    arms = arms or {"rules": "pre_rules", "binary": "pre_binary"}
+    p = root / "probe.json"
     probe = json.loads(p.read_text())
     if probe["actors"] != {k: digest(v) for k, v in files.items()}:
         raise ValueError("changed models")
@@ -55,11 +73,12 @@ def audit():
         rows.sort(key=lambda r: r["n_tok"])
         output[role] = {}
         rates = probe["same"][role]["strata"]["rates"]
-        for label in ("rules", "binary"):
-            before = "pre_" + label
-            x, y = [
-                scores(read_policy(files[k])[0].eval(), rows) for k in (before, label)
-            ]
+        cache = {}
+        for label, before in arms.items():
+            for key in (label, before):
+                if key not in cache:
+                    cache[key] = scores(read_policy(files[key])[0].eval(), rows)
+            x, y = cache[before], cache[label]
             # Halving the scores is part of initialization. Remove this trivial change.
             stats = decompose(role, rows, [SCALE * np.asarray(z) for z in x], y)
             for c in CARDS[role]:
@@ -72,7 +91,7 @@ def audit():
                     )
                 ):
                     raise ValueError("different menu predictions")
-            summary = compression([SCALE * np.asarray(z) for z in x], y)
+            summary = compression([SCALE * np.asarray(z) for z in x], y, detail=detail)
             slope = summary["slope"]
             if slope > 0:
                 residual = decompose(

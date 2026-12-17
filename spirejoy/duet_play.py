@@ -10,20 +10,21 @@ from soft_play import play
 from v9_collect import ACTOR, ROLES, digest
 
 
-def run(folder, role, opening, *, full=False):
+def run(folder, role, opening, *, full=False, allowed=NEW):
     d = json.loads((folder / "summary.json").read_text())
-    cfg = d["head"]["config"]
+    head = d["head"]
+    cfg = head.get("parent", head)["config"]
     parent = cfg["parent"]
     here = Path(__file__).resolve().parent
     if (
-        d["label"] not in NEW
+        d["label"] not in allowed
         or parent["simulator"] != digest(ACTOR)
         or cfg["reward"] != digest(here / "duet_reward.py")
         or parent["scorer"] != digest(here / "reprise_reward.py")
         or parent["reward_code"] != digest(here / "cascade_reward.py")
         or parent["recurrence"] != digest(here / "results/reprise-knots.json")
         or parent["cascade"] != digest(here / "results/cascade-knots.json")
-        or d["objective"] != ("win" if d["label"] == "duet_win" else "duet")
+        or d["objective"] != ("win" if d["label"].endswith("_win") else "duet")
     ):
         raise ValueError("simulator or model mismatch")
     g = play(folder, role, opening)
@@ -41,24 +42,28 @@ def run(folder, role, opening, *, full=False):
         "pulse_times_win": s,
         "proxy_high": s >= rule.base.reference["cut"],
         "terminal_reward": win
-        if d["label"] == "duet_win"
+        if d["label"].endswith("_win")
         else 0.2 * win + 0.8 * rule.target(g),
         "complement": link,
         "damage": counts,
     }
 
 
-if __name__ == "__main__":
+def main(runner=run, default=ROOT / "duet"):
     cli = argparse.ArgumentParser()
     cli.add_argument("role", choices=ROLES)
     cli.add_argument("opening", type=int)
-    cli.add_argument("--folder", type=Path, default=ROOT / "duet")
+    cli.add_argument("--folder", type=Path, default=default)
     cli.add_argument("--full", action="store_true")
     args = cli.parse_args()
     print(
         json.dumps(
-            run(args.folder, args.role, args.opening, full=args.full),
+            runner(args.folder, args.role, args.opening, full=args.full),
             indent=None if args.full else 2,
             allow_nan=False,
         )
     )
+
+
+if __name__ == "__main__":
+    main()

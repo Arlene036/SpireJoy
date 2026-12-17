@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SpireJoy · 同局选牌</title>
+<style>
+:root{color-scheme:dark;--ivory:#fbf3de;--leaf:#ace4a4;--gold:#ffd487;--ink:#0b201f;--mint:#afccc3;--line:#37554f}
+*{box-sizing:border-box}
+body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:var(--ink);color:var(--ivory);margin:auto;padding:28px 24px;max-width:1080px}
+header,nav,.grid,.row,.wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,nav{justify-content:space-between}header{color:var(--gold);letter-spacing:1px}
+h1{font-size:clamp(23px,4vw,38px);margin:12px 0 20px;letter-spacing:.02em}h2{font-size:20px;margin:0}
+label,p,small{color:var(--mint);font-size:14px}small{font-variant-numeric:tabular-nums}
+.grid{align-items:end}.grid label{flex:1;min-width:125px}.grid .search{flex:1.4;min-width:163px}
+input,select,button{padding:9px 12px;background:#193733;color:var(--ivory);font:inherit;font-size:16px;border-radius:8px;border:1px solid #52746a;min-height:44px}
+input,select{display:block;width:100%;margin-top:4px}button{cursor:pointer}button:hover{border-color:var(--gold)}button:disabled{opacity:.45;cursor:auto}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+nav{margin:18px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+section{margin:18px 0}.wrap{gap:7px;margin:9px 0 20px}.chip{background:#203e39;border-radius:6px;padding:4px 10px}
+.up{color:var(--leaf)}.gold{color:var(--gold)}#offer .chip{flex:1;min-width:126px;text-align:center;padding:14px 10px;background:#254d45;border:1px solid #537971;font-weight:600}
+#reveal{color:var(--ink);background:var(--gold);border:0;font-weight:600;padding:10px 25px}
+#answer{margin-top:14px}#answer .row{justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 1px}
+footer{border-top:1px solid var(--line);margin-top:26px}#info{margin-right:15px}
+@media(max-width:560px){body{padding:15px}.grid .search{min-width:140px}button{padding:7px 11px}.chip{font-size:15px}}
+</style>
+<header><b>SPIREJOY　/　PIVOT</b><span>A10 · 固定局面</span></header>
+<h1>同一副牌，你会补什么？</h1>
+<div class="grid">
+<label>角色<select id="hero"><option value="">全部</option><option value="Silent">猎人</option><option value="Ironclad">战士</option></select></label>
+<label class="search">候选里有<input type="search" id="candidate" placeholder="如 肾上腺素"></label>
+<label class="search">牌组或遗物里有<input type="search" id="component" placeholder="如 早有准备"></label>
+<label>对照<select id="other"><option value="instinct">原版</option><option value="binary">纯胜负</option><option value="locked">Fixed</option><option value="prior">Duet</option></select></label>
+<label>与 Pivot 比较<select id="mode"><option value="">全部局面</option><option value="changed">首选不同</option><option value="skip">改为跳过</option><option value="pick">改为抓牌</option></select></label>
+</div>
+<nav><span id="count" aria-live="polite"></span><div class="row"><button id="reset">清除筛选</button><button id="prev">上一题</button><button id="next">下一题</button></div></nav>
+<main id="panel">
+<h2><span id="info"></span><span class="gold" id="size"></span></h2>
+<div class="wrap" id="deck"></div>
+<h2>遗物</h2><div class="wrap" id="relics"></div>
+<section><h2>奖励选项</h2><div class="wrap" id="offer"></div>
+<button id="reveal" aria-expanded="false" aria-controls="answer">揭晓各组首选</button>
+<div id="answer" hidden></div></section>
+</main>
+<footer><p>绿色加号表示升级。候选和已有组件分别筛选，可按部分名称查找。公开输入来自同一批模拟局面，页面只摘录牌组、遗物和选项。此处显示模型首选，无法由此判断哪个选项必胜。页面离线运行，不收集作答。</p></footer>
+<script type="application/json" id="data">__MENUS__</script>
+<script>
+const el=id=>document.getElementById(id)
+const data=JSON.parse(el('data').textContent)
+const names={rules:'Pivot',binary:'Pivot · 纯胜负',instinct:'原版 Instinct',locked:'Fixed',locked_win:'Fixed · 纯胜负',prior:'Duet',prior_win:'Duet · 纯胜负'}
+const hero={Ironclad:'战士',Silent:'猎人'}
+let rows=[],index=0
+function span(text,cls=''){
+ const node=document.createElement('span');node.textContent=text;node.className=cls;return node
+}
+function chip(name,n=1){
+ return span(name+(n>1?' ×'+n:''),'chip'+(name.endsWith('+')?' up':''))
+}
+function showAnswers(on){
+ el('answer').hidden=!on;el('reveal').setAttribute('aria-expanded',String(on))
+ el('reveal').textContent=on?'收起首选':'揭晓各组首选'
+}
+function draw(){
+ const ref=el('other').value
+ el('panel').hidden=!rows.length;showAnswers(false)
+ el('prev').disabled=index===0;el('next').disabled=index+1>=rows.length
+ el('count').textContent=rows.length?'第 '+(index+1)+' / '+rows.length+' 题　·　'+rows.filter(r=>r.picks.rules!==r.picks[ref]).length+' 题改选':'没有符合条件的局面，试试减少筛选条件。'
+ if(!rows.length)return
+ const {hero:key,act,floor,cards,relics,offers,picks}=rows[index]
+ el('info').textContent=hero[key]+'　·　第 '+act+' 幕　第 '+floor+' 层'
+ el('size').textContent=cards.reduce((n,x)=>n+x[1],0)+' 张'
+ el('deck').replaceChildren(...cards.map(([c,n])=>chip(c,n)))
+ el('relics').replaceChildren(...(relics.length?relics.map(r=>chip(r)):[span('无记录')]))
+ el('offer').replaceChildren(...offers.map(o=>chip(o)))
+ const box=el('answer');box.replaceChildren()
+ for(const key of new Set(['rules',ref,...Object.keys(names)])){
+    const row=document.createElement('div');row.className='row'
+    row.append(span(names[key]),span(offers[picks[key]],key==='rules'||key===ref?'gold':''))
+    box.append(row)
+ }
+}
+function filter(){
+ const val=id=>el(id).value.trim()
+ const mode=val('mode'),ref=val('other')
+ rows=data.filter(r=>{
+   if(val('hero')&&r.hero!==val('hero'))return false
+   if(!r.offers.some(s=>s.includes(val('candidate'))))return false
+   if(val('component')&&![...r.relics,...r.cards.map(c=>c[0])].some(s=>s.includes(val('component'))))return false
+   const a=r.picks.rules,b=r.picks[ref]
+   if(!mode)return true
+   if(mode==='changed')return a!==b
+   return mode==='skip'?r.offers[a]==='跳过'&&r.offers[b]!=='跳过':r.offers[a]!=='跳过'&&r.offers[b]==='跳过'
+ })
+ index=0;draw()
+}
+const controls=['hero','candidate','component','other','mode']
+for(const key of controls)el(key).oninput=filter
+el('reset').onclick=()=>{for(const key of controls)el(key).value=key==='other'?'instinct':'';filter()}
+el('prev').onclick=()=>{if(index>0){index--;draw()}}
+el('next').onclick=()=>{if(index+1<rows.length){index++;draw()}}
+el('reveal').onclick=()=>showAnswers(el('answer').hidden)
+filter()
+</script>
+</html>

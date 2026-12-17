@@ -226,13 +226,22 @@ def write_review(data, root, variant):
             "paired_win": "原数据 · 纯胜负",
             "instinct": "原版 Instinct",
         }
-    if variant == "duet":
+    if variant in ("duet", "pivot"):
         options = {
             "duet_win": "Duet · 纯胜负",
             "orbit": "Orbit",
             "orbit_win": "Orbit · 纯胜负",
             "rules_build": "Orbit 构筑 · 纯胜负战斗",
             "rules_combat": "纯胜负构筑 · Orbit 战斗",
+            "instinct": "原版 Instinct",
+        }
+    if variant == "pivot":
+        options = {
+            "pivot_win": "Pivot · 纯胜负",
+            "fixed": "固定尺度",
+            "fixed_win": "固定尺度 · 纯胜负",
+            "duet": "Duet",
+            "duet_win": "Duet · 纯胜负",
             "instinct": "原版 Instinct",
         }
     active = "rules" if variant == "compass" else variant
@@ -261,19 +270,19 @@ def write_review(data, root, variant):
         hint = "训练时同一局面下的所有合法选项都尝试过。下方显示同一批模拟续局用不同规则计分的结果。Tempo 是 Compass 所用的规则。"
         engine = "连锁分 C 单独显示，不改变高分门槛。逐回合标注只统计补牌后能追到同回合实际扣血的出牌次数。相同出牌的多段命中合并。"
         labels = "Pulse、Tempo 和 Cascade"
-    if variant in ("accord", "reprise", "orbit", "duet"):
+    if variant in ("accord", "reprise", "orbit", "duet", "pivot"):
         items = [m for k in ROLES for m in data["menus"][k]]
         crossed = sum(len(m["streams"]) > 2 for m in items)
         hint = f"{len(items)} 个训练局面均尝试全部选项。{crossed} 个另用第二套打法接手。A 和 B 分别是两套续局策略，比较同一个选项换打法后能否兑现。"
         engine = "连锁分 C 单独显示，不改变高分胜门槛。"
-    if variant in ("reprise", "orbit", "duet"):
+    if variant in ("reprise", "orbit", "duet", "pivot"):
         engine += "跨回合分 I 看同一张实体牌在一场战斗中是否多次供给或兑现。下方列出该实例的所有有效回合，分数只取贡献最大的两个回合。"
     menu_note = (
         "每个选项的分数含败局，胜负只计通关，规则回报另计运转等表现。合并列对两套打法等权。两种打法共用随机流，不能当作独立开局。下方评测另用新开局。"
-        if variant in ("accord", "reprise", "orbit", "duet")
+        if variant in ("accord", "reprise", "orbit", "duet", "pivot")
         else "末列均含失败局，依次为平均胜负、__LABELS__ 终局回报，以及固定高分胜占尝试数。每个局面用相同的续局策略比较全部合法选项。下方自主评测另用新开局。"
     )
-    if variant == "duet":
+    if variant in ("duet", "pivot"):
         triples = sum(len(m["streams"]) == 8 for m in items)
         hint = f"{len(items)} 个训练局面都试过全部选项。{crossed - triples} 个局面有 A、B 两种后续打法，另有 {triples} 个局面比较 A 和两种 Orbit 组合。"
         engine += "互补分 E 看同一条伤害路径上能否追溯到两种不同的资源使用。所有打法均按 Duet 规则重算。"
@@ -281,7 +290,8 @@ def write_review(data, root, variant):
     page = page.replace("__MENU_NOTE__", menu_note)
     detail = (
         "战斗中 # 后是场内实体编号，·自 表示自动打出。箭头表示事件顺序，可能包含其他伤害来源。"
-        if variant in ("compass", "cascade", "accord", "reprise", "orbit", "duet")
+        if variant
+        in ("compass", "cascade", "accord", "reprise", "orbit", "duet", "pivot")
         else ""
     )
     page = (

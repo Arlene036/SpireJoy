@@ -11,7 +11,7 @@ from switch_review import display_menu
 from v9_collect import ROLES, digest, read
 
 
-def save_menus(keys, base, pooled, info):
+def save_menus(keys, base, pooled, info, *, root=ROOT):
     from v8_model import N
 
     data = {k: [] for k in ROLES}
@@ -50,7 +50,7 @@ def save_menus(keys, base, pooled, info):
         )
     for rows in data.values():
         rows.sort(key=lambda m: (-len(m["streams"]), m["seed"], m["floor"]))
-    (ROOT / "screens.json").write_text(
+    (root / "screens.json").write_text(
         json.dumps({"data": data, "training": info}, allow_nan=False)
     )
 
@@ -70,12 +70,12 @@ def explain(r, g, role):
     )
 
 
-def stored(report):
-    p = ROOT / "screens.json"
+def stored(report, *, root=ROOT, label="duet"):
+    p = root / "screens.json"
     if digest(p) != report["screens"]:
         raise ValueError("unmatched menus")
     data = json.loads(p.read_text())
-    if data["training"] != report["training"]["duet"]["training"]:
+    if data["training"] != report["training"][label]["training"]:
         raise ValueError("wrong training inputs")
     return data["data"]
 

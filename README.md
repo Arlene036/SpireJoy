@@ -1,32 +1,28 @@
-# SpireJoy · Duet
+# SpireJoy · Pivot
 
-A solo A10 policy for Ironclad and Silent. Duet learns to rank card rewards from alternative continuations of the same game. The two characters share one Transformer with separate build and combat towers. The terminal score measures both productive hand replenishment within a turn and repeated contributions from the same physical card across turns, plus complementary resources on one damage path. Human play informs the design. Training uses only simulator trajectories. This is rule-guided RL with no learned preference model.
+A solo A10 policy for Ironclad and Silent. Pivot learns to rank card rewards from alternative continuations of the same game. The two characters share one Transformer with separate build and combat towers. The terminal score measures both productive hand replenishment within a turn and repeated contributions from the same physical card across turns, plus complementary resources on one damage path. Human play informs the design. All action labels, terminal measurements and gradients come from simulator trajectories. This is rule-guided RL with no learned preference model.
 
-[Chinese report](spirejoy/DUET.md) · [Aggregate results](spirejoy/results/duet.json) · [Human gameplay audit](spirejoy/DUET_VIDEO.md) · [Reward](spirejoy/duet_reward.py) · [Training](spirejoy/duet_fit.py) · [Evaluation](spirejoy/duet_report.py)
+[Chinese report](spirejoy/PIVOT.md) · [Aggregate results](spirejoy/results/pivot.json) · [Human gameplay audit](spirejoy/PIVOT_VIDEO.md) · [Reward](spirejoy/duet_reward.py) · [Training](spirejoy/pivot_fit.py) · [Evaluation](spirejoy/pivot_report.py)
 
 ## Results
 
-**Duet won 100/128 (78.1%). Its high-score rate was 27/100 (27.0%) among wins and 27/128 (21.1%) among starts.** The target is above 70% of wins. The difference in high-scoring wins per start against the matched win-only control was +9.38 [+0.78, +17.19] percentage points with a paired 95% interval.
+**Pivot won 79/128 (61.7%). Its high-score rate was 11/79 (13.9%) among wins and 11/128 (8.6%) among starts.** The goal is to clear the threshold in over 70% of victories and to improve high-score wins per start. The difference in high-scoring wins per start against the matched win-only control was -0.78 [-6.25, +4.69] percentage points with a paired 95% interval.
 
 | Policy | Wins | High / wins | High / starts | Ironclad wins · high | Silent wins · high |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Instinct | 104/128 (81.2%) | 26/104 (25.0%) | 26/128 (20.3%) | 58 · 17 | 46 · 9 |
-| Matched win | 77/128 (60.2%) | 15/77 (19.5%) | 15/128 (11.7%) | 42 · 9 | 35 · 6 |
-| Duet | 100/128 (78.1%) | 27/100 (27.0%) | 27/128 (21.1%) | 57 · 15 | 43 · 12 |
+| Instinct | 95/128 (74.2%) | 25/95 (26.3%) | 25/128 (19.5%) | 52 · 21 | 43 · 4 |
+| Matched win | 81/128 (63.3%) | 12/81 (14.8%) | 12/128 (9.4%) | 40 · 8 | 41 · 4 |
+| Pivot | 79/128 (61.7%) | 11/79 (13.9%) | 11/128 (8.6%) | 48 · 8 | 31 · 3 |
 
-All policies played the same 64 opening indices per character on v0.111.0. Instinct is the upstream reference. The matched win-only control uses the same starting checkpoint, samples, schedule and continuation policies as Duet. Each evaluation takes the legal argmax. The paired bootstrap resamples opening indices 5,000 times, keeping both characters and all policies together. It excludes retraining variance. The final 1,000 openings per character remain unused.
+All policies played the same 64 opening indices per character on v0.111.0. Instinct is the upstream reference. The matched win-only control uses the same starting checkpoint, samples, schedule and continuation policies as Pivot. Each evaluation takes the legal argmax. The paired bootstrap resamples opening indices 5,000 times, keeping both characters and all policies together. It excludes retraining variance. The final 1,000 openings per character remain unused.
 
-The fixed endpoint is the 75th percentile of independent Pulse calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This proxy overlaps with training. The new term cannot change the cutoff. Human enjoyment and learnability remain unmeasured.
+The fixed endpoint is the 75th percentile of independent Pulse calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This proxy overlaps with training. The cutoff stays fixed across policies. There is no card-specific bonus, health score, deck-size target or skip incentive. Human enjoyment and learnability remain unmeasured.
 
-The matched win-only arm fell to 77 wins while Instinct won 104. Compared with Instinct, Duet gained just one high-scoring win in 128 starts, a change of +0.78 percentage points with a paired 95% interval of [−7.81, +10.16]. The large difference against the matched arm is sensitive to the choice of control.
-
-Duet won 57/64 Ironclad and 43/64 Silent runs. The mean deck sizes among wins were 33.2 and 34.9. The model took Master Planner in 0/18 reward menus and Corrosive Wave in 0/29. It used neither in the final fights of the two victories where one of these cards was in its deck. One of those runs cleared the fixed score threshold. The proxy can reward a strong alternative even when a distinctive component sits unused.
-
-On 2,054 fixed menus the two training arms disagreed 13 times before draft ranking and 680 times afterward. Ranking changed 170 choices for Duet and 713 for the control. Most of the difference came from the control. A single positive rescaling of the initial within-menu logits explained 90.4% of centered output variance for Ironclad and 89.4% for Silent. On 87 archived menus, ranking changed four Duet decisions. Across four matched continuations for each change there were 5 gains and 11 losses in terminal utility. These diagnostics offer little evidence of better build planning. Each of Master Planner, Corrosive Wave and Juggling appeared on just three training menus. Juggling won all 12 continuations across those menus and never had the highest mean terminal return. Several continuations from one opening provide limited evidence about other builds.
+The rule policy reaches the fixed high-score threshold in 11 of 79 victories. A higher skip rate alone cannot establish that the policy recognizes a complete build. On 2,054 fixed menus it changed 551 first choices relative to Instinct, with 235 switches to skipping and 98 in the opposite direction. In a separate diagnostic, 279 of 390 pairs that had quality comparisons on multiple paired streams reversed direction at least once. Repeated comparisons share openings. Each extra opening menu has only one continuation per option. This experiment does not support a deployment claim.
 
 ## Architecture
 
-One bracket is an example token. Matching deck copies may share a token with a count. Inputs include public numbers, card identity, upgrade and enchantment, relics, potions, boss and legal options. The 48 prior slots encode partial static properties. There is no lookahead into hidden draws. All attention is self-attention. Both characters use the same tower for a given decision type. Value projections are training-only.
+Each bracket shows one example token. Matching deck copies may share a token with a count. Inputs include public numbers, card identity, upgrade and enchantment, relics, potions, boss and legal options. The 48 prior slots encode partial static properties. There is no lookahead into hidden draws. All attention is self-attention. Both characters use the same tower for a given decision type. Value projections are training-only.
 
 ```text
               Public observations · one bracket per example token
@@ -77,10 +73,13 @@ COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
                                         │
                           SiLU → [256 features]
                                         │
-                       wᵀ hₐ + b → one logit zₐ
-                         │                     │
-              matched ranking + KL       legal argmax
-                   training               deployment
+                  raw logit uₐ = wᵀ hₐ + b
+                         │
+           g × uₐ, one positive scale from all guard menus
+                         │
+             ┌───────────┴──────────────────────┐
+        ranking + KL loss                fold g into (w,b)
+         during training                legal argmax at inference
 ```
 
 ## Terminal score
@@ -124,7 +123,7 @@ For I, take damage before the first enemy action each turn. Require a same-turn 
 
 1. Explore all 1,234 legal choices at 307 menus. A rollout policy produces 1,807 continuations. Draw 7,680 decision positions (6,961 distinct) from these continuations and 128 natural runs, balanced by hero, tower and source. Omit the forced choice and repeated prefixes. [Additional coverage](spirejoy/orbit_balance.py) counts anonymous option types within each act.
 2. Update 5,908,231 parameters in three joint PPO steps. Clip probability ratios to [0.8, 1.2]. Add 0.5 times the weighted mean squared value loss and subtract 0.002 times normalized entropy. Both towers use win and quality weights of 0.20 and 0.80. The control uses 1 and 0.
-3. Add 1,056 simulated continuations for ranking only. At 71 menus there are two continuation policies and at 24 there are three. Compare every pair within matched random streams. Average the signed differences before deciding a winner. Give 35% of pair weight to win differences and 65% to quality differences among joint wins. The control uses win differences alone.
+3. Use a total of 355 decision states and 1,426 distinct legal choices for ranking. Add 1,056 simulated continuations at existing states, plus 192 for the 48 early menus. The sampler covers infrequently offered types on floors 1–10 with one menu per opening and no card-specific targets. At 71 menus there are two continuation policies and at 24 there are three. Compare every pair within matched random streams. Average the signed differences before deciding a winner. Give 35% of pair weight to win differences and 65% to quality differences among joint wins. The control uses win differences alone.
 4. Freeze the towers. Update only the reward-menu head. Each rank-four matrix starts at zero through a zero output factor. Initialize the final linear projection at half the PPO weights. The initial argmax is unchanged. Train 4,352 parameters by minimizing
 
 $$
@@ -132,25 +131,27 @@ $$
 +0.35\,\mathbb E_{m\in G}D_{\mathrm{KL}}(\pi_{0,m}\Vert\pi_m).
 $$
 
-Here $z$ is the deployed score, $q$ is normalized pair weight, and $G$ contains 999 regularization menus. The reference policy uses half-scale logits. Of steps 0–64, retain the lowest training loss at mean total variation at most 0.20 on $G$. Fold each low-rank update into its linear map before exporting. Deployment requires one forward pass per decision.
+Compute one positive multiplier per training step. For each menu subtract the legal-action mean before computing the norm. With $U$ the raw logits and $U_0$ the half-scale initialization, $g=\|\operatorname{center}(U_{0,G})\|_F / \|\operatorname{center}(U_G)\|_F$. Use $z=gU$ for both terms and differentiate through $g$. This fixes the global spread on the reference menus. Individual menus can still flatten.
+
+Here $z$ is the deployed score, $q$ is normalized pair weight, and $G$ contains 999 regularization menus. The reference policy uses half-scale logits. Of steps 0–64, retain the lowest training loss at mean total variation at most 0.20 on $G$. Fold both updates and the last multiplier into the weights. 16 of the extra menus are also in the training regularizer. No evaluation labels enter it. Deployment requires one forward pass per decision.
 
 ## Reward choices
 
 Picks per reward menu containing the card. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 runs on v0.111.0, excluding shops. These are descriptive comparisons. The policies encounter different offers.
 
-| Card | Community | Instinct | Matched win | Duet |
+| Card | Community | Instinct | Matched win | Pivot |
 | --- | ---: | ---: | ---: | ---: |
-| JUGGLING | 1571/14151 (11.1%) | 1/34 (2.9%) | 1/41 (2.4%) | 1/28 (3.6%) |
-| THRASH | 2213/5572 (39.7%) | 1/20 (5.0%) | 2/19 (10.5%) | 1/18 (5.6%) |
-| STOKE | 2782/5602 (49.7%) | 16/20 (80.0%) | 23/26 (88.5%) | 15/20 (75.0%) |
-| BLOODLETTING | 7557/13184 (57.3%) | 12/48 (25.0%) | 9/42 (21.4%) | 11/42 (26.2%) |
-| MASTER_PLANNER | 736/4847 (15.2%) | 0/22 (0.0%) | 0/16 (0.0%) | 0/18 (0.0%) |
-| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/34 (0.0%) | 0/23 (0.0%) | 0/29 (0.0%) |
-| GRAND_FINALE | 183/4907 (3.7%) | 0/20 (0.0%) | 3/19 (15.8%) | 0/19 (0.0%) |
-| ADRENALINE | 3707/4877 (76.0%) | 15/23 (65.2%) | 12/17 (70.6%) | 17/23 (73.9%) |
-| ACROBATICS | 4977/11060 (45.0%) | 11/30 (36.7%) | 9/28 (32.1%) | 13/32 (40.6%) |
-| PREPARED | 12205/32390 (37.7%) | 34/100 (34.0%) | 15/92 (16.3%) | 29/93 (31.2%) |
-| ENVENOM | 1372/4886 (28.1%) | 11/25 (44.0%) | 9/24 (37.5%) | 13/28 (46.4%) |
+| JUGGLING | 1571/14151 (11.1%) | 0/36 (0.0%) | 1/42 (2.4%) | 0/43 (0.0%) |
+| THRASH | 2213/5572 (39.7%) | 2/17 (11.8%) | 1/15 (6.7%) | 1/16 (6.2%) |
+| STOKE | 2782/5602 (49.7%) | 18/18 (100.0%) | 9/13 (69.2%) | 12/16 (75.0%) |
+| BLOODLETTING | 7557/13184 (57.3%) | 9/39 (23.1%) | 11/40 (27.5%) | 6/38 (15.8%) |
+| MASTER_PLANNER | 736/4847 (15.2%) | 0/19 (0.0%) | 0/21 (0.0%) | 0/16 (0.0%) |
+| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/18 (0.0%) | 0/26 (0.0%) | 0/18 (0.0%) |
+| GRAND_FINALE | 183/4907 (3.7%) | 0/16 (0.0%) | 0/20 (0.0%) | 0/16 (0.0%) |
+| ADRENALINE | 3707/4877 (76.0%) | 13/15 (86.7%) | 9/18 (50.0%) | 2/13 (15.4%) |
+| ACROBATICS | 4977/11060 (45.0%) | 17/35 (48.6%) | 9/37 (24.3%) | 8/30 (26.7%) |
+| PREPARED | 12205/32390 (37.7%) | 42/124 (33.9%) | 25/114 (21.9%) | 27/116 (23.3%) |
+| ENVENOM | 1372/4886 (28.1%) | 10/18 (55.6%) | 3/15 (20.0%) | 8/16 (50.0%) |
 
 ## Reproduction
 
@@ -189,24 +190,25 @@ uv run --locked --with torch python orbit_balance.py --jobs 3
 uv run --locked --with torch python duet_data.py --jobs 4
 uv run --locked --with torch python duet_joint.py
 uv run --locked --with torch python duet_fit.py
-uv run --locked --with torch python duet_trial.py instinct orbit_win orbit rules_build rules_combat duet_win duet --jobs 7
-uv run --locked --with torch python duet_probe.py
-uv run --locked --with torch python duet_holdout.py
-uv run --locked --with torch python duet_margin.py
-uv run --locked --with torch python duet_report.py
-uv run --locked --with torch python duet_review.py
-uv run --locked --with torch python -m pytest -q test_duet.py
+uv run --locked --with torch python pivot_extend.py --jobs 5
+uv run --locked --with torch python pivot_fit.py
+uv run --locked --with torch python pivot_trial.py instinct duet_win duet fixed_win fixed pivot_win pivot --jobs 6
+uv run --locked --with torch python pivot_probe.py
+uv run --locked --with torch python pivot_choices.py
+uv run --locked --with torch python pivot_report.py
+uv run --locked --with torch python pivot_review.py
+uv run --locked --with torch python -m pytest -q test_duet.py test_pivot.py
 ```
 
-Local outputs include `runs/duet/report.json`, `drivers.json`, `review.html` and both model folders. The previous four-arm control audit requires the exact archived exports and [reference panel](spirejoy/results/orbit-cross.json). Do not pool policies whose hashes differ.
+The local experiment directory contains report.json, drivers.json, choices.html, review.html and four model folders. Use pivot and pivot_win for the matched comparison. The fixed pair isolates the effect of opening coverage.
 
-The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/duet/review.html`.
+The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/pivot/review.html`.
 
 ### Run one game
 
 The launcher checks the simulator, calibration and hashes of all three model views. Keep the views together. The default output includes the training return and the fixed Pulse outcome. Use `--full` for events.
 
 ```sh
-uv run --locked python duet_play.py Silent 96894000 --folder runs/duet/duet
-uv run --locked python duet_play.py Ironclad 96894000 --folder runs/duet/duet --full
+uv run --locked python pivot_play.py Silent 96895000 --folder runs/pivot/pivot
+uv run --locked python pivot_play.py Ironclad 96895000 --folder runs/pivot/pivot --full
 ```

@@ -30,9 +30,8 @@ from v9_score import raw
 from vector_report import games
 
 
-def interaction(rows):
+def interaction(rows, order=("duet", "duet_win", "orbit", "orbit_win")):
     """Subtract the old reward contrast from the new one. Pair all four by index."""
-    order = ("duet", "duet_win", "orbit", "orbit_win")
     x = np.array(
         [
             [[[r["win"], r["high"]] for r in rows[k][role]] for role in ROLES]
@@ -129,11 +128,11 @@ def opportunity(boss):
     return n
 
 
-def realized(role, path, rows):
+def realized(role, path, rows, *, starts=DEV):
     ev, timing = Counter(), Counter()
     rule = Pulse(role)
     panel = []
-    for g, row in zip(games(path, role, DEV), rows, strict=True):
+    for g, row in zip(games(path, role, starts), rows, strict=True):
         w, h, joint = outcomes(g, rule)
         if (w, h) != (row["win"], row["high"]):
             raise ValueError("score drift")
@@ -205,27 +204,22 @@ def replicate(out, cells):
     }
 
 
-def report():
-    validate_split()
-    training = {k: validated(k) for k in ("duet_win", "duet")}
-    if any(
-        training["duet"][k] != training["duet_win"][k]
-        for k in ("training", "paired", "head")
-    ):
-        raise ValueError("unpaired inputs")
-    screens = ROOT / "screens.json"
-    if json.loads(screens.read_text())["training"] != training["duet"]["training"]:
+def assemble(training, *, root, starts, labels, actor_fn, fileset, pairs, cross=()):
+    """Check provenance and score the same metrics in each treatment arm."""
+    common = next(iter(training.values()))["training"]
+    screens = root / "screens.json"
+    if json.loads(screens.read_text())["training"] != common:
         raise ValueError("different fork menus")
-    probe = json.loads((ROOT / "probe.json").read_text())
-    if probe["actors"] != {k: digest(p) for k, p in policies().items()} or probe[
+    probe = json.loads((root / "probe.json").read_text())
+    if probe["actors"] != {k: digest(p) for k, p in fileset.items()} or probe[
         "inputs"
-    ] != [digest(ROOT / f"answers{i}.json") for i in range(len(BLOCKS))]:
+    ] != [digest(root / f"answers{i}.json") for i in range(len(BLOCKS))]:
         raise ValueError("different probe inputs")
-    margins = json.loads((ROOT / "margins.json").read_text())
-    if margins["probe"] != digest(ROOT / "probe.json"):
+    margins = json.loads((root / "margins.json").read_text())
+    if margins["probe"] != digest(root / "probe.json"):
         raise ValueError("different margin probe")
-    holdout = json.loads((ROOT / "holdout.json").read_text())
-    if holdout["probe"] != digest(ROOT / "probe.json"):
+    holdout = json.loads((root / "holdout.json").read_text())
+    if holdout["probe"] != digest(root / "probe.json"):
         raise ValueError("different holdout probe")
     out = {
         "reprise": digest(NEW_KNOTS),
@@ -233,7 +227,7 @@ def report():
         "screens": digest(screens),
         "holdout": holdout,
         "margins": margins,
-        "panel": [DEV.start, DEV.stop - 1],
+        "panel": [starts.start, starts.stop - 1],
         "collector": digest(ACTOR),
         "calibration": digest(REFERENCE),
         "cascade": digest(KNOTS),
@@ -243,36 +237,58 @@ def report():
         "pairs": {},
     }
     community = json.loads(Path("results/cover.json").read_text())
-    rows = {k: {} for k in POLICIES}
+    rows = {k: {} for k in labels}
     cells = {k: {} for k in ROLES}
-    for arm in POLICIES:
-        path = ROOT / ("eval-" + arm)
-        files = actors(arm)
-        check(path, files, DEV, "eval")
+    for arm in labels:
+        path = root / ("eval-" + arm)
+        files = actor_fn(arm)
+        check(path, files, starts, "eval")
         out["actors"][arm] = [digest(p) for p in files]
         for role in ROLES:
             stats = out["roles"].setdefault(
                 role,
                 {"community": community["roles"][role]["community"], "policies": {}},
             )
-            rows[arm][role], meta = evaluate(role, path, starts=DEV)
-            supplement(role, path, rows[arm][role], meta, starts=DEV)
-            meta["support"] = diagnostic(games(path, role, DEV), rows[arm][role])
-            recurrences(path, role, rows[arm][role], meta, starts=DEV)
-            meta["linked"], panel = realized(role, path, rows[arm][role])
-            if arm in CROSS:
+            rows[arm][role], meta = evaluate(role, path, starts=starts)
+            supplement(role, path, rows[arm][role], meta, starts=starts)
+            meta["support"] = diagnostic(games(path, role, starts), rows[arm][role])
+            recurrences(path, role, rows[arm][role], meta, starts=starts)
+            meta["linked"], panel = realized(role, path, rows[arm][role], starts=starts)
+            if arm in cross:
                 cells[role][arm] = panel
             stats["policies"][arm] = meta
-    for a, b in [
-        ("orbit_win", "orbit"),
-        ("orbit_win", "duet_win"),
-        *((k, "duet") for k in POLICIES if k != "duet"),
-    ]:
+    for a, b in pairs:
         out["pairs"][b + "_vs_" + a] = {
             "pooled": cluster(rows[a], rows[b]),
             "per_start": deltas(rows[a], rows[b], (*AXES, *EXTRA, *NEW)),
             **{role: high_turnover(rows[a][role], rows[b][role]) for role in ROLES},
         }
+    return out, rows, cells
+
+
+def report():
+    validate_split()
+    training = {k: validated(k) for k in ("duet_win", "duet")}
+    if any(
+        training["duet"][k] != training["duet_win"][k]
+        for k in ("training", "paired", "head")
+    ):
+        raise ValueError("unpaired inputs")
+    pairs = [
+        ("orbit_win", "orbit"),
+        ("orbit_win", "duet_win"),
+        *((k, "duet") for k in POLICIES if k != "duet"),
+    ]
+    out, rows, cells = assemble(
+        training,
+        root=ROOT,
+        starts=DEV,
+        labels=POLICIES,
+        actor_fn=actors,
+        fileset=policies(),
+        pairs=pairs,
+        cross=CROSS,
+    )
     out["interaction"] = interaction(rows)
     out["replication"] = replicate(out, cells)
     return out
