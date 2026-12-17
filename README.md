@@ -1,10 +1,50 @@
-# SpireJoy V9-3
+# SpireJoy · Rules for scoring winning builds
 
-SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
+This branch tests a deterministic reward for solo A10 Ironclad and Silent. The rules draw on [first-person accounts of play](https://github.com/Arlene036/SpireJoy/blob/6f287a5/spirejoy/preferences/INDEX.md). They use no fitted preference weights. The experiment scores existing simulation logs offline. The PPO trainer and policy checkpoints remain unchanged.
 
-[Experiment report](spirejoy/V9_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Design and results in Chinese](spirejoy/VIDEO_RULES.md) · [Scoring](spirejoy/video_rules.py) · [Replay analysis](spirejoy/video_rules_audit.py) · [Results](spirejoy/results/video-rules.json) · [Tests](spirejoy/test_video_rules.py)
 
-## Network
+## Reward
+
+Each Act III boss produces three scores from the complete event stream. Burst measures the strongest turn and largest hit within it. Chain measures effective damage reached through resource transfers between distinct card instances. Recurrence measures how much damage one instance supports when redrawn and used again within two turns. Overkill, player HP, specific card names, deck size, skips, raw action counts and community frequencies earn no bonus.
+
+For each dimension, combine 65% of the stronger fight and 35% of the weaker fight. The default score preserves the strongest dimension and gives diminishing credit to the others. With a cycling preference fixed before play, average the default score and recurrence. The weights are design choices. These scores have no calibration to a human enjoyment probability.
+
+```text
+[Act III boss 1]   [Act III boss 2]    full ordered combat events
+        │                  │
+        └── realized hits, transfers, fresh draws, instance reuse
+                           │
+            [Burst]    [Chain]    [Recurrence]
+                           │
+         S = 0.65 max(x) + 0.35 (1 − product(1 − x))
+                           │
+              W = win       J = W × S
+              R = 0.2 W + 0.8 J
+```
+
+## Replay checks
+
+Among 180 menus with 2,900 continuations, 570 pairs of alternatives won all four repeats on both sides. Three repeats predicted the direction of the fourth as follows. Ties receive half credit. Intervals resample parent starts. The comparisons measure repeatability within the simulator only.
+
+| Character | Pairs | V9 control | Default rules | Cycling focus | Default minus V9, 95% interval |
+|---|---:|---:|---:|---:|---:|
+| Ironclad | 369 | 52.0% | 52.8% | 49.2% | −4.5 to +6.2 pp |
+| Silent | 201 | 51.4% | 57.1% | 51.9% | −0.3 to +11.8 pp |
+
+Neither comparison establishes an improvement. On the calibration panel, only 60.7% of enemy HP loss in Silent wins could be traced to specific plays, versus 91.1% for Ironclad. Delayed effects, relic synergies and defensive setups can be missed. Human preference and the effect on a newly trained policy remain unmeasured.
+
+## Reproduction
+
+Use local [V9 event logs](spirejoy/README.md) with the calibration, parent, update-four and first four training splits. The published results include only aggregates and input identifiers.
+
+```sh
+cd spirejoy
+uv run --locked python -m pytest -q test_video_rules.py
+uv run --locked python video_rules_audit.py --root runs/v9
+```
+
+## Policy used for the replay study
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
@@ -49,27 +89,6 @@ Each bracket represents one example public token. Each forward pass takes one de
 ```
 
 The policy scores each legal representative with a projection of the candidate, the state and the action kind, followed by SiLU and a scalar linear layer. The value heads estimate eventual win probability and expected score times win. Only the policy heads are needed at inference.
-
-## Objective
-
-For each Act III boss, V9-3 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
-
-$$
-J=WS,\quad R_\alpha=(1-\alpha)W+\alpha J,\qquad
-L=L_{\rm PPO}+0.5 L_{\rm value}-0.002H+\lambda_{\rm fork}L_{\rm fork}.
-$$
-
-The main arm uses $\alpha=0.8$ for both PPO and fork ranking. A factorial control uses zero for either or both. One reached reward menu per act is sampled uniformly. Each legal action class gets four matched continuations with independent downstream decisions. Interventions train the ranking objective only. Autonomous decisions train both towers, with equal weight for the two characters and for natural play and suffixes.
-
-All training signals come from simulated play. Card names carry no preference weights. Deck size, skips, remaining HP, community rates, personal ratings and audience reactions have no direct reward or selection role. A high automatic score does not establish that a person would enjoy or learn the strategy.
-
-## Experimental status
-
-The frozen calibration panel contains 320 independent starts and 504 boss encounters on winning runs. Single-boss strata held 70–98 observations each, so the preregistered character-level fallback applies throughout. The reference policy scored 0.529 on Ironclad wins and 0.577 on Silent wins. Extending the window to twelve turns raised these means to 0.553 and 0.649 respectively.
-
-See the [current results](spirejoy/V9_RESULTS.md) for measured runs, exclusions and open validation work. The current diagnostic run uses one replicate with paired checks at updates 1 and 4. Only the main policy continues past the first common update. The larger factorial study is paused. Human enjoyment and transfer remain unmeasured.
-
-Simulated offers count a card once per reward menu. The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Survival, route changes and upload selection affect these comparisons. Only evaluation consumes these aggregates.
 
 ## Provenance
 
