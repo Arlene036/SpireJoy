@@ -76,7 +76,7 @@ def audit_split(nets, shards):
     return {"counts": counts, "inputs": fingerprint.hexdigest()}
 
 
-def run():
+def run(extra=EXTRA, destination=ROOT / "ranking.json"):
     import torch
 
     from v8_model import read_policy
@@ -87,9 +87,9 @@ def run():
     d = {
         "weights": {k: digest(p) for k, p in paths.items()},
         "fit": audit_split(nets, SHARDS),
-        "new_endings": audit_split(nets, EXTRA),
+        "new_endings": audit_split(nets, extra),
     }
-    (ROOT / "ranking.json").write_text(json.dumps(d, indent=2, allow_nan=False) + "\n")
+    destination.write_text(json.dumps(d, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":

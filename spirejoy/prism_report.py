@@ -36,12 +36,12 @@ def overlap(a, b):
     return out
 
 
-def matched_paths(role, other, target="prism", root=ROOT, dev=DEV):
+def matched_paths(role, other, target="prism", root=ROOT, dev=DEV, folders=None):
+    if folders is None:
+        folders = {k: root / ("eval-" + k) for k in (target, other)}
     counts = Counter()
     for s in dev:
-        (a,), (b,) = [
-            read(root / ("eval-" + k) / f"{role}-{s}.gz") for k in (target, other)
-        ]
+        (a,), (b,) = [read(folders[k] / f"{role}-{s}.gz") for k in (target, other)]
         counts.update(overlap(a, b))
     return counts
 
@@ -58,6 +58,7 @@ def report(
     menu_files=files,
     observe=None,
     fields=(),
+    extra_comparisons=(),
 ):
     training_split()
     training = {k: validated(k) for k in labels}
@@ -70,8 +71,10 @@ def report(
     roles = {}
     policies = {}
     rows = {}
+    folders = {}
     for k in policies_to_run:
         folder, params = check(k)
+        folders[k] = folder
         policies[k] = list(map(digest, params))
         rows[k] = {}
         for role in ROLES:
@@ -112,13 +115,16 @@ def report(
     for target, other in (
         (tag, "binary"),
         (tag, "instinct"),
+        *extra_comparisons,
     ):
         a, b = rows[other], rows[target]
         stats = paired(a, b)
         for field in ("rule_return", "resupplied", "rise", "steady", "redraw", *fields):
             stats[field] = paired_mean(a, b, field)
         for role in ROLES:
-            stats[role] = {"overlap": matched_paths(role, other, target, root, dev)}
+            stats[role] = {
+                "overlap": matched_paths(role, other, target, root, dev, folders)
+            }
             for key in ("win", "high"):
                 table = [[0, 0], [0, 0]]
                 for x, y in zip(a[role], b[role], strict=True):

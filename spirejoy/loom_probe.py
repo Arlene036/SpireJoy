@@ -114,7 +114,7 @@ def observe(start, values, role, games):
             retained_share=portion,
             **{k: float(v) for k, v in flags.items()},
         )
-    values["trace"] = counts
+    values["link_counts"] = counts
     for key in ("rule_return", *FIELDS):
         values["per_start"][key] = fmean(row[key] for row in start)
         values["means_won"][key] = fmean(row[key] for row in start if row["win"])

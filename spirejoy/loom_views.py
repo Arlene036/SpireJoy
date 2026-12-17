@@ -29,12 +29,12 @@ def files():
     }
 
 
-def run(folder, role, opening, *, full=False):
+def run(folder, role, opening, *, full=False, allowed=LABELS):
     d = json.loads((folder / "summary.json").read_text())
     for src in ("loom_reward", "delta_data", "v9_score"):
         if digest(Path(__file__).with_name(src + ".py")) != d["config"]["sources"][src]:
             raise ValueError("scorer changed")
-    g = replay(folder, role, opening, full=True, allowed=LABELS)
+    g = replay(folder, role, opening, full=True, allowed=allowed)
     if full:
         return g
     rule = Loom(role)
@@ -63,7 +63,17 @@ def describe(g, role):
     return row
 
 
-def review():
+def review(
+    *,
+    root=ROOT,
+    dev=DEV,
+    policies=POLICIES,
+    check=verify,
+    names=NAMES,
+    tag="loom",
+    describe_game=describe,
+    extra=(),
+):
     edits = [
         (
             "左侧重抽再打</option>",
@@ -86,14 +96,14 @@ def review():
         ("片段不单独加分。", "训练奖励另计重抽后再次出伤或帮助其他牌出伤的部分。"),
     ]
     prism_views.review(
-        root=ROOT,
-        dev=DEV,
-        policies=POLICIES,
-        check=verify,
-        names=NAMES,
-        tag="loom",
-        describe_game=describe,
-        extra_edits=edits,
+        root=root,
+        dev=dev,
+        policies=policies,
+        check=check,
+        names=names,
+        tag=tag,
+        describe_game=describe_game,
+        extra_edits=(*edits, *extra),
     )
 
 

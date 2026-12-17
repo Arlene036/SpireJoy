@@ -47,7 +47,9 @@ def observe(b, name):
     return marks
 
 
-def report():
+def report(starts=STARTS):
+    if not 0 < starts <= len(FIT):
+        raise ValueError("outside fit split")
     v = load_vocab()
     result = {}
     hashes = list(map(digest, [BINARY, *actors()]))
@@ -55,7 +57,7 @@ def report():
     for hero in ROLES:
         totals = Counter()
         counts = {k: Counter() for k in CARDS[hero]}
-        for j, s in enumerate(FIT[:STARTS]):
+        for j, s in enumerate(FIT[:starts]):
             folder = BANK / "full" / str(j)
             if json.loads((folder / "config.json").read_text()) != [
                 "train",
@@ -107,7 +109,7 @@ def report():
                         )
         result[hero] = {"counts": counts, "totals": totals}
     return {
-        "starts_per_hero": STARTS,
+        "starts_per_hero": starts,
         "inputs": fingerprint.hexdigest(),
         "actor": hashes,
         "roles": result,

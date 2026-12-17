@@ -502,7 +502,7 @@
             "SPITE": 1,
             "ANGER": 2
           },
-          "trace": {
+          "link_counts": {
             "retained_pair": 11,
             "paired_bosses": 31,
             "persistent": 16,
@@ -639,7 +639,7 @@
             "GIANT_ROCK": 1,
             "POMMEL_STRIKE": 1
           },
-          "trace": {
+          "link_counts": {
             "retained_pair": 11,
             "paired_bosses": 23,
             "persistent": 12,
@@ -775,7 +775,7 @@
             "GIANT_ROCK": 2,
             "STRIKE_IRONCLAD": 1
           },
-          "trace": {
+          "link_counts": {
             "retained_pair": 13,
             "paired_bosses": 30,
             "persistent": 13,
@@ -949,7 +949,7 @@
             "SHIV": 41,
             "STRIKE_SILENT": 1
           },
-          "trace": {
+          "link_counts": {
             "retained_pair": 8,
             "paired_bosses": 43,
             "persistent": 43,
@@ -1102,7 +1102,7 @@
             "SHIV": 40,
             "STRIKE_SILENT": 1
           },
-          "trace": {
+          "link_counts": {
             "retained_pair": 3,
             "paired_bosses": 43,
             "persistent": 42,
@@ -1254,7 +1254,7 @@
           "first_steady": {
             "SHIV": 44
           },
-          "trace": {
+          "link_counts": {
             "retained_pair": 10,
             "paired_bosses": 48,
             "persistent": 48,

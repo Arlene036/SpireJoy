@@ -1,22 +1,22 @@
-# SpireJoy · Loom
+# SpireJoy · Span
 
-Loom is an experimental Transformer policy for Ironclad and Silent, solo A10. Both the build tower and the combat tower learn from the same end-of-run return. A hand-written rule rewards wins with burst damage, productive resource chains and reuse of physical cards. Human gameplay inspired the hypotheses. No player actions, ratings, comments or named-card preferences enter training.
+Span is an experimental Transformer policy for Ironclad and Silent, solo A10. Both the build tower and the combat tower learn from the same end-of-run return. A hand-written rule rewards wins with burst damage, productive resource chains and reuse of physical cards. Human gameplay inspired the hypotheses. No player actions, ratings, comments or named-card preferences enter training.
 
-[中文报告](spirejoy/LOOM.md) · [Player video evidence](spirejoy/LOOM_VIDEO.md) · [Results](spirejoy/results/loom.json) · [Terminal return](spirejoy/loom_reward.py) · [Optimizer](spirejoy/loom_fit.py) · [Local usage](spirejoy/LOOM_USAGE.md)
+[中文报告](spirejoy/SPAN.md) · [Player video evidence](spirejoy/SPAN_VIDEO.md) · [Results](spirejoy/results/span.json) · [Terminal return](spirejoy/loom_reward.py) · [Optimizer](spirejoy/span_fit.py) · [Local usage](spirejoy/SPAN_USAGE.md)
 
 ## Results
 
-Loom won **101/128 (78.9%)**. High scores accounted for **25/101 (24.8%)** of wins and **25/128 (19.5%)** of starts. The goal requires more than 70% high scores among wins and more high scores per start than Win only. This pilot falls short. Human enjoyment and learnability remain unmeasured.
+Span won **99/128 (77.3%)**. High scores accounted for **22/99 (22.2%)** of wins and **22/128 (17.2%)** of starts. The 70% target was missed. Human enjoyment and learning after instruction remain unmeasured.
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
 | Instinct | 99/128 (77.3%) | 24/99 (24.2%) | 24/128 (18.8%) | 54 · 15 | 45 · 9 |
-| Win only | 96/128 (75.0%) | 14/96 (14.6%) | 14/128 (10.9%) | 50 · 8 | 46 · 6 |
-| Loom | 101/128 (78.9%) | 25/101 (24.8%) | 25/128 (19.5%) | 53 · 16 | 48 · 9 |
+| Win only | 92/128 (71.9%) | 15/92 (16.3%) | 15/128 (11.7%) | 50 · 10 | 42 · 5 |
+| Span | 99/128 (77.3%) | 22/99 (22.2%) | 22/128 (17.2%) | 52 · 12 | 47 · 10 |
 
-W and H count wins and high-score wins. All three policies took the highest scoring legal action on the same 64 fresh development openings per character in v0.111.0. Instinct is the upstream reference. The two training arms start from the same win-only checkpoint. A win qualifies at the frozen 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. The score overlaps the training objective.
+W and H are wins and high-scoring wins. All agents used their highest-scoring legal action on the same 64 development openings per character with simulator v0.111.0. These openings have been used for development before. Instinct is the upstream reference. Both training arms start from one win-only checkpoint. A win qualifies at the fixed 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. The score overlaps the training objective.
 
-Relative to Win only, Loom changed wins by +3.906 [-1.562, +10.156] percentage points, high scores per win by +10.169 [+2.323, +18.148] points and high scores per start by +8.594 [+2.344, +14.844] points. Intervals are the 2.5th and 97.5th percentiles across 5,000 paired bootstrap draws of opening indices, grouping both characters together. They exclude training variance. Relative to Instinct, the high-score rate per start changed by +0.78 points [−5.47, +7.03]. Only nine wins in each trained arm had a productive same-turn replay. Instinct had thirteen. The final 1,000 starts per character remain held out.
+Relative to Win only, the estimated change in wins was +5.469 [-1.562, +12.500] percentage points, high scores per win +5.918 [-2.101, +14.022] points and high scores per start +5.469 [-0.781, +11.719] points. Relative to Instinct, high scores per start changed by -1.562 [-8.594, +5.469] points. Intervals are the 2.5th and 97.5th percentiles of 5,000 paired bootstrap draws over opening indices with both characters kept together. They exclude training variance. The final 1,000 openings per character remain held out.
 
 ## Architecture
 
@@ -62,7 +62,7 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Evaluation: highest legal logit
 
             ONE PAYOUT AFTER THE LAST DECISION OF THE RUN
-                   W (control)    or    R (Loom)
+                   W (control)    or    R (Span)
                                 │
         Training only: subtract a state baseline fit on other openings
                                 │
@@ -111,18 +111,18 @@ E requires evidence of at least two distinct events on the same damage path befo
 
 For I, take damage before the first enemy action each turn. Require a same-turn traced input or replenishment. Give the output instance full damage credit and divide supply credit evenly among distinct upstream instances other than the output. Sum by physical instance and turn within a fight. Missing turns contribute zero. The same hit can be seen from two roles, each capped by the damage budget. Hits within one turn cannot establish recurrence. This measure can miss delayed or passive effects.
 
-[Within-turn calibration](spirejoy/results/cascade-knots.json) and [recurrence calibration](spirejoy/results/reprise-knots.json) each map the median and 90th percentile to 0.50 and 0.85 on 135 Ironclad and 117 Silent baseline wins, fixing zero and one. All arms pay once at run end. Losing gives zero. There are no bonuses for a particular card, pick, skip, deck size, player HP or agreement with the community.
+[Within-turn calibration](spirejoy/results/cascade-knots.json) and [recurrence calibration](spirejoy/results/reprise-knots.json) each map the median and 90th percentile to 0.50 and 0.85 on 135 Ironclad and 117 Silent baseline wins, fixing zero and one. Both trained arms pay once at run end. Losing gives zero. There are no bonuses for a particular card, pick, skip, deck size, player HP or agreement with the community.
 
 ## Training
 
 The [data builder](spirejoy/loom_data.py) uses 192 sampled complete episodes and 232 full continuations from 29 menus. Among the first 21 training opening indices, rotate the target act and use its first menu containing any option below 3% behavior probability. Try every legal option on two matched policy streams, including skip when legal. Recompute all later decisions. The repeated prefix and forced action never enter PPO. The original natural choice still contributes once. Conditional on the selected intervention, subsequent actions come from the same sampled behavior policy as the main trajectory.
 
-Card reward menus use temperature 2.5. An independent draw switches each combat decision to temperature 5 with probability 1/128. Otherwise the temperature is 1. The cache keeps all nontrivial reward menus and samples 1/4 of other build decisions and 1/16 of combat decisions, independently of content and outcome. Every selected state keeps the entire legal set. We reproduced all sampled decisions from the logged random streams. The maximum absolute logit reconstruction error over 23,788 training rows was below 0.00014.
+Card reward menus use temperature 2.5. An independent draw switches each combat decision to temperature 5 with probability 1/128. Otherwise the temperature is 1. The [training data](spirejoy/span_data.py) include every nontrivial reward menu, a 1/4 sample of other build decisions and every combat decision with multiple legal action classes. There are 6,128 draft, 4,088 other build and 218,173 combat decisions. Every selected state keeps the entire legal set. We reproduced all sampled decisions from the logged random streams. The maximum absolute logit reconstruction error over 228,389 training rows was below 0.00038.
 
 The following equation uses the actual sampling temperature. For each character and route, a four-fold ridge baseline is fit on other openings using the original state embedding. All siblings stay in the same fold. Divide residuals by their root mean square. Each route gives equal weight to both characters, then 70% to natural rows and 30% to continuations within each character.
 
 ```text
-y    = W for Win only, R for Loom
+y    = W for Win only, R for Span
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
@@ -136,27 +136,31 @@ For each pair of legal options, use the sign shared by both continuation differe
 
 ## Behavioral checks
 
-Loom changed 56 of 2,054 top choices versus Win only and 31 versus initialization on fixed menus. It never selected Master Planner or Corrosive Wave as the highest-scoring action there. Only one sampled play of each entered the combat batch. A separate [coverage audit](spirejoy/loom_support.py) reports legal actions and sampled plays. [Short forced continuations](spirejoy/loom_exposure.py) are diagnostics only.
+On 2,054 identical public draft menus Span changed 56 first choices against Win only, 31 against initialization and 64 against Instinct. In 9 wins a physical card contributed twice to same-turn damage after an extra draw. In 14 wins an ordered pair of non-generated cards was linked to damage in both final bosses and at least once in the preceding three fights. This evidence is insufficient to establish planning.
 
-In all 48 Silent wins, at least one ordered pair on a damage path appeared in both final bosses and in at least one of the three preceding fights. Excluding links where either endpoint was created in combat reduced this count to 10. The narrower test still measures association. It cannot establish that the policy planned a build. See the [event audit](spirejoy/loom_probe.py).
+[Late damage](spirejoy/span_latency.py) measures enemy HP loss after the last finished play in a turn. In Silent wins this accounts for 21.6% on average. [Replaying selected fights](spirejoy/span_trace.py) can detect repeated numerical matches between status amounts and subsequent damage. Causation remains unresolved. Neither check changes the score.
+
+### Replication on training openings
+
+Two fresh policy streams reproduced both signs for only 15 of 45 [training preferences](spirejoy/span_replicate.py) across 29 menus. With those same new streams, [switching both towers after each forced choice](spirejoy/span_shift.py) produced 122 wins and 34 high scores for Span versus 115 wins and 37 high scores for the training initialization. Each side had 232 continuations clustered within 20 opening indices. The estimated change in high scores per continuation was −1.29 percentage points with a 95% interval of [−5.56, +2.82]. These measurements remain separate from autonomous development results.
 
 ## Pick rates
 
 Counts are accepted offers divided by reward menus containing the card. Shop purchases are excluded. The [community reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent A10 solo runs. The populations and routes differ.
 
-| Card | Community | Instinct | Win only | Loom |
+| Card | Community | Instinct | Win only | Span |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 0/40 (0.0%) | 0/42 (0.0%) | 0/40 (0.0%) |
-| Thrash | 2213/5572 (39.7%) | 3/18 (16.7%) | 2/15 (13.3%) | 4/16 (25.0%) |
-| Stoke | 2782/5602 (49.7%) | 16/17 (94.1%) | 15/16 (93.8%) | 17/18 (94.4%) |
-| Bloodletting | 7557/13184 (57.3%) | 9/38 (23.7%) | 6/39 (15.4%) | 8/38 (21.1%) |
-| Master Planner | 736/4847 (15.2%) | 0/21 (0.0%) | 0/23 (0.0%) | 0/20 (0.0%) |
+| Juggling | 1571/14151 (11.1%) | 0/40 (0.0%) | 0/42 (0.0%) | 0/39 (0.0%) |
+| Thrash | 2213/5572 (39.7%) | 3/18 (16.7%) | 2/16 (12.5%) | 4/16 (25.0%) |
+| Stoke | 2782/5602 (49.7%) | 16/17 (94.1%) | 15/17 (88.2%) | 17/18 (94.4%) |
+| Bloodletting | 7557/13184 (57.3%) | 9/38 (23.7%) | 6/39 (15.4%) | 7/38 (18.4%) |
+| Master Planner | 736/4847 (15.2%) | 0/21 (0.0%) | 0/25 (0.0%) | 0/22 (0.0%) |
 | Corrosive Wave | 617/4748 (13.0%) | 0/21 (0.0%) | 0/18 (0.0%) | 0/21 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/18 (0.0%) | 0/15 (0.0%) | 0/17 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 16/22 (72.7%) | 17/23 (73.9%) | 20/26 (76.9%) |
+| Grand Finale | 183/4907 (3.7%) | 0/18 (0.0%) | 0/16 (0.0%) | 0/17 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 16/22 (72.7%) | 18/24 (75.0%) | 19/25 (76.0%) |
 | Acrobatics | 4977/11060 (45.0%) | 17/37 (45.9%) | 16/32 (50.0%) | 17/36 (47.2%) |
-| Prepared | 12205/32390 (37.7%) | 41/114 (36.0%) | 46/107 (43.0%) | 44/103 (42.7%) |
-| Envenom | 1372/4886 (28.1%) | 8/19 (42.1%) | 4/17 (23.5%) | 7/22 (31.8%) |
+| Prepared | 12205/32390 (37.7%) | 41/114 (36.0%) | 48/108 (44.4%) | 46/104 (44.2%) |
+| Envenom | 1372/4886 (28.1%) | 8/19 (42.1%) | 4/16 (25.0%) | 7/22 (31.8%) |
 
 ## Reproduction
 
@@ -167,23 +171,42 @@ uv run --locked python -c 'from horizon_collect import build; build()'
 uv run --locked python prism_collect.py --build --jobs 3
 uv run --locked --with torch python prism_cache.py
 uv run --locked python prism_forks.py --build --start 0 --stop 3
-for i in 3 9 15 21 27 33; do
+for i in $(seq 3 6 87); do
     uv run --locked python prism_forks.py --start "$i" --stop $((i+6))
 done
+uv run --locked python prism_forks.py --start 93 --stop 96
 uv run --locked --with torch python loom_cache.py
 uv run --locked --with torch python loom_fit.py
 uv run --locked python loom_trial.py instinct loom binary --jobs 6
 uv run --locked --with torch python loom_views.py choices
 uv run --locked --with torch python loom_rank.py
 uv run --locked --with torch python loom_support.py
-uv run --locked python stride_expand.py --build --parallel 2 --jobs 2 $(seq 0 23)
+uv run --locked python stride_expand.py --build --parallel 2 --jobs 2 $(seq 0 47)
 uv run --locked python loom_exposure.py
 uv run --locked python loom_views.py report
-uv run --locked python loom_views.py review
-uv run --locked --with torch python -m pytest -q test_loom.py
-cp runs/loom/report.json results/loom.json
-uv run --locked python loom_views.py package
-uv run --locked python loom_views.py play Silent 97030000 --folder runs/loom/loom
+uv run --locked --with torch python loom_full.py
+uv run --locked --with torch python span_fit.py
+for arm in span binary; do
+    uv run --locked python span_trial.py "$arm" --jobs 6
+done
+for arm in span binary sampled_rule sampled_win instinct; do
+    uv run --locked python span_trace.py "$arm" --jobs 3
+done
+uv run --locked --with torch python span_audit.py ranks
+uv run --locked python span_audit.py exposure
+uv run --locked python span_switch.py
+uv run --locked --with torch python span_views.py choices
+uv run --locked python span_views.py report
+uv run --locked python span_views.py review
+uv run --locked python span_confirm.py --build --jobs 3
+uv run --locked python span_replicate.py fit
+uv run --locked python span_refork.py --jobs 3
+uv run --locked python span_shift.py
+uv run --locked python span_views.py supplement
+uv run --locked --with torch python -m pytest -q test_span.py test_loom.py
+cp runs/span/report.json results/span.json
+uv run --locked python span_views.py package
+uv run --locked python span_views.py play Silent 97030000 --folder runs/span/span
 ```
 
-The local archive includes three inference files per trained arm and offline review pages. The packaging command verifies weight hashes and four full replays against the local simulator. Public results contain aggregates. The simulator, game files and weights remain local.
+The supplemental comparison uses only the first 29 menus. The remaining confirmation streams are for further analysis. The reference cache and sampled controls must match the recorded hashes. Regenerating a historical report in place can overwrite the reference. The local package contains three inference files per arm, two offline review pages and the aggregate report. Packaging checks six weight hashes and replays four wins from extracted files. The simulator, game files, local pages and weights stay outside Git.
