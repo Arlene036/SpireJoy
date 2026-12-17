@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from v9_score import raw
+from v9_score import finish_play, raw
 
 
 def markers(boss):
@@ -45,7 +45,7 @@ def markers(boss):
             blocked = True
         valid = t > 0 and not blocked
         if tag == "finish":
-            active.pop()
+            finish_play(active, graph["nodes"], e[1])
         elif tag == "play":
             active.append(i)
             acquired = draws.pop(e[1], None)

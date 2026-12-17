@@ -46,6 +46,15 @@ class Lots:
                 yield source, used
 
 
+def finish_play(active, nodes, uid):
+    """Close the newest active scope for this instance, even if plays overlap."""
+    for j in range(len(active) - 1, -1, -1):
+        if nodes[active[j]] == uid:
+            active.pop(j)
+            return
+    raise ValueError("unbalanced play")
+
+
 def raw(boss, k=8, detail=False):
     events = boss["events"]
     if not events or events[0][1][3][0] != "begin":
@@ -149,8 +158,7 @@ def raw(boss, k=8, detail=False):
             stats["plays"] += 1
             stats["unlinked_entry"] += int(arrival is None)
         elif tag == "finish":
-            if not stack or nodes[stack.pop()] != u:
-                raise ValueError("unbalanced play")
+            finish_play(stack, nodes, u)
         elif tag == "gain":
             energy.gain(a[1], en, source)
         elif tag == "spend":

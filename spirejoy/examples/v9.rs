@@ -428,6 +428,23 @@ impl Actor {
 
 fn main() -> io::Result<()> {
     let mut args: Vec<_> = std::env::args().collect();
+    // Counterfactual evaluation. Use one policy for the entire main run,
+    // then a second one only AFTER executing a forced menu choice.
+    let after = if args.len() >= 11 && args[args.len() - 4] == "--after" {
+        let paths = args.split_off(args.len() - 3);
+        args.pop();
+        let load = |i: usize| -> io::Result<E2eNet> {
+            Ok(E2eNet::from_bytes(&std::fs::read(&paths[i])?).unwrap())
+        };
+        Some(Actor {
+            build: load(0)?,
+            combat: load(1)?,
+            draft: Some(load(2)?),
+            replay_root: None,
+        })
+    } else {
+        None
+    };
     // A separate projection for reward menus. Keep the original interface
     // and record the actual logits used to sample every action.
     let draft = if args.len() >= 9 && args[args.len() - 2] == "--draft" {
@@ -439,7 +456,7 @@ fn main() -> io::Result<()> {
     };
     assert!(
         args.len() == 7 || (args.len() == 8 && args[5] == "sweep"),
-        "build combat role seed train|sweep|confirm|eval|cal|panel|moves|trace-cal|trace-eval rows [sweep_index] [--draft policy]"
+        "build combat role seed train|sweep|confirm|eval|cal|panel|moves|trace-cal|trace-eval rows [sweep_index] [--draft policy] [--after build combat draft]"
     );
     let actor = Actor {
         draft,
@@ -471,6 +488,12 @@ fn main() -> io::Result<()> {
         mode,
         "train" | "sweep" | "confirm" | "eval" | "cal" | "panel"
     ));
+    if let Some(suffix) = &after {
+        assert!(matches!(mode, "train" | "confirm" | "sweep"));
+        assert_eq!(actor.build.build(), suffix.build.build());
+        assert_eq!(actor.build.build(), suffix.combat.build());
+        assert_eq!(actor.build.build(), suffix.draft.as_ref().unwrap().build());
+    }
     let character = parse_character_for(role, actor.build.build().unwrap()).unwrap();
     let env = E2eEnv::over_run(
         new_run_from_game_seed_for(seed, character, 10).unwrap(),
@@ -537,7 +560,12 @@ fn main() -> io::Result<()> {
                     first: Some(a),
                     rng: stream,
                 };
-                let mut end = actor.simulate(path, mode, &mut writer, &mut BTreeMap::new())?;
+                let mut end = after.as_ref().unwrap_or(&actor).simulate(
+                    path,
+                    mode,
+                    &mut writer,
+                    &mut BTreeMap::new(),
+                )?;
                 end["fork"] = json!([r.index, act, rep, a, r.n]);
                 writeln!(out, "{end}")?;
             }

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from v9_score import raw
+from v9_score import finish_play, raw
 from video_rules import encounter
 
 AXES = ("burst", "chain", "return", "opening", "sustain", "conversion", "repeat_window")
@@ -31,7 +31,7 @@ def conversion(boss, total):
         if a[0] == "play":
             stack.append(i)
         elif a[0] == "finish":
-            stack.pop()
+            finish_play(stack, nodes, a[1])
         elif a[0] == "burn" and stack and a[1] != nodes[stack[-1]]:
             converted.add(stack[-1])
 

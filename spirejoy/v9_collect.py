@@ -42,11 +42,16 @@ def collect(
     actor=ACTOR,
     sparse=False,
     draft=None,
+    after=None,
 ):
     where.mkdir(exist_ok=True, parents=True)
     sources = [actor, *actors]
     if draft is not None:
         sources.append(draft)
+    if after is not None:
+        if len(after) != 3 or mode not in ("train", "confirm", "sweep"):
+            raise ValueError("need three continuation policies and a fork mode")
+        sources.extend(after)
     meta = json.dumps([mode, *map(digest, sources), list(starts)])
     info = where / "config.json"
     if info.exists() and info.read_text() != meta:
@@ -96,6 +101,8 @@ def collect(
             cmd.append(str(roots[path.stem]))
         if draft is not None:
             cmd.extend(["--draft", draft])
+        if after is not None:
+            cmd.extend(["--after", *after])
         out = subprocess.run(cmd, check=False, capture_output=True)
         if out.returncode:
             raise RuntimeError((task, out.stderr.decode()[-900:]))

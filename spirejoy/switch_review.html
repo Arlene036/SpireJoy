@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpireJoy · 同开局复盘</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f6f6f0,#101d1c);--ink:light-dark(#182a28,#eeeee6);--surface:light-dark(#fff,#192b29);--main:light-dark(#006050,#85dfba);--muted:light-dark(#556563,#acbdb8);--rule:light-dark(#d5deda,#38504e);--accent:light-dark(#964810,#ffbd76);--pale:color-mix(in srgb,var(--main) 8%,var(--surface))}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,"PingFang SC",sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:30px clamp(14px,3vw,42px) 64px}
+header,.controls,.pair,.nums,.cards,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,4vw,34px);line-height:1.38}
+h2{font-size:21px}h3{font-size:15px;margin:20px 0 7px}small,.caption,label{font-size:13px;color:var(--muted)}
+.eyebrow{color:var(--main);font-size:12px;font-weight:700;letter-spacing:.16em}
+.controls{align-items:end;margin:22px 0 10px;gap:10px 14px}
+select,button{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:44px;max-width:100%}
+select{display:block;margin-top:4px;font-size:16px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.pair{align-items:start;gap:18px;margin:12px 0}
+article{background:var(--surface);border:1px solid var(--rule);border-radius:16px;flex:1 1 415px;min-width:0;padding:clamp(14px,2vw,24px)}
+.nums{margin:18px 0;gap:12px 26px}.nums b{font-size:23px;display:block;font-weight:600;line-height:1.25}
+.cards{gap:5px}.cards span,.pill{background:var(--pale);border-radius:6px;padding:3px 8px;font-size:14px}
+b,.ok,.up{color:var(--main)}.flag{color:var(--accent);font-weight:600}
+summary{padding:10px 0;cursor:pointer;font-weight:600}
+details{border-top:1px solid var(--rule);margin-top:12px}
+.turn{margin-bottom:10px;overflow-wrap:anywhere}.turn small{display:block}
+.pick,.entry{padding:7px 0;border-bottom:1px solid var(--rule);display:grid;gap:6px;align-items:baseline}
+.pick{grid-template-columns:3em 6em 1fr}.entry{grid-template-columns:7em 1fr 4em}
+.pick:last-child{border:0}.pick.diff{background:var(--pale)}
+meter{width:100%;accent-color:var(--main);height:10px}footer{margin-top:24px}
+@media(max-width:500px){.controls label{max-width:100%}.pick{grid-template-columns:3em 1fr}.pick small{grid-column:2}.entry{grid-template-columns:5.5em 1fr 4em}main{padding-top:20px}}
+</style>
+<main>
+<header><div><div class="eyebrow">SPIREJOY　/　A10　/　RELAY</div><h1>同一个开局，两种打法</h1></div>
+<p class="caption">战士、猎人各 48 个开局　·　模拟器 v0.111.0</p></header>
+<details id="cases"><summary>同一局面改抓别的牌，结果如何？</summary>
+<p class="caption">以下是训练主线中的同状态分叉。后续由两套策略接手，包括战斗、抓牌、商店等。按前四次续局中首选互换的幅度排序。复核另跑两次，仅更换策略抽样，不更换游戏开局。</p>
+<div class="controls"><label>分叉局面<select id="menu"></select></label></div>
+<div id="fork" aria-live="polite"></div>
+</details>
+
+<div class="controls">
+<label>角色<select id="hero"><option value="Silent">猎人</option><option value="Ironclad">战士</option></select></label>
+<label>与 Relay 对比<select id="base"><option value="win">纯胜负</option><option value="instinct">原版 Instinct</option><option value="pulse">Pulse 规则</option><option value="start">训练起点</option></select></label>
+<label>开局与结果<select id="run"></select></label>
+<button id="back" type="button">上一局</button><button id="next" type="button">下一局</button>
+</div>
+<p id="note" class="caption" aria-live="polite"></p>
+<div class="pair" id="content"></div>
+<footer class="caption">高分依据固定 Pulse 规则，战士门槛 0.7694，猎人 0.7559。复现比例是两场末幕 Boss 战中共同出现的资源来源、输出端各自的有效伤害份额交集，再取平均。同一行的来源和输出可能并不直接相连。重复的卡牌名称合并，升级以 + 标记。仅供核查模拟记录，页面不收集偏好。</footer>
+</main>
+<script id="data" type="application/json">__REPORT__</script>
+<script>
+const el = id => document.getElementById(id)
+const data=JSON.parse(el('data').textContent)
+const hero=el('hero'), base=el('base'), run=el('run')
+const fmt=x=>(100*x).toFixed(1)+'%'
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const state=g=>g.high?'高分胜':g.won?'胜':'败'
+function picks(g,h){
+
+ for (let i=0;i<Math.max(g.offers.length,h.offers.length);i++){
+  const p=g.offers[i],q=h.offers[i]
+  if(!p||!q||p[0]!==q[0]||JSON.stringify(p[1])!==JSON.stringify(q[1])) return [i,'第 '+(i+1)+' 次奖励时，楼层、选项或记录长度已不同。']
+  if(p[2]!==q[2]) return [i,'第 '+(i+1)+' 次奖励 · '+p[0]+' 层，同一组选项里 Relay 选了'+p[1][p[2]]+'，对照选了'+q[1][q[2]]+'。']
+ }
+ return [-1,'两边记录的奖励选项与选择相同。']
+}
+function sources(rows){
+ if(!rows.length)return '<p class="caption">未观察到跨场复现</p>'
+ return rows.map(([s,x])=>'<div class="entry"><span>'+esc(s)+'</span><meter min="0" max="1" value="'+x+'" aria-label="'+esc(s)+'"></meter><b>'+fmt(x)+'</b></div>').join('')
+}
+function battle([title,rows]){
+ return '<details><summary>'+esc(title)+' · '+rows.length+' 回合</summary>'+
+  rows.map(([t,draw,discard,gain,hits,plays])=>'<div class="turn"><small>第 '+t+' 回合　额外抽 '+draw+'　弃 '+discard+'　获费 '+gain+'　敌方损血 '+hits+'</small>'+plays.map(esc).join(' → ')+'</div>').join('')+'</details>'
+}
+function render(g,title,idx){
+ const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
+ return '<article><div class="bar"><h2>'+esc(title)+'</h2><span class="pill '+(g.high?'flag':'')+'">'+state(g)+' · '+g.floor+' 层</span></div>'+
+ '<div class="nums">'+metric('牌组',g.size+' 张')+metric('规则分',g.won?g.score.toFixed(3):'—')+metric('复现比例',g.won?fmt(g.overlap):'—')+'</div>'+
+ '<h3>最终记录的永久牌组</h3><div class="cards">'+g.cards.map(([s,n])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(n>1?' ×'+n:'')+'</span>').join('')+'</div>'+
+ (g.won?'<h3>两战都有贡献的资源来源</h3>'+sources(g.repeat[0])+'<h3>两战都有贡献的输出端</h3>'+sources(g.repeat[1])+
+ '<h3>末幕 Boss 出牌顺序</h3><p class="caption">“自”表示自动打出。获费按日志累计，含回合开始时的记录。</p>'+g.battles.map(battle).join(''):'<h3>未通关</h3><p class="caption">训练回报为零。缺少完整双 Boss 胜局，未计复现比例。</p>')+
+ '<details open><summary>奖励抓牌 · '+g.offers.length+' 次</summary>'+g.offers.map(([floor,opts,a],i)=>'<div class="pick '+(idx===i?'diff':'')+'"><span>'+floor+' 层</span><b>'+esc(opts[a])+'</b><small>'+opts.map(esc).join(' / ')+'</small></div>').join('')+'</details></article>'
+}
+function show(){
+ const row=data[hero.value][run.value], g=row.relay,h=row[base.value]
+ const [idx,msg]=picks(g,h)
+ el('note').textContent=msg+'同开局可能走不同路线，选项相同也无法保证当时的完整状态一致。'
+ el('content').innerHTML=render(g,'Relay',idx)+render(h,base.selectedOptions[0].textContent,idx)
+ el('back').disabled=run.selectedIndex===0
+ el('next').disabled=run.selectedIndex===run.length-1
+}
+function list(){
+ const saved=run.value
+ const entries=Object.entries(data[hero.value])
+ run.replaceChildren(...entries.map(([k,r])=>new Option(k+'　'+state(r.relay)+' / '+state(r[base.value]),k)))
+ run.value=saved||entries.find(([k,r])=>r.relay.high&&r[base.value].won&&!r[base.value].high)?.[0]||entries[0][0]
+ show()
+}
+function fork(){
+ const r=data.menus[hero.value][el('menu').selectedIndex]
+ let text='<h3>选牌前 · '+r.size+' 张</h3><div class="cards">'+r.cards.map(([s,n])=>'<span>'+esc(s)+(n>1?' ×'+n:'')+'</span>').join('')+'</div>'
+ text+='<h3>当时的遗物</h3><p>'+r.relics.map(esc).join('、')+'</p>'
+ const name=['前四次 · 原策略','前四次 · 更换后','复核 · 原策略','复核 · 更换后']
+ text+='<div class="pair">'+r.streams.map((m,i)=>'<article><h3>'+name[i]+'</h3>'+m.map(([w,n,v],j)=>'<div class="entry"><span>'+esc(r.offers[j])+'</span><small>'+w+'/'+n+' 胜</small><b>'+v.toFixed(3)+'</b></div>').join('')+'</article>').join('')+'</div>'
+ el('fork').innerHTML=text+'<p class="caption">末列为各次续局的平均终局回报。失败为 0，胜利为 0.2 + 0.8 × Pulse 规则分。这两套续局策略均在本轮训练前固定，和下方最终策略的自主选牌分开看。</p>'
+}
+function examples(){
+ el('menu').replaceChildren(...data.menus[hero.value].map((r,i)=>new Option((i+1)+' · 第 '+r.act+' 幕 '+r.floor+' 层 / '+r.size+' 张',i)))
+ fork()
+}
+el('menu').onchange=fork
+examples()
+hero.onchange=()=>{list();examples()}
+base.onchange=list
+run.onchange=show
+el('back').onclick=()=>{run.selectedIndex--;show()}
+el('next').onclick=()=>{run.selectedIndex++;show()}
+list()
+</script>
+</html>
