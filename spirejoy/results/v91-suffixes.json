@@ -1,0 +1,1354 @@
+{
+  "Ironclad": {
+    "ACROBATICS": {
+      "menus": 35,
+      "picked": 25
+    },
+    "AGGRESSION": {
+      "menus": 197,
+      "picked": 149
+    },
+    "ANGER": {
+      "menus": 1106,
+      "picked": 153
+    },
+    "ARMAMENTS": {
+      "menus": 1106,
+      "picked": 122
+    },
+    "ASHEN_STRIKE": {
+      "menus": 288,
+      "picked": 100
+    },
+    "BACKFLIP": {
+      "menus": 47,
+      "picked": 47
+    },
+    "BACKSTAB": {
+      "menus": 15,
+      "picked": 15
+    },
+    "BALL_LIGHTNING": {
+      "menus": 32,
+      "picked": 3
+    },
+    "BARRAGE": {
+      "menus": 17,
+      "picked": 0
+    },
+    "BARRICADE": {
+      "menus": 223,
+      "picked": 135
+    },
+    "BATTLE_TRANCE": {
+      "menus": 462,
+      "picked": 400
+    },
+    "BEAM_CELL": {
+      "menus": 6,
+      "picked": 2
+    },
+    "BEGONE": {
+      "menus": 1,
+      "picked": 0
+    },
+    "BLOODLETTING": {
+      "menus": 515,
+      "picked": 211
+    },
+    "BLOOD_WALL": {
+      "menus": 999,
+      "picked": 53
+    },
+    "BLUDGEON": {
+      "menus": 483,
+      "picked": 5
+    },
+    "BODY_SLAM": {
+      "menus": 1429,
+      "picked": 263
+    },
+    "BONE_SHARDS": {
+      "menus": 35,
+      "picked": 0
+    },
+    "BOOST_AWAY": {
+      "menus": 6,
+      "picked": 5
+    },
+    "BOOT_SEQUENCE": {
+      "menus": 1,
+      "picked": 1
+    },
+    "BRAND": {
+      "menus": 207,
+      "picked": 22
+    },
+    "BREAKTHROUGH": {
+      "menus": 1109,
+      "picked": 3
+    },
+    "BULLY": {
+      "menus": 444,
+      "picked": 119
+    },
+    "BURNING_PACT": {
+      "menus": 353,
+      "picked": 195
+    },
+    "BURST": {
+      "menus": 31,
+      "picked": 0
+    },
+    "CASCADE": {
+      "menus": 256,
+      "picked": 109
+    },
+    "CATASTROPHE": {
+      "menus": 31,
+      "picked": 4
+    },
+    "CELESTIAL_MIGHT": {
+      "menus": 14,
+      "picked": 0
+    },
+    "CHAOS": {
+      "menus": 1,
+      "picked": 0
+    },
+    "CHARGE": {
+      "menus": 1,
+      "picked": 0
+    },
+    "CHARGE_BATTERY": {
+      "menus": 2,
+      "picked": 1
+    },
+    "CINDER": {
+      "menus": 1113,
+      "picked": 12
+    },
+    "CLAW": {
+      "menus": 1,
+      "picked": 0
+    },
+    "COLOSSUS": {
+      "menus": 559,
+      "picked": 431
+    },
+    "COMET": {
+      "menus": 5,
+      "picked": 5
+    },
+    "CONFLAGRATION": {
+      "menus": 217,
+      "picked": 34
+    },
+    "CONSUMING_SHADOW": {
+      "menus": 35,
+      "picked": 0
+    },
+    "COOLHEADED": {
+      "menus": 1,
+      "picked": 1
+    },
+    "CORROSIVE_WAVE": {
+      "menus": 5,
+      "picked": 0
+    },
+    "CRASH_LANDING": {
+      "menus": 6,
+      "picked": 0
+    },
+    "CREATIVE_AI": {
+      "menus": 1,
+      "picked": 0
+    },
+    "CRIMSON_MANTLE": {
+      "menus": 227,
+      "picked": 119
+    },
+    "CRUELTY": {
+      "menus": 393,
+      "picked": 91
+    },
+    "DARK_EMBRACE": {
+      "menus": 261,
+      "picked": 82
+    },
+    "DARK_SHACKLES": {
+      "menus": 2,
+      "picked": 2
+    },
+    "DEFILE": {
+      "menus": 5,
+      "picked": 0
+    },
+    "DEFRAGMENT": {
+      "menus": 1,
+      "picked": 0
+    },
+    "DEMON_FORM": {
+      "menus": 289,
+      "picked": 236
+    },
+    "DISCOVERY": {
+      "menus": 3,
+      "picked": 3
+    },
+    "DISMANTLE": {
+      "menus": 355,
+      "picked": 2
+    },
+    "DOMINATE": {
+      "menus": 316,
+      "picked": 147
+    },
+    "DRAMATIC_ENTRANCE": {
+      "menus": 2,
+      "picked": 0
+    },
+    "DRUM_OF_BATTLE": {
+      "menus": 361,
+      "picked": 67
+    },
+    "EIDOLON": {
+      "menus": 5,
+      "picked": 0
+    },
+    "ENVENOM": {
+      "menus": 35,
+      "picked": 4
+    },
+    "EQUILIBRIUM": {
+      "menus": 32,
+      "picked": 25
+    },
+    "EVIL_EYE": {
+      "menus": 404,
+      "picked": 137
+    },
+    "EXPECT_A_FIGHT": {
+      "menus": 538,
+      "picked": 258
+    },
+    "EXPERTISE": {
+      "menus": 15,
+      "picked": 0
+    },
+    "FEAR": {
+      "menus": 16,
+      "picked": 13
+    },
+    "FEED": {
+      "menus": 263,
+      "picked": 10
+    },
+    "FEEL_NO_PAIN": {
+      "menus": 528,
+      "picked": 384
+    },
+    "FERAL": {
+      "menus": 16,
+      "picked": 0
+    },
+    "FETCH": {
+      "menus": 2,
+      "picked": 2
+    },
+    "FIEND_FIRE": {
+      "menus": 199,
+      "picked": 40
+    },
+    "FIGHT_ME": {
+      "menus": 532,
+      "picked": 237
+    },
+    "FIGHT_THROUGH": {
+      "menus": 1,
+      "picked": 1
+    },
+    "FINESSE": {
+      "menus": 50,
+      "picked": 50
+    },
+    "FLAK_CANNON": {
+      "menus": 6,
+      "picked": 6
+    },
+    "FLAME_BARRIER": {
+      "menus": 466,
+      "picked": 67
+    },
+    "FLICK_FLACK": {
+      "menus": 2,
+      "picked": 0
+    },
+    "FOCUSED_STRIKE": {
+      "menus": 27,
+      "picked": 0
+    },
+    "FORGOTTEN_RITUAL": {
+      "menus": 421,
+      "picked": 300
+    },
+    "GENETIC_ALGORITHM": {
+      "menus": 24,
+      "picked": 0
+    },
+    "GLASSWORK": {
+      "menus": 5,
+      "picked": 0
+    },
+    "HAILSTORM": {
+      "menus": 1,
+      "picked": 0
+    },
+    "HAVOC": {
+      "menus": 1276,
+      "picked": 621
+    },
+    "HEADBUTT": {
+      "menus": 943,
+      "picked": 64
+    },
+    "HEGEMONY": {
+      "menus": 1,
+      "picked": 0
+    },
+    "HELLRAISER": {
+      "menus": 320,
+      "picked": 10
+    },
+    "HEMOKINESIS": {
+      "menus": 481,
+      "picked": 10
+    },
+    "HOLOGRAM": {
+      "menus": 10,
+      "picked": 10
+    },
+    "HOTFIX": {
+      "menus": 3,
+      "picked": 0
+    },
+    "HOWL_FROM_BEYOND": {
+      "menus": 302,
+      "picked": 1
+    },
+    "HYPERBEAM": {
+      "menus": 17,
+      "picked": 0
+    },
+    "IMPATIENCE": {
+      "menus": 16,
+      "picked": 0
+    },
+    "IMPERVIOUS": {
+      "menus": 239,
+      "picked": 146
+    },
+    "INFERNAL_BLADE": {
+      "menus": 276,
+      "picked": 78
+    },
+    "INFERNO": {
+      "menus": 568,
+      "picked": 2
+    },
+    "INFLAME": {
+      "menus": 393,
+      "picked": 127
+    },
+    "IRON_WAVE": {
+      "menus": 1332,
+      "picked": 208
+    },
+    "ITERATION": {
+      "menus": 1,
+      "picked": 0
+    },
+    "I_AM_INVINCIBLE": {
+      "menus": 1,
+      "picked": 1
+    },
+    "JUGGERNAUT": {
+      "menus": 175,
+      "picked": 51
+    },
+    "JUGGLING": {
+      "menus": 356,
+      "picked": 2
+    },
+    "LEAP": {
+      "menus": 1,
+      "picked": 0
+    },
+    "LIGHTNING_ROD": {
+      "menus": 1,
+      "picked": 0
+    },
+    "LOOP": {
+      "menus": 49,
+      "picked": 0
+    },
+    "LUNAR_BLAST": {
+      "menus": 5,
+      "picked": 5
+    },
+    "MACHINE_LEARNING": {
+      "menus": 17,
+      "picked": 17
+    },
+    "MANGLE": {
+      "menus": 122,
+      "picked": 35
+    },
+    "METEOR_STRIKE": {
+      "menus": 1,
+      "picked": 1
+    },
+    "MIRAGE": {
+      "menus": 16,
+      "picked": 0
+    },
+    "MODDED": {
+      "menus": 17,
+      "picked": 0
+    },
+    "MOLTEN_FIST": {
+      "menus": 1326,
+      "picked": 77
+    },
+    "MOMENTUM_STRIKE": {
+      "menus": 37,
+      "picked": 3
+    },
+    "MURDER": {
+      "menus": 31,
+      "picked": 0
+    },
+    "NOT_YET": {
+      "menus": 156,
+      "picked": 32
+    },
+    "OFFERING": {
+      "menus": 263,
+      "picked": 191
+    },
+    "OMNISLICE": {
+      "menus": 12,
+      "picked": 0
+    },
+    "ONE_TWO_PUNCH": {
+      "menus": 212,
+      "picked": 0
+    },
+    "PACTS_END": {
+      "menus": 572,
+      "picked": 9
+    },
+    "PARTICLE_WALL": {
+      "menus": 26,
+      "picked": 0
+    },
+    "PERFECTED_STRIKE": {
+      "menus": 1148,
+      "picked": 37
+    },
+    "PHANTOM_BLADES": {
+      "menus": 16,
+      "picked": 0
+    },
+    "PILLAGE": {
+      "menus": 367,
+      "picked": 103
+    },
+    "POMMEL_STRIKE": {
+      "menus": 1068,
+      "picked": 364
+    },
+    "PREPARED": {
+      "menus": 16,
+      "picked": 0
+    },
+    "PRIMAL_FORCE": {
+      "menus": 159,
+      "picked": 17
+    },
+    "PROLONG": {
+      "menus": 1,
+      "picked": 0
+    },
+    "PROWESS": {
+      "menus": 31,
+      "picked": 31
+    },
+    "PURITY": {
+      "menus": 16,
+      "picked": 0
+    },
+    "PYRE": {
+      "menus": 120,
+      "picked": 101
+    },
+    "RAGE": {
+      "menus": 407,
+      "picked": 93
+    },
+    "RAINBOW": {
+      "menus": 1,
+      "picked": 0
+    },
+    "RAMPAGE": {
+      "menus": 358,
+      "picked": 8
+    },
+    "REBOOT": {
+      "menus": 3,
+      "picked": 0
+    },
+    "RESTLESSNESS": {
+      "menus": 15,
+      "picked": 0
+    },
+    "ROCKET_PUNCH": {
+      "menus": 1,
+      "picked": 0
+    },
+    "RUPTURE": {
+      "menus": 435,
+      "picked": 19
+    },
+    "SALVO": {
+      "menus": 2,
+      "picked": 0
+    },
+    "SCRAPE": {
+      "menus": 6,
+      "picked": 0
+    },
+    "SECOND_WIND": {
+      "menus": 493,
+      "picked": 205
+    },
+    "SENTRY_MODE": {
+      "menus": 24,
+      "picked": 24
+    },
+    "SETUP_STRIKE": {
+      "menus": 1082,
+      "picked": 12
+    },
+    "SEVERANCE": {
+      "menus": 16,
+      "picked": 16
+    },
+    "SHADOW_SHIELD": {
+      "menus": 34,
+      "picked": 1
+    },
+    "SHATTER": {
+      "menus": 1,
+      "picked": 0
+    },
+    "SHRUG_IT_OFF": {
+      "menus": 1241,
+      "picked": 691
+    },
+    "SKEWER": {
+      "menus": 16,
+      "picked": 16
+    },
+    "SMOKESTACK": {
+      "menus": 1,
+      "picked": 0
+    },
+    "SNAKEBITE": {
+      "menus": 15,
+      "picked": 0
+    },
+    "SOLAR_STRIKE": {
+      "menus": 1,
+      "picked": 0
+    },
+    "SOW": {
+      "menus": 29,
+      "picked": 0
+    },
+    "SPINNER": {
+      "menus": 1,
+      "picked": 0
+    },
+    "SPITE": {
+      "menus": 446,
+      "picked": 50
+    },
+    "SPOILS_OF_BATTLE": {
+      "menus": 1,
+      "picked": 1
+    },
+    "STAMPEDE": {
+      "menus": 504,
+      "picked": 152
+    },
+    "STOKE": {
+      "menus": 214,
+      "picked": 212
+    },
+    "STOMP": {
+      "menus": 375,
+      "picked": 24
+    },
+    "STONE_ARMOR": {
+      "menus": 408,
+      "picked": 358
+    },
+    "STRATAGEM": {
+      "menus": 35,
+      "picked": 0
+    },
+    "SUCKER_PUNCH": {
+      "menus": 15,
+      "picked": 0
+    },
+    "SUPERCRITICAL": {
+      "menus": 2,
+      "picked": 2
+    },
+    "SUPERMASSIVE": {
+      "menus": 36,
+      "picked": 1
+    },
+    "SWEEPING_BEAM": {
+      "menus": 1,
+      "picked": 0
+    },
+    "SWORD_BOOMERANG": {
+      "menus": 1134,
+      "picked": 125
+    },
+    "SYNCHRONIZE": {
+      "menus": 1,
+      "picked": 0
+    },
+    "SYNTHESIS": {
+      "menus": 6,
+      "picked": 0
+    },
+    "TACTICIAN": {
+      "menus": 15,
+      "picked": 0
+    },
+    "TAUNT": {
+      "menus": 1113,
+      "picked": 519
+    },
+    "TEAR_ASUNDER": {
+      "menus": 220,
+      "picked": 19
+    },
+    "TESLA_COIL": {
+      "menus": 16,
+      "picked": 0
+    },
+    "THE_BOMB": {
+      "menus": 15,
+      "picked": 0
+    },
+    "THE_SMITH": {
+      "menus": 1,
+      "picked": 0
+    },
+    "THINKING_AHEAD": {
+      "menus": 17,
+      "picked": 1
+    },
+    "THRASH": {
+      "menus": 227,
+      "picked": 2
+    },
+    "THUNDER": {
+      "menus": 2,
+      "picked": 0
+    },
+    "THUNDERCLAP": {
+      "menus": 1262,
+      "picked": 87
+    },
+    "TOOLS_OF_THE_TRADE": {
+      "menus": 31,
+      "picked": 31
+    },
+    "TRACKING": {
+      "menus": 15,
+      "picked": 0
+    },
+    "TREMBLE": {
+      "menus": 1224,
+      "picked": 83
+    },
+    "TRUE_GRIT": {
+      "menus": 1258,
+      "picked": 164
+    },
+    "TURBO": {
+      "menus": 1,
+      "picked": 0
+    },
+    "TWIN_STRIKE": {
+      "menus": 1372,
+      "picked": 48
+    },
+    "UNMOVABLE": {
+      "menus": 149,
+      "picked": 93
+    },
+    "UNRELENTING": {
+      "menus": 405,
+      "picked": 81
+    },
+    "UPPERCUT": {
+      "menus": 427,
+      "picked": 369
+    },
+    "UPROAR": {
+      "menus": 1,
+      "picked": 0
+    },
+    "VICIOUS": {
+      "menus": 416,
+      "picked": 109
+    },
+    "VOLTAIC": {
+      "menus": 5,
+      "picked": 0
+    },
+    "WHIRLWIND": {
+      "menus": 391,
+      "picked": 1
+    },
+    "WHITE_NOISE": {
+      "menus": 1,
+      "picked": 1
+    }
+  },
+  "Silent": {
+    "ABRASIVE": {
+      "menus": 179,
+      "picked": 22
+    },
+    "ACCELERANT": {
+      "menus": 325,
+      "picked": 0
+    },
+    "ACCURACY": {
+      "menus": 341,
+      "picked": 235
+    },
+    "ACROBATICS": {
+      "menus": 321,
+      "picked": 160
+    },
+    "ADRENALINE": {
+      "menus": 158,
+      "picked": 105
+    },
+    "AFTERIMAGE": {
+      "menus": 157,
+      "picked": 155
+    },
+    "ANGER": {
+      "menus": 2,
+      "picked": 0
+    },
+    "ANTICIPATE": {
+      "menus": 1023,
+      "picked": 78
+    },
+    "ARMAMENTS": {
+      "menus": 4,
+      "picked": 0
+    },
+    "ASSASSINATE": {
+      "menus": 142,
+      "picked": 66
+    },
+    "ASTRAL_PULSE": {
+      "menus": 1,
+      "picked": 0
+    },
+    "BACKFLIP": {
+      "menus": 1006,
+      "picked": 732
+    },
+    "BACKSTAB": {
+      "menus": 371,
+      "picked": 83
+    },
+    "BALL_LIGHTNING": {
+      "menus": 2,
+      "picked": 0
+    },
+    "BARRAGE": {
+      "menus": 1,
+      "picked": 0
+    },
+    "BEAM_CELL": {
+      "menus": 3,
+      "picked": 3
+    },
+    "BEGONE": {
+      "menus": 4,
+      "picked": 4
+    },
+    "BLADE_DANCE": {
+      "menus": 1054,
+      "picked": 287
+    },
+    "BLADE_OF_INK": {
+      "menus": 176,
+      "picked": 78
+    },
+    "BLOODLETTING": {
+      "menus": 4,
+      "picked": 0
+    },
+    "BLUDGEON": {
+      "menus": 4,
+      "picked": 0
+    },
+    "BLUR": {
+      "menus": 421,
+      "picked": 304
+    },
+    "BOOST_AWAY": {
+      "menus": 1,
+      "picked": 0
+    },
+    "BOOT_SEQUENCE": {
+      "menus": 4,
+      "picked": 4
+    },
+    "BOUNCING_FLASK": {
+      "menus": 385,
+      "picked": 35
+    },
+    "BUBBLE_BUBBLE": {
+      "menus": 303,
+      "picked": 0
+    },
+    "BULLET_TIME": {
+      "menus": 239,
+      "picked": 0
+    },
+    "BURST": {
+      "menus": 288,
+      "picked": 0
+    },
+    "CALCULATED_GAMBLE": {
+      "menus": 319,
+      "picked": 253
+    },
+    "CATASTROPHE": {
+      "menus": 16,
+      "picked": 4
+    },
+    "CHARGE": {
+      "menus": 12,
+      "picked": 4
+    },
+    "CLAW": {
+      "menus": 4,
+      "picked": 0
+    },
+    "CLOAK_AND_DAGGER": {
+      "menus": 824,
+      "picked": 498
+    },
+    "CLOAK_OF_STARS": {
+      "menus": 4,
+      "picked": 0
+    },
+    "COMET": {
+      "menus": 1,
+      "picked": 0
+    },
+    "COOLHEADED": {
+      "menus": 2,
+      "picked": 2
+    },
+    "CORROSIVE_WAVE": {
+      "menus": 275,
+      "picked": 0
+    },
+    "CRASH_LANDING": {
+      "menus": 4,
+      "picked": 0
+    },
+    "CRUELTY": {
+      "menus": 4,
+      "picked": 0
+    },
+    "DAGGER_SPRAY": {
+      "menus": 912,
+      "picked": 1
+    },
+    "DAGGER_THROW": {
+      "menus": 1027,
+      "picked": 77
+    },
+    "DARK_EMBRACE": {
+      "menus": 4,
+      "picked": 0
+    },
+    "DARK_SHACKLES": {
+      "menus": 27,
+      "picked": 7
+    },
+    "DASH": {
+      "menus": 270,
+      "picked": 69
+    },
+    "DEADLY_POISON": {
+      "menus": 922,
+      "picked": 37
+    },
+    "DECISIONS_DECISIONS": {
+      "menus": 8,
+      "picked": 0
+    },
+    "DEFLECT": {
+      "menus": 983,
+      "picked": 601
+    },
+    "DODGE_AND_ROLL": {
+      "menus": 1189,
+      "picked": 515
+    },
+    "DRAMATIC_ENTRANCE": {
+      "menus": 2,
+      "picked": 0
+    },
+    "DYING_STAR": {
+      "menus": 1,
+      "picked": 0
+    },
+    "ECHOING_SLASH": {
+      "menus": 328,
+      "picked": 1
+    },
+    "EIDOLON": {
+      "menus": 1,
+      "picked": 0
+    },
+    "ENVENOM": {
+      "menus": 214,
+      "picked": 130
+    },
+    "EQUILIBRIUM": {
+      "menus": 12,
+      "picked": 8
+    },
+    "ESCAPE_PLAN": {
+      "menus": 328,
+      "picked": 217
+    },
+    "EVIL_EYE": {
+      "menus": 4,
+      "picked": 0
+    },
+    "EXPECT_A_FIGHT": {
+      "menus": 4,
+      "picked": 0
+    },
+    "EXPERTISE": {
+      "menus": 270,
+      "picked": 90
+    },
+    "EXPOSE": {
+      "menus": 639,
+      "picked": 505
+    },
+    "FAN_OF_KNIVES": {
+      "menus": 220,
+      "picked": 1
+    },
+    "FERAL": {
+      "menus": 4,
+      "picked": 0
+    },
+    "FINESSE": {
+      "menus": 6,
+      "picked": 6
+    },
+    "FINISHER": {
+      "menus": 406,
+      "picked": 22
+    },
+    "FLAK_CANNON": {
+      "menus": 2,
+      "picked": 0
+    },
+    "FLAME_BARRIER": {
+      "menus": 4,
+      "picked": 0
+    },
+    "FLECHETTES": {
+      "menus": 380,
+      "picked": 51
+    },
+    "FLICK_FLACK": {
+      "menus": 1102,
+      "picked": 2
+    },
+    "FOOTWORK": {
+      "menus": 562,
+      "picked": 557
+    },
+    "FTL": {
+      "menus": 2,
+      "picked": 2
+    },
+    "FUSION": {
+      "menus": 2,
+      "picked": 0
+    },
+    "GAMMA_BLAST": {
+      "menus": 8,
+      "picked": 8
+    },
+    "GATHER_LIGHT": {
+      "menus": 1,
+      "picked": 1
+    },
+    "GLASSWORK": {
+      "menus": 6,
+      "picked": 0
+    },
+    "GLIMMER": {
+      "menus": 1,
+      "picked": 0
+    },
+    "GLITTERSTREAM": {
+      "menus": 4,
+      "picked": 4
+    },
+    "GLOW": {
+      "menus": 4,
+      "picked": 2
+    },
+    "GRAND_FINALE": {
+      "menus": 207,
+      "picked": 0
+    },
+    "HAND_TRICK": {
+      "menus": 256,
+      "picked": 19
+    },
+    "HAZE": {
+      "menus": 284,
+      "picked": 18
+    },
+    "HEGEMONY": {
+      "menus": 13,
+      "picked": 1
+    },
+    "HIDDEN_DAGGERS": {
+      "menus": 286,
+      "picked": 229
+    },
+    "IMPATIENCE": {
+      "menus": 4,
+      "picked": 0
+    },
+    "INFINITE_BLADES": {
+      "menus": 225,
+      "picked": 176
+    },
+    "IRON_WAVE": {
+      "menus": 4,
+      "picked": 0
+    },
+    "ITERATION": {
+      "menus": 4,
+      "picked": 4
+    },
+    "I_AM_INVINCIBLE": {
+      "menus": 12,
+      "picked": 12
+    },
+    "JACK_OF_ALL_TRADES": {
+      "menus": 26,
+      "picked": 19
+    },
+    "KINGLY_PUNCH": {
+      "menus": 1,
+      "picked": 0
+    },
+    "KNIFE_TRAP": {
+      "menus": 218,
+      "picked": 106
+    },
+    "KNOW_THY_PLACE": {
+      "menus": 5,
+      "picked": 4
+    },
+    "LEADING_STRIKE": {
+      "menus": 921,
+      "picked": 315
+    },
+    "LEG_SWEEP": {
+      "menus": 365,
+      "picked": 330
+    },
+    "MALAISE": {
+      "menus": 174,
+      "picked": 128
+    },
+    "MANGLE": {
+      "menus": 4,
+      "picked": 4
+    },
+    "MASTER_PLANNER": {
+      "menus": 261,
+      "picked": 0
+    },
+    "MEMENTO_MORI": {
+      "menus": 335,
+      "picked": 0
+    },
+    "MIRAGE": {
+      "menus": 223,
+      "picked": 0
+    },
+    "MURDER": {
+      "menus": 118,
+      "picked": 6
+    },
+    "NIGHTMARE": {
+      "menus": 225,
+      "picked": 0
+    },
+    "NOXIOUS_FUMES": {
+      "menus": 322,
+      "picked": 150
+    },
+    "OMNISLICE": {
+      "menus": 11,
+      "picked": 0
+    },
+    "OUTBREAK": {
+      "menus": 237,
+      "picked": 10
+    },
+    "PHANTOM_BLADES": {
+      "menus": 306,
+      "picked": 190
+    },
+    "PIERCING_WAIL": {
+      "menus": 1041,
+      "picked": 391
+    },
+    "PINPOINT": {
+      "menus": 301,
+      "picked": 1
+    },
+    "POISONED_STAB": {
+      "menus": 1049,
+      "picked": 53
+    },
+    "POUNCE": {
+      "menus": 389,
+      "picked": 8
+    },
+    "PRECISE_CUT": {
+      "menus": 366,
+      "picked": 46
+    },
+    "PREDATOR": {
+      "menus": 1016,
+      "picked": 42
+    },
+    "PREPARED": {
+      "menus": 1009,
+      "picked": 540
+    },
+    "PREP_TIME": {
+      "menus": 26,
+      "picked": 1
+    },
+    "PROLONG": {
+      "menus": 1,
+      "picked": 1
+    },
+    "REFLEX": {
+      "menus": 431,
+      "picked": 0
+    },
+    "RICOCHET": {
+      "menus": 1016,
+      "picked": 0
+    },
+    "SALVO": {
+      "menus": 2,
+      "picked": 0
+    },
+    "SERPENT_FORM": {
+      "menus": 246,
+      "picked": 197
+    },
+    "SHADOWMELD": {
+      "menus": 197,
+      "picked": 22
+    },
+    "SHADOW_SHIELD": {
+      "menus": 4,
+      "picked": 0
+    },
+    "SHADOW_STEP": {
+      "menus": 269,
+      "picked": 4
+    },
+    "SHOCKWAVE": {
+      "menus": 2,
+      "picked": 0
+    },
+    "SIDESTEP": {
+      "menus": 320,
+      "picked": 78
+    },
+    "SKEWER": {
+      "menus": 361,
+      "picked": 8
+    },
+    "SLICE": {
+      "menus": 994,
+      "picked": 44
+    },
+    "SMOKESTACK": {
+      "menus": 8,
+      "picked": 0
+    },
+    "SNAKEBITE": {
+      "menus": 1191,
+      "picked": 211
+    },
+    "SOLAR_STRIKE": {
+      "menus": 13,
+      "picked": 0
+    },
+    "SOW": {
+      "menus": 1,
+      "picked": 0
+    },
+    "SPEEDSTER": {
+      "menus": 556,
+      "picked": 8
+    },
+    "SPOILS_OF_BATTLE": {
+      "menus": 12,
+      "picked": 1
+    },
+    "SQUEEZE": {
+      "menus": 4,
+      "picked": 0
+    },
+    "STORM_OF_STEEL": {
+      "menus": 251,
+      "picked": 27
+    },
+    "STRANGLE": {
+      "menus": 320,
+      "picked": 8
+    },
+    "SUCKER_PUNCH": {
+      "menus": 967,
+      "picked": 102
+    },
+    "SUPERCRITICAL": {
+      "menus": 2,
+      "picked": 2
+    },
+    "SUPERMASSIVE": {
+      "menus": 5,
+      "picked": 0
+    },
+    "SWEEPING_BEAM": {
+      "menus": 2,
+      "picked": 0
+    },
+    "TACTICIAN": {
+      "menus": 272,
+      "picked": 1
+    },
+    "TAUNT": {
+      "menus": 1,
+      "picked": 1
+    },
+    "TEAR_ASUNDER": {
+      "menus": 4,
+      "picked": 0
+    },
+    "THE_HUNT": {
+      "menus": 145,
+      "picked": 1
+    },
+    "THE_SMITH": {
+      "menus": 13,
+      "picked": 0
+    },
+    "THINKING_AHEAD": {
+      "menus": 3,
+      "picked": 3
+    },
+    "TOOLS_OF_THE_TRADE": {
+      "menus": 186,
+      "picked": 142
+    },
+    "TRACKING": {
+      "menus": 266,
+      "picked": 44
+    },
+    "TRASH_TO_TREASURE": {
+      "menus": 2,
+      "picked": 0
+    },
+    "TREMBLE": {
+      "menus": 4,
+      "picked": 0
+    },
+    "TRUE_GRIT": {
+      "menus": 8,
+      "picked": 4
+    },
+    "TYRANNY": {
+      "menus": 1,
+      "picked": 1
+    },
+    "UNTOUCHABLE": {
+      "menus": 891,
+      "picked": 3
+    },
+    "UP_MY_SLEEVE": {
+      "menus": 413,
+      "picked": 51
+    },
+    "VICIOUS": {
+      "menus": 4,
+      "picked": 3
+    },
+    "WELL_LAID_PLANS": {
+      "menus": 134,
+      "picked": 96
+    },
+    "WISP": {
+      "menus": 4,
+      "picked": 0
+    },
+    "WROUGHT_IN_WAR": {
+      "menus": 8,
+      "picked": 0
+    }
+  }
+}

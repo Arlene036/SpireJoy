@@ -1,0 +1,59 @@
+{
+  "actors": [
+    "82301338ad7fd89fa593c204c54b3a97987875de1cec476d3bd7b17ea7ddff5a",
+    "4e007de9b24793164e20cc0b538b4ae20f7cf4d9d28a2d0c4ba8032a0176c361"
+  ],
+  "alpha": 0.8,
+  "arm": "V9",
+  "calibration": "2abab824f8c81e464068ba46236cb16763bde159396db97fcb44919bafdf9315",
+  "elapsed": 50.150545415934175,
+  "gradient": {
+    "coef": 0.017067992053038872,
+    "cosine": -0.13759740427035205,
+    "fork_norm": 27.193729525963942,
+    "joint_norm": 0.4641423594416581,
+    "pre_clip": 0.6254155039787292
+  },
+  "menu_after": {
+    "changed": 0,
+    "kl": 0.0005750458856875247,
+    "tv": 0.0054645448584448204
+  },
+  "ppo": {
+    "draws": 4096,
+    "entropy": 0.15097457252159074,
+    "max_logit_error": 8.0108642578125e-05,
+    "max_state_error": 8.106231689453125e-06,
+    "mse_J": 0.042824889751817086,
+    "mse_W": 0.05409421408921844,
+    "policy": -1.4551915228366852e-08
+  },
+  "rank_alpha": 0.8,
+  "ranking": {
+    "correct_before": 50,
+    "double_win_4x": 30,
+    "double_win_repeats": 212,
+    "loss": 6.853759288787842,
+    "margin_sum": 542.3677372932434,
+    "max_logit_error": 2.09808349609375e-05,
+    "menus": 44,
+    "pairs": 83,
+    "ranked": 27
+  },
+  "source": [
+    "5c95f6ef689fac545b177602f37bac183c2eb9dfbf8ea8ab873470696f9611d8",
+    "8e74d895849199bbe9456fea8bbb87204efe6111ada124e36dcea74e1034b4c9"
+  ],
+  "training": {
+    "Ironclad_J": 3.125,
+    "Ironclad_natural_wins": 6,
+    "Ironclad_starts": 8,
+    "Silent_J": 2.2,
+    "Silent_natural_wins": 5,
+    "Silent_starts": 8,
+    "available": 324624,
+    "menus": 44,
+    "options": 176,
+    "suffixes": 704
+  }
+}

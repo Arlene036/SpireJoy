@@ -33,6 +33,8 @@ fn draw(z: &[f32], rng: &mut u64) -> usize {
 struct Actor {
     build: E2eNet,
     combat: E2eNet,
+    menu_indices: Option<Vec<usize>>,
+    trace: Option<(usize, usize)>,
 }
 
 impl Actor {
@@ -297,6 +299,7 @@ impl Actor {
         let mut visits = [0usize; 3];
         let mut picks = vec![];
         let mut removals = 0;
+        let mut audit = vec![];
         let mut counts = [0usize; 2];
         let start = writer.count;
         let mut step = path.history.advance(&mut path.env, path.first);
@@ -313,10 +316,12 @@ impl Actor {
                         .iter()
                         .map(|x| (x.card_id.to_python_name(), x.upgraded))
                         .collect();
-                    return Ok(
-                        json!({"won":t.outcome=="won","floor":t.floor,"bosses":path.history.fights,
-             "picks":picks,"removals":removals,"visits":visits,"deck":deck,"start":start,"end":writer.count,"counts":counts}),
-                    );
+                    let mut result = json!({"won":t.outcome=="won","floor":t.floor,"bosses":path.history.fights,
+             "picks":picks,"removals":removals,"visits":visits,"deck":deck,"start":start,"end":writer.count,"counts":counts});
+                    if self.trace.is_some() {
+                        result["audit"] = json!(audit);
+                    }
+                    return Ok(result);
                 }
                 Step::Decision(d) => {
                     let (row, z, h) = self.policy(&d, &path.env, &mut path.cache);
@@ -329,12 +334,40 @@ impl Actor {
                     if row.cls_kind[c] == sts2_e2e::contracts::ak::SHOP_REMOVE_CARD {
                         removals += 1;
                     }
+                    if self.trace.is_some() && path.first.is_some() {
+                        use sts2_e2e::contracts::ak;
+                        let l = &self.build.header().layout;
+                        let id = |a: usize| row.cat[row.cls_tok[a] as usize * l.n_cat + l.main_col];
+                        if row.cls_kind[c] == ak::SHOP_REMOVE_CARD {
+                            audit.push(json!(["remove", d.floor, id(c)]));
+                        }
+                        if let Some(b) = path.history.current {
+                            let legal: Vec<_> = (0..z.len())
+                                .filter(|&a| matches!(row.cls_kind[a], ak::PLAY | ak::PLAY_TARGET))
+                                .map(id)
+                                .collect();
+                            if !legal.is_empty() {
+                                let chosen = matches!(row.cls_kind[c], ak::PLAY | ak::PLAY_TARGET)
+                                    .then(|| id(c));
+                                audit.push(json!([
+                                    "playable",
+                                    b,
+                                    d.combat.as_ref().unwrap().turn,
+                                    legal,
+                                    chosen
+                                ]));
+                            }
+                        }
+                    }
                     if d.dtype == dt::CARD_REWARD {
                         let i = usize::from(d.act) - 1;
                         visits[i] += 1;
-                        if mode == "train"
+                        if matches!(mode, "train" | "confirm")
                             && path.first.is_none()
-                            && next(&mut schedule).is_multiple_of(visits[i] as u64)
+                            && match &self.menu_indices {
+                                Some(ids) => ids.contains(&writer.count),
+                                None => next(&mut schedule).is_multiple_of(visits[i] as u64),
+                            }
                         {
                             roots.insert(
                                 d.act,
@@ -366,18 +399,31 @@ impl Actor {
 
 fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
-    assert_eq!(
-        args.len(),
-        7,
-        "build combat role seed train|eval|cal|panel rows"
+    assert!(
+        matches!(args.len(), 7..=9),
+        "build combat role seed train|eval|cal|panel|confirm rows [menu indices JSON] [audit root and option JSON]"
     );
+    let menu_indices = args
+        .get(7)
+        .map(|v| serde_json::from_str::<Vec<usize>>(v).unwrap());
+    assert!(menu_indices.is_none() || matches!(args[5].as_str(), "train" | "confirm"));
+    assert!(args[5] != "confirm" || menu_indices.is_some());
+    // Optional replay for diagnostics only. Never write policy rows.
+    let trace = args
+        .get(8)
+        .map(|v| serde_json::from_str::<(usize, usize)>(v).unwrap());
     let actor = Actor {
+        trace,
+        menu_indices,
         build: E2eNet::from_bytes(&std::fs::read(&args[1])?).unwrap(),
         combat: E2eNet::from_bytes(&std::fs::read(&args[2])?).unwrap(),
     };
     assert_eq!(actor.build.build(), actor.combat.build());
     let (role, seed, mode) = (&args[3], &args[4], args[5].as_str());
-    assert!(matches!(mode, "train" | "eval" | "cal" | "panel"));
+    assert!(matches!(
+        mode,
+        "train" | "eval" | "cal" | "panel" | "confirm"
+    ));
     let character = parse_character_for(role, actor.build.build().unwrap()).unwrap();
     let env = E2eEnv::over_run(
         new_run_from_game_seed_for(seed, character, 10).unwrap(),
@@ -389,16 +435,23 @@ fn main() -> io::Result<()> {
         } else {
             0x1edc344
         };
-    let mut streams = rng ^ 0x41ed7ac5;
+    // Independent action-sampling streams for a repeatability check. The run,
+    // its prefix, model, environment RNG and public state remain identical.
+    let mut streams = rng
+        ^ if mode == "confirm" {
+            0x1b24f6c8f53aca45
+        } else {
+            0x41ed7ac5
+        };
     let mut writer = Writer {
-        rows: if mode == "train" || mode == "panel" {
+        rows: if trace.is_none() && (mode == "train" || mode == "panel") {
             Some(io::BufWriter::new(File::create(&args[6])?))
         } else {
             None
         },
         count: 0,
         menu_only: mode == "panel",
-        states: if mode == "train" {
+        states: if trace.is_none() && mode == "train" {
             Some(io::BufWriter::new(File::create(format!("{}.h", args[6]))?))
         } else {
             None
@@ -416,11 +469,22 @@ fn main() -> io::Result<()> {
     };
     let mut out = io::BufWriter::new(io::stdout().lock());
     let natural = actor.simulate(path, mode, &mut writer, &mut roots)?;
+    if let Some(expected) = &actor.menu_indices {
+        let actual: Vec<_> = roots.values().map(|r| r.index).collect();
+        assert_eq!(
+            &actual, expected,
+            "missing, duplicated or out-of-order menu"
+        );
+    }
     writeln!(out, "{natural}")?;
     for (act, r) in roots {
         for rep in 0..4 {
             let stream = next(&mut streams);
             for a in 0..r.n {
+                // Preserve stream advancement even for skipped roots and repeats.
+                if trace.is_some_and(|t| t != (r.index, a)) {
+                    continue;
+                }
                 let path = PathState {
                     env: r.env.clone(),
                     cache: r.cache.clone(),

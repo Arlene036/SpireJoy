@@ -1,6 +1,6 @@
-# SpireJoy V9-3 · Reproduction
+# SpireJoy V9.1 · Reproduction
 
-[Model card](../README.md) · [Report](V9_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V91_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,35 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py
 ```
+
+## Coverage experiment
+
+First prepare the parent, four-update source checkpoint, paired evaluation panels and historical screens described below. Use the same simulator, calibration and source policy throughout. Keep the local source executable as `runs/v9/actor` before rebuilding if resuming an older collection recorded with that executable. The collector checks the recorded hash.
+
+Run from `spirejoy/` after the prerequisites are present.
+
+```bash
+uv run --locked python -u v91_collect.py
+uv run --locked python -u v91_probe.py
+uv run --locked --with torch python -u v91_run.py
+uv run --locked python v91_audit.py
+uv run --locked python v91_replay.py Silent MASTER_PLANNER CORROSIVE_WAVE
+uv run --locked --with torch python v91_cases.py
+uv run --locked --with torch python v91_report.py
+uv run --locked --with torch python v91_control.py
+```
+
+The collector first records natural menus, then fixes a schedule from exposure counts alone. It reproduces the previous sampler's menu and action counts within each character, parent and act. It replays the resulting schedule and checks every action, repeat and natural trajectory. Twelve presampled menus use new action randomness for a second measurement. Five additional menus cover the remaining unseen offers for diagnosis. Both checks are excluded from learning. Only `runs/v91/train` contributes to the update. The training and assessment command can start once `runs/v91/train.complete` exists.
+
+The checkpoint is in `runs/v91/V9`. Its arm key V9 denotes the same objective as the source. In the public tables V9 is the source and V9.1 is the updated model. Use the two matching exports for inference.
+
+```bash
+target/release/examples/v9 runs/v91/V9/build.e2ew runs/v91/V9/combat.e2ew Silent 96109999 eval -
+```
+
+The optional replay command above audits two cases requested by the player after training. It reconstructs the original action streams, verifies the stored reward choices, end states and boss event logs, and counts shop removals and turns with a legal play. The card arguments filter the report only. Open `runs/v91/cases.html` locally to browse full states and branches by card name. The reports in `results/v91-*` contain aggregates only. The control reuses the identical PPO sample, checks the full update against its saved weights and omits only the current ranking gradient. It runs on the frozen menus and has no separate win-rate evaluation. Pre-existing training and evaluation splits remain disjoint. Repeated use of the 48-start diagnostic panel limits inference. The 1,000-start test split remains reserved.
 
 ## Parent checkpoint
 
@@ -25,7 +52,7 @@ uv run --locked python v8_collect.py warm warm2 train train2 --jobs 6
 uv run --locked --with torch python -u v8_train.py
 ```
 
-## Run the four-update diagnostic
+## Prepare the fixed source checkpoint
 
 Run the following commands in this directory. Use the same Rust executable for all groups. An existing run resumes at the first incomplete checkpoint. A lock prevents concurrent supervisors in the same directory.
 

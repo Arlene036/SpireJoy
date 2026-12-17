@@ -31,24 +31,48 @@ def read(path):
         return [json.loads(line) for line in f]
 
 
-def collect(where, actors, starts, mode, jobs=8):
+def recorded_actor(info):
+    if info.exists():
+        expected = json.loads(info.read_text())[1]
+        for archived in (info.parents[1] / "actor", ROOT / "actor"):
+            if archived.is_file() and expected == digest(archived):
+                return archived
+    return ACTOR
+
+
+def collect(where, actors, starts, mode, jobs=8, *, menus=None):
     where.mkdir(exist_ok=True, parents=True)
-    meta = json.dumps([mode, *map(digest, [ACTOR, *actors]), list(starts)])
     info = where / "config.json"
+    exe = recorded_actor(info)
+    tasks = [(role, s, where / f"{role}-{s}.gz") for s in starts for role in ROLES]
+    spec = [mode, *map(digest, [exe, *actors]), list(starts)]
+    if menus is not None:
+        if mode not in ("train", "confirm"):
+            raise ValueError("explicit menus require training or confirmation")
+        if mode == "confirm":
+            tasks = [t for t in tasks if t[:2] in menus]
+        if set(menus) != {t[:2] for t in tasks}:
+            raise ValueError("menu schedule does not match panel")
+        spec.append([[role, s, menus[role, s]] for role, s, _ in tasks])
+    meta = json.dumps(spec)
     if info.exists() and info.read_text() != meta:
         raise ValueError(f"Split or policy changed in {where}")
     info.write_text(meta)
-    tasks = [(role, s, where / f"{role}-{s}.gz") for s in starts for role in ROLES]
 
     def run(task):
         role, s, path = task
         rows = path.with_suffix(".bin")
-        if path.exists() and (mode not in ("train", "panel") or rows.exists()):
+        if (
+            path.exists()
+            and (mode not in ("train", "panel") or rows.exists())
+            and (mode != "train" or path.with_suffix(".bin.h").exists())
+        ):
             return 0, 0
         a = time.monotonic()
-        out = subprocess.run(
-            [ACTOR, *actors, role, str(s), mode, rows], check=False, capture_output=True
-        )
+        args = [exe, *actors, role, str(s), mode, rows]
+        if menus is not None:
+            args.append(json.dumps(menus[role, s]))
+        out = subprocess.run(args, check=False, capture_output=True)
         if out.returncode:
             raise RuntimeError((task, out.stderr.decode()[-900:]))
         games = [json.loads(line) for line in out.stdout.splitlines()]

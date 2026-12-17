@@ -1,0 +1,50 @@
+[
+  {
+    "Ironclad": {
+      "coverage": 63,
+      "reservoir": 45,
+      "seen": 87
+    },
+    "Silent": {
+      "coverage": 59,
+      "reservoir": 44,
+      "seen": 86
+    }
+  },
+  {
+    "Ironclad": {
+      "coverage": 84,
+      "reservoir": 63,
+      "seen": 100
+    },
+    "Silent": {
+      "coverage": 84,
+      "reservoir": 58,
+      "seen": 98
+    }
+  },
+  {
+    "Ironclad": {
+      "coverage": 99,
+      "reservoir": 78,
+      "seen": 136
+    },
+    "Silent": {
+      "coverage": 87,
+      "reservoir": 65,
+      "seen": 101
+    }
+  },
+  {
+    "Ironclad": {
+      "coverage": 102,
+      "reservoir": 84,
+      "seen": 138
+    },
+    "Silent": {
+      "coverage": 94,
+      "reservoir": 67,
+      "seen": 105
+    }
+  }
+]

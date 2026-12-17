@@ -1,15 +1,15 @@
-# SpireJoy V9-3
+# SpireJoy V9.1
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V9_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V91_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9-3 ·  Public-state Transformer
+                         V9.1 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -52,39 +52,39 @@ The policy scores each legal representative with a projection of the candidate, 
 
 ## Objective
 
-For each Act III boss, V9-3 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
+For each Act III boss, V9.1 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
 
 $$
 J=WS,\quad R_\alpha=(1-\alpha)W+\alpha J,\qquad
 L=L_{\rm PPO}+0.5 L_{\rm value}-0.002H+\lambda_{\rm fork}L_{\rm fork}.
 $$
 
-The main arm uses $\alpha=0.8$ for both PPO and fork ranking. A factorial control uses zero for either or both. One reached reward menu per act is sampled uniformly. Each legal action class gets four matched continuations with independent downstream decisions. Interventions train the ranking objective only. Autonomous decisions train both towers, with equal weight for the two characters and for natural play and suffixes.
+The policy uses $\alpha=0.8$ for both PPO and fork ranking. The two critics predict $W$ and $J$. Their squared errors and corresponding advantages use weights 0.2 and 0.8. For the ranking loss, option $i$ must outperform option $j$ on at least three of four matched continuations with a mean reward advantage of at least 0.10. Each qualifying pair contributes $\log(1+\exp(z_j-z_i))$, averaged within menu and then across menus per character. The gradient coefficient is capped at 0.2 and scaled down to keep the ranking gradient norm at most the joint PPO objective gradient norm on shared parameters.
+
+One reward menu per reached act with available offers is chosen for branching. The sampler prioritizes menus containing the most previously untried card identities for that character. It breaks ties using inverse visit counts and a seeded shuffle. A card's identity only indexes its counts in this sampler. Each legal option receives four matched continuations. All subsequent choices, including purchases, removals and combat, follow the source policy. The forced choice contributes only to ranking. Autonomous decisions train both towers, with equal weight for the two characters and for natural play and continuations.
 
 All training signals come from simulated play. Card names carry no preference weights. Deck size, skips, remaining HP, community rates, personal ratings and audience reactions have no direct reward or selection role. A high automatic score does not establish that a person would enjoy or learn the strategy.
 
 ## Results
 
-This is a single training replicate of V9-3 at the fixed fourth update. Each character uses the same 48 held-out A10 starts for both policies. Evaluation uses greedy actions. All 2,900 forced continuations are excluded. The reference is the frozen V8-B initialization. The larger factorial study remains paused.
+This is a single diagnostic checkpoint on the v0.111.0 simulator. The two roles share weights. Greedy evaluation uses the same 48 starts per character as the reference panel. The 1,000-start test split remains untouched. Human enjoyment and learning transfer have not been measured.
 
-| Character | Policy | Community pick gap (pp) | Changed first choices | Wins | Cards per win | Skip rate | Mean S on wins | Mean WS per start |
+| Character | Policy | Community pick gap (pp) | Changed first choices vs V8-B | Wins | Cards per win | Skip rate | Mean S on wins | Mean WS per start |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Ironclad | V8-B | 14.14 | — | 37/48 | 33.86 | 22.0% | 0.536 | 0.413 |
-| Ironclad | V9-3 | 13.91 | 8/1,044 | 40/48 | 33.48 | 21.2% | 0.602 | 0.501 |
-| Silent | V8-B | 14.75 | — | 35/48 | 36.71 | 18.4% | 0.548 | 0.399 |
-| Silent | V9-3 | 15.00 | 11/1,010 | 37/48 | 37.11 | 16.8% | 0.697 | 0.537 |
+| Ironclad | V8-B | 14.15 | — | 37/48 | 33.86 | 22.0% | 0.536 | 0.413 |
+| Ironclad | V9.1 | 14.18 | 12/1,044 | 37/48 | 33.32 | 21.2% | 0.588 | 0.453 |
+| Silent | V8-B | 14.73 | — | 35/48 | 36.71 | 18.4% | 0.548 | 0.399 |
+| Silent | V9.1 | 14.90 | 16/1,010 | 37/48 | 36.54 | 17.0% | 0.630 | 0.486 |
 
-The change in first choices uses a separate panel of frozen public menus. Only 19 of 2,054 decisions changed. Median winning deck sizes stayed at 34 and 36. Effective extra draws per observed boss turn went from 0.813 to 0.941 for Ironclad and from 0.673 to 0.774 for Silent. On the 35 Ironclad and 33 Silent starts where both policies won, mean S increased by 0.059 and 0.120. Both paired 95% intervals for the change in win rate include zero. Human enjoyment and learning transfer remain unmeasured.
+The fixed-menu panel holds public context and legal candidates constant. Only 28 of 2,054 first choices differ from the reference. Effective extra draws per observed boss turn average 0.933 for Ironclad and 0.735 for Silent. The automatic score saturates on 6 of 37 Ironclad wins and 16 of 37 Silent wins. A high score can coexist with an unused or removed card. No deployment change is recommended from this diagnostic.
 
-### Training coverage and limitations
+### Exploration and limitations
 
-Each update starts from eight natural runs per character. The four updates cover 180 sampled menus and 725 legal choices with four continuations each. The learner used 1,358,695 autonomous decisions for value chains and drew 16,384 rows for gradient updates. The frozen calibration panel had 320 independent starts and 504 boss encounters on wins. Each boss stratum had fewer than 100 observations, so normalization uses character-level percentiles.
+On 16 natural trajectories the equal-budget schedule covered 26 of 34 previously untried character-card pairs available in the batch. Replaying uniform menu selection on the same offers would cover four. The training grid has 44 menus, 176 legal actions and 704 continuations. An additional five diagnostic menus cover the other eight pairs. Twelve presampled training menus also received four fresh continuations per option using new policy randomness with the same game state. Neither diagnostic contributes gradients. These repeats share initial conditions and cannot establish how the policy performs across unrelated starts.
 
-Only 110 menus yielded any ranking signal. In a leave-one-repeat-out check restricted to pairs where both actions won every time, the preferred action's mean advantage on the withheld repeat was 0.051 for Ironclad and 0.019 for Silent. Both parent-clustered intervals include zero. Silent reached the score ceiling in 20 of 37 wins. These results leave open how much of the improved automatic score comes from combat, route changes or deck construction.
+[All card counts](spirejoy/results/v91-paired.csv) · [Fixed menus](spirejoy/results/v91-menus-v8.json) · [Action margins](spirejoy/results/v91-margins.csv) · [Interventions](spirejoy/results/v91-interventions.json) · [Repeatability](spirejoy/results/v91-repeat.json) · [Gradient control](spirejoy/results/v91-control.json)
 
-[Card counts](spirejoy/results/v9-paired.csv) · [Paired intervals](spirejoy/results/v9-paired.json) · [Action margins](spirejoy/results/v9-margins.csv) · [Intervention coverage](spirejoy/results/v9-exposure.csv) · [Repeatability](spirejoy/results/v9-stability.json)
-
-Simulated offers count a card once per reward menu. The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. The reported gap weights the absolute difference in conditional pick rates by community offers, covering 97.3% of Ironclad and 96.7% of Silent offers. Survival, routes and upload selection affect these comparisons. Only evaluation consumes these aggregates.
+The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 96.9% of Ironclad and 97.5% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
 
 ## Provenance
 

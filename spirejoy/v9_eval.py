@@ -160,7 +160,7 @@ def paired(a, b):
     }
 
 
-def report(paths, stem):
+def report(paths, stem, *, anchor="V8-B"):
     table = json.loads((ROOT / "calibration.json").read_text())
     result = {}
     records = []
@@ -177,10 +177,10 @@ def report(paths, stem):
             games = [read(p)[0] for who, s, p in tasks if who == role]
             stats[name], cnt[name], vectors[name] = summarize(games, role, table)
         for name, v in vectors.items():
-            if name != "V8-B" and "V8-B" in vectors:
-                stats[name]["delta_vs_parent_95"] = paired(v, vectors["V8-B"])
-        if "V8-B" in vectors:
-            base = vectors["V8-B"]
+            if name != anchor and anchor in vectors:
+                stats[name]["delta_vs_parent_95"] = paired(v, vectors[anchor])
+        if anchor in vectors:
+            base = vectors[anchor]
             for name, v in vectors.items():
                 common = (v[:, 0] == 1) & (base[:, 0] == 1)
                 stats[name]["common_wins"] = int(common.sum())
@@ -220,12 +220,12 @@ def report(paths, stem):
 
 
 @torch.no_grad()
-def matched(policy, stem):
+def matched(policy, stem, *, anchor="V8-B"):
     # Pre-existing public snapshots of the historical fork policy. No trajectories
     # or IDs are passed back into learning, even when the greedy choice changes.
     nets = {key: read_policy(files[0])[0] for key, files in policy.items()}
     vocab = load_vocab()
-    prior = nets["V8-B"].prior.numpy()
+    prior = nets[anchor].prior.numpy()
     draw = N.C.PRIOR_COLUMNS.index("DRAW")
     energy = N.C.PRIOR_COLUMNS.index("ENERGY")
     result = {}
@@ -257,9 +257,9 @@ def matched(policy, stem):
             for label in policy:
                 c = counters[label]
                 c["menus"] += 1
-                c["changed"] += int(r[label] != r["V8-B"])
+                c["changed"] += int(r[label] != r[anchor])
                 c["tv"] += float(
-                    0.5 * np.abs(np.subtract(r[label + "_p"], r["V8-B_p"])).sum()
+                    0.5 * np.abs(np.subtract(r[label + "_p"], r[anchor + "_p"])).sum()
                 ) / len(rows)
 
             def audit(key, positions, r=r, counts=counts):

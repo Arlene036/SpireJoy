@@ -1,0 +1,87 @@
+{
+  "CORROSIVE_WAVE": [
+    {
+      "repeats": [
+        {
+          "manual_plays": 0,
+          "playable_turns": 3,
+          "removed_at": []
+        },
+        {
+          "manual_plays": 1,
+          "playable_turns": 5,
+          "removed_at": []
+        },
+        {
+          "manual_plays": 0,
+          "playable_turns": 7,
+          "removed_at": []
+        },
+        {
+          "manual_plays": 0,
+          "playable_turns": 6,
+          "removed_at": []
+        }
+      ],
+      "source": "probe"
+    }
+  ],
+  "MASTER_PLANNER": [
+    {
+      "repeats": [
+        {
+          "manual_plays": 1,
+          "playable_turns": 2,
+          "removed_at": []
+        },
+        {
+          "manual_plays": 0,
+          "playable_turns": 0,
+          "removed_at": [
+            42
+          ]
+        },
+        {
+          "manual_plays": 1,
+          "playable_turns": 7,
+          "removed_at": []
+        },
+        {
+          "manual_plays": 0,
+          "playable_turns": 0,
+          "removed_at": [
+            42
+          ]
+        }
+      ],
+      "source": "train"
+    },
+    {
+      "repeats": [
+        {
+          "manual_plays": 0,
+          "playable_turns": 0,
+          "removed_at": [
+            42
+          ]
+        },
+        {
+          "manual_plays": 0,
+          "playable_turns": 5,
+          "removed_at": []
+        },
+        {
+          "manual_plays": 0,
+          "playable_turns": 4,
+          "removed_at": []
+        },
+        {
+          "manual_plays": 0,
+          "playable_turns": 3,
+          "removed_at": []
+        }
+      ],
+      "source": "confirm"
+    }
+  ]
+}

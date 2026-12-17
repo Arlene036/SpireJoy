@@ -1,0 +1,34 @@
+{
+  "Ironclad": {
+    "seen": 89,
+    "untried_available": 14,
+    "menus": 22,
+    "changed": 19,
+    "reservoir": {
+      "distinct": 39,
+      "previously_untried": 2,
+      "singletons": 18
+    },
+    "coverage": {
+      "distinct": 47,
+      "previously_untried": 10,
+      "singletons": 33
+    }
+  },
+  "Silent": {
+    "seen": 86,
+    "untried_available": 20,
+    "menus": 22,
+    "changed": 18,
+    "reservoir": {
+      "distinct": 37,
+      "previously_untried": 2,
+      "singletons": 17
+    },
+    "coverage": {
+      "distinct": 48,
+      "previously_untried": 16,
+      "singletons": 33
+    }
+  }
+}
