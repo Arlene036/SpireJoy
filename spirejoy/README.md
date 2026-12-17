@@ -1,6 +1,6 @@
-# SpireJoy V9.3 · Reproduction
+# SpireJoy V9.4 · Reproduction
 
-[Model card](../README.md) · [Report](V93_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V94_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,21 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py
 ```
+
+## Build trace experiment
+
+After preparing the context sampling experiment and its prerequisites below, run these commands from `spirejoy/`.
+
+```bash
+uv run --locked python -u v94_verify.py
+uv run --locked --with torch python -u v94_run.py
+uv run --locked --with torch python v94_credit.py
+uv run --locked --with torch python v94_switches.py
+```
+
+The reference replay checks all archived observations, picks, terminal states and recorded events. The learner verifies the frozen fork schedule, source weights, loss settings and ranking summaries. Only the Build GAE parameter changes. Checkpoints, paired evaluations, and the local-only inspection of changed menus live under `runs/v94/`. The runner checks file locks and reuses verified checkpoints and completed games. Keep `switches.json` local.
 
 ## Paired ranking experiment
 

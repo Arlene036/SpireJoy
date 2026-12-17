@@ -1,15 +1,15 @@
-# SpireJoy V9.3
+# SpireJoy V9.4
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V93_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V94_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.3 ·  Public-state Transformer
+                         V9.4 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -52,12 +52,14 @@ The policy scores each legal representative with a projection of the candidate, 
 
 ## Objective
 
-For each Act III boss, V9.3 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
+For each Act III boss, V9.4 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
 
 $$
 J=WS,\quad R_\alpha=(1-\alpha)W+\alpha J,\qquad
 L=L_{\rm PPO}+0.5 L_{\rm value}-0.002H+\lambda_{\rm fork}L_{\rm fork}.
 $$
+
+Build estimates advantages with $\gamma=1$ and $\lambda_B=1$. Its value targets equal the final $W$ and $WS$ on the complete run. Combat keeps $\lambda_C=0.95$ and bootstraps at the next non-combat state. Both towers update together.
 
 The policy uses $\alpha=0.8$ for both PPO and fork ranking. The two critics predict $W$ and $J$. Their squared errors and corresponding advantages use weights 0.2 and 0.8. For the ranking loss, option $i$ must outperform option $j$ on at least three of four matched continuations with a mean reward advantage of at least 0.10. This advantage must remain at least 0.10 when any one of the four paired repeats is removed. The rule uses only the original simulation sample. Each qualifying pair contributes $\log(1+\exp(z_j-z_i))$, averaged within menu and then across menus per character. The gradient coefficient is capped at 0.2 and scaled down to keep the ranking gradient norm at most the joint PPO objective gradient norm on shared parameters.
 
@@ -67,22 +69,22 @@ All training signals come from simulated play. Card names carry no preference we
 
 ## Results
 
-This is a single diagnostic checkpoint on the v0.111.0 simulator. The two roles share weights. Greedy evaluation uses the same 48 starts per character as the reference panel. The ID and context arms share an evaluator binary. The archived V8-B panel comes from an earlier build. The 1,000-start test split remains untouched. Human enjoyment and learning transfer have not been measured.
+This is a single diagnostic checkpoint on the v0.111.0 simulator. The two roles share weights. Greedy evaluation uses the same 48 starts per character as the reference panel. All policies use one simulator executable. Replaying 192 reference runs reproduced all archived records. The 1,000-start test split remains untouched. Human enjoyment and learning transfer have not been measured.
 
 | Character | Policy | Community pick gap (pp) | Changed first choices vs V8-B | Wins | Cards per win | Skip rate | Mean S on wins | Mean WS per start |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Ironclad | V8-B | 14.15 | — | 37/48 | 33.86 | 22.0% | 0.536 | 0.413 |
-| Ironclad | V9.3 | 14.05 | 12/1,044 | 38/48 | 33.18 | 21.4% | 0.590 | 0.467 |
+| Ironclad | V9.4 | 14.04 | 13/1,044 | 38/48 | 33.18 | 21.4% | 0.588 | 0.465 |
 | Silent | V8-B | 14.75 | — | 35/48 | 36.71 | 18.4% | 0.548 | 0.399 |
-| Silent | V9.3 | 15.09 | 14/1,010 | 36/48 | 36.69 | 16.9% | 0.630 | 0.473 |
+| Silent | V9.4 | 15.12 | 15/1,010 | 37/48 | 36.65 | 16.7% | 0.594 | 0.458 |
 
-V9.3 and V8-B disagree on 26 of 2,054 frozen first choices. The context sampler and its identity-coverage control agree on all 2,054. Effective extra draws per observed boss turn average 0.904 for Ironclad and 0.739 for Silent in the context arm. The score reaches its cap in 6 of 38 Ironclad wins and 15 of 36 Silent wins.
+The model differs from V8-B on 28 of 2,054 fixed first choices. Against the matched $\lambda_B=0.97$ control, just two first choices change. In both cases, the top two options originally received nearly equal probability. Effective extra draws per observed boss turn average 0.907 for Ironclad and 0.761 for Silent. The score reaches its cap in 6 of 38 Ironclad wins and 15 of 37 Silent wins.
 
-### Exploration and limitations
+### Training checks and limitations
 
-Each arm uses 16 natural trajectories, 45 menus, 186 legal options and 744 continuations. The context arm obtains 25 distinct character, act and candidate combinations with contrasting support, compared with 10 in the control. Only five of the 25 yield a qualifying ranking involving that candidate in both contexts. Only one gives a direct comparison with skipping in both contexts. Both comparisons point in the same direction. The experiment establishes broader sampling coverage. Learning a conditional preference remains unverified.
+The single joint update uses 16 natural runs, 45 menus, 186 legal options, 744 continuations, 63 qualifying ordered pairs and 4,096 sampled PPO decisions. All 26,227 Build targets agree with terminal outcomes. Combat targets and advantages match the control at all 346,387 decisions. Changes to shared weights can still affect combat behavior. There is little evidence of a shift in deck-building strategy after one step.
 
-[All card counts](spirejoy/results/v93-paired.csv) · [Fixed menus](spirejoy/results/v93-menus-v8.json) · [Sampler control](spirejoy/results/v93-menus.json) · [Coverage audit](spirejoy/results/v93-contrast.json) · [Training statistics](spirejoy/results/v93-context.json) · [Paired outcomes](spirejoy/results/v93-paired.json)
+[All card counts](spirejoy/results/v94-paired.csv) · [Fixed menus](spirejoy/results/v94-menus-v8.json) · [Trace control](spirejoy/results/v94-menus.json) · [Credit audit](spirejoy/results/v94-credit.json) · [Training statistics](spirejoy/results/v94-training.json) · [Paired outcomes](spirejoy/results/v94-paired.json) · [Replay check](spirejoy/results/v94-verified.json)
 
 The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 96.9% of Ironclad and 96.7% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
 

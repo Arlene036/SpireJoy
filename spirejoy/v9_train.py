@@ -99,7 +99,7 @@ def targets(model, states, episodes, lam=0.97):
     return y, adv
 
 
-def prepare(tasks, model, table, seed, budget=BUDGET):
+def prepare(tasks, model, table, seed, budget=BUDGET, *, build_lam=0.97):
     rng = np.random.default_rng(seed)
     groups = defaultdict(list)
     menus = []
@@ -114,7 +114,7 @@ def prepare(tasks, model, table, seed, budget=BUDGET):
         log["suffixes"] += len(eps) - 1
         log["menus"] += len(roots)
         log["options"] += sum(g.shape[1] for g in roots.values())
-        y, adv = targets(model, states, eps)
+        y, adv = targets(model, states, eps, lam=build_lam)
         for i, grid in roots.items():
             menus.append((role, rows[i], grid))
         bins = strata(eps, rows)
@@ -287,11 +287,25 @@ def post_menu(model, menus):
     return dict(out)
 
 
-def step(tasks, source, where, arms, seed, budget=BUDGET, *, select_pairs=pairs):
+def step(
+    tasks,
+    source,
+    where,
+    arms,
+    seed,
+    budget=BUDGET,
+    *,
+    select_pairs=pairs,
+    build_lam=0.97,
+):
     started = time.monotonic()
     table = json.loads((ROOT / "calibration.json").read_text())
     base, _ = restore(source)
-    groups, menus, totals = prepare(tasks, base, table, seed, budget)
+    if not 0 <= build_lam <= 1:
+        raise ValueError("bad Build GAE lambda")
+    groups, menus, totals = prepare(
+        tasks, base, table, seed, budget, build_lam=build_lam
+    )
     print("data", totals, flush=True)
     ranks = {
         a: ranking(base, menus, a, select_pairs=select_pairs)
@@ -311,6 +325,7 @@ def step(tasks, source, where, arms, seed, budget=BUDGET, *, select_pairs=pairs)
             report = {
                 "arm": key,
                 "alpha": alpha,
+                "build_lam": build_lam,
                 "rank_alpha": rank,
                 "training": totals,
                 "ppo": summary,
