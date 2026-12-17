@@ -1,0 +1,79 @@
+{
+  "Ironclad": {
+    "visited": {
+      "menus": 371,
+      "distinct": 95,
+      "offers": {
+        "JUGGLING": 17,
+        "THRASH": 6,
+        "STOKE": 5,
+        "BLOODLETTING": 9
+      }
+    },
+    "eligible": {
+      "menus": 240,
+      "distinct": 70,
+      "offers": {
+        "JUGGLING": 15,
+        "THRASH": 0,
+        "STOKE": 1,
+        "BLOODLETTING": 4
+      }
+    },
+    "sampled": {
+      "menus": 48,
+      "distinct": 52,
+      "offers": {
+        "JUGGLING": 1,
+        "THRASH": 0,
+        "STOKE": 1,
+        "BLOODLETTING": 0
+      }
+    },
+    "expected_first_five": 50.39108080855719,
+    "expected_anywhere": 58.64071786599628
+  },
+  "Silent": {
+    "visited": {
+      "menus": 359,
+      "distinct": 98,
+      "offers": {
+        "MASTER_PLANNER": 5,
+        "CORROSIVE_WAVE": 5,
+        "GRAND_FINALE": 6,
+        "ADRENALINE": 5,
+        "ACROBATICS": 10,
+        "PREPARED": 29,
+        "ENVENOM": 5
+      }
+    },
+    "eligible": {
+      "menus": 240,
+      "distinct": 76,
+      "offers": {
+        "MASTER_PLANNER": 0,
+        "CORROSIVE_WAVE": 0,
+        "GRAND_FINALE": 0,
+        "ADRENALINE": 1,
+        "ACROBATICS": 6,
+        "PREPARED": 21,
+        "ENVENOM": 1
+      }
+    },
+    "sampled": {
+      "menus": 48,
+      "distinct": 50,
+      "offers": {
+        "MASTER_PLANNER": 0,
+        "CORROSIVE_WAVE": 0,
+        "GRAND_FINALE": 0,
+        "ADRENALINE": 0,
+        "ACROBATICS": 2,
+        "PREPARED": 9,
+        "ENVENOM": 0
+      }
+    },
+    "expected_first_five": 50.852726803561886,
+    "expected_anywhere": 59.64004139273612
+  }
+}

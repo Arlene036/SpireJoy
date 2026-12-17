@@ -91,7 +91,7 @@ def behavior(batch, z):
 
 
 @torch.no_grad()
-def prepare(model, rows, table):
+def prepare(model, rows, table, *, tie_tolerance=0.0):
     from ppo.e2e import algo
 
     old_v = np.full(len(rows), np.nan)
@@ -102,23 +102,35 @@ def prepare(model, rows, table):
         groups[role, combat] = group
         err = 0.0
         changed = 0
+        tie_gap = 0.0
         for chunk in chunks(group):
             z, v, _ = model(pack(chunk), combat)
             old = behavior(chunk, z)
             legal = torch.isfinite(old)
             err = max(err, (old[legal] - z[legal]).abs().max().item())
-            changed += (old.argmax(1) != z.argmax(1)).sum().item()
+            x, y = old.argmax(1, keepdim=True), z.argmax(1, keepdim=True)
+            changed += (x != y).sum().item()
+            tie_gap = max(
+                tie_gap,
+                (old.gather(1, x) - old.gather(1, y)).max().item(),
+                (z.gather(1, y) - z.gather(1, x)).max().item(),
+            )
             old_v[[r["index"] for r in chunk]] = v.numpy()
         key = role + ("/combat" if combat else "/build")
         audits[key] = {
             "max_logit_error": err,
             "argmax_mismatch": changed,
+            "max_argmax_gap": tie_gap,
             "rows": len(group),
             "actions": sum(r["n_classes"] > 1 for r in group),
             "by_type": dict(Counter(r["dtype"] for r in group)),
         }
         print("replay", key, audits[key], flush=True)
-        if not np.isfinite(err) or err > 0.003 or changed:
+        if (
+            not np.isfinite(err)
+            or err > 0.003
+            or (changed and (not tie_tolerance or tie_gap > tie_tolerance))
+        ):
             raise ValueError("Initial actor did not replay deterministically")
     ret = algo.compute_returns(table, old_v, lam_r=0.97, lam_c=0.95)
     if not ret.pi.all() or not ret.trained.all():
@@ -159,7 +171,7 @@ def loss(model, batch, combat):
     return objectives(z, old, v, a, adv, target)
 
 
-def update(model, groups, opt, epoch):
+def accumulate(model, groups, opt, epoch):
     # Accumulate one exact full-panel gradient. No tower gets a stale shared trunk.
     opt.zero_grad(set_to_none=True)
     sums = torch.zeros(4)
@@ -177,6 +189,10 @@ def update(model, groups, opt, epoch):
             len(group),
             flush=True,
         )
+    return sums
+
+
+def finish_step(model, opt, sums):
     parts = {
         "shared": model.base.blocks[0],
         "build": model.build_last,
@@ -202,6 +218,10 @@ def update(model, groups, opt, epoch):
         "entropy": sums[2].item(),
         "kl_before_step": sums[3].item(),
     }
+
+
+def update(model, groups, opt, epoch):
+    return finish_step(model, opt, accumulate(model, groups, opt, epoch))
 
 
 @torch.no_grad()

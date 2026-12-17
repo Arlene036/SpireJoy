@@ -80,7 +80,7 @@ class Joint(nn.Module):
         )
         return logits, self.values[int(combat)](state).flatten(), state
 
-    def export(self, path, combat):
+    def export(self, path, combat, variant="v8b"):
         """Serialize a Rust-compatible view of either route. Shared weights are identical."""
         weights = self.base.state_dict()
         if not combat:
@@ -99,7 +99,7 @@ class Joint(nn.Module):
             self.header,
             source="local_simulation_policy",
             source_sha256=sha256(data).hexdigest(),
-            variant="v8b-combat" if combat else "v8b-build",
+            variant=variant + ("-combat" if combat else "-build"),
             from_state="allchar_v0111_policy",
         )
         hdr = json.dumps(h, sort_keys=True).encode()
