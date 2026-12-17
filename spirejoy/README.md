@@ -1,6 +1,6 @@
-# SpireJoy V9.2 · Reproduction
+# SpireJoy V9.3 · Reproduction
 
-[Model card](../README.md) · [Report](V92_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V93_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -35,6 +35,7 @@ This experimental runner uses the same loss and source weights in two arms. Inst
 uv run --locked python v93_profiles.py
 uv run --locked --with torch python v93_schedule.py
 uv run --locked --with torch python -u v93_run.py
+uv run --locked --with torch python v93_audit.py
 ```
 
 The scanner tags cards by co-occurrence with extra draws, discards, energy gains and exhausts of other cards during a logged play in historical simulator training runs. The observations can include passive triggers. A tag requires at least two distinct training parents with the card played, with at least half of those parents recording the event on at least half of the plays. Only the sampler uses the tags. Deck fractions are binned at 5%, 10% and 15%. A contrast counts once per block, character, act and offered identity if two distinct parents differ by at least two band steps in total. Upgraded copies share their base identity in this diagnostic.

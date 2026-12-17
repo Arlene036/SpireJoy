@@ -1,0 +1,2114 @@
+{
+  "context": {
+    "Ironclad": {
+      "cards": {
+        "AGGRESSION": {
+          "seen": 2
+        },
+        "ANGER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 22
+        },
+        "ARMAMENTS": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 11
+        },
+        "ASHEN_STRIKE": {
+          "seen": 7
+        },
+        "AUTOMATION": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "BARRICADE": {
+          "seen": 3
+        },
+        "BATTLE_TRANCE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 1,
+          "seen": 8
+        },
+        "BLOODLETTING": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 6
+        },
+        "BLOOD_WALL": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 12
+        },
+        "BLUDGEON": {
+          "seen": 7
+        },
+        "BODY_SLAM": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 17
+        },
+        "BRAND": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "BREAKTHROUGH": {
+          "seen": 6
+        },
+        "BULLY": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "BURNING_PACT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 5
+        },
+        "CASCADE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 3
+        },
+        "CINDER": {
+          "seen": 16
+        },
+        "COLOSSUS": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 4
+        },
+        "CONFLAGRATION": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "CRIMSON_MANTLE": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 6
+        },
+        "CRUELTY": {
+          "seen": 9
+        },
+        "DARK_EMBRACE": {
+          "seen": 1
+        },
+        "DEMON_FORM": {
+          "seen": 4
+        },
+        "DISMANTLE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 0,
+          "positive": 1,
+          "seen": 6
+        },
+        "DOMINATE": {
+          "seen": 1
+        },
+        "DRAMATIC_ENTRANCE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "DRUM_OF_BATTLE": {
+          "seen": 5
+        },
+        "EQUILIBRIUM": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "EVIL_EYE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 5
+        },
+        "EXPECT_A_FIGHT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 6
+        },
+        "FEED": {
+          "seen": 3
+        },
+        "FEEL_NO_PAIN": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "FIEND_FIRE": {
+          "seen": 2
+        },
+        "FIGHT_ME": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "FLAME_BARRIER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 6
+        },
+        "FORGOTTEN_RITUAL": {
+          "seen": 1
+        },
+        "HAVOC": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 2,
+          "seen": 15
+        },
+        "HEADBUTT": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 1,
+          "positive": 1,
+          "seen": 13
+        },
+        "HELLRAISER": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "HEMOKINESIS": {
+          "seen": 4
+        },
+        "HOWL_FROM_BEYOND": {
+          "seen": 3
+        },
+        "IMPATIENCE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "IMPERVIOUS": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "INFERNAL_BLADE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 3
+        },
+        "INFERNO": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 6
+        },
+        "INFLAME": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 4
+        },
+        "IRON_WAVE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 16
+        },
+        "JUGGERNAUT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 3
+        },
+        "JUGGLING": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "MANGLE": {
+          "seen": 1
+        },
+        "MOLTEN_FIST": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 16
+        },
+        "NOT_YET": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "OFFERING": {
+          "seen": 2
+        },
+        "PACTS_END": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 2
+        },
+        "PERFECTED_STRIKE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 17
+        },
+        "PILLAGE": {
+          "seen": 5
+        },
+        "POMMEL_STRIKE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 8
+        },
+        "PRIMAL_FORCE": {
+          "seen": 1
+        },
+        "PROLONG": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "PYRE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 3
+        },
+        "RAGE": {
+          "seen": 5
+        },
+        "RAMPAGE": {
+          "seen": 4
+        },
+        "RUPTURE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 2,
+          "positive": 0,
+          "seen": 5
+        },
+        "SECOND_WIND": {
+          "seen": 3
+        },
+        "SEEKER_STRIKE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "SETUP_STRIKE": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 4,
+          "negative": 1,
+          "positive": 2,
+          "seen": 14
+        },
+        "SHRUG_IT_OFF": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 2,
+          "negative": 1,
+          "positive": 0,
+          "seen": 13
+        },
+        "SPITE": {
+          "seen": 8
+        },
+        "STAMPEDE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 9
+        },
+        "STOKE": {
+          "seen": 4
+        },
+        "STOMP": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 0,
+          "positive": 2,
+          "seen": 9
+        },
+        "STONE_ARMOR": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 1,
+          "seen": 3
+        },
+        "SWORD_BOOMERANG": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 9
+        },
+        "TAUNT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 12
+        },
+        "TEAR_ASUNDER": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 2
+        },
+        "THRASH": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 2
+        },
+        "THUNDERCLAP": {
+          "seen": 10
+        },
+        "TREMBLE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 1,
+          "positive": 0,
+          "seen": 19
+        },
+        "TRUE_GRIT": {
+          "seen": 11
+        },
+        "TWIN_STRIKE": {
+          "seen": 12
+        },
+        "UNMOVABLE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "UNRELENTING": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "UPPERCUT": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "VICIOUS": {
+          "seen": 7
+        },
+        "WHIRLWIND": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 8
+        }
+      },
+      "groups": {
+        "both_ranked": 2,
+        "both_vs_skip": 0,
+        "contrasts": 10,
+        "opposite_vs_skip": 0
+      },
+      "pairs": 39
+    },
+    "Silent": {
+      "cards": {
+        "ABRASIVE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "ACCELERANT": {
+          "seen": 9
+        },
+        "ACCURACY": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 6
+        },
+        "ACROBATICS": {
+          "seen": 7
+        },
+        "ADRENALINE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "AFTERIMAGE": {
+          "seen": 2
+        },
+        "ANTICIPATE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 1,
+          "positive": 0,
+          "seen": 16
+        },
+        "ASSASSINATE": {
+          "seen": 2
+        },
+        "BACKFLIP": {
+          "seen": 13
+        },
+        "BACKSTAB": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 1,
+          "positive": 2,
+          "seen": 8
+        },
+        "BLADE_DANCE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 14
+        },
+        "BLADE_OF_INK": {
+          "seen": 1
+        },
+        "BLUR": {
+          "seen": 2
+        },
+        "BOUNCING_FLASK": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 4
+        },
+        "BUBBLE_BUBBLE": {
+          "beats_skip": 2,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 1,
+          "positive": 2,
+          "seen": 5
+        },
+        "BULLET_TIME": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "BURST": {
+          "seen": 1
+        },
+        "CALCULATED_GAMBLE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 1,
+          "seen": 7
+        },
+        "CLOAK_AND_DAGGER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 17
+        },
+        "CORROSIVE_WAVE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "DAGGER_SPRAY": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 2,
+          "negative": 1,
+          "positive": 1,
+          "seen": 13
+        },
+        "DAGGER_THROW": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 11
+        },
+        "DARK_SHACKLES": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "DASH": {
+          "seen": 6
+        },
+        "DEADLY_POISON": {
+          "seen": 13
+        },
+        "DEFLECT": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 1,
+          "seen": 9
+        },
+        "DISCOVERY": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "DODGE_AND_ROLL": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 13
+        },
+        "ECHOING_SLASH": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 5
+        },
+        "ENVENOM": {
+          "seen": 1
+        },
+        "ESCAPE_PLAN": {
+          "seen": 5
+        },
+        "EXPERTISE": {
+          "seen": 5
+        },
+        "EXPOSE": {
+          "seen": 2
+        },
+        "FAN_OF_KNIVES": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "FINISHER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 4
+        },
+        "FLECHETTES": {
+          "seen": 5
+        },
+        "FLICK_FLACK": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 12
+        },
+        "FOOTWORK": {
+          "seen": 8
+        },
+        "HAND_TRICK": {
+          "seen": 2
+        },
+        "HAZE": {
+          "seen": 4
+        },
+        "HIDDEN_DAGGERS": {
+          "seen": 8
+        },
+        "INFINITE_BLADES": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "KNIFE_TRAP": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "LEADING_STRIKE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 12
+        },
+        "LEG_SWEEP": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "MALAISE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 5
+        },
+        "MASTER_PLANNER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 3
+        },
+        "MEMENTO_MORI": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 8
+        },
+        "MIRAGE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "MURDER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "NIGHTMARE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "NOXIOUS_FUMES": {
+          "seen": 4
+        },
+        "OUTBREAK": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "PHANTOM_BLADES": {
+          "seen": 2
+        },
+        "PIERCING_WAIL": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 12
+        },
+        "PINPOINT": {
+          "seen": 5
+        },
+        "POISONED_STAB": {
+          "seen": 17
+        },
+        "POUNCE": {
+          "seen": 8
+        },
+        "PRECISE_CUT": {
+          "seen": 7
+        },
+        "PREDATOR": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 11
+        },
+        "PREPARED": {
+          "seen": 13
+        },
+        "PREP_TIME": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "REFLEX": {
+          "seen": 4
+        },
+        "RICOCHET": {
+          "seen": 9
+        },
+        "SERPENT_FORM": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "SHADOWMELD": {
+          "seen": 1
+        },
+        "SHADOW_STEP": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "SIDESTEP": {
+          "seen": 3
+        },
+        "SKEWER": {
+          "seen": 4
+        },
+        "SLICE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 12
+        },
+        "SNAKEBITE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 20
+        },
+        "SPEEDSTER": {
+          "seen": 6
+        },
+        "STORM_OF_STEEL": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "STRANGLE": {
+          "seen": 2
+        },
+        "STRATAGEM": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 1,
+          "seen": 2
+        },
+        "SUCKER_PUNCH": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 14
+        },
+        "TACTICIAN": {
+          "seen": 3
+        },
+        "THE_HUNT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "TOOLS_OF_THE_TRADE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "TRACKING": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "UNTOUCHABLE": {
+          "seen": 15
+        },
+        "UP_MY_SLEEVE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 1,
+          "positive": 1,
+          "seen": 10
+        },
+        "VOLLEY": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "WELL_LAID_PLANS": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        }
+      },
+      "groups": {
+        "both_ranked": 3,
+        "both_vs_skip": 1,
+        "contrasts": 15,
+        "opposite_vs_skip": 0
+      },
+      "pairs": 24
+    }
+  },
+  "identity": {
+    "Ironclad": {
+      "cards": {
+        "AGGRESSION": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "ANGER": {
+          "seen": 22
+        },
+        "ARMAMENTS": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 11
+        },
+        "ASHEN_STRIKE": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 7
+        },
+        "AUTOMATION": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "BARRICADE": {
+          "seen": 3
+        },
+        "BATTLE_TRANCE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 8
+        },
+        "BLOODLETTING": {
+          "seen": 6
+        },
+        "BLOOD_WALL": {
+          "seen": 12
+        },
+        "BLUDGEON": {
+          "seen": 7
+        },
+        "BODY_SLAM": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 4,
+          "negative": 2,
+          "positive": 0,
+          "seen": 17
+        },
+        "BRAND": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "BREAKTHROUGH": {
+          "seen": 6
+        },
+        "BULLY": {
+          "seen": 2
+        },
+        "BURNING_PACT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 5
+        },
+        "CASCADE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 2,
+          "seen": 3
+        },
+        "CINDER": {
+          "seen": 16
+        },
+        "COLOSSUS": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 4
+        },
+        "CONFLAGRATION": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "CRIMSON_MANTLE": {
+          "beats_skip": 0,
+          "below_skip": 2,
+          "branched": 2,
+          "negative": 2,
+          "positive": 0,
+          "seen": 6
+        },
+        "CRUELTY": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 9
+        },
+        "DARK_EMBRACE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "DEMON_FORM": {
+          "seen": 4
+        },
+        "DISMANTLE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 0,
+          "positive": 1,
+          "seen": 6
+        },
+        "DOMINATE": {
+          "seen": 1
+        },
+        "DRAMATIC_ENTRANCE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "DRUM_OF_BATTLE": {
+          "seen": 5
+        },
+        "EQUILIBRIUM": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "EVIL_EYE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 5
+        },
+        "EXPECT_A_FIGHT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 6
+        },
+        "FEED": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 3
+        },
+        "FEEL_NO_PAIN": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "FIEND_FIRE": {
+          "seen": 2
+        },
+        "FIGHT_ME": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "FLAME_BARRIER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 6
+        },
+        "FORGOTTEN_RITUAL": {
+          "seen": 1
+        },
+        "HAVOC": {
+          "seen": 15
+        },
+        "HEADBUTT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 1,
+          "positive": 0,
+          "seen": 13
+        },
+        "HELLRAISER": {
+          "beats_skip": 0,
+          "below_skip": 2,
+          "branched": 2,
+          "negative": 2,
+          "positive": 0,
+          "seen": 4
+        },
+        "HEMOKINESIS": {
+          "seen": 4
+        },
+        "HOWL_FROM_BEYOND": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 3
+        },
+        "IMPATIENCE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "IMPERVIOUS": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "INFERNAL_BLADE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 3
+        },
+        "INFERNO": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 6
+        },
+        "INFLAME": {
+          "seen": 4
+        },
+        "IRON_WAVE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 16
+        },
+        "JUGGERNAUT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 3
+        },
+        "JUGGLING": {
+          "beats_skip": 1,
+          "below_skip": 1,
+          "branched": 2,
+          "negative": 1,
+          "positive": 1,
+          "seen": 4
+        },
+        "MANGLE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "MOLTEN_FIST": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 16
+        },
+        "NOT_YET": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "OFFERING": {
+          "seen": 2
+        },
+        "PACTS_END": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 2
+        },
+        "PERFECTED_STRIKE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 17
+        },
+        "PILLAGE": {
+          "seen": 5
+        },
+        "POMMEL_STRIKE": {
+          "seen": 8
+        },
+        "PRIMAL_FORCE": {
+          "seen": 1
+        },
+        "PROLONG": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "PYRE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 3
+        },
+        "RAGE": {
+          "seen": 5
+        },
+        "RAMPAGE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 4
+        },
+        "RUPTURE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 3,
+          "positive": 0,
+          "seen": 5
+        },
+        "SECOND_WIND": {
+          "seen": 3
+        },
+        "SEEKER_STRIKE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "SETUP_STRIKE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 2,
+          "seen": 14
+        },
+        "SHRUG_IT_OFF": {
+          "seen": 13
+        },
+        "SPITE": {
+          "seen": 8
+        },
+        "STAMPEDE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 9
+        },
+        "STOKE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 2,
+          "seen": 4
+        },
+        "STOMP": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 2,
+          "seen": 9
+        },
+        "STONE_ARMOR": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 3
+        },
+        "SWORD_BOOMERANG": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 9
+        },
+        "TAUNT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 12
+        },
+        "TEAR_ASUNDER": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 2
+        },
+        "THRASH": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 2
+        },
+        "THUNDERCLAP": {
+          "seen": 10
+        },
+        "TREMBLE": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 19
+        },
+        "TRUE_GRIT": {
+          "seen": 11
+        },
+        "TWIN_STRIKE": {
+          "seen": 12
+        },
+        "UNMOVABLE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "UNRELENTING": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "UPPERCUT": {
+          "seen": 1
+        },
+        "VICIOUS": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 7
+        },
+        "WHIRLWIND": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 8
+        }
+      },
+      "groups": {
+        "both_ranked": 0,
+        "both_vs_skip": 0,
+        "contrasts": 1,
+        "opposite_vs_skip": 0
+      },
+      "pairs": 49
+    },
+    "Silent": {
+      "cards": {
+        "ABRASIVE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "ACCELERANT": {
+          "seen": 9
+        },
+        "ACCURACY": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 6
+        },
+        "ACROBATICS": {
+          "seen": 7
+        },
+        "ADRENALINE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "AFTERIMAGE": {
+          "seen": 2
+        },
+        "ANTICIPATE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 16
+        },
+        "ASSASSINATE": {
+          "seen": 2
+        },
+        "BACKFLIP": {
+          "seen": 13
+        },
+        "BACKSTAB": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 1,
+          "seen": 8
+        },
+        "BLADE_DANCE": {
+          "seen": 14
+        },
+        "BLADE_OF_INK": {
+          "seen": 1
+        },
+        "BLUR": {
+          "seen": 2
+        },
+        "BOUNCING_FLASK": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 4
+        },
+        "BUBBLE_BUBBLE": {
+          "beats_skip": 2,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 1,
+          "positive": 2,
+          "seen": 5
+        },
+        "BULLET_TIME": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "BURST": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "CALCULATED_GAMBLE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 7
+        },
+        "CLOAK_AND_DAGGER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 17
+        },
+        "CORROSIVE_WAVE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "DAGGER_SPRAY": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 13
+        },
+        "DAGGER_THROW": {
+          "seen": 11
+        },
+        "DARK_SHACKLES": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "DASH": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 6
+        },
+        "DEADLY_POISON": {
+          "seen": 13
+        },
+        "DEFLECT": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 9
+        },
+        "DISCOVERY": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 1
+        },
+        "DODGE_AND_ROLL": {
+          "seen": 13
+        },
+        "ECHOING_SLASH": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 5
+        },
+        "ENVENOM": {
+          "seen": 1
+        },
+        "ESCAPE_PLAN": {
+          "seen": 5
+        },
+        "EXPERTISE": {
+          "seen": 5
+        },
+        "EXPOSE": {
+          "seen": 2
+        },
+        "FAN_OF_KNIVES": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "FINISHER": {
+          "seen": 4
+        },
+        "FLECHETTES": {
+          "seen": 5
+        },
+        "FLICK_FLACK": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 12
+        },
+        "FOOTWORK": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 8
+        },
+        "HAND_TRICK": {
+          "seen": 2
+        },
+        "HAZE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 4
+        },
+        "HIDDEN_DAGGERS": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 2,
+          "negative": 1,
+          "positive": 0,
+          "seen": 8
+        },
+        "INFINITE_BLADES": {
+          "seen": 4
+        },
+        "KNIFE_TRAP": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "LEADING_STRIKE": {
+          "seen": 12
+        },
+        "LEG_SWEEP": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "MALAISE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 4,
+          "negative": 0,
+          "positive": 0,
+          "seen": 5
+        },
+        "MASTER_PLANNER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 1,
+          "positive": 0,
+          "seen": 3
+        },
+        "MEMENTO_MORI": {
+          "seen": 8
+        },
+        "MIRAGE": {
+          "seen": 2
+        },
+        "MURDER": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "NIGHTMARE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "NOXIOUS_FUMES": {
+          "seen": 4
+        },
+        "OUTBREAK": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "PHANTOM_BLADES": {
+          "seen": 2
+        },
+        "PIERCING_WAIL": {
+          "seen": 12
+        },
+        "PINPOINT": {
+          "seen": 5
+        },
+        "POISONED_STAB": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 17
+        },
+        "POUNCE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 8
+        },
+        "PRECISE_CUT": {
+          "seen": 7
+        },
+        "PREDATOR": {
+          "seen": 11
+        },
+        "PREPARED": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 13
+        },
+        "PREP_TIME": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 1,
+          "seen": 1
+        },
+        "REFLEX": {
+          "seen": 4
+        },
+        "RICOCHET": {
+          "seen": 9
+        },
+        "SERPENT_FORM": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "SHADOWMELD": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "SHADOW_STEP": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "SIDESTEP": {
+          "seen": 3
+        },
+        "SKEWER": {
+          "seen": 4
+        },
+        "SLICE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 1,
+          "seen": 12
+        },
+        "SNAKEBITE": {
+          "seen": 20
+        },
+        "SPEEDSTER": {
+          "seen": 6
+        },
+        "STORM_OF_STEEL": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "STRANGLE": {
+          "seen": 2
+        },
+        "STRATAGEM": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 1,
+          "seen": 2
+        },
+        "SUCKER_PUNCH": {
+          "seen": 14
+        },
+        "TACTICIAN": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 3
+        },
+        "THE_HUNT": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        },
+        "TOOLS_OF_THE_TRADE": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 1,
+          "positive": 0,
+          "seen": 4
+        },
+        "TRACKING": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "UNTOUCHABLE": {
+          "beats_skip": 0,
+          "below_skip": 1,
+          "branched": 1,
+          "negative": 1,
+          "positive": 1,
+          "seen": 15
+        },
+        "UP_MY_SLEEVE": {
+          "beats_skip": 1,
+          "below_skip": 0,
+          "branched": 3,
+          "negative": 1,
+          "positive": 1,
+          "seen": 10
+        },
+        "VOLLEY": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 1,
+          "negative": 0,
+          "positive": 0,
+          "seen": 1
+        },
+        "WELL_LAID_PLANS": {
+          "beats_skip": 0,
+          "below_skip": 0,
+          "branched": 2,
+          "negative": 0,
+          "positive": 0,
+          "seen": 2
+        }
+      },
+      "groups": {
+        "both_ranked": 2,
+        "both_vs_skip": 1,
+        "contrasts": 9,
+        "opposite_vs_skip": 0
+      },
+      "pairs": 26
+    }
+  }
+}

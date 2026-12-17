@@ -47,3 +47,27 @@ def test_pair_requires_same_act_and_different_support_preserving_new_count():
     assert stats({(1, 1): 10, (2, 2): 21}, lookup, {})["contrasts"] == 0
     assert optimize(pool, selected, lookup, {})[0] == selected
     assert selected[2, 1] == 20
+
+
+def test_context_audit_needs_two_matching_comparisons_against_skip():
+    from v93_audit import contrasts, relation
+
+    opts = [(17, 1), (17, 1), (17, 2), (18, 0)]
+    positive = relation(opts, [(1, 3)], 1)
+    negative = relation(opts, [(3, 0)], 1)
+    mixed = relation(opts, [(1, 3), (3, 0)], 1)
+    partial = relation(opts, [(0, 2)], 1)
+    assert mixed == (True, True, 0)
+    assert relation(opts, [(0, 1)], 1) == (False, False, 0)
+    cases = {
+        1: [((0, 0), positive), ((1, 1), negative), ((1, 2), negative)],
+        2: [((0, 0), positive), ((0, 2), partial)],
+        3: [((0, 1), positive), ((0, 2), negative)],
+        4: [((0, 0), positive), ((0, 2), (False, False, 0))],
+    }
+    assert contrasts(cases) == {
+        "contrasts": 3,
+        "both_ranked": 2,
+        "both_vs_skip": 1,
+        "opposite_vs_skip": 1,
+    }
