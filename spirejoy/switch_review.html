@@ -80,7 +80,8 @@ function battle([title,rows,links,both]){
 function render(g,title,idx){
  const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
  return '<article><div class="bar"><h2>'+esc(title)+'</h2><span class="pill '+(g.high?'flag':'')+'">'+state(g)+' · '+g.floor+' 层</span></div>'+
- '<div class="nums">'+metric('牌组',g.size+' 张')+metric('固定分 S',g.won?g.score.toFixed(3):'—')+(g.engine==null?'':metric(g.chain?'连锁分 C':'运转分 E',g.won?g.engine.toFixed(3):'—'))+metric('复现比例',g.won?fmt(g.overlap):'—')+'</div>'+
+ '<div class="nums">'+metric('牌组',g.size+' 张')+metric('固定分 S',g.won?g.score.toFixed(3):'—')+(g.engine==null?'':metric(g.chain?'连锁分 C':'运转分 E',g.won?g.engine.toFixed(3):'—'))+(g.reprise==null?'':metric('跨回合分 I',g.won?g.reprise.toFixed(3):'—'))+metric('复现比例',g.won?fmt(g.overlap):'—')+'</div>'+
+ (g.loops?'<h3>跨回合重复参与有效输出</h3><p class="caption">按日志分摊的敌方损血，同一笔伤害的来源和输出分别统计。实体编号只在本场有效。</p>'+g.loops.map((xs,i)=>'<p class="ok">第 '+(i+1)+' 战</p>'+(xs.map(esc).join('<br>')||'未观测到')).join(''):'')+
  '<h3>最终记录的永久牌组</h3><div class="cards">'+g.cards.map(([s,n])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(n>1?' ×'+n:'')+'</span>').join('')+'</div>'+
  (g.won?'<h3>两战都有贡献的资源来源</h3>'+sources(g.repeat[0])+'<h3>两战都有贡献的输出端</h3>'+sources(g.repeat[1])+
  '<h3>末幕 Boss 出牌顺序</h3><p class="caption">“自”表示自动打出。获费按日志累计，含回合开始时的记录。</p>'+g.battles.map(battle).join(''):'<h3>未通关</h3><p class="caption">训练回报为零。缺少完整双 Boss 胜局，未计复现比例。</p>')+

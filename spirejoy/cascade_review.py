@@ -28,11 +28,14 @@ def generate(
     arm="cascade",
     menu_fn=None,
     mark=None,
+    extra=None,
 ):
     rules = {k: Cascade(k) for k in ROLES}
     report = json.loads(report_path.read_text())
 
     def annotate(r, g, role):
+        if extra is not None:
+            extra(r, g, role)
         r["chain"] = True
         r["engine"] = 0
         if not g["won"]:

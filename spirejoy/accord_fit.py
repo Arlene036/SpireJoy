@@ -77,7 +77,8 @@ def score(rows, i, act, rule, shape, first=0):
         y[r, j] = [float(g["won"]), rule.base.target(g), rule.target(g)]
     if (
         not np.isfinite(y).all()
-        or np.any(y[:, :, 1] > y[:, :, 2])
+        or np.any(y < 0)
+        or np.any(y[:, :, 1] > y[:, :, 0])
         or np.any(y[:, :, 2] > y[:, :, 0])
     ):
         raise ValueError("incomplete continuation")
@@ -85,14 +86,18 @@ def score(rows, i, act, rule, shape, first=0):
 
 
 def training():
+    return paired_data(Cascade)[1:]
+
+
+def paired_data(scorer):
     validate_split()
     roots = audit()
     legacy_check()
     keys = []
-    _, menus, guards, info = dataset(
-        scorer=Cascade, observe_menu=lambda p, i: keys.append((p, i))
+    sample, menus, guards, info = dataset(
+        scorer=scorer, observe_menu=lambda p, i: keys.append((p, i))
     )
-    rules = {k: Cascade(k) for k in ROLES}
+    rules = {k: scorer(k) for k in ROLES}
     pooled = []
     for (path, i), (role, act, group, row, grid, opts) in zip(keys, menus, strict=True):
         other = None
@@ -106,7 +111,7 @@ def training():
         pooled.append((role, act, group, row, grid, opts))
     if sum(len(m[4]) > 1 for m in pooled) != 71:
         raise ValueError("incomplete crossover")
-    return keys, menus, pooled, guards, info
+    return sample, keys, menus, pooled, guards, info
 
 
 def fit(menus, guards, info):

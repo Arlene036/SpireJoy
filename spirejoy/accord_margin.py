@@ -50,7 +50,13 @@ def decompose(role, rows, prior, full):
     return dict(groups)
 
 
-def attach():
+def attach(
+    *,
+    root=ROOT,
+    actor_fn=actors,
+    arms=ARMS,
+    branches=(("accord", "rules"), ("paired_win", "binary")),
+):
     import torch
 
     from v8_fork import TEST, path
@@ -58,7 +64,7 @@ def attach():
     from v8_model import read_policy
 
     torch.set_num_threads(2)
-    file = ROOT / "probe.json"
+    file = root / "probe.json"
     probe = json.loads(file.read_text())
     out = {}
     for role in ROLES:
@@ -69,15 +75,15 @@ def attach():
                 rows.extend(screens(f.with_suffix(".screens.gz"), json.load(stream)))
         rows.sort(key=lambda r: r["n_tok"])
         out[role] = {}
-        for label, alias in (("accord", "rules"), ("paired_win", "binary")):
-            obj = ARMS[label][0]
-            p = actors(label)[-1]
+        for label, alias in branches:
+            obj = arms[label][0]
+            p = actor_fn(label)[-1]
             if probe["actors"][alias] != digest(p):
                 raise ValueError("different policy")
             net = read_policy(p)[0].eval()
             full = scores(net, rows)
             saved = torch.load(
-                ROOT / ("joint-" + obj + ".pt"), map_location="cpu", weights_only=True
+                root / ("joint-" + obj + ".pt"), map_location="cpu", weights_only=True
             )
             old = saved["model"]["draft_out.weight"]
             if not torch.equal(old + saved["correction"], net.head_ooc.out.weight):
