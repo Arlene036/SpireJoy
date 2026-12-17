@@ -1,0 +1,41 @@
+{
+  "roles": {
+    "Ironclad": {
+      "available": 153,
+      "before": 100,
+      "planned": 24,
+      "parents": 9,
+      "after": 153,
+      "verified": 24,
+      "options": 95
+    },
+    "Silent": {
+      "available": 156,
+      "before": 97,
+      "planned": 32,
+      "parents": 14,
+      "after": 156,
+      "verified": 32,
+      "options": 125
+    }
+  },
+  "scheduler": [
+    "9890f79cfc1a78f09cae461660b2c68b0aeb15433a02ca0789f5911fc2a7f096",
+    "f86d10180b3a483fa54719d9a56fa43431c89b180bae006cfa192785dcda347a",
+    "45f5b620570bb72d59dfb7f9644e3d5641f41311d90023c75ffcc3f032c240a5",
+    "5c6de78270ca52a6ba42b6b914930a50b7bb78a494dd1594aa4705627e6be4aa",
+    "79c980cb94852d92e46c29d97a93b7a494616204052e11faf86f629afb826a36",
+    "9290301d93e5fa2dcf0aa417111c6ced54831c221b74a19528c1229ccc18fe41",
+    "64e72f3e0859857edf58d1e8cf8c9672428c7162ae7191392c27866c78728198",
+    "62cb749b51cd6231e47bd91ef07deb188a5ea94b56fa0794f9fe07d3c6910a22",
+    "5d328f6c9458ed258f0432e4fcc0f099b93270b090808413cbb23928cf45edfa",
+    "ee806656298c9c762562264b9f643c403e28552b7d1145bcff2e98f31a5fe7f0",
+    "bd8b1966bd0e9a809414e4b9b981bdfa5aea42741e1753ce8d53e6d27bd7247f"
+  ],
+  "source": [
+    "199b9ff3edc9ede8716b3c123794537d5ef21620b90b2de19a42a944e0fb08f8",
+    "ba1a09c928893ca5ea9a8fb0b4238872e557d5704ec208b5b8ab865e6384653f",
+    "b17be9f37d47c7403d8a3d10f59f8f1ee417b1bc77104517f134fd65c00aba6b"
+  ],
+  "simulator": "199b9ff3edc9ede8716b3c123794537d5ef21620b90b2de19a42a944e0fb08f8"
+}

@@ -83,7 +83,7 @@ def fork_gradient(model, menus, alpha, first):
     }, dict(info)
 
 
-def batch(model, n, *, sweep=SWEEP):
+def batch(model, n, *, sweep=SWEEP, scorer=Pulse):
     from v9_train import prepare
 
     if n not in (8, len(STARTS)):
@@ -94,7 +94,7 @@ def batch(model, n, *, sweep=SWEEP):
     tasks = [(role, i, sweep / f"{role}-{i}.gz") for i in STARTS[:n] for role in ROLES]
     # Same behavior checkpoint for both sources. Keep the main and continuation
     # samples balanced. Do not treat forced actions as on-policy PPO samples.
-    scoring = {k: Pulse(k) for k in ROLES}
+    scoring = {k: scorer(k) for k in ROLES}
     old, roots, counts = prepare(
         inputs(), model, None, SEED, 12, taste=scoring, complete_return=True
     )
@@ -124,7 +124,15 @@ def batch(model, n, *, sweep=SWEEP):
     )
 
 
-def train(smoke=False, *, sweep=SWEEP, root=ROOT, version="pulse-1"):
+def train(
+    smoke=False,
+    *,
+    sweep=SWEEP,
+    root=ROOT,
+    version="pulse-1",
+    scorer=Pulse,
+    arms=tuple(ARMS),
+):
     from time import monotonic
 
     import torch
@@ -135,10 +143,11 @@ def train(smoke=False, *, sweep=SWEEP, root=ROOT, version="pulse-1"):
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
     data, menus, counts = batch(
-        restore(PARENT)[0], 8 if smoke else len(STARTS), sweep=sweep
+        restore(PARENT)[0], 8 if smoke else len(STARTS), sweep=sweep, scorer=scorer
     )
     print("batch", counts, flush=True)
-    for name, alpha in ARMS.items():
+    for name in arms:
+        alpha = ARMS[name]
         folder = out / name
         if (folder / "summary.json").exists():
             raise FileExistsError(folder)
@@ -176,6 +185,7 @@ def train(smoke=False, *, sweep=SWEEP, root=ROOT, version="pulse-1"):
             "actors": [digest(p) for p in weights(folder)],
             "seconds": monotonic() - start,
             "smoke": smoke,
+            "scorer": scorer.__name__,
         }
         tmp = folder / "tmp.json"
         tmp.write_text(json.dumps(summary, indent=2, allow_nan=False))

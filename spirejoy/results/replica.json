@@ -1,0 +1,2387 @@
+{
+  "blocks": 2,
+  "menus": 87,
+  "continuations": 1396,
+  "answers": [
+    "3613390ca63be47a129fde868bc2438dd758c50eba1bbfc17969652e660a2d57",
+    "18d51faf9773ad7b2414b87efb1223d793e4b77985240fc04b63c854232da79f"
+  ],
+  "actors": {
+    "instinct": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+    "parent": "ba1a09c928893ca5ea9a8fb0b4238872e557d5704ec208b5b8ab865e6384653f",
+    "cover": "bf0a7a322de9b1b48e5d379490c942a7ea20aa9be0ee5919e5e2053bcb50a2de",
+    "cover_win": "8e5e4d3c7a139d444645764cc6d54dcad5c9b7a4b2fdf538b70f2c9396cc3b0b",
+    "cubic_cover": "0bac828cd4d8bef50c31bf479bfb81b5b02604ff3c985e7f10662823cbd26d42",
+    "cubic_matched": "98252c0c63ad341c0b24d3e9769d5ba91597dedc717105479221da7d2c8fc5e8",
+    "joint_win": "2d2c2ea92b831dff9ecfcc55f99c650b122a44209cca1a8d61b85c2e47927b33",
+    "joint_rule": "8b56ddce99b3b20099b577d687c42c908bc2ef25298379655e9bed5ad2802369",
+    "rank_win": "4f1866bd1086a2c64ce74872a9eea353846e10ff370ddf9123096e4531852ad2",
+    "rank_rule": "6282c7c240b35ec6ae97f66d435573a38749b787354903b3a1ba87750551a9c1"
+  },
+  "sources": [
+    [
+      "29461caef7df4ee59181d637f190ff16b7254d4c504707cf888263f9af4b4df0",
+      "ba1a09c928893ca5ea9a8fb0b4238872e557d5704ec208b5b8ab865e6384653f",
+      "b17be9f37d47c7403d8a3d10f59f8f1ee417b1bc77104517f134fd65c00aba6b"
+    ],
+    [
+      "29461caef7df4ee59181d637f190ff16b7254d4c504707cf888263f9af4b4df0",
+      "ba1a09c928893ca5ea9a8fb0b4238872e557d5704ec208b5b8ab865e6384653f",
+      "b17be9f37d47c7403d8a3d10f59f8f1ee417b1bc77104517f134fd65c00aba6b"
+    ]
+  ],
+  "rule": "42970e7f339352f5060a5f794016e40a20835c0551dbbe434f03459ccf26f546",
+  "scores": {
+    "Ironclad": {
+      "win": {
+        "models": {
+          "instinct": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.09232031106701,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "parent": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.09232031106701,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "cover": {
+            "roots": 43,
+            "decisive": 24,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.2495690503249,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "cover_win": {
+            "roots": 43,
+            "decisive": 24,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.13161858586786,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "cubic_cover": {
+            "roots": 43,
+            "decisive": 24,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.2495690503249,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "cubic_matched": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.13161858586786,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "joint_win": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.13161858586786,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "joint_rule": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.2495690503249,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "rank_win": {
+            "roots": 43,
+            "decisive": 24,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 3,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 147,
+            "trials": 172,
+            "style_sum": 84.95194336246465,
+            "payoff": 36.75,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          },
+          "rank_rule": {
+            "roots": 43,
+            "decisive": 18,
+            "missed_top": 1,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 36.27083333333333,
+            "comparisons": 6,
+            "agreed": 2,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.38466536866923,
+            "payoff": 37.0,
+            "uniform": 35.875,
+            "best_in_sample": 40.0
+          }
+        },
+        "effects": {
+          "cover_minus_instinct": {
+            "counts": {
+              "changed": 1,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 3,
+              "style_lower": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_rule": {
+            "counts": {
+              "changed": 1,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover_win": {
+            "counts": {
+              "changed": 1,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_win": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_joint_rule": {
+            "counts": {
+              "changed": 2,
+              "tie": 2,
+              "paired_wins": 8,
+              "style_higher": 4,
+              "style_lower": 4
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "joint_rule_minus_joint_win": {
+            "counts": {
+              "changed": 1,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_rank_win": {
+            "counts": {
+              "changed": 4,
+              "tie": 3,
+              "paired_wins": 15,
+              "style_higher": 9,
+              "style_lower": 6,
+              "better": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.005813953488372093,
+              "interval": [
+                0.0,
+                0.019230769230769232
+              ]
+            },
+            "win": {
+              "delta": 0.005813953488372093,
+              "interval": [
+                0.0,
+                0.019230769230769232
+              ]
+            }
+          },
+          "rank_rule_minus_instinct": {
+            "counts": {
+              "changed": 3,
+              "tie": 3,
+              "paired_wins": 12,
+              "style_higher": 7,
+              "style_lower": 5
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "pulse": {
+        "models": {
+          "instinct": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 7,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 4,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 46,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.09232031106701,
+            "payoff": 24.618464062213395,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "parent": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 7,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 4,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 45,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.09232031106701,
+            "payoff": 24.618464062213395,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "cover": {
+            "roots": 43,
+            "decisive": 24,
+            "missed_top": 7,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 3,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 45,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.2495690503249,
+            "payoff": 24.649913810064977,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "cover_win": {
+            "roots": 43,
+            "decisive": 24,
+            "missed_top": 7,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 3,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 45,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.13161858586786,
+            "payoff": 24.626323717173566,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "cubic_cover": {
+            "roots": 43,
+            "decisive": 24,
+            "missed_top": 7,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 3,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 45,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.2495690503249,
+            "payoff": 24.649913810064977,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "cubic_matched": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 7,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 4,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 45,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.13161858586786,
+            "payoff": 24.626323717173566,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "joint_win": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 7,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 4,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 44,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.13161858586786,
+            "payoff": 24.626323717173566,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "joint_rule": {
+            "roots": 43,
+            "decisive": 25,
+            "missed_top": 7,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 4,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 45,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.2495690503249,
+            "payoff": 24.649913810064977,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "rank_win": {
+            "roots": 43,
+            "decisive": 24,
+            "missed_top": 8,
+            "missed_top_below_one_pct": 7,
+            "confident_miss": 4,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 44,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 147,
+            "trials": 172,
+            "style_sum": 84.95194336246465,
+            "payoff": 24.340388672492924,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          },
+          "rank_rule": {
+            "roots": 43,
+            "decisive": 18,
+            "missed_top": 8,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 3,
+            "selector": 23.822516702814706,
+            "comparisons": 73,
+            "agreed": 43,
+            "always_win": 37,
+            "style_agreed": 22,
+            "wins": 148,
+            "trials": 172,
+            "style_sum": 86.38466536866923,
+            "payoff": 24.67693307373384,
+            "uniform": 23.48456214835483,
+            "best_in_sample": 28.0794691747098
+          }
+        },
+        "effects": {
+          "cover_minus_instinct": {
+            "counts": {
+              "changed": 1,
+              "better": 1,
+              "paired_wins": 4,
+              "style_higher": 3,
+              "style_lower": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0007313894849204031,
+              "interval": [
+                0.0,
+                0.0022464105608269525
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_rule": {
+            "counts": {
+              "changed": 1,
+              "worse": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": -0.0005486068114280871,
+              "interval": [
+                -0.0016850066351005533,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover_win": {
+            "counts": {
+              "changed": 1,
+              "better": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0005486068114280871,
+              "interval": [
+                0.0,
+                0.0016850066351005533
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_win": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_joint_rule": {
+            "counts": {
+              "changed": 2,
+              "better": 1,
+              "paired_wins": 8,
+              "style_higher": 4,
+              "style_lower": 4,
+              "worse": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0006283549690434046,
+              "interval": [
+                -0.003185498662887837,
+                0.005100118882648905
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "joint_rule_minus_joint_win": {
+            "counts": {
+              "changed": 1,
+              "better": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0005486068114280871,
+              "interval": [
+                0.0,
+                0.0016850066351005533
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_rank_win": {
+            "counts": {
+              "changed": 4,
+              "better": 3,
+              "paired_wins": 15,
+              "style_higher": 9,
+              "style_lower": 6,
+              "worse": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.007826613982346868,
+              "interval": [
+                -0.0015637856593916529,
+                0.023597763062631873
+              ]
+            },
+            "win": {
+              "delta": 0.005813953488372093,
+              "interval": [
+                0.0,
+                0.019230769230769232
+              ]
+            }
+          },
+          "rank_rule_minus_instinct": {
+            "counts": {
+              "changed": 3,
+              "better": 2,
+              "paired_wins": 12,
+              "style_higher": 7,
+              "style_lower": 5,
+              "worse": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0013597444539638077,
+              "interval": [
+                -0.0024866153772972292,
+                0.005814885879275663
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Silent": {
+      "win": {
+        "models": {
+          "instinct": {
+            "roots": 44,
+            "decisive": 29,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "parent": {
+            "roots": 44,
+            "decisive": 29,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "cover": {
+            "roots": 44,
+            "decisive": 33,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "cover_win": {
+            "roots": 44,
+            "decisive": 31,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "cubic_cover": {
+            "roots": 44,
+            "decisive": 32,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "cubic_matched": {
+            "roots": 44,
+            "decisive": 31,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "joint_win": {
+            "roots": 44,
+            "decisive": 33,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.89246929724055,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "joint_rule": {
+            "roots": 44,
+            "decisive": 31,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "rank_win": {
+            "roots": 44,
+            "decisive": 31,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.42120981978826,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          },
+          "rank_rule": {
+            "roots": 44,
+            "decisive": 22,
+            "missed_top": 2,
+            "missed_top_below_one_pct": 1,
+            "confident_miss": 1,
+            "selector": 34.208333333333336,
+            "comparisons": 11,
+            "agreed": 8,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 73.14474804818883,
+            "payoff": 32.25,
+            "uniform": 31.05,
+            "best_in_sample": 37.25
+          }
+        },
+        "effects": {
+          "cover_minus_instinct": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_rule": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover_win": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_win": {
+            "counts": {
+              "changed": 2,
+              "tie": 2,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_joint_rule": {
+            "counts": {
+              "changed": 3,
+              "tie": 3,
+              "paired_wins": 12,
+              "style_higher": 7,
+              "style_lower": 5
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "joint_rule_minus_joint_win": {
+            "counts": {
+              "changed": 2,
+              "tie": 2,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_rank_win": {
+            "counts": {
+              "changed": 5,
+              "tie": 5,
+              "paired_wins": 16,
+              "style_higher": 10,
+              "style_lower": 6
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_instinct": {
+            "counts": {
+              "changed": 3,
+              "tie": 3,
+              "paired_wins": 12,
+              "style_higher": 7,
+              "style_lower": 5
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "pulse": {
+        "models": {
+          "instinct": {
+            "roots": 44,
+            "decisive": 29,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 7,
+            "confident_miss": 7,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 42,
+            "always_win": 21,
+            "style_agreed": 12,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 21.03212741204576,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "parent": {
+            "roots": 44,
+            "decisive": 29,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 7,
+            "confident_miss": 7,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 42,
+            "always_win": 21,
+            "style_agreed": 12,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 21.03212741204576,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "cover": {
+            "roots": 44,
+            "decisive": 33,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 8,
+            "confident_miss": 8,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 42,
+            "always_win": 21,
+            "style_agreed": 13,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 21.03212741204576,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "cover_win": {
+            "roots": 44,
+            "decisive": 31,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 7,
+            "confident_miss": 7,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 42,
+            "always_win": 21,
+            "style_agreed": 12,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 21.03212741204576,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "cubic_cover": {
+            "roots": 44,
+            "decisive": 32,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 8,
+            "confident_miss": 8,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 42,
+            "always_win": 21,
+            "style_agreed": 13,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 21.03212741204576,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "cubic_matched": {
+            "roots": 44,
+            "decisive": 31,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 8,
+            "confident_miss": 8,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 42,
+            "always_win": 21,
+            "style_agreed": 13,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 21.03212741204576,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "joint_win": {
+            "roots": 44,
+            "decisive": 33,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 8,
+            "confident_miss": 8,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 42,
+            "always_win": 21,
+            "style_agreed": 12,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.89246929724055,
+            "payoff": 21.028493859448112,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "joint_rule": {
+            "roots": 44,
+            "decisive": 31,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 8,
+            "confident_miss": 8,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 41,
+            "always_win": 21,
+            "style_agreed": 12,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.91063706022881,
+            "payoff": 21.03212741204576,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "rank_win": {
+            "roots": 44,
+            "decisive": 31,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 7,
+            "confident_miss": 7,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 43,
+            "always_win": 21,
+            "style_agreed": 13,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 72.42120981978826,
+            "payoff": 20.93424196395765,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          },
+          "rank_rule": {
+            "roots": 44,
+            "decisive": 22,
+            "missed_top": 9,
+            "missed_top_below_one_pct": 6,
+            "confident_miss": 6,
+            "selector": 22.920940181184797,
+            "comparisons": 66,
+            "agreed": 43,
+            "always_win": 21,
+            "style_agreed": 14,
+            "wins": 129,
+            "trials": 176,
+            "style_sum": 73.14474804818883,
+            "payoff": 21.07894960963777,
+            "uniform": 20.22487125867917,
+            "best_in_sample": 25.231043193681078
+          }
+        },
+        "effects": {
+          "cover_minus_instinct": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_rule": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover_win": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_win": {
+            "counts": {
+              "changed": 2,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2,
+              "better": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 8.258074085568238e-05,
+              "interval": [
+                0.0,
+                0.0002595394712607161
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_joint_rule": {
+            "counts": {
+              "changed": 3,
+              "better": 2,
+              "paired_wins": 12,
+              "style_higher": 7,
+              "style_lower": 5,
+              "worse": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.001064140854363785,
+              "interval": [
+                -0.00016516148171136477,
+                0.0028226771129607454
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "joint_rule_minus_joint_win": {
+            "counts": {
+              "changed": 2,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2,
+              "better": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 8.258074085568238e-05,
+              "interval": [
+                0.0,
+                0.0002595394712607161
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_rank_win": {
+            "counts": {
+              "changed": 5,
+              "better": 3,
+              "paired_wins": 16,
+              "style_higher": 10,
+              "style_lower": 6,
+              "tie": 1,
+              "worse": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.003288810129093607,
+              "interval": [
+                0.0,
+                0.008392241095129994
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_instinct": {
+            "counts": {
+              "changed": 3,
+              "better": 2,
+              "paired_wins": 12,
+              "style_higher": 7,
+              "style_lower": 5,
+              "worse": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.001064140854363785,
+              "interval": [
+                -0.00016516148171136477,
+                0.0028226771129607454
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "pooled": {
+      "win": {
+        "models": {
+          "instinct": {
+            "roots": 87,
+            "decisive": 54,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.0029573712958,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "parent": {
+            "roots": 87,
+            "decisive": 54,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.0029573712958,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "cover": {
+            "roots": 87,
+            "decisive": 57,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 3,
+            "confident_miss": 3,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.16020611055367,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "cover_win": {
+            "roots": 87,
+            "decisive": 55,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.04225564609663,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "cubic_cover": {
+            "roots": 87,
+            "decisive": 56,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 3,
+            "confident_miss": 3,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.16020611055367,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "cubic_matched": {
+            "roots": 87,
+            "decisive": 56,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 3,
+            "confident_miss": 3,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.04225564609663,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "joint_win": {
+            "roots": 87,
+            "decisive": 58,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 3,
+            "confident_miss": 3,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.0240878831084,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "joint_rule": {
+            "roots": 87,
+            "decisive": 56,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 3,
+            "confident_miss": 3,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.16020611055367,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "rank_win": {
+            "roots": 87,
+            "decisive": 55,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 11,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 276,
+            "trials": 348,
+            "style_sum": 157.37315318225288,
+            "payoff": 69.0,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          },
+          "rank_rule": {
+            "roots": 87,
+            "decisive": 40,
+            "missed_top": 3,
+            "missed_top_below_one_pct": 2,
+            "confident_miss": 2,
+            "selector": 70.47916666666666,
+            "comparisons": 17,
+            "agreed": 10,
+            "always_win": 0,
+            "style_agreed": 0,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.52941341685803,
+            "payoff": 69.25,
+            "uniform": 66.925,
+            "best_in_sample": 77.25
+          }
+        },
+        "effects": {
+          "cover_minus_instinct": {
+            "counts": {
+              "changed": 1,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 3,
+              "style_lower": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_rule": {
+            "counts": {
+              "changed": 1,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover_win": {
+            "counts": {
+              "changed": 1,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_win": {
+            "counts": {
+              "changed": 2,
+              "tie": 2,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_joint_rule": {
+            "counts": {
+              "changed": 5,
+              "tie": 5,
+              "paired_wins": 20,
+              "style_higher": 11,
+              "style_lower": 9
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "joint_rule_minus_joint_win": {
+            "counts": {
+              "changed": 3,
+              "tie": 3,
+              "paired_wins": 8,
+              "style_higher": 4,
+              "style_lower": 4
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_rank_win": {
+            "counts": {
+              "changed": 9,
+              "tie": 8,
+              "paired_wins": 31,
+              "style_higher": 19,
+              "style_lower": 12,
+              "better": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0028735632183908046,
+              "interval": [
+                0.0,
+                0.009146341463414634
+              ]
+            },
+            "win": {
+              "delta": 0.0028735632183908046,
+              "interval": [
+                0.0,
+                0.009146341463414634
+              ]
+            }
+          },
+          "rank_rule_minus_instinct": {
+            "counts": {
+              "changed": 6,
+              "tie": 6,
+              "paired_wins": 24,
+              "style_higher": 14,
+              "style_lower": 10
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "pulse": {
+        "models": {
+          "instinct": {
+            "roots": 87,
+            "decisive": 54,
+            "missed_top": 16,
+            "missed_top_below_one_pct": 13,
+            "confident_miss": 11,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 88,
+            "always_win": 58,
+            "style_agreed": 34,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.0029573712958,
+            "payoff": 45.65059147425914,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "parent": {
+            "roots": 87,
+            "decisive": 54,
+            "missed_top": 16,
+            "missed_top_below_one_pct": 13,
+            "confident_miss": 11,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 87,
+            "always_win": 58,
+            "style_agreed": 34,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.0029573712958,
+            "payoff": 45.65059147425914,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "cover": {
+            "roots": 87,
+            "decisive": 57,
+            "missed_top": 16,
+            "missed_top_below_one_pct": 14,
+            "confident_miss": 11,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 87,
+            "always_win": 58,
+            "style_agreed": 35,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.16020611055367,
+            "payoff": 45.68204122211072,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "cover_win": {
+            "roots": 87,
+            "decisive": 55,
+            "missed_top": 16,
+            "missed_top_below_one_pct": 13,
+            "confident_miss": 10,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 87,
+            "always_win": 58,
+            "style_agreed": 34,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.04225564609663,
+            "payoff": 45.65845112921931,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "cubic_cover": {
+            "roots": 87,
+            "decisive": 56,
+            "missed_top": 16,
+            "missed_top_below_one_pct": 14,
+            "confident_miss": 11,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 87,
+            "always_win": 58,
+            "style_agreed": 35,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.16020611055367,
+            "payoff": 45.68204122211072,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "cubic_matched": {
+            "roots": 87,
+            "decisive": 56,
+            "missed_top": 16,
+            "missed_top_below_one_pct": 14,
+            "confident_miss": 12,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 87,
+            "always_win": 58,
+            "style_agreed": 35,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.04225564609663,
+            "payoff": 45.65845112921931,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "joint_win": {
+            "roots": 87,
+            "decisive": 58,
+            "missed_top": 16,
+            "missed_top_below_one_pct": 14,
+            "confident_miss": 12,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 86,
+            "always_win": 58,
+            "style_agreed": 34,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.0240878831084,
+            "payoff": 45.65481757662166,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "joint_rule": {
+            "roots": 87,
+            "decisive": 56,
+            "missed_top": 16,
+            "missed_top_below_one_pct": 14,
+            "confident_miss": 12,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 86,
+            "always_win": 58,
+            "style_agreed": 34,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.16020611055367,
+            "payoff": 45.68204122211072,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "rank_win": {
+            "roots": 87,
+            "decisive": 55,
+            "missed_top": 17,
+            "missed_top_below_one_pct": 14,
+            "confident_miss": 11,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 87,
+            "always_win": 58,
+            "style_agreed": 35,
+            "wins": 276,
+            "trials": 348,
+            "style_sum": 157.37315318225288,
+            "payoff": 45.27463063645056,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          },
+          "rank_rule": {
+            "roots": 87,
+            "decisive": 40,
+            "missed_top": 17,
+            "missed_top_below_one_pct": 12,
+            "confident_miss": 9,
+            "selector": 46.74345688399951,
+            "comparisons": 139,
+            "agreed": 86,
+            "always_win": 58,
+            "style_agreed": 36,
+            "wins": 277,
+            "trials": 348,
+            "style_sum": 159.52941341685803,
+            "payoff": 45.755882683371595,
+            "uniform": 43.709433407034,
+            "best_in_sample": 53.31051236839087
+          }
+        },
+        "effects": {
+          "cover_minus_instinct": {
+            "counts": {
+              "changed": 1,
+              "better": 1,
+              "paired_wins": 4,
+              "style_higher": 3,
+              "style_lower": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.00036149135461583146,
+              "interval": [
+                0.0,
+                0.0011232052804134762
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover": {
+            "counts": {},
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_rule": {
+            "counts": {
+              "changed": 1,
+              "worse": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": -0.0002711504930046867,
+              "interval": [
+                -0.0008425033175502766,
+                0.0
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_cover_minus_cover_win": {
+            "counts": {
+              "changed": 1,
+              "better": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0002711504930046867,
+              "interval": [
+                0.0,
+                0.0008425033175502766
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "cubic_matched_minus_joint_win": {
+            "counts": {
+              "changed": 2,
+              "tie": 1,
+              "paired_wins": 4,
+              "style_higher": 2,
+              "style_lower": 2,
+              "better": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 4.1764972386781896e-05,
+              "interval": [
+                0.0,
+                0.00012976973563035804
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_joint_rule": {
+            "counts": {
+              "changed": 5,
+              "better": 3,
+              "paired_wins": 20,
+              "style_higher": 11,
+              "style_lower": 9,
+              "worse": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0008487524282858957,
+              "interval": [
+                -0.0012741110530177957,
+                0.0035218545693511912
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "joint_rule_minus_joint_win": {
+            "counts": {
+              "changed": 3,
+              "better": 2,
+              "paired_wins": 8,
+              "style_higher": 4,
+              "style_lower": 4,
+              "tie": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0003129154653914686,
+              "interval": [
+                0.0,
+                0.0008768245378598123
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "rank_rule_minus_rank_win": {
+            "counts": {
+              "changed": 9,
+              "better": 6,
+              "paired_wins": 31,
+              "style_higher": 19,
+              "style_lower": 12,
+              "worse": 2,
+              "tie": 1
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.005531632723230277,
+              "interval": [
+                -0.0002170248335803287,
+                0.013757635706017153
+              ]
+            },
+            "win": {
+              "delta": 0.0028735632183908046,
+              "interval": [
+                0.0,
+                0.009146341463414634
+              ]
+            }
+          },
+          "rank_rule_minus_instinct": {
+            "counts": {
+              "changed": 6,
+              "better": 4,
+              "paired_wins": 24,
+              "style_higher": 14,
+              "style_lower": 10,
+              "worse": 2
+            },
+            "clusters": 16,
+            "payoff": {
+              "delta": 0.0012102437829017271,
+              "interval": [
+                -0.001050255777440799,
+                0.0038725265928359503
+              ]
+            },
+            "win": {
+              "delta": 0.0,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

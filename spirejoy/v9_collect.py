@@ -31,18 +31,23 @@ def read(path):
         return [json.loads(line) for line in f]
 
 
-def collect(where, actors, starts, mode, jobs=8, *, roots=None, actor=ACTOR):
+def collect(
+    where, actors, starts, mode, jobs=8, *, roots=None, actor=ACTOR, sparse=False
+):
     where.mkdir(exist_ok=True, parents=True)
     meta = json.dumps([mode, *map(digest, [actor, *actors]), list(starts)])
     info = where / "config.json"
     if info.exists() and info.read_text() != meta:
         raise ValueError(f"Split or policy changed in {where}")
     plan = where / "roots.json"
+    if sparse and not roots:
+        raise ValueError("sparse schedule requires explicit roots")
     if roots is not None:
         keys = {f"{role}-{s}" for s in starts for role in ROLES}
         if (
             mode != "sweep"
-            or set(roots) != keys
+            or not set(roots).issubset(keys)
+            or (not sparse and set(roots) != keys)
             or any(type(i) is not int or i < 0 for i in roots.values())
         ):
             raise ValueError("invalid replay schedule")
@@ -57,7 +62,12 @@ def collect(where, actors, starts, mode, jobs=8, *, roots=None, actor=ACTOR):
     elif plan.exists():
         raise ValueError("missing replay schedule")
     info.write_text(meta)
-    tasks = [(role, s, where / f"{role}-{s}.gz") for s in starts for role in ROLES]
+    tasks = [
+        (role, s, where / f"{role}-{s}.gz")
+        for s in starts
+        for role in ROLES
+        if not sparse or f"{role}-{s}" in roots
+    ]
 
     def run(task):
         role, s, path = task

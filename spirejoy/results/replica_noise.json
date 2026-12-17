@@ -1,0 +1,190 @@
+{
+  "answers": [
+    "3613390ca63be47a129fde868bc2438dd758c50eba1bbfc17969652e660a2d57",
+    "18d51faf9773ad7b2414b87efb1223d793e4b77985240fc04b63c854232da79f"
+  ],
+  "menus": 87,
+  "Ironclad": {
+    "win": {
+      "all": {
+        "edges": 47,
+        "positive_mean": 24,
+        "both_positive": 12,
+        "both_win_again": 6,
+        "zero_mean": 15,
+        "fit_sum": 47.0,
+        "hidden_sum": 14.0,
+        "distinct_menus": 11
+      },
+      "training_wins": {
+        "distinct_menus": 0
+      }
+    },
+    "linear": {
+      "all": {
+        "edges": 479,
+        "positive_mean": 246,
+        "both_positive": 111,
+        "both_win_again": 318,
+        "zero_mean": 6,
+        "fit_sum": 135.4384761507465,
+        "hidden_sum": 10.818113833141146,
+        "distinct_menus": 42
+      },
+      "training_wins": {
+        "edges": 316,
+        "positive_mean": 160,
+        "both_positive": 77,
+        "both_win_again": 267,
+        "zero_mean": 0,
+        "fit_sum": 58.63112259720567,
+        "hidden_sum": -0.396374253381005,
+        "distinct_menus": 35
+      }
+    },
+    "cubic": {
+      "all": {
+        "edges": 485,
+        "positive_mean": 246,
+        "both_positive": 115,
+        "both_win_again": 326,
+        "zero_mean": 6,
+        "fit_sum": 109.81836508503879,
+        "hidden_sum": 10.144452196478019,
+        "distinct_menus": 41
+      },
+      "training_wins": {
+        "edges": 322,
+        "positive_mean": 162,
+        "both_positive": 81,
+        "both_win_again": 275,
+        "zero_mean": 0,
+        "fit_sum": 59.70262883862739,
+        "hidden_sum": 1.7345019521986755,
+        "distinct_menus": 34
+      }
+    }
+  },
+  "Silent": {
+    "win": {
+      "all": {
+        "edges": 87,
+        "positive_mean": 42,
+        "both_positive": 18,
+        "both_win_again": 21,
+        "zero_mean": 37,
+        "fit_sum": 87.0,
+        "hidden_sum": 26.0,
+        "distinct_menus": 17
+      },
+      "training_wins": {
+        "distinct_menus": 0
+      }
+    },
+    "linear": {
+      "all": {
+        "edges": 413,
+        "positive_mean": 270,
+        "both_positive": 142,
+        "both_win_again": 245,
+        "zero_mean": 10,
+        "fit_sum": 129.0710262342711,
+        "hidden_sum": 31.50118541812554,
+        "distinct_menus": 36
+      },
+      "training_wins": {
+        "edges": 216,
+        "positive_mean": 143,
+        "both_positive": 85,
+        "both_win_again": 191,
+        "zero_mean": 0,
+        "fit_sum": 34.55453520222965,
+        "hidden_sum": 8.521804756480947,
+        "distinct_menus": 29
+      }
+    },
+    "cubic": {
+      "all": {
+        "edges": 394,
+        "positive_mean": 260,
+        "both_positive": 145,
+        "both_win_again": 228,
+        "zero_mean": 10,
+        "fit_sum": 92.10887843069848,
+        "hidden_sum": 21.155623247657015,
+        "distinct_menus": 34
+      },
+      "training_wins": {
+        "edges": 197,
+        "positive_mean": 133,
+        "both_positive": 88,
+        "both_win_again": 174,
+        "zero_mean": 0,
+        "fit_sum": 33.80300883083658,
+        "hidden_sum": 8.809319111817924,
+        "distinct_menus": 23
+      }
+    }
+  },
+  "pooled": {
+    "win": {
+      "all": {
+        "edges": 134,
+        "positive_mean": 66,
+        "both_positive": 30,
+        "both_win_again": 27,
+        "zero_mean": 52,
+        "fit_sum": 134.0,
+        "hidden_sum": 40.0,
+        "distinct_menus": 28
+      },
+      "training_wins": {
+        "distinct_menus": 0
+      }
+    },
+    "linear": {
+      "all": {
+        "edges": 892,
+        "positive_mean": 516,
+        "both_positive": 253,
+        "both_win_again": 563,
+        "zero_mean": 16,
+        "fit_sum": 264.50950238501827,
+        "hidden_sum": 42.31929925126675,
+        "distinct_menus": 78
+      },
+      "training_wins": {
+        "edges": 532,
+        "positive_mean": 303,
+        "both_positive": 162,
+        "both_win_again": 458,
+        "zero_mean": 0,
+        "fit_sum": 93.1856577994353,
+        "hidden_sum": 8.12543050309994,
+        "distinct_menus": 64
+      }
+    },
+    "cubic": {
+      "all": {
+        "edges": 879,
+        "positive_mean": 506,
+        "both_positive": 260,
+        "both_win_again": 554,
+        "zero_mean": 16,
+        "fit_sum": 201.9272435157374,
+        "hidden_sum": 31.30007544413506,
+        "distinct_menus": 75
+      },
+      "training_wins": {
+        "edges": 519,
+        "positive_mean": 295,
+        "both_positive": 169,
+        "both_win_again": 449,
+        "zero_mean": 0,
+        "fit_sum": 93.50563766946402,
+        "hidden_sum": 10.543821064016605,
+        "distinct_menus": 57
+      }
+    }
+  }
+}
