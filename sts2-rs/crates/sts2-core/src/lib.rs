@@ -6659,11 +6659,20 @@ impl CombatState {
         // C# `PlayerCombatState.GainEnergy` (v0.111.0 PlayerCombatState.cs:
         // 187-193): `Energy = (int)Math.Clamp(Energy + amount, 0, 999999999)`.
         // `Energy` is an `int`, so energy past 127 is real (GH #1054 round 7).
+        #[cfg(feature = "event-observer")]
+        let before = self.player.energy;
         self.player.energy = self
             .player
             .energy
             .saturating_add(amount)
             .min(MAX_PLAYER_ENERGY);
+        #[cfg(feature = "event-observer")]
+        if self.player.energy > before {
+            event_log::observe(
+                self,
+                event_log::Observed::EnergyGain(self.player.energy - before),
+            );
+        }
     }
 
     /// Grant the player `amount` Stars, tallying the per-turn
@@ -10493,8 +10502,9 @@ impl CombatState {
                     continue;
                 };
                 let (card_id, upgraded) = (card.card_id, card.upgraded);
-                crate::event_log::record(
+                crate::event_log::record_instance(
                     self,
+                    Some(uid),
                     crate::event_log::EventLogEntry::CardDrawn {
                         card: card_id,
                         upgraded,

@@ -1,0 +1,340 @@
+"""One joint V9-3 update. The learner sees only simulation data and frozen calibration."""
+
+import json
+import math
+import time
+from collections import Counter, defaultdict
+from copy import deepcopy
+
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from v8_model import Joint, pack
+from v8_train import behavior, chunks
+from v9_collect import PARENT, ROLES, ROOT, digest, weights
+from v9_data import load_parent, pairs, sample, strata
+
+ARMS = {"V9": (0.8, 0.8), "W": (0.0, 0.0), "P": (0.8, 0.0), "F": (0.0, 0.8)}
+LR = 3e-5
+# 64 draws per parent, tower and source. Eight parents per role -> 4096 PPO rows.
+BUDGET = 64
+
+
+class Towers(Joint):
+    def __init__(self):
+        super().__init__()
+        self.joy = deepcopy(self.values)
+        for head in self.joy:
+            nn.init.zeros_(head[0].weight)
+            nn.init.zeros_(head[0].bias)
+
+    def forward(self, b, combat):
+        z, w, h = super().forward(b, combat)
+        j = self.joy[int(combat)](h).flatten()
+        return z, torch.stack((w, j), 1), h
+
+
+def restore(where):
+    model = Towers()
+    saved = torch.load(where / "joint.pt", weights_only=True, map_location="cpu")
+    if where == PARENT:
+        missing, extra = model.load_state_dict(saved["model"], strict=False)
+        if extra or set(missing) != {"joy." + k for k in model.joy.state_dict()}:
+            raise ValueError("unexpected V8-B checkpoint")
+    else:
+        model.load_state_dict(saved["model"])
+    opt = torch.optim.Adam(
+        [p for k, p in model.named_parameters() if not k.startswith("joy.")],
+        lr=LR,
+        eps=1e-5,
+    )
+    if where == PARENT:
+        opt.load_state_dict(saved["optimizer"])
+    opt.add_param_group({"params": model.joy.parameters()})
+    if where != PARENT:
+        opt.load_state_dict(saved["optimizer"])
+    for group in opt.param_groups:
+        group["lr"] = LR
+    return model, opt
+
+
+@torch.no_grad()
+def targets(model, states, episodes, lam=0.97):
+    from ppo.e2e import algo
+
+    # Full chains use h_0 from the exact Rust forward that selected each action.
+    n = len(states)
+    done = np.zeros(n, bool)
+    uid = np.zeros(n, np.int64)
+    reward = np.zeros((n, 2))
+    combat = states["tower"].astype(bool)
+    for seq, (start, end, w, j, _) in enumerate(episodes):
+        if start < end:
+            done[end - 1] = True
+            uid[start:end] = seq
+            reward[end - 1] = w, j
+    table = {
+        "run_uid": uid,
+        "t": np.arange(n),
+        "done": done,
+        "is_combat": combat,
+        "actor": np.zeros(n, int),
+        "bootstrap": np.zeros(n, bool),
+    }
+    y = np.empty((n, 2))
+    adv = np.empty((n, 2))
+    for d, heads in enumerate((model.values, model.joy)):
+        values = np.empty(n)
+        for t, head in enumerate(heads):
+            mask = combat == t
+            values[mask] = head(torch.from_numpy(states["h"][mask])).flatten().numpy()
+        ret = algo.compute_returns(
+            dict(table, reward=reward[:, d]), values, lam_c=0.95, lam_r=lam
+        )
+        if not ret.trained.all() or not ret.pi.all():
+            raise ValueError("lost GAE rows")
+        y[:, d], adv[:, d] = ret.target, ret.adv
+    return y, adv
+
+
+def prepare(tasks, model, table, seed, budget=BUDGET):
+    rng = np.random.default_rng(seed)
+    groups = defaultdict(list)
+    menus = []
+    log = Counter()
+    for task in tasks:
+        role = task[0]
+        states, rows, eps, roots = load_parent(task, table)
+        log[role + "_starts"] += 1
+        log[role + "_natural_wins"] += int(eps[0][2])
+        log[role + "_J"] += eps[0][3]
+        log["available"] += len(states)
+        log["suffixes"] += len(eps) - 1
+        log["menus"] += len(roots)
+        log["options"] += sum(g.shape[1] for g in roots.values())
+        y, adv = targets(model, states, eps)
+        for i, grid in roots.items():
+            menus.append((role, rows[i], grid))
+        bins = strata(eps, rows)
+        for t in (False, True):
+            for branch in (False, True):
+                if not bins[t, branch]:
+                    continue
+                for i in sample(bins[t, branch], budget, rng):
+                    r = rows[i]
+                    groups[role, t, branch].append(
+                        dict(r, target=y[i], adv=adv[i], h=states["h"][i].copy())
+                    )
+    # Early deaths can produce no reward screen or no battle after a late menu.
+    # Fill the affected source from other parents of that role only.
+    for role in ROLES:
+        for t in (False, True):
+            for branch in (False, True):
+                b = groups[role, t, branch]
+                total = log[role + "_starts"] * budget
+                if not b:
+                    raise ValueError("missing PPO stratum")
+                if len(b) < total:
+                    log["redraws"] += total - len(b)
+                    b.extend(b[i] for i in rng.integers(len(b), size=total - len(b)))
+    if log["Ironclad_starts"] != log["Silent_starts"]:
+        raise ValueError("uneven role budget")
+    return groups, menus, dict(log)
+
+
+def checked_forward(model, batch, t, summary):
+    z, v, h = model(pack(batch), t)
+    old = behavior(batch, z)
+    legal = torch.isfinite(old)
+    with torch.no_grad():
+        error = (old[legal] - z[legal]).abs().max().item()
+        if not math.isfinite(error) or error > 0.003:
+            raise ValueError(f"logit mismatch {error}")
+        summary["max_logit_error"] = max(summary["max_logit_error"], error)
+        if "h" in batch[0]:
+            href = torch.from_numpy(np.stack([r["h"] for r in batch]))
+            herr = (h - href).abs().max().item()
+            if not math.isfinite(herr) or herr > 0.003:
+                raise ValueError("state mismatch")
+            summary["max_state_error"] = max(summary["max_state_error"], herr)
+    return z, v, old
+
+
+def ppo(model, groups, alpha):
+    model.zero_grad(set_to_none=True)
+    summary = Counter()
+    w = np.array([1 - alpha, alpha])
+    size = sum(map(len, groups.values()))
+    for role in ROLES:
+        for t in (False, True):
+            b = groups[role, t, False] + groups[role, t, True]
+            values = np.stack([r["adv"] for r in b]) @ w
+            multi = np.array([r["n_classes"] > 1 for r in b])
+            normalized = (values - values[multi].mean()) / max(
+                1.0e-8, values[multi].std()
+            )
+            for r, x, ok in zip(b, normalized, multi, strict=True):
+                r["standard"] = float(x) if ok else 0.0
+            for batch in chunks(b, 24):
+                z, v, old = checked_forward(model, batch, t, summary)
+                lp = z.log_softmax(-1)
+                ref = old.log_softmax(-1)
+                a = torch.tensor([r["a"] for r in batch])[:, None]
+                ratio = (lp.gather(1, a) - ref.gather(1, a)).exp().flatten()
+                ad = torch.tensor([r["standard"] for r in batch])
+                policy = -torch.minimum(ad * ratio, ad * ratio.clamp(0.8, 1.2))
+                target = torch.tensor(
+                    np.stack([r["target"] for r in batch]), dtype=v.dtype
+                )
+                mse = (v - target).square()
+                value = mse @ torch.tensor(w, dtype=v.dtype)
+                safe = lp.masked_fill(~torch.isfinite(old), 0.0)
+                h = (
+                    -(lp.exp() * safe).sum(1)
+                    / torch.isfinite(old).sum(1).clamp_min(2).log()
+                )
+                loss = (policy + 0.5 * value - 0.002 * h).sum() / size
+                loss.backward()
+                for k, x in [
+                    ("entropy", h),
+                    ("policy", policy),
+                    ("mse_W", mse[:, 0]),
+                    ("mse_J", mse[:, 1]),
+                ]:
+                    summary[k] += x.detach().sum().item() / size
+                summary["draws"] += len(batch)
+    return dict(summary)
+
+
+def ranking(model, menus, alpha):
+    summary = Counter()
+    losses = []
+    for role in ROLES:
+        valid = []
+        for who, r, grid in menus:
+            if role != who:
+                continue
+            summary["menus"] += 1
+            selected = pairs(grid, alpha)
+            if not selected:
+                continue
+            valid.append(dict(r, preferred=selected))
+            summary["ranked"] += 1
+            for i, j in selected:
+                summary["pairs"] += 1
+                summary["double_win_4x"] += int(grid[:, [i, j], 0].all())
+                summary["double_win_repeats"] += int(grid[:, [i, j], 0].all(1).sum())
+        for chunk in chunks(valid):
+            z, _, _ = checked_forward(model, chunk, False, summary)
+            for r, scores in zip(chunk, z, strict=True):
+                i, j = zip(*r["preferred"], strict=True)
+                gaps = scores[list(i)] - scores[list(j)]
+                losses.append(F.softplus(-gaps).mean() / (2 * len(valid)))
+                summary["correct_before"] += int((gaps > 0).sum())
+                summary["margin_sum"] += gaps.detach().sum().item()
+    if not losses:
+        return {}, dict(summary)
+    loss = torch.stack(losses).sum()
+    summary["loss"] = loss.detach().item()
+    grads = torch.autograd.grad(loss, tuple(model.parameters()), allow_unused=True)
+    return {
+        k: g
+        for (k, _), g in zip(model.named_parameters(), grads, strict=True)
+        if g is not None
+    }, dict(summary)
+
+
+def merge(model, opt, grad):
+    common = [
+        (p, grad[k])
+        for k, p in model.named_parameters()
+        if k in grad and p.grad is not None
+    ]
+    a = math.sqrt(sum(float(p.grad.square().sum()) for p, g in common))
+    b = math.sqrt(sum(float(g.square().sum()) for p, g in common))
+    dot = sum(float((p.grad * g).sum()) for p, g in common)
+    coef = min(0.2, a / (b + 1e-12)) if b else 0.0
+    for p, g in common:
+        p.grad.add_(g, alpha=coef)
+    norm = nn.utils.clip_grad_norm_(model.parameters(), 0.5, error_if_nonfinite=True)
+    opt.step()
+    return {
+        "coef": coef,
+        "joint_norm": a if common else None,
+        "fork_norm": b,
+        "cosine": dot / (a * b) if a * b else None,
+        "pre_clip": float(norm),
+    }
+
+
+@torch.no_grad()
+def post_menu(model, menus):
+    # Actual post-step divergence at the old policy's natural menu snapshots.
+    out = Counter()
+    for b in chunks([r for _, r, _ in menus]):
+        z = model(pack(b), False)[0]
+        old = behavior(b, z)
+        delta = (old.log_softmax(1) - z.log_softmax(1)).masked_fill(
+            ~torch.isfinite(old), 0.0
+        )
+        out["kl"] += float((old.softmax(1) * delta).sum()) / len(menus)
+        out["tv"] += float((old.softmax(1) - z.softmax(1)).abs().sum()) / (
+            2 * len(menus)
+        )
+        out["changed"] += int((z.argmax(1) != old.argmax(1)).sum())
+    return dict(out)
+
+
+def step(tasks, source, where, arms, seed, budget=BUDGET):
+    started = time.monotonic()
+    table = json.loads((ROOT / "calibration.json").read_text())
+    base, _ = restore(source)
+    groups, menus, totals = prepare(tasks, base, table, seed, budget)
+    print("data", totals, flush=True)
+    ranks = {a: ranking(base, menus, a) for a in sorted({ARMS[k][1] for k in arms})}
+    for alpha in sorted({ARMS[k][0] for k in arms}):
+        print("PPO", alpha, flush=True)
+        summary = ppo(base, groups, alpha)
+        for key in arms:
+            beta, rank = ARMS[key]
+            if alpha != beta:
+                continue
+            m, opt = restore(source)
+            for p, g in zip(m.parameters(), base.parameters(), strict=True):
+                p.grad = None if g.grad is None else g.grad.clone()
+            grad, info = ranks[rank]
+            report = {
+                "arm": key,
+                "alpha": alpha,
+                "rank_alpha": rank,
+                "training": totals,
+                "ppo": summary,
+                "ranking": info,
+                "gradient": merge(m, opt, grad),
+                "menu_after": post_menu(m, menus),
+                "calibration": digest(ROOT / "calibration.json"),
+                "source": [digest(f) for f in weights(source)],
+                "elapsed": time.monotonic() - started,
+            }
+            path = where / key
+            path.mkdir(parents=True, exist_ok=True)
+            torch.save(
+                {"model": m.state_dict(), "optimizer": opt.state_dict()},
+                path / "joint.pt",
+            )
+            for t, file in enumerate(weights(path)):
+                m.export(file, bool(t), "v9-3-" + key.lower())
+            report["actors"] = [digest(f) for f in weights(path)]
+            tmp = path / "summary.tmp"
+            tmp.write_text(json.dumps(report, indent=2, allow_nan=False))
+            tmp.replace(path / "summary.json")
+            print(
+                "completed",
+                key,
+                info,
+                report["menu_after"],
+                report["elapsed"],
+                flush=True,
+            )

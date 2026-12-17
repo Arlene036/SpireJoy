@@ -447,6 +447,8 @@ fn ringing_triangle_after_room_entered_v0113(state: &mut CombatState) {
 ///     creature-back-references; the relationship is stored in the
 ///     `enemy_uids` `SmallVec` only.
 pub fn start_combat(state: &mut CombatState) -> StepResult {
+    #[cfg(feature = "event-observer")]
+    crate::event_log::observe(state, crate::event_log::Observed::Begin);
     // Step 1: combat-end short-circuit. If a previous step already
     // resolved combat (e.g. all enemies dead before start_combat is
     // called — defensive only; the canonical caller invokes us with
@@ -10140,8 +10142,9 @@ fn play_card_resolved(state: &mut CombatState, hand_index: u8, target: Option<u8
         // Same moment on the full event log (C# `CardPlayStartedEntry`), which
         // ALSO opens the source frame every hit / block / power dispatched by
         // this card attributes to — see `event_log::EventLog::track_source`.
-        crate::event_log::record(
+        crate::event_log::record_instance(
             state,
+            Some(pl.uid),
             crate::event_log::EventLogEntry::CardPlayStarted {
                 card: pl_id,
                 upgraded: pl_up,
@@ -11508,8 +11511,9 @@ fn finish_card_play_tail(state: &mut CombatState, fin: &mut CardPlayFinish) -> S
                         .saturating_add(1);
                     // Event log (C# `CardPlayFinishedEntry`), which also closes this play's
                     // source frame — see the auto-play twin in `finish_auto_played_card`.
-                    crate::event_log::record(
+                    crate::event_log::record_instance(
                         state,
+                        Some(card.uid),
                         crate::event_log::EventLogEntry::CardPlayFinished {
                             card: card.card_id,
                             upgraded: card.upgraded,
@@ -13776,8 +13780,9 @@ fn resolve_auto_played_card_inner(
         let energy = crate::cards::observational_energy_spent(inst);
         let (id, up) = (inst.card_id, inst.upgraded);
         record_play_into(&mut state.combat_log, id, up, energy, true, None);
-        crate::event_log::record(
+        crate::event_log::record_instance(
             state,
+            Some(inst.uid),
             crate::event_log::EventLogEntry::CardPlayStarted {
                 card: id,
                 upgraded: up,
@@ -14545,8 +14550,9 @@ fn finish_auto_played_card_tail(state: &mut CombatState, fin: AutoPlayFinish) ->
             // reclaims attribution for anything it dispatches next.
             {
                 let up = state.cards[top_idx].upgraded;
-                crate::event_log::record(
+                crate::event_log::record_instance(
                     state,
+                    Some(state.cards[top_idx].uid),
                     crate::event_log::EventLogEntry::CardPlayFinished {
                         card: top_card_id,
                         upgraded: up,

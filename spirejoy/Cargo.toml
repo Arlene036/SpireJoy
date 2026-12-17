@@ -3,8 +3,8 @@ name="spirejoy"
 version="0.1.0"
 edition="2021"
 [dependencies]
-sts2-core={path="../sts2-rs/crates/sts2-core"}
-sts2-e2e={path="../sts2-rs/crates/sts2-e2e"}
+sts2-core={path="../sts2-rs/crates/sts2-core",features=["event-observer"]}
+sts2-e2e={path="../sts2-rs/crates/sts2-e2e",features=["event-observer"]}
 serde_json="1"
 [profile.release]
 opt-level=3

@@ -18799,8 +18799,9 @@ pub fn dispatch_after_card_exhausted(
                 .card_uid
                 .and_then(|u| state.cards.get(u.0.get() as usize - 1))
                 .is_some_and(|c| c.upgraded);
-            crate::event_log::record(
+            crate::event_log::record_instance(
                 state,
+                ctx.card_uid,
                 crate::event_log::EventLogEntry::CardExhausted { card, upgraded },
             );
         }
@@ -18977,8 +18978,9 @@ pub fn dispatch_after_card_discarded(state: &mut CombatState, ctx: &CardCtx) {
                 .card_uid
                 .and_then(|u| state.cards.get(u.0.get() as usize - 1))
                 .is_some_and(|c| c.upgraded);
-            crate::event_log::record(
+            crate::event_log::record_instance(
                 state,
+                ctx.card_uid,
                 crate::event_log::EventLogEntry::CardDiscarded { card, upgraded },
             );
         }

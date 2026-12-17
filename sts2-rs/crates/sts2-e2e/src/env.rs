@@ -898,7 +898,12 @@ pub fn combat_keys(bv: &CombatState, d_bv: &Value, acts: &[Value]) -> R<Vec<Stri
         }
         let mut c = bv.clone();
         let act = bridge_action(&acts[i]).map_err(SchemaError)?;
+        // Class equivalence probes run on a clone, never on the live path.
+        #[cfg(feature = "event-observer")]
+        let saved = sts2_core::event_log::set_observer(None);
         let _ = sts2_core::apply(&mut c, act);
+        #[cfg(feature = "event-observer")]
+        sts2_core::event_log::set_observer(saved);
         snapshot::choose_outcome_key(&c).map_err(SchemaError)
     };
     let keys = ct::combat_class_keys(acts, hand, pots, choice.as_ref(), &mut outcome, &deck)

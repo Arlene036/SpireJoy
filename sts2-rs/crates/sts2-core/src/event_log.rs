@@ -718,15 +718,63 @@ fn echo_enabled() -> bool {
 #[must_use]
 #[inline]
 pub fn armed(state: &crate::CombatState) -> bool {
+    #[cfg(feature = "event-observer")]
+    if OBSERVER.with(|o| o.get().is_some()) {
+        return true;
+    }
     state.combat_log.event_log.recording()
+}
+
+/// Extra telemetry delivered synchronously on the simulating thread.
+#[cfg(feature = "event-observer")]
+#[derive(Clone, Copy, Debug)]
+pub enum Observed {
+    /// Split consecutive encounters resolved within a single decision.
+    Begin,
+    /// Existing log entry and the originating card instance where available.
+    Entry(EventLogEntry, Option<crate::CardUid>),
+    /// Positive resource change after clamping.
+    EnergyGain(i32),
+}
+
+/// A read-only observer. Observers must not advance the engine.
+#[cfg(feature = "event-observer")]
+pub type Observer = fn(&crate::CombatState, Observed);
+
+#[cfg(feature = "event-observer")]
+std::thread_local! {
+    static OBSERVER: std::cell::Cell<Option<Observer>> = const { std::cell::Cell::new(None) };
+}
+
+/// Replace the observer on this thread, returning the previous observer.
+#[cfg(feature = "event-observer")]
+pub fn set_observer(sink: Option<Observer>) -> Option<Observer> {
+    OBSERVER.with(|o| o.replace(sink))
+}
+
+#[cfg(feature = "event-observer")]
+pub(crate) fn observe(state: &crate::CombatState, event: Observed) {
+    if let Some(sink) = OBSERVER.with(std::cell::Cell::get) {
+        sink(state, event);
+    }
 }
 
 /// Record `entry` against `state`'s current round/side. No-op when the log is
 /// not recording.
 pub fn record(state: &mut crate::CombatState, entry: EventLogEntry) {
+    record_instance(state, None, entry);
+}
+
+pub(crate) fn record_instance(
+    state: &mut crate::CombatState,
+    _uid: Option<crate::CardUid>,
+    entry: EventLogEntry,
+) {
+    #[cfg(feature = "event-observer")]
+    observe(state, Observed::Entry(entry, _uid));
     // `EventLog::push` returns at once when not recording; test that here so
     // a disarmed log skips the out-of-line call and the stamp reads.
-    if !armed(state) {
+    if !state.combat_log.event_log.recording() {
         return;
     }
     let (round, side, character) = (state.round, state.side, state.player.character);

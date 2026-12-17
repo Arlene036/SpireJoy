@@ -3409,8 +3409,9 @@ pub fn fire_card_generation_listeners(
     if crate::event_log::armed(state) {
         if let Some(card) = state.cards.get(uid.0.get() as usize - 1) {
             let (card_id, upgraded) = (card.card_id, card.upgraded);
-            crate::event_log::record(
+            crate::event_log::record_instance(
                 state,
+                Some(uid),
                 crate::event_log::EventLogEntry::CardGenerated {
                     card: card_id,
                     upgraded,

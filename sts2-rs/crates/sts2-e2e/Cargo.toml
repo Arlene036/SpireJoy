@@ -11,6 +11,9 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+event-observer = ["sts2-core/event-observer"]
+
 [dependencies]
 sts2-core = { workspace = true }
 sts2-content = { workspace = true }
