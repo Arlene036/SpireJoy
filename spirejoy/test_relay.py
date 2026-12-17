@@ -228,3 +228,31 @@ def test_skip_probability_cannot_mask_decreasing_card_margin():
     assert out["higher_vs_best_other_card"] == 0
     assert out["margin_vs_best_other_card"] == [-1, -2]
     assert out["top"] == [0, 0]
+
+
+def test_exposure_matches_physical_event_name_suffixes():
+    from relay_exposure import use
+
+    b = {
+        "events": [
+            [0, [1, 0, 0, ["draw", 14, "EXAMPLE_CARD", True]]],
+            [1, [1, 0, 0, ["play", 14, "EXAMPLE_CARD", False]]],
+        ]
+    }
+    obs = use("EXAMPLE", [b, {"events": []}])
+    assert obs["draw_events"] == obs["used"] == 1
+    assert obs["both_bosses"] == obs["drawn_unused"] == 0
+
+
+def test_single_intervention_averages_all_legal_continuations():
+    from relay_single import effects
+
+    a = np.array([[[1.0, 0.5, 0.0], [0.0, 0.0, 0.0]]] * 4)
+    d = effects(a, np.log([0.99, 0.01]))
+    assert d["ordinary_win"] == pytest.approx(0.99)
+    assert d["uniform_win"] == pytest.approx(0.5)
+    assert d["held_win"] == pytest.approx(-0.49)
+    assert d["uniform_rare"] == pytest.approx(0.5)
+    assert d["uniform_rare_win"] == 0
+    with pytest.raises(ValueError):
+        effects(a, [0, 0])

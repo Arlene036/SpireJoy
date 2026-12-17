@@ -17,8 +17,33 @@ from v9_collect import ROLES, digest, read
 from v9_data import decode
 
 
+def use(card, bosses):
+    """Observed titles only. Cannot attribute a duplicate's play to a specific pick."""
+    draws = []
+    plays = []
+    for boss in bosses:
+        events = [
+            e
+            for _, (*_, e) in boss["events"]
+            if e[0] in ("draw", "play") and e[2].removesuffix("_CARD") == card
+        ]
+        draws.append(sum(e[0] == "draw" for e in events))
+        plays.append(sum(e[0] == "play" for e in events))
+    return {
+        "winning_runs": 1,
+        "drawn": int(any(draws)),
+        "used": int(any(plays)),
+        "used_twice_or_more": int(sum(plays) >= 2),
+        "both_bosses": int(all(plays)),
+        "drawn_unused": int(any(draws) and not any(plays)),
+        "draw_events": sum(draws),
+        "play_events": sum(plays),
+    }
+
+
 def data(mixture, role):
     stats = Counter()
+    details = {k: Counter() for k in CARDS[role]}
     picks = {k: Counter() for k in CARDS[role]}
     rule = Pulse(role)
     vocab = load_vocab()
@@ -35,6 +60,7 @@ def data(mixture, role):
             }
         won = int(g["won"])
         high = int(rule.target(g) >= rule.reference["cut"])
+        accepted = set()
         seen = False
         for _, _, opts, a, i in g["picks"]:
             p, q = mixed(z.pop(i))
@@ -54,6 +80,8 @@ def data(mixture, role):
             )
             seen |= bool(chosen)
             cards = names(vocab, opts)
+            if a in cards:
+                accepted.add(cards[a])
             for k in set(cards.values()).intersection(picks):
                 m = cards.get(a) == k
                 picks[k].update(
@@ -61,6 +89,11 @@ def data(mixture, role):
                 )
         if any(len(a) > 1 for a in z.values()):
             raise ValueError("unaccounted menus")
+        if won:
+            if len(g["bosses"]) != 2:
+                raise ValueError("incomplete boss log")
+            for k in accepted.intersection(details):
+                details[k].update(use(k, g["bosses"].values()))
         stats.update(
             games=1,
             wins=won,
@@ -69,7 +102,7 @@ def data(mixture, role):
             rare_wins=int(seen and won),
             rare_high=int(seen and high),
         )
-    return {"all": stats, "observed": picks}
+    return {"all": stats, "observed": picks, "late_use": details}
 
 
 def compare():
@@ -100,6 +133,7 @@ def compare():
                     ):
                         raise ValueError("different card counts")
                 prior[role]["all"] = row["all"]
+                prior[role]["late_use"] = row["late_use"]
             print(role, key, row["all"])
     del study["roles"]
     study["reference_cut_probability"] = MAX_PROB

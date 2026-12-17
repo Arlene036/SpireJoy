@@ -1,0 +1,560 @@
+{
+  "program": "b5e983bb65c69b1be19bc5fe16b609efc1fa9f9a16a2d1cc160c05ef90a20368",
+  "actors": [
+    "0135f8760d5ed8a4e6201dcac0e2eb3dce3b8168735ac066117c0324e5d2a8ec",
+    "ee6b4c694c4b4627dc56c16f57fc1129b8fbc19be92559e54978cc704df1077c",
+    "aacc6544d98fbb85b034cde97affa78bace1679f40c05be475e569ef8bc0b614"
+  ],
+  "epsilon": 0.2,
+  "base": {
+    "Ironclad": {
+      "all": {
+        "menus": 2837,
+        "options": 11379,
+        "rare": 636,
+        "rare_selected": 8,
+        "expected": 11.579188003938368,
+        "deviations": 1317,
+        "games": 128,
+        "wins": 90,
+        "high": 19,
+        "rare_runs": 8,
+        "rare_wins": 6,
+        "rare_high": 1
+      },
+      "observed": {
+        "JUGGLING": {
+          "offered": 87,
+          "median_p": 0.09126671400290524,
+          "median_tie_kl": 0.14631008767911813,
+          "greedy": 2,
+          "sampled": 6,
+          "samples_in_wins": 5
+        },
+        "THRASH": {
+          "offered": 47,
+          "median_p": 0.10888070361229678,
+          "median_tie_kl": 0.18329856222413293,
+          "greedy": 4,
+          "sampled": 7,
+          "samples_in_wins": 4
+        },
+        "STOKE": {
+          "offered": 34,
+          "median_p": 0.7709670428229713,
+          "median_tie_kl": 0.0,
+          "greedy": 28,
+          "sampled": 26,
+          "samples_in_wins": 19
+        },
+        "BLOODLETTING": {
+          "offered": 81,
+          "median_p": 0.1893104111076106,
+          "median_tie_kl": 0.053421117418102945,
+          "greedy": 21,
+          "sampled": 22,
+          "samples_in_wins": 13
+        }
+      },
+      "late_use": {
+        "JUGGLING": {
+          "winning_runs": 5,
+          "drawn": 5,
+          "used": 5,
+          "used_twice_or_more": 5,
+          "both_bosses": 5,
+          "drawn_unused": 0,
+          "draw_events": 13,
+          "play_events": 10
+        },
+        "THRASH": {
+          "winning_runs": 4,
+          "drawn": 4,
+          "used": 3,
+          "used_twice_or_more": 3,
+          "both_bosses": 3,
+          "drawn_unused": 1,
+          "draw_events": 20,
+          "play_events": 13
+        },
+        "STOKE": {
+          "winning_runs": 19,
+          "drawn": 19,
+          "used": 19,
+          "used_twice_or_more": 19,
+          "both_bosses": 17,
+          "drawn_unused": 0,
+          "draw_events": 119,
+          "play_events": 98
+        },
+        "BLOODLETTING": {
+          "winning_runs": 12,
+          "drawn": 12,
+          "used": 10,
+          "used_twice_or_more": 10,
+          "both_bosses": 6,
+          "drawn_unused": 2,
+          "draw_events": 49,
+          "play_events": 27
+        }
+      }
+    },
+    "Silent": {
+      "all": {
+        "menus": 2598,
+        "options": 10429,
+        "rare": 1281,
+        "rare_selected": 20,
+        "expected": 18.393580660262423,
+        "deviations": 1012,
+        "games": 128,
+        "wins": 62,
+        "high": 10,
+        "rare_runs": 19,
+        "rare_wins": 7,
+        "rare_high": 1
+      },
+      "observed": {
+        "MASTER_PLANNER": {
+          "offered": 37,
+          "median_p": 0.019288210113955585,
+          "median_tie_kl": 0.4510744688734669,
+          "greedy": 0,
+          "sampled": 2,
+          "samples_in_wins": 0
+        },
+        "CORROSIVE_WAVE": {
+          "offered": 37,
+          "median_p": 0.01748256697046211,
+          "median_tie_kl": 0.44688038697433263,
+          "greedy": 0,
+          "sampled": 1,
+          "samples_in_wins": 1
+        },
+        "GRAND_FINALE": {
+          "offered": 40,
+          "median_p": 0.07229023211006608,
+          "median_tie_kl": 0.1956527118654062,
+          "greedy": 0,
+          "sampled": 5,
+          "samples_in_wins": 2
+        },
+        "ADRENALINE": {
+          "offered": 36,
+          "median_p": 0.9089975747808673,
+          "median_tie_kl": 0.0,
+          "greedy": 31,
+          "sampled": 25,
+          "samples_in_wins": 14
+        },
+        "ACROBATICS": {
+          "offered": 68,
+          "median_p": 0.29977480157643244,
+          "median_tie_kl": 0.008375944023712379,
+          "greedy": 29,
+          "sampled": 27,
+          "samples_in_wins": 12
+        },
+        "PREPARED": {
+          "offered": 221,
+          "median_p": 0.2699401494805993,
+          "median_tie_kl": 0.016299639830101895,
+          "greedy": 84,
+          "sampled": 67,
+          "samples_in_wins": 38
+        },
+        "ENVENOM": {
+          "offered": 25,
+          "median_p": 0.30909045636468324,
+          "median_tie_kl": 0.00432595526837121,
+          "greedy": 10,
+          "sampled": 9,
+          "samples_in_wins": 6
+        }
+      },
+      "late_use": {
+        "MASTER_PLANNER": {},
+        "CORROSIVE_WAVE": {
+          "winning_runs": 1,
+          "drawn": 1,
+          "used": 0,
+          "used_twice_or_more": 0,
+          "both_bosses": 0,
+          "drawn_unused": 1,
+          "draw_events": 4,
+          "play_events": 0
+        },
+        "GRAND_FINALE": {
+          "winning_runs": 2,
+          "drawn": 2,
+          "used": 0,
+          "used_twice_or_more": 0,
+          "both_bosses": 0,
+          "drawn_unused": 2,
+          "draw_events": 10,
+          "play_events": 0
+        },
+        "ADRENALINE": {
+          "winning_runs": 12,
+          "drawn": 12,
+          "used": 12,
+          "used_twice_or_more": 12,
+          "both_bosses": 12,
+          "drawn_unused": 0,
+          "draw_events": 32,
+          "play_events": 30
+        },
+        "ACROBATICS": {
+          "winning_runs": 12,
+          "drawn": 12,
+          "used": 12,
+          "used_twice_or_more": 11,
+          "both_bosses": 9,
+          "drawn_unused": 0,
+          "draw_events": 54,
+          "play_events": 38
+        },
+        "PREPARED": {
+          "winning_runs": 30,
+          "drawn": 30,
+          "used": 30,
+          "used_twice_or_more": 30,
+          "both_bosses": 27,
+          "drawn_unused": 0,
+          "draw_events": 201,
+          "play_events": 165
+        },
+        "ENVENOM": {
+          "winning_runs": 6,
+          "drawn": 6,
+          "used": 6,
+          "used_twice_or_more": 5,
+          "both_bosses": 5,
+          "drawn_unused": 0,
+          "draw_events": 12,
+          "play_events": 11
+        }
+      }
+    }
+  },
+  "mixed": {
+    "Ironclad": {
+      "all": {
+        "menus": 2748,
+        "options": 11020,
+        "rare": 708,
+        "rare_selected": 46,
+        "expected": 45.35630070830497,
+        "deviations": 1456,
+        "games": 128,
+        "wins": 76,
+        "high": 18,
+        "rare_runs": 37,
+        "rare_wins": 19,
+        "rare_high": 3
+      },
+      "observed": {
+        "JUGGLING": {
+          "offered": 89,
+          "sampled": 15,
+          "samples_in_wins": 11
+        },
+        "THRASH": {
+          "offered": 40,
+          "sampled": 4,
+          "samples_in_wins": 3
+        },
+        "STOKE": {
+          "offered": 41,
+          "sampled": 30,
+          "samples_in_wins": 26
+        },
+        "BLOODLETTING": {
+          "offered": 72,
+          "sampled": 24,
+          "samples_in_wins": 20
+        }
+      },
+      "late_use": {
+        "JUGGLING": {
+          "winning_runs": 10,
+          "drawn": 10,
+          "used": 10,
+          "used_twice_or_more": 5,
+          "both_bosses": 5,
+          "drawn_unused": 0,
+          "draw_events": 26,
+          "play_events": 17
+        },
+        "THRASH": {
+          "winning_runs": 3,
+          "drawn": 3,
+          "used": 3,
+          "used_twice_or_more": 2,
+          "both_bosses": 2,
+          "drawn_unused": 0,
+          "draw_events": 10,
+          "play_events": 11
+        },
+        "STOKE": {
+          "winning_runs": 25,
+          "drawn": 25,
+          "used": 25,
+          "used_twice_or_more": 25,
+          "both_bosses": 24,
+          "drawn_unused": 0,
+          "draw_events": 146,
+          "play_events": 132
+        },
+        "BLOODLETTING": {
+          "winning_runs": 19,
+          "drawn": 19,
+          "used": 18,
+          "used_twice_or_more": 13,
+          "both_bosses": 11,
+          "drawn_unused": 1,
+          "draw_events": 83,
+          "play_events": 51
+        }
+      }
+    },
+    "Silent": {
+      "all": {
+        "menus": 2507,
+        "options": 10051,
+        "rare": 1310,
+        "rare_selected": 75,
+        "expected": 80.0100427947615,
+        "deviations": 1141,
+        "games": 128,
+        "wins": 54,
+        "high": 6,
+        "rare_runs": 56,
+        "rare_wins": 21,
+        "rare_high": 3
+      },
+      "observed": {
+        "MASTER_PLANNER": {
+          "offered": 35,
+          "sampled": 4,
+          "samples_in_wins": 2
+        },
+        "CORROSIVE_WAVE": {
+          "offered": 37,
+          "sampled": 1,
+          "samples_in_wins": 1
+        },
+        "GRAND_FINALE": {
+          "offered": 35,
+          "sampled": 6,
+          "samples_in_wins": 2
+        },
+        "ADRENALINE": {
+          "offered": 34,
+          "sampled": 15,
+          "samples_in_wins": 7
+        },
+        "ACROBATICS": {
+          "offered": 65,
+          "sampled": 20,
+          "samples_in_wins": 11
+        },
+        "PREPARED": {
+          "offered": 221,
+          "sampled": 61,
+          "samples_in_wins": 21
+        },
+        "ENVENOM": {
+          "offered": 27,
+          "sampled": 10,
+          "samples_in_wins": 7
+        }
+      },
+      "late_use": {
+        "MASTER_PLANNER": {
+          "winning_runs": 2,
+          "drawn": 2,
+          "used": 1,
+          "used_twice_or_more": 1,
+          "both_bosses": 1,
+          "drawn_unused": 1,
+          "draw_events": 10,
+          "play_events": 2
+        },
+        "CORROSIVE_WAVE": {
+          "winning_runs": 1,
+          "drawn": 1,
+          "used": 0,
+          "used_twice_or_more": 0,
+          "both_bosses": 0,
+          "drawn_unused": 1,
+          "draw_events": 2,
+          "play_events": 0
+        },
+        "GRAND_FINALE": {
+          "winning_runs": 2,
+          "drawn": 2,
+          "used": 0,
+          "used_twice_or_more": 0,
+          "both_bosses": 0,
+          "drawn_unused": 2,
+          "draw_events": 9,
+          "play_events": 0
+        },
+        "ADRENALINE": {
+          "winning_runs": 7,
+          "drawn": 7,
+          "used": 7,
+          "used_twice_or_more": 7,
+          "both_bosses": 7,
+          "drawn_unused": 0,
+          "draw_events": 18,
+          "play_events": 17
+        },
+        "ACROBATICS": {
+          "winning_runs": 9,
+          "drawn": 9,
+          "used": 9,
+          "used_twice_or_more": 8,
+          "both_bosses": 8,
+          "drawn_unused": 0,
+          "draw_events": 45,
+          "play_events": 35
+        },
+        "PREPARED": {
+          "winning_runs": 18,
+          "drawn": 18,
+          "used": 18,
+          "used_twice_or_more": 18,
+          "both_bosses": 18,
+          "drawn_unused": 0,
+          "draw_events": 113,
+          "play_events": 95
+        },
+        "ENVENOM": {
+          "winning_runs": 7,
+          "drawn": 7,
+          "used": 7,
+          "used_twice_or_more": 7,
+          "both_bosses": 7,
+          "drawn_unused": 0,
+          "draw_events": 15,
+          "play_events": 15
+        }
+      }
+    }
+  },
+  "reference_cut_probability": 0.03,
+  "other_start": {
+    "Ironclad": {
+      "all": {
+        "menus": 2724,
+        "options": 10933,
+        "rare": 207,
+        "rare_selected": 9,
+        "deviations": 1384
+      },
+      "observed": {
+        "JUGGLING": {
+          "offered": 81,
+          "median_p": 0.1047926895098884,
+          "median_tie_kl": 0.10604482880037654,
+          "greedy": 2,
+          "sampled": 7,
+          "samples_in_wins": 5
+        },
+        "THRASH": {
+          "offered": 35,
+          "median_p": 0.09142619235566606,
+          "median_tie_kl": 0.18086977666908768,
+          "greedy": 3,
+          "sampled": 6,
+          "samples_in_wins": 2
+        },
+        "STOKE": {
+          "offered": 38,
+          "median_p": 0.637220520222405,
+          "median_tie_kl": 0.0,
+          "greedy": 32,
+          "sampled": 27,
+          "samples_in_wins": 19
+        },
+        "BLOODLETTING": {
+          "offered": 72,
+          "median_p": 0.21812032413992283,
+          "median_tie_kl": 0.017797273901551492,
+          "greedy": 18,
+          "sampled": 20,
+          "samples_in_wins": 14
+        }
+      }
+    },
+    "Silent": {
+      "all": {
+        "menus": 2457,
+        "options": 9850,
+        "rare": 580,
+        "rare_selected": 12,
+        "deviations": 1080
+      },
+      "observed": {
+        "MASTER_PLANNER": {
+          "offered": 26,
+          "median_p": 0.027610825944327563,
+          "median_tie_kl": 0.323731569917835,
+          "greedy": 0,
+          "sampled": 1,
+          "samples_in_wins": 0
+        },
+        "CORROSIVE_WAVE": {
+          "offered": 35,
+          "median_p": 0.05527814877705001,
+          "median_tie_kl": 0.24195742507106527,
+          "greedy": 0,
+          "sampled": 5,
+          "samples_in_wins": 4
+        },
+        "GRAND_FINALE": {
+          "offered": 28,
+          "median_p": 0.07582504447850247,
+          "median_tie_kl": 0.2027221410013127,
+          "greedy": 0,
+          "sampled": 4,
+          "samples_in_wins": 3
+        },
+        "ADRENALINE": {
+          "offered": 31,
+          "median_p": 0.7389081286185278,
+          "median_tie_kl": 0.0,
+          "greedy": 25,
+          "sampled": 14,
+          "samples_in_wins": 8
+        },
+        "ACROBATICS": {
+          "offered": 73,
+          "median_p": 0.30992169788160934,
+          "median_tie_kl": 0.001345097737507548,
+          "greedy": 32,
+          "sampled": 21,
+          "samples_in_wins": 11
+        },
+        "PREPARED": {
+          "offered": 227,
+          "median_p": 0.30106529131795384,
+          "median_tie_kl": 0.005303203171141281,
+          "greedy": 99,
+          "sampled": 73,
+          "samples_in_wins": 40
+        },
+        "ENVENOM": {
+          "offered": 31,
+          "median_p": 0.25761408703137323,
+          "median_tie_kl": 0.02024940654847987,
+          "greedy": 10,
+          "sampled": 8,
+          "samples_in_wins": 5
+        }
+      }
+    }
+  }
+}
