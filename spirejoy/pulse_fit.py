@@ -68,9 +68,11 @@ def fork_gradient(model, menus, alpha, first):
             for row, scores in zip(batch, lp, strict=True):
                 gap = torch.as_tensor(row["credit"], dtype=z.dtype)
                 # Only legal actions, no normalization by a tiny outcome spread.
-                terms.append(
-                    -(scores[: len(gap)] * gap).mean() / (len(ROLES) * len(rows))
-                )
+                term = -(scores[: len(gap)] * gap).mean()
+                if "menu_mass" in row:
+                    terms.append(term * row["menu_mass"] / len(ROLES))
+                else:
+                    terms.append(term / (len(ROLES) * len(rows)))
     if not terms:
         return {}, dict(info)
     loss = torch.stack(terms).sum()
@@ -83,8 +85,10 @@ def fork_gradient(model, menus, alpha, first):
     }, dict(info)
 
 
-def batch(model, n, *, sweep=SWEEP, scorer=Pulse):
+def batch(model, n, *, sweep=SWEEP, scorer=Pulse, loader=None):
     from v9_train import prepare
+
+    reader = {} if loader is None else {"loader": loader}
 
     if n not in (8, len(STARTS)):
         raise ValueError("choose a smoke or full batch")
@@ -96,7 +100,7 @@ def batch(model, n, *, sweep=SWEEP, scorer=Pulse):
     # samples balanced. Do not treat forced actions as on-policy PPO samples.
     scoring = {k: scorer(k) for k in ROLES}
     old, roots, counts = prepare(
-        inputs(), model, None, SEED, 12, taste=scoring, complete_return=True
+        inputs(), model, None, SEED, 12, taste=scoring, complete_return=True, **reader
     )
     extra, menus, totals = prepare(
         tasks,
@@ -107,6 +111,7 @@ def batch(model, n, *, sweep=SWEEP, scorer=Pulse):
         taste=scoring,
         sweep=True,
         complete_return=True,
+        **reader,
     )
     for k in old:
         old[k].extend(extra[k])
@@ -132,6 +137,7 @@ def train(
     version="pulse-1",
     scorer=Pulse,
     arms=tuple(ARMS),
+    prepare_data=batch,
 ):
     from time import monotonic
 
@@ -142,7 +148,7 @@ def train(
     out = root / "smoke" if smoke else root
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
-    data, menus, counts = batch(
+    data, menus, counts = prepare_data(
         restore(PARENT)[0], 8 if smoke else len(STARTS), sweep=sweep, scorer=scorer
     )
     print("batch", counts, flush=True)

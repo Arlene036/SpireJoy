@@ -114,6 +114,7 @@ def prepare(
     taste=None,
     sweep=False,
     complete_return=False,
+    loader=load_parent,
 ):
     rng = np.random.default_rng(seed)
     groups = defaultdict(list)
@@ -121,7 +122,7 @@ def prepare(
     log = Counter()
     for task in tasks:
         role = task[0]
-        states, rows, eps, roots = load_parent(
+        states, rows, eps, roots = loader(
             task,
             table,
             taste=taste[role] if isinstance(taste, dict) else taste,

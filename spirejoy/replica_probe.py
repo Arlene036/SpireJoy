@@ -101,7 +101,7 @@ def scores(model, rows):
     return values
 
 
-def predict(index, policies=POLICIES):
+def predict(index, policies=POLICIES, *, answer_root=ROOT):
     """Read only binary public inputs. No outcome files or forced indices."""
     import torch
 
@@ -109,7 +109,7 @@ def predict(index, policies=POLICIES):
 
     torch.set_num_threads(2)
     path, manifest = group(index)
-    out = ROOT / f"answers{index}.json"
+    out = answer_root / f"answers{index}.json"
     if out.exists():
         raise FileExistsError(out)
     keys = []
@@ -141,9 +141,9 @@ def predict(index, policies=POLICIES):
     print(index, "sealed", len(keys), digest(out), flush=True)
 
 
-def checked_predictions(index, policies=POLICIES):
+def checked_predictions(index, policies=POLICIES, *, answer_root=ROOT):
     path, manifest = group(index)
-    out = ROOT / f"answers{index}.json"
+    out = answer_root / f"answers{index}.json"
     doc = json.loads(out.read_bytes())
     if doc["source"] != manifest or doc["actors"] != {
         k: digest(p) for k, p in policies.items()
@@ -161,8 +161,8 @@ def checked_predictions(index, policies=POLICIES):
     return files, answers
 
 
-def records(index):
-    tasks, answers = checked_predictions(index)
+def records(index, policies=POLICIES, *, answer_root=ROOT):
+    tasks, answers = checked_predictions(index, policies, answer_root=answer_root)
     rules = {k: Pulse(k) for k in ROLES}
     for task in tasks:
         role, start, file = task
