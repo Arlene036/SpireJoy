@@ -25,14 +25,14 @@ from vector_report import games
 ENDPOINTS = ("supplier", "payoff", "overlap", "calibrated", "J", "return_relay")
 
 
-def measure(role, path):
+def measure(role, path, starts=PANEL_NEW):
     rule = Relay(role)
-    rows, meta = assess(role, path, PANEL_NEW)
+    rows, meta = assess(role, path, starts)
     meta.pop("old_score")
     meta.pop("mean_reward")
     wins, high = Counter(), Counter()
     auto, high_auto = Counter(), Counter()
-    for g, r in zip(games(path, role, PANEL_NEW), rows, strict=True):
+    for g, r in zip(games(path, role, starts), rows, strict=True):
         if "fork" in g or g["won"] != r["win"]:
             raise ValueError("unmatched full run")
         obs = summarize(g)
@@ -62,10 +62,10 @@ def measure(role, path):
     return rows, meta
 
 
-def deltas(left, right):
+def deltas(left, right, endpoints=ENDPOINTS):
     def array(data):
         return np.array(
-            [[[r[k] for k in ENDPOINTS] for r in data[role]] for role in ROLES],
+            [[[r[k] for k in endpoints] for r in data[role]] for role in ROLES],
             dtype=float,
         ).mean(0)
 
@@ -74,7 +74,7 @@ def deltas(left, right):
     limits = np.quantile(delta[indices].mean(1), [0.025, 0.975], axis=0)
     return {
         k: {"mean": float(delta[:, i].mean()), "interval": limits[:, i].tolist()}
-        for i, k in enumerate(ENDPOINTS)
+        for i, k in enumerate(endpoints)
     }
 
 

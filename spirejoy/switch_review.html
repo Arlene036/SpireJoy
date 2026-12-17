@@ -31,23 +31,23 @@ meter{width:100%;accent-color:var(--main);height:10px}footer{margin-top:24px}
 @media(max-width:500px){.controls label{max-width:100%}.pick{grid-template-columns:3em 1fr}.pick small{grid-column:2}.entry{grid-template-columns:5.5em 1fr 4em}main{padding-top:20px}}
 </style>
 <main>
-<header><div><div class="eyebrow">SPIREJOY　/　A10　/　RELAY</div><h1>同一个开局，两种打法</h1></div>
+<header><div><div class="eyebrow">SPIREJOY　/　A10　/　__BADGE__</div><h1>同一个开局，两种打法</h1></div>
 <p class="caption">战士、猎人各 48 个开局　·　模拟器 v0.111.0</p></header>
 <details id="cases"><summary>同一局面改抓别的牌，结果如何？</summary>
-<p class="caption">以下是训练主线中的同状态分叉。后续由两套策略接手，包括战斗、抓牌、商店等。按前四次续局中首选互换的幅度排序。复核另跑两次，仅更换策略抽样，不更换游戏开局。</p>
+<p class="caption">__HINT__</p>
 <div class="controls"><label>分叉局面<select id="menu"></select></label></div>
 <div id="fork" aria-live="polite"></div>
 </details>
 
 <div class="controls">
 <label>角色<select id="hero"><option value="Silent">猎人</option><option value="Ironclad">战士</option></select></label>
-<label>与 Relay 对比<select id="base"><option value="win">纯胜负</option><option value="instinct">原版 Instinct</option><option value="pulse">Pulse 规则</option><option value="start">训练起点</option></select></label>
+<label>与 __TITLE__ 对比<select id="base"><option value="win">纯胜负</option><option value="instinct">原版 Instinct</option><option value="pulse">Pulse 规则</option><option value="start">训练起点</option>__PREVIOUS__</select></label>
 <label>开局与结果<select id="run"></select></label>
 <button id="back" type="button">上一局</button><button id="next" type="button">下一局</button>
 </div>
 <p id="note" class="caption" aria-live="polite"></p>
 <div class="pair" id="content"></div>
-<footer class="caption">高分依据固定 Pulse 规则，战士门槛 0.7694，猎人 0.7559。复现比例是两场末幕 Boss 战中共同出现的资源来源、输出端各自的有效伤害份额交集，再取平均。同一行的来源和输出可能并不直接相连。重复的卡牌名称合并，升级以 + 标记。仅供核查模拟记录，页面不收集偏好。</footer>
+<footer class="caption">高分依据固定 Pulse 规则，战士门槛 0.7694，猎人 0.7559。__ENGINE__复现比例是两场末幕 Boss 战中共同出现的资源来源、输出端各自的有效伤害份额交集，再取平均。同一行的来源和输出可能并不直接相连。重复的卡牌名称合并，升级以 + 标记。仅供核查模拟记录，页面不收集偏好。</footer>
 </main>
 <script id="data" type="application/json">__REPORT__</script>
 <script>
@@ -62,7 +62,7 @@ function picks(g,h){
  for (let i=0;i<Math.max(g.offers.length,h.offers.length);i++){
   const p=g.offers[i],q=h.offers[i]
   if(!p||!q||p[0]!==q[0]||JSON.stringify(p[1])!==JSON.stringify(q[1])) return [i,'第 '+(i+1)+' 次奖励时，楼层、选项或记录长度已不同。']
-  if(p[2]!==q[2]) return [i,'第 '+(i+1)+' 次奖励 · '+p[0]+' 层，同一组选项里 Relay 选了'+p[1][p[2]]+'，对照选了'+q[1][q[2]]+'。']
+  if(p[2]!==q[2]) return [i,'第 '+(i+1)+' 次奖励 · '+p[0]+' 层，同一组选项里 __TITLE__ 选了'+p[1][p[2]]+'，对照选了'+q[1][q[2]]+'。']
  }
  return [-1,'两边记录的奖励选项与选择相同。']
 }
@@ -77,33 +77,34 @@ function battle([title,rows]){
 function render(g,title,idx){
  const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
  return '<article><div class="bar"><h2>'+esc(title)+'</h2><span class="pill '+(g.high?'flag':'')+'">'+state(g)+' · '+g.floor+' 层</span></div>'+
- '<div class="nums">'+metric('牌组',g.size+' 张')+metric('规则分',g.won?g.score.toFixed(3):'—')+metric('复现比例',g.won?fmt(g.overlap):'—')+'</div>'+
+ '<div class="nums">'+metric('牌组',g.size+' 张')+metric('固定分 S',g.won?g.score.toFixed(3):'—')+(g.engine==null?'':metric('运转分 E',g.won?g.engine.toFixed(3):'—'))+metric('复现比例',g.won?fmt(g.overlap):'—')+'</div>'+
  '<h3>最终记录的永久牌组</h3><div class="cards">'+g.cards.map(([s,n])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(n>1?' ×'+n:'')+'</span>').join('')+'</div>'+
  (g.won?'<h3>两战都有贡献的资源来源</h3>'+sources(g.repeat[0])+'<h3>两战都有贡献的输出端</h3>'+sources(g.repeat[1])+
  '<h3>末幕 Boss 出牌顺序</h3><p class="caption">“自”表示自动打出。获费按日志累计，含回合开始时的记录。</p>'+g.battles.map(battle).join(''):'<h3>未通关</h3><p class="caption">训练回报为零。缺少完整双 Boss 胜局，未计复现比例。</p>')+
  '<details open><summary>奖励抓牌 · '+g.offers.length+' 次</summary>'+g.offers.map(([floor,opts,a],i)=>'<div class="pick '+(idx===i?'diff':'')+'"><span>'+floor+' 层</span><b>'+esc(opts[a])+'</b><small>'+opts.map(esc).join(' / ')+'</small></div>').join('')+'</details></article>'
 }
 function show(){
- const row=data[hero.value][run.value], g=row.relay,h=row[base.value]
+ const row=data[hero.value][run.value], g=row.__ACTIVE__,h=row[base.value]
  const [idx,msg]=picks(g,h)
  el('note').textContent=msg+'同开局可能走不同路线，选项相同也无法保证当时的完整状态一致。'
- el('content').innerHTML=render(g,'Relay',idx)+render(h,base.selectedOptions[0].textContent,idx)
+ el('content').innerHTML=render(g,'__TITLE__',idx)+render(h,base.selectedOptions[0].textContent,idx)
  el('back').disabled=run.selectedIndex===0
  el('next').disabled=run.selectedIndex===run.length-1
 }
 function list(){
  const saved=run.value
  const entries=Object.entries(data[hero.value])
- run.replaceChildren(...entries.map(([k,r])=>new Option(k+'　'+state(r.relay)+' / '+state(r[base.value]),k)))
- run.value=saved||entries.find(([k,r])=>r.relay.high&&r[base.value].won&&!r[base.value].high)?.[0]||entries[0][0]
+ run.replaceChildren(...entries.map(([k,r])=>new Option(k+'　'+state(r.__ACTIVE__)+' / '+state(r[base.value]),k)))
+ run.value=saved||entries.find(([k,r])=>r.__ACTIVE__.high&&r[base.value].won&&!r[base.value].high)?.[0]||entries[0][0]
  show()
 }
 function fork(){
  const r=data.menus[hero.value][el('menu').selectedIndex]
  let text='<h3>选牌前 · '+r.size+' 张</h3><div class="cards">'+r.cards.map(([s,n])=>'<span>'+esc(s)+(n>1?' ×'+n:'')+'</span>').join('')+'</div>'
  text+='<h3>当时的遗物</h3><p>'+r.relics.map(esc).join('、')+'</p>'
- const name=['前四次 · 原策略','前四次 · 更换后','复核 · 原策略','复核 · 更换后']
+ const name=r.names||['前四次 · 原策略','前四次 · 更换后','复核 · 原策略','复核 · 更换后']
  text+='<div class="pair">'+r.streams.map((m,i)=>'<article><h3>'+name[i]+'</h3>'+m.map(([w,n,v],j)=>'<div class="entry"><span>'+esc(r.offers[j])+'</span><small>'+w+'/'+n+' 胜</small><b>'+v.toFixed(3)+'</b></div>').join('')+'</article>').join('')+'</div>'
+ if(r.names){el('fork').innerHTML=text+'<p class="caption">末列均含失败局，依次为平均胜负、Pulse 与 Tempo 终局回报，以及固定高分胜占尝试数。每个局面用相同的续局策略比较全部合法选项。下方自主评测另用新开局。</p>';return}
  el('fork').innerHTML=text+'<p class="caption">末列为各次续局的平均终局回报。失败为 0，胜利为 0.2 + 0.8 × Pulse 规则分。这两套续局策略均在本轮训练前固定，和下方最终策略的自主选牌分开看。</p>'
 }
 function examples(){

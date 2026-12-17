@@ -1,0 +1,70 @@
+{
+  "depth": {
+    "coverage": {
+      "Ironclad": {
+        "before": [
+          90,
+          57,
+          36
+        ],
+        "after": [
+          113,
+          58,
+          36
+        ],
+        "added": 8,
+        "options": 32
+      },
+      "Silent": {
+        "before": [
+          92,
+          58,
+          31
+        ],
+        "after": [
+          114,
+          60,
+          31
+        ],
+        "added": 8,
+        "options": 32
+      }
+    },
+    "roots": "76ce2b06dc8e4c8e4a497722019a8de0420801d236b4efc6f1c63c12fd914e33",
+    "manifest": "f0f1cae55dff66a6893675081eed0babde3ced7f09d3f5daa3de35b20cd1c85e"
+  },
+  "revisit": {
+    "coverage": {
+      "Ironclad": {
+        "before": [
+          113,
+          58,
+          36
+        ],
+        "after": [
+          113,
+          75,
+          41
+        ],
+        "added": 8,
+        "options": 32
+      },
+      "Silent": {
+        "before": [
+          114,
+          60,
+          31
+        ],
+        "after": [
+          114,
+          76,
+          38
+        ],
+        "added": 8,
+        "options": 32
+      }
+    },
+    "roots": "34679cb3ab4e04a2f1f0732280d1c639e7ba7c582599155f02c617f9fa293903",
+    "manifest": "f0f1cae55dff66a6893675081eed0babde3ced7f09d3f5daa3de35b20cd1c85e"
+  }
+}

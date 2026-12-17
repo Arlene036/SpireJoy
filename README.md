@@ -1,24 +1,26 @@
-# SpireJoy · Relay
+# SpireJoy · Tempo
 
-A shared Transformer builds decks and plays fights for Ironclad and Silent. Relay asks whether the same resource providers and damage dealers contribute to both final boss fights. We evaluate a card under two different policies that take over after the choice. No player actions, votes or comments enter the learner.
+Tempo trains a shared Transformer to build decks and play fights for Ironclad and Silent. It asks whether renewing the hand, using the new cards and producing damage in more than one turn can help the policy find satisfying wins. Human play motivates a rule-based terminal score. Only simulator trajectories enter training.
 
-[Full study in Chinese](spirejoy/SWITCH.md) · [Results](spirejoy/results/switch.json) · [Human play](spirejoy/SWITCH_VIDEO.md) · [Terminal rule](spirejoy/switch_reward.py) · [Training](spirejoy/switch_fit.py) · [Audit](spirejoy/switch_audit.py)
+[Study in Chinese](spirejoy/TEMPO.md) · [Metrics](spirejoy/results/tempo.json) · [Human play](spirejoy/TEMPO_VIDEO.md) · [Terminal scoring](spirejoy/tempo_reward.py) · [Training](spirejoy/tempo_fit.py) · [Matched control](spirejoy/tempo_steps.py)
 
 ## Results
 
-Relay won 63 of 96 runs. Its 17 high scores account for 27.0% of wins and 17.7% of starts. Win only recorded 21 high scores and Instinct recorded 22. The evidence does not support promoting Relay. The target of more than 70% of wins remains unmet.
-
-Five policies each played 48 fresh opening indices per character in solo A10 v0.111.0. All actions were greedy, including every reward choice. Instinct is the upstream baseline. Start is the common checkpoint before this experiment. The last three arms share starting weights, Adam state, trajectories, sampled decisions and training budget.
+**Tempo recorded 20 high-scoring wins in 96 starts.** This is 28.2% of 71 wins, below the 70% target. The win-only control with the same number of draft updates also recorded 20. We keep Tempo as an experimental policy.
 
 | Policy | Wins | High / wins | High / starts | Ironclad wins · high | Silent wins · high |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Instinct | 71/96 (74.0%) | 22/71 (31.0%) | 22/96 (22.9%) | 41 · 12 | 30 · 10 |
-| Start | 74/96 (77.1%) | 25/74 (33.8%) | 25/96 (26.0%) | 41 · 15 | 33 · 10 |
-| Win only | 66/96 (68.8%) | 21/66 (31.8%) | 21/96 (21.9%) | 38 · 15 | 28 · 6 |
-| Pulse | 64/96 (66.7%) | 17/64 (26.6%) | 17/96 (17.7%) | 36 · 9 | 28 · 8 |
-| Relay | 63/96 (65.6%) | 17/63 (27.0%) | 17/96 (17.7%) | 37 · 10 | 26 · 7 |
+| Instinct | 72/96 (75.0%) | 18/72 (25.0%) | 18/96 (18.8%) | 40 · 12 | 32 · 6 |
+| Start | 76/96 (79.2%) | 17/76 (22.4%) | 17/96 (17.7%) | 40 · 10 | 36 · 7 |
+| Relay | 69/96 (71.9%) | 21/69 (30.4%) | 21/96 (21.9%) | 36 · 13 | 33 · 8 |
+| Win only | 63/96 (65.6%) | 13/63 (20.6%) | 13/96 (13.5%) | 36 · 10 | 27 · 3 |
+| Win 7 | 69/96 (71.9%) | 20/69 (29.0%) | 20/96 (20.8%) | 35 · 11 | 34 · 9 |
+| Pulse | 76/96 (79.2%) | 20/76 (26.3%) | 20/96 (20.8%) | 43 · 13 | 33 · 7 |
+| Tempo | 71/96 (74.0%) | 20/71 (28.2%) | 20/96 (20.8%) | 39 · 13 | 32 · 7 |
 
-A high score requires a win and a Pulse score at or above the 75th percentile of independent calibration wins. The cutoffs are 0.7694 for Ironclad and 0.7559 for Silent. The new recurrence term never changes those cutoffs. The high-score rate per start for Relay differs by **-4.2 [-12.5, +4.2]** percentage points from win only and **-5.2 [-14.6, +3.1]** from Instinct. Intervals are paired 95% bootstrap estimates over the 48 opening indices, keeping both characters together. They omit retraining variance. Human enjoyment and teachability remain unmeasured.
+Solo A10 v0.111.0. Seven policies each played the same 48 opening indices on both characters, taking greedy legal actions. Instinct is the upstream model. Start is the common initialization. Relay is a reference policy. Win only uses the same change limit as Tempo. Win 7 is the additional control with the same number of draft updates.
+
+A high score requires a win and a fixed Pulse score at or above the 75th percentile of separate calibration wins. The cutoffs are 0.7694 for Ironclad and 0.7559 for Silent. The new axis cannot change the endpoint. The paired difference in high scores per start was 0.0 percentage points against Win 7 (95% interval −7.3 to +7.3), +7.3 against Win only (−2.1 to +17.7) and +2.1 against Instinct (−8.3 to +12.5). Intervals resample the 48 opening indices 5,000 times with both characters held together. They omit retraining variance. The endpoint overlaps with part of the training objective. Human enjoyment and ease of learning are unmeasured. The final 1,000 starts per character remain unused.
 
 ## Network
 
@@ -62,7 +64,7 @@ COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
  Legal softmax  Legal softmax
      │             │
  Stage 1 · Build PPO using both projections and one shared build MLP
- Stage 2 · Clone the draft MLP + projection, fit only this copy to forks
+ Stage 2 · Clone the draft MLP + projection, fit this copy to paired outcomes
 
  Head(a) = Linear₁(SiLU(Wo optionₐ + Ws state + Wk kindₐ + bias))
 ```
@@ -70,8 +72,6 @@ COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
 Joint PPO updates 5,908,231 parameters. The second stage copies the complete reward-menu head and fits its 197,121 parameters with the encoder frozen. At inference each reward choice uses this copy. All other choices keep their respective PPO heads.
 
 ## Terminal reward
-
-The [gameplay observations](spirejoy/SWITCH_VIDEO.md) motivated two distinct questions. Can a combo pay off even when its individual hits are small? Can a slow engine keep producing results across fights? Rules use simulator events only. They have no trainable parameters and no terms for picking named cards, keeping player HP, skipping or reducing deck size.
 
 Each Act III boss fight yields seven signals on [0,1]. B is peak damage, C is linked damage, U is productive reuse of a redrawn card instance, A is early linked damage, F is consecutive linked damage, P is the strongest two-turn conversion of resources into damage and spent block, and D requires a second non-overlapping conversion window. The scorer combines 65% of the higher fight and 35% of the lower fight on each axis.
 
@@ -83,51 +83,43 @@ s     = calibrate(character, [burst, cycle, combo])
 S     = 0.70 max(s) + 0.10 sum(s)
 ```
 
-Each style is normalized with [frozen quantiles](spirejoy/results/pulse-knots.json). Each boss fight also yields two distributions of effective linked damage divided by all enemy HP loss. For each observed hit that can be traced to a different upstream instance, credit its damage once to the final card type. Split a separate copy equally across distinct upstream types. Only equality of anonymous types matters. Matching the two ends separately cannot prove the same exact pair fired in both fights.
+The [Pulse calibration](spirejoy/results/pulse-knots.json) scales each style separately. Tempo additionally counts an extra draw that leads to playing the same card instance or an active discard followed by automatic play of that instance. Each event can count once before the enemy acts. With k qualifying plays so far this turn, weight each subsequent unit of actual enemy HP loss and spent block by k/(k+2). For each turn divide weighted damage plus weighted spent block capped at that damage by all opponent HP lost in the fight. Cap at one. Let x and y be the two largest shares on different turns, with zeros for missing turns.
 
 ```text
-x = 0.5 Σₜ min(source₁ₜ, source₂ₜ) + 0.5 Σₜ min(payoff₁ₜ, payoff₂ₜ)
-C* = interpolate(x)     0 → 0, median → 0.50, 90th percentile → 0.85, 1 → 1
+fight   = 0.35 sqrt(x) + 0.65 sqrt(min(1, 2y))
+E       = calibrate(0.65 max(fight₁, fight₂) + 0.35 min(fight₁, fight₂))
 R_win   = W
 R_pulse = W × (0.20 + 0.80 S)
-R_relay = W × (0.20 + 0.48 S + 0.32 C*)
+R_tempo = W × (0.20 + 0.80 max(S, E))
 ```
 
-W is 1 on a win and 0 on a loss. The [recurrence calibration](spirejoy/results/switch-knots.json) uses the same 160 independent starts per character. All rewards arrive once at termination. A loss pays zero. There is no step discount.
+The [engine calibration](spirejoy/results/tempo-knots.json) maps the median and 90th percentile to 0.50 and 0.85 using independent wins from 160 starts per character, with endpoints fixed. The rule captures timing and can include unrelated delayed damage. Pay once at termination with no action discount. W is one on victory and zero on defeat. Neither scoring nor sampling favors named cards, small decks, skips or player HP. No human moves, ratings, community frequencies or video metadata enter the loss.
 
-## Training and validation
+## Training and checks
 
-A fixed policy sampled one reward menu uniformly per reached act across 16 natural runs. We tried every legal option at 47 menus, including skip. Each of the 191 options received four simulated continuations from each of two policies, keeping the prefix and initial game state fixed. Two additional streams per policy and option were reserved for replication. Only the policy sampling stream changes on repetition. The two continuations differ in both learned parameters and sampling sharpness.
-
-PPO uses only autonomous decisions after the fork by the second policy. Advantages average the difference from the old critic and the difference from the other three continuations of the same option. Three steps use the same 3,840 draws, with a clipped ratio of 0.8 to 1.2, value MSE weight 0.5 and normalized entropy weight 0.002. The menu head then learns from centered option returns. When the estimated difference between the two continuation policies is noisy, their returns are pooled. An average total variation limit of 0.12 on 1,073 guard screens bounds movement. [Equations and limitations](spirejoy/SWITCH.md)
-
-The two continuations selected disjoint top sets on 31 of 47 discovery menus. Of 123 option pairs with opposite rankings, 25 retained both directions on fresh policy streams. Choosing separate discovery winners for each continuation instead of a common winner changed held-out return by +0.0033 [-0.0245, +0.0298]. This is exploratory evidence from eight opening clusters.
-
-On 2,054 fixed historical menus Relay changed 114 first choices relative to win only, 53 relative to Pulse and 161 relative to Instinct. On a separate 87-menu probe with 1,396 simulated continuations, Relay and win only made different choices on three menus. All later moves used the same fixed parent. The estimated change in mean return was −0.0005 [−0.0022, +0.0006].
-
-### A counterexample
-
-In Silent opening 96840013, the upstream and win-only policies lost. Relay won with 41 cards. Against the first final boss, a discard was followed by an automatic play on multiple turns. Both fights showed linked damage from generated attacks. The recurrence share was 17.98%, yet the Pulse score was only 0.584. Neither of the two Silent wins featuring this multi-turn discard pattern cleared the fixed threshold. No human verdict was collected. This case is a reason to test what the metric misses.
-
-The supplemental pass tried all 177 actions on 44 additional menus, chosen by coverage of anonymous option types. It increased coverage from 45 to 87 types for Ironclad and 44 to 86 for Silent on these training prefixes. Each extra action has only one continuation. None entered fitting.
+- The collector tried all 625 legal options across 155 training menus, including skip where legal. It generated 1,198 continuations. PPO consumed sampled autonomous actions from these suffixes and 64 fresh main runs. Forced choices and older prefixes stay out. The 6,144 sampled positions include 5,571 distinct ones. The sampler balances characters, towers and four sources.
+- The towers share three PPO updates from identical weights and optimizer state. The clipped ratio lies in [0.8, 1.2]. The objective adds 0.5 times weighted terminal value error and subtracts 0.002 times normalized entropy. Win and quality weights match the return. The model uses no step reward.
+- The copied menu head ranks action pairs with weighted logistic loss. Win comparisons use matched outcome differences. Style comparisons require both alternatives to win on the same stream. The rules arms allocate 35% of pair weight to outcomes and 65% to quality. Train-only guards add 0.15 times mean KL from the PPO policy on 494 additional menus.
+- The minimum loss within mean guard TV of 0.18 selected step 120 for Win only and step 7 for both rule arms. The extra Win 7 control keeps the PPO actors byte-identical to Win only. On 2,054 historical menus Tempo disagreed with Win only 588 times, with Win 7 just 20 times and with Pulse 13 times. The difference in the selected step materially affects the comparison.
+- A Silent win on opening 96860031 included seven draws of Grand Finale across the two final bosses and no recorded plays of it. We track final ownership, draws and plays separately. The [additional coverage check](spirejoy/tempo_depth.py) is excluded from policy training. [Replaying 128 more branches](spirejoy/results/tempo-coverage.json) across 32 menus increased the number of anonymous card types tried on at least two opening indices from 57 to 75 for Ironclad and from 58 to 76 for Silent.
 
 ## Draft distribution
 
 Picks per reward menu containing that card. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 runs on v0.111.0, excluding shops. Different routes lead to different offers. The comparison is descriptive.
 
-| Card | Community | Instinct | Start | Win only | Pulse | Relay |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| JUGGLING | 1571/14151 (11.1%) | 0/28 (0.0%) | 0/26 (0.0%) | 0/31 (0.0%) | 0/27 (0.0%) | 0/32 (0.0%) |
-| THRASH | 2213/5572 (39.7%) | 3/16 (18.8%) | 1/16 (6.2%) | 4/14 (28.6%) | 2/12 (16.7%) | 2/12 (16.7%) |
-| STOKE | 2782/5602 (49.7%) | 10/12 (83.3%) | 12/16 (75.0%) | 10/12 (83.3%) | 8/10 (80.0%) | 8/11 (72.7%) |
-| BLOODLETTING | 7557/13184 (57.3%) | 9/34 (26.5%) | 5/30 (16.7%) | 8/31 (25.8%) | 8/37 (21.6%) | 9/33 (27.3%) |
-| MASTER_PLANNER | 736/4847 (15.2%) | 0/9 (0.0%) | 0/12 (0.0%) | 0/14 (0.0%) | 0/16 (0.0%) | 0/15 (0.0%) |
-| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/13 (0.0%) | 0/13 (0.0%) | 0/14 (0.0%) | 0/18 (0.0%) | 0/17 (0.0%) |
-| GRAND_FINALE | 183/4907 (3.7%) | 0/15 (0.0%) | 0/14 (0.0%) | 0/14 (0.0%) | 0/12 (0.0%) | 0/13 (0.0%) |
-| ADRENALINE | 3707/4877 (76.0%) | 6/10 (60.0%) | 7/12 (58.3%) | 8/10 (80.0%) | 6/8 (75.0%) | 7/9 (77.8%) |
-| ACROBATICS | 4977/11060 (45.0%) | 8/26 (30.8%) | 14/32 (43.8%) | 11/36 (30.6%) | 11/31 (35.5%) | 13/31 (41.9%) |
-| PREPARED | 12205/32390 (37.7%) | 28/74 (37.8%) | 27/71 (38.0%) | 21/71 (29.6%) | 23/73 (31.5%) | 22/69 (31.9%) |
-| ENVENOM | 1372/4886 (28.1%) | 7/15 (46.7%) | 6/15 (40.0%) | 8/16 (50.0%) | 8/16 (50.0%) | 10/17 (58.8%) |
+| Card | Community | Instinct | Start | Relay | Win only | Win 7 | Pulse | Tempo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| JUGGLING | 1571/14151 (11.1%) | 1/31 (3.2%) | 1/39 (2.6%) | 0/35 (0.0%) | 1/36 (2.8%) | 1/41 (2.4%) | 1/38 (2.6%) | 1/37 (2.7%) |
+| THRASH | 2213/5572 (39.7%) | 0/18 (0.0%) | 0/19 (0.0%) | 0/22 (0.0%) | 1/21 (4.8%) | 0/20 (0.0%) | 0/22 (0.0%) | 0/21 (0.0%) |
+| STOKE | 2782/5602 (49.7%) | 20/25 (80.0%) | 22/26 (84.6%) | 18/22 (81.8%) | 15/21 (71.4%) | 20/24 (83.3%) | 20/23 (87.0%) | 20/23 (87.0%) |
+| BLOODLETTING | 7557/13184 (57.3%) | 8/31 (25.8%) | 10/35 (28.6%) | 8/31 (25.8%) | 9/32 (28.1%) | 7/37 (18.9%) | 6/36 (16.7%) | 6/35 (17.1%) |
+| MASTER_PLANNER | 736/4847 (15.2%) | 0/13 (0.0%) | 0/14 (0.0%) | 0/16 (0.0%) | 0/14 (0.0%) | 0/13 (0.0%) | 0/13 (0.0%) | 0/13 (0.0%) |
+| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0/15 (0.0%) | 0/17 (0.0%) | 0/22 (0.0%) | 0/19 (0.0%) | 0/19 (0.0%) |
+| GRAND_FINALE | 183/4907 (3.7%) | 0/9 (0.0%) | 0/13 (0.0%) | 0/11 (0.0%) | 0/11 (0.0%) | 1/10 (10.0%) | 0/10 (0.0%) | 1/11 (9.1%) |
+| ADRENALINE | 3707/4877 (76.0%) | 8/13 (61.5%) | 9/11 (81.8%) | 11/12 (91.7%) | 12/14 (85.7%) | 8/12 (66.7%) | 9/13 (69.2%) | 9/12 (75.0%) |
+| ACROBATICS | 4977/11060 (45.0%) | 13/30 (43.3%) | 14/31 (45.2%) | 14/31 (45.2%) | 11/26 (42.3%) | 17/31 (54.8%) | 15/30 (50.0%) | 15/30 (50.0%) |
+| PREPARED | 12205/32390 (37.7%) | 30/74 (40.5%) | 38/80 (47.5%) | 32/79 (40.5%) | 26/80 (32.5%) | 35/78 (44.9%) | 36/81 (44.4%) | 36/80 (45.0%) |
+| ENVENOM | 1372/4886 (28.1%) | 1/17 (5.9%) | 1/15 (6.7%) | 2/17 (11.8%) | 3/16 (18.8%) | 1/15 (6.7%) | 0/15 (0.0%) | 0/14 (0.0%) |
 
 ## Reproduction
 
@@ -141,30 +133,35 @@ uv run --locked python match_trial.py confirm --jobs 4
 uv run --locked --with torch python soft_fit.py collect --jobs 4
 uv run --locked --with torch python soft_fit.py soft
 uv run --locked python switch_collect.py train --jobs 4
-uv run --locked python switch_collect.py confirm --jobs 4
-uv run --locked --with torch python switch_fit.py all
-for label in instinct start win pulse relay
-do
-  uv run --locked python switch_trial.py "$label" --jobs 4
-done
-uv run --locked python replica_probe.py collect --jobs 4
-uv run --locked --with torch python switch_probe.py
-uv run --locked python switch_audit.py
+uv run --locked --with torch python switch_fit.py relay
 uv run --locked python switch_expand.py --jobs 4
-uv run --locked python switch_report.py > runs/switch/report.json
-uv run --locked --with torch python switch_review.py
-uv run --locked --with torch python -m pytest -q test_switch.py
+uv run --locked python tempo_trial.py collect --jobs 4
+uv run --locked --with torch python tempo_fit.py all
+for label in instinct start relay win pulse tempo
+do
+  uv run --locked python tempo_trial.py "$label" --jobs 4
+done
+uv run --locked --with torch python tempo_steps.py --jobs 4
+uv run --locked python replica_probe.py collect --jobs 4
+uv run --locked --with torch python tempo_probe.py
+uv run --locked --with torch python tempo_audit.py
+uv run --locked python tempo_report.py > runs/tempo/report.json
+uv run --locked --with torch python tempo_review.py
+uv run --locked python tempo_depth.py --jobs 4
+uv run --locked python tempo_depth.py --revisit --jobs 4
+uv run --locked python tempo_depth.py --audit
+uv run --locked --with torch python -m pytest -q test_tempo.py
 ```
 
-The last review command checks the local counts against the published results before generating `runs/switch/review.html` in Chinese. The supplemental coverage pass in `switch_expand.py` supplies an audit only. Fitting never opens it.
+The review command checks local counts against the published results before generating `runs/tempo/review.html` in Chinese. The final two collection commands measure additional coverage. Their outputs are separate from fitting and evaluation.
 
 ### Run one game
 
 Each model folder contains three Rust-compatible views and a SHA-256 manifest. Keep the three views together. The launcher checks their hashes and prints the actual objective and frozen Pulse outcome by default. The full log includes both terminal fights when the run wins. These are simulator weights.
 
 ```sh
-uv run --locked python switch_play.py Silent 96840000 --folder runs/switch/relay
-uv run --locked python switch_play.py Ironclad 96840000 --folder runs/switch/win --full
+uv run --locked python tempo_play.py Silent 96860031 --folder runs/tempo/tempo
+uv run --locked python tempo_play.py Ironclad 96860031 --folder runs/tempo/win --full
 ```
 
 ## Provenance

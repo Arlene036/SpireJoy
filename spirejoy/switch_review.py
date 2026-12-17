@@ -70,6 +70,29 @@ def describe(g, rule):
     }
 
 
+def display_menu(r, c):
+    ids = r["cat"][:, c.XC["X_ID_MAIN"]]
+    levels = r["cat"][:, c.SCTX_SLOTS.index("upgraded")]
+    offered = {j for j, k in zip(r["cls_tok"], r["cls_kind"], strict=True) if k == 17}
+    labels = {
+        j: entity(int(ids[j])) + ("+" if levels[j] == 1 else "")
+        for j, sec in enumerate(r["sec"])
+        if sec == c.SEC["DECK"] or j in offered
+    }
+    decklist = Counter()
+    relics = []
+    for j, sec in enumerate(r["sec"]):
+        if sec == c.SEC["DECK"]:
+            decklist[labels[j]] += round(float(r["cont"][j, c.SCTX_C["COUNT"]]) * 5)
+        if sec == c.SEC["RELIC"]:
+            relics.append(entity(int(ids[j])))
+    offers = [
+        labels[j] if kind == 17 else "跳过" if kind == 18 else f"选项 {kind}"
+        for j, kind in zip(r["cls_tok"], r["cls_kind"], strict=True)
+    ]
+    return decklist, relics, offers
+
+
 def example_menus():
     """Show all fork menus, ordered solely using discovery streams."""
     from switch_audit import MIX, best, observations
@@ -99,27 +122,7 @@ def example_menus():
             floors = {idx: floor for _, floor, _, _, idx in parent["picks"]}
             last = role, start
         r = menus[i]
-        ids = r["cat"][:, c.XC["X_ID_MAIN"]]
-        levels = r["cat"][:, c.SCTX_SLOTS.index("upgraded")]
-        offered = {
-            j for j, k in zip(r["cls_tok"], r["cls_kind"], strict=True) if k == 17
-        }
-        labels = {
-            j: entity(int(ids[j])) + ("+" if levels[j] == 1 else "")
-            for j, sec in enumerate(r["sec"])
-            if sec == c.SEC["DECK"] or j in offered
-        }
-        decklist = Counter()
-        relics = []
-        for j, sec in enumerate(r["sec"]):
-            if sec == c.SEC["DECK"]:
-                decklist[labels[j]] += round(float(r["cont"][j, c.SCTX_C["COUNT"]]) * 5)
-            if sec == c.SEC["RELIC"]:
-                relics.append(entity(int(ids[j])))
-        offers = [
-            labels[j] if kind == 17 else "跳过" if kind == 18 else f"选项 {kind}"
-            for j, kind in zip(r["cls_tok"], r["cls_kind"], strict=True)
-        ]
+        decklist, relics, offers = display_menu(r, c)
         a, b = [(g @ MIX).mean(0) for g in (x, y)]
         gap = max(min(a[j] - a[k], b[k] - b[j]) for j in best(a) for k in best(b))
         results[role].append(
@@ -139,17 +142,16 @@ def example_menus():
     return results
 
 
-def generate():
-    paths = {k: ROOT / ("eval-" + k) for k in POLICIES}
+def comparison(root, labels, starts, files, report, *, engine=None):
+    paths = {k: root / ("eval-" + k) for k in labels}
     for k, path in paths.items():
-        check(path, exports(k), PANEL_NEW, "eval")
+        check(path, files(k), starts, "eval")
     data = {}
-    report = json.loads(Path("results/switch.json").read_text())
     for role in ROLES:
         rule = Pulse(role)
         tally = {k: Counter() for k in paths}
         data[role] = {}
-        for s in PANEL_NEW:
+        for s in starts:
             row = {}
             for label, path in paths.items():
                 (g,) = read(path / f"{role}-{s}.gz")
@@ -157,18 +159,53 @@ def generate():
                 if "fork" in g or sum(n for c, n in r["cards"]) != r["size"]:
                     raise ValueError("invalid opening")
                 tally[label].update(wins=int(g["won"]), proxy_high=int(r["high"]))
+                if engine:
+                    r["engine"] = round(engine(g, role), 5)
                 row[label] = r
             data[role][s] = row
         for label, counts in tally.items():
             ref = report["roles"][role]["policies"][label]
             if any(v != ref[k] for k, v in counts.items()):
                 raise ValueError("different outcome summary")
-    data["menus"] = example_menus()
+    return data
+
+
+def write_review(data, root, variant):
     page = Path(__file__).with_suffix(".html").read_text()
+    page = (
+        page.replace("__ACTIVE__", variant)
+        .replace("__TITLE__", variant.title())
+        .replace("__BADGE__", variant.upper())
+    )
+    page = page.replace(
+        "__PREVIOUS__",
+        '<option value="short">纯胜负 · 同步数</option><option value="relay">Relay</option>'
+        if variant == "tempo"
+        else "",
+    )
+    page = page.replace(
+        "__HINT__",
+        "查看训练用的所有分叉。每个选项均从相同的状态继续，分别比较通关和两套规则对同一批结果的评分。按开局顺序排列。单次尝试只能说明一种可能。"
+        if variant == "tempo"
+        else "同状态分叉后由两套策略接手，按前四次续局中首选互换的幅度排序。复核另跑两次，仅更换策略抽样，不更换游戏开局。",
+    )
+    page = page.replace(
+        "__ENGINE__",
+        "运转分 E 观察补充手牌后实际打出并造成有效伤害的回合，未计入高分胜判定。"
+        if variant == "tempo"
+        else "",
+    )
     content = json.dumps(
         data, ensure_ascii=False, separators=(",", ":"), allow_nan=False
     ).replace("<", r"\u003c")
-    (ROOT / "review.html").write_text(page.replace("__REPORT__", content))
+    (root / "review.html").write_text(page.replace("__REPORT__", content))
+
+
+def generate():
+    report = json.loads(Path("results/switch.json").read_text())
+    data = comparison(ROOT, POLICIES, PANEL_NEW, exports, report)
+    data["menus"] = example_menus()
+    write_review(data, ROOT, "relay")
 
 
 if __name__ == "__main__":
