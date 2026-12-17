@@ -49,7 +49,17 @@ def stats(items):
     }
 
 
-def inspect(batch, dense, nets, vocab, source, *, tail=False, fixed_bias=False):
+def inspect(
+    batch,
+    dense,
+    nets,
+    vocab,
+    source,
+    *,
+    tail=False,
+    fixed_bias=False,
+    reward_spread=False,
+):
     weights_ = np.array([0.2, 0.8])
     reference = np.array([r["adv"] @ weights_ for r in batch if r["n_classes"] > 1])
     center, scale = reference.mean(), max(1e-8, reference.std())
@@ -67,7 +77,12 @@ def inspect(batch, dense, nets, vocab, source, *, tail=False, fixed_bias=False):
             from v913_sampling import local_derivative, tail_logits
 
             p = tail_logits(old).softmax(-1)
-            local = (1 - p) / 4 if fixed_bias else local_derivative(old)
+            if reward_spread:
+                from v915_spread import local_slope
+
+                local = local_slope(old, p)
+            else:
+                local = (1 - p) / 4 if fixed_bias else local_derivative(old)
         else:
             p = (old / 4).softmax(-1)
             local = (1 - p) / 4
@@ -154,6 +169,7 @@ def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
             source,
             tail=tail,
             fixed_bias=checkpoint.get("fixed_bias", False),
+            reward_spread=checkpoint.get("reward_spread", False),
         )
         if (
             report[role]["all"]["draws"] != len(dense[role])

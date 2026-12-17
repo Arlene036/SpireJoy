@@ -1,6 +1,6 @@
-# SpireJoy V9.14 · Reproduction
+# SpireJoy V9.15 · Reproduction
 
-[Model card](../README.md) · [Report](V914_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V915_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,20 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py
 ```
+
+## Menu spread experiment
+
+First prepare the fixed exploration control below. Both training batches, the initial weights and the optimizer state are shared with that control. The only change affects the PPO numerator and entropy on autonomous card reward menus after a fork.
+
+~~~bash
+uv run --locked --with torch python -u v915_run.py
+uv run --locked --with torch python v915_sensitivity.py
+uv run --locked --with torch python v915_layers.py runs/v914 runs/v915
+~~~
+
+The runner checks checkpoint ancestry and matching budgets. It writes the model under runs/v915/V9, the primary completion marker in runs/v915/complete and the all-card audit marker in runs/v915/usage.complete. The separate diagnostics check the derivative of the chosen action at the original policy and replay eight frozen combinations of the two Build exports. The replay rejects any mismatch with the original endpoints. Human and community data do not enter training or checkpoint selection.
 
 ## Fixed exploration adjustment
 

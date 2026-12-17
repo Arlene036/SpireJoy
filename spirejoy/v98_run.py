@@ -94,8 +94,11 @@ def train(
     reset_build_momentum=False,
     tail=False,
     fixed_bias=False,
+    reward_spread=False,
     rollout_folder=None,
 ):
+    if reward_spread and not fixed_bias:
+        raise ValueError("reward spread requires fixed exploration bias")
     rollouts = rollout_folder or out
     if (fixed_bias or rollout_folder is not None) and not tail:
         raise ValueError("expected tail rollouts")
@@ -173,6 +176,7 @@ def train(
                 or info.get("reset_build_momentum", False) != reset_build_momentum
                 or info.get("tail", False) != tail
                 or info.get("fixed_bias", False) != fixed_bias
+                or info.get("reward_spread", False) != reward_spread
                 or info["training"] != totals
                 or info["parent"] != prev
                 or info.get("fix_spread", False) != fix_spread
@@ -204,6 +208,7 @@ def train(
             suffix_temperature=4.0,
             tail=tail,
             fixed_bias=fixed_bias,
+            reward_spread=reward_spread,
             all_rewards=dense,
             replay=epoch > 1,
         )
@@ -260,6 +265,8 @@ def train(
             info["tail"] = True
         if fixed_bias:
             info["fixed_bias"] = True
+        if reward_spread:
+            info["reward_spread"] = True
         if reset_build_momentum:
             info["reset_build_momentum"] = True
             if epoch == 1:

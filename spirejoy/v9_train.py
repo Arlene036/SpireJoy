@@ -188,10 +188,14 @@ def checked_forward(model, batch, t, summary, *, replay=False):
     return z, v, old
 
 
-def behavior_logits(batch, z, old, temperature, *, tail=False, fixed_bias=False):
+def behavior_logits(
+    batch, z, old, temperature, *, tail=False, fixed_bias=False, reward_spread=False
+):
     """Apply the same collection temperature to both policies, after logit checks."""
     if fixed_bias and not tail:
         raise ValueError("fixed exploration bias requires tail sampling")
+    if reward_spread and not fixed_bias:
+        raise ValueError("reward spread requires fixed exploration bias")
     heated = [
         bool(r.get("suffix")) and not r["is_combat"] and r["dtype"] == 10 for r in batch
     ]
@@ -204,8 +208,13 @@ def behavior_logits(batch, z, old, temperature, *, tail=False, fixed_bias=False)
         ref = tail_logits(old.detach())
         if fixed_bias:
             # Hold the exploration adjustment at the sampled menu's reference scores.
-            valid = torch.isfinite(old)
-            shift = z.masked_fill(~valid, 0) - old.detach().masked_fill(~valid, 0)
+            if reward_spread:
+                from v915_spread import reward_shift
+
+                shift = reward_shift(z, old)
+            else:
+                valid = torch.isfinite(old)
+                shift = z.masked_fill(~valid, 0) - old.detach().masked_fill(~valid, 0)
             current = ref + shift / temperature
         else:
             current = tail_logits(z)
@@ -236,7 +245,10 @@ def ppo(
     replay=False,
     tail=False,
     fixed_bias=False,
+    reward_spread=False,
 ):
+    if reward_spread and not fixed_bias:
+        raise ValueError("reward spread requires fixed exploration bias")
     if fixed_bias and not tail:
         raise ValueError("fixed exploration bias requires tail sampling")
     model.zero_grad(set_to_none=True)
@@ -273,6 +285,7 @@ def ppo(
                         suffix_temperature,
                         tail=tail,
                         fixed_bias=fixed_bias,
+                        reward_spread=reward_spread,
                     )
                     summary["heated_draws"] += count
                 lp = z.log_softmax(-1)

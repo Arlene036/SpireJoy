@@ -1,0 +1,17 @@
+{
+  "total_rows": 13727,
+  "eligible": {
+    "menus": 13727,
+    "negative": 5,
+    "own_median": 0.5860732091623579,
+    "own_below_half": 5995,
+    "scale_sensitivity_median": 0.01390955387289486
+  },
+  "rare": {
+    "menus": 1048,
+    "negative": 5,
+    "own_median": 0.8374956716511326,
+    "own_below_half": 251,
+    "scale_sensitivity_median": 0.01478594192140122
+  }
+}

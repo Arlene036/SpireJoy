@@ -33,6 +33,10 @@ def compare(before, after):
         or not before["tail"]
     ):
         raise ValueError("wrong exploration treatment")
+    check_matched(before, after)
+
+
+def check_matched(before, after):
     for key in (
         "alpha",
         "rank_alpha",
