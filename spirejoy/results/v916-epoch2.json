@@ -1,0 +1,88 @@
+{
+  "source": [
+    "5c95f6ef689fac545b177602f37bac183c2eb9dfbf8ea8ab873470696f9611d8",
+    "8e74d895849199bbe9456fea8bbb87204efe6111ada124e36dcea74e1034b4c9"
+  ],
+  "alpha": 0.8,
+  "build_lam": 1.0,
+  "suffix_temperature": 4.0,
+  "all_suffix_rewards": true,
+  "training": {
+    "Ironclad_starts": 8,
+    "Ironclad_natural_wins": 7,
+    "Ironclad_J": 4.188829787234045,
+    "available": 370207,
+    "suffixes": 736,
+    "menus": 46,
+    "options": 184,
+    "Silent_starts": 8,
+    "Silent_natural_wins": 5,
+    "Silent_J": 1.1818181818181819
+  },
+  "rank_alpha": 0.8,
+  "build_head_lr_multiplier": 32.0,
+  "pair_selector": "stable_pairs",
+  "calibration": "2abab824f8c81e464068ba46236cb16763bde159396db97fcb44919bafdf9315",
+  "epoch": 2,
+  "parent": [
+    "60050289753a7f2f138790b4968bbb89700e010fbbe594d3107dcb3d3dd1e49b",
+    "037d5b9c84ae98f1f0846323342f556d3e9634ed42ef42c6d2f3ad8212b28323"
+  ],
+  "ppo": {
+    "heated_draws": 6548,
+    "weight": 4096.000008910894,
+    "old_kl": 0.0005440512861305535,
+    "outside_clip": 0.007011955387497437,
+    "entropy": 0.1870021386348526,
+    "policy": 0.0009221429868375708,
+    "mse_W": 0.08646560617984278,
+    "mse_J": 0.06727333972922733,
+    "draws": 10433
+  },
+  "ranking": {
+    "menus": 46,
+    "ranked": 31,
+    "pairs": 70,
+    "double_win_4x": 26,
+    "double_win_repeats": 177,
+    "correct_before": 30,
+    "margin_sum": 4.158129930496216,
+    "loss": 8.718389511108398
+  },
+  "gradient": {
+    "coef": 0.037349408032801706,
+    "joint_norm": 0.3104917757073746,
+    "fork_norm": 8.313164573710278,
+    "cosine": 0.043092110000606344,
+    "pre_clip": 0.49289485812187195
+  },
+  "menu_after": {
+    "kl": 0.003982096667522969,
+    "tv": 0.016899577625419784,
+    "changed": 0
+  },
+  "batch": "B",
+  "training_A": {
+    "Ironclad_starts": 8,
+    "Ironclad_natural_wins": 6,
+    "Ironclad_J": 1.4104609929078016,
+    "available": 368585,
+    "suffixes": 744,
+    "menus": 45,
+    "options": 186,
+    "Silent_starts": 8,
+    "Silent_natural_wins": 5,
+    "Silent_J": 2.2454545454545456
+  },
+  "pairs_A": 71,
+  "tail": true,
+  "fixed_bias": true,
+  "build_block_lr_multiplier": 4.0,
+  "boss_pool": "mean",
+  "fix_spread": true,
+  "actors": [
+    "cbfd4548f0e1cdaad7522aedbb55abadd5555f9e0aaa30356f940a3478c9ddfb",
+    "34ce8de36fcf3950c977cabd5155a3dbefa807c0204a659fddce0c27ea1a3fc6"
+  ],
+  "elapsed": 115.21424237499014
+}

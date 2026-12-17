@@ -2,6 +2,7 @@
 
 import fcntl
 import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 from time import monotonic
@@ -95,8 +96,21 @@ def train(
     tail=False,
     fixed_bias=False,
     reward_spread=False,
+    build_block_scale=1.0,
     rollout_folder=None,
 ):
+    if not math.isfinite(build_block_scale) or build_block_scale <= 0:
+        raise ValueError("invalid Build block learning rate")
+    if build_block_scale != 1 and (
+        not fixed_bias
+        or reward_spread
+        or not fix_spread
+        or alternate is None
+        or alternate[1] is not None
+    ):
+        raise ValueError(
+            "Build block trial requires the unchanged fixed-bias comparator"
+        )
     if reward_spread and not fixed_bias:
         raise ValueError("reward spread requires fixed exploration bias")
     rollouts = rollout_folder or out
@@ -177,6 +191,7 @@ def train(
                 or info.get("tail", False) != tail
                 or info.get("fixed_bias", False) != fixed_bias
                 or info.get("reward_spread", False) != reward_spread
+                or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
                 or info["parent"] != prev
                 or info.get("fix_spread", False) != fix_spread
@@ -251,7 +266,9 @@ def train(
             parent=prev,
             ppo=stats,
             ranking=rank,
-            gradient=merge(model, opt, grad, head_scale=SCALE),
+            gradient=merge(
+                model, opt, grad, head_scale=SCALE, block_scale=build_block_scale
+            ),
             menu_after=post_menu(model, menus),
         )
         if alternate is not None:
@@ -265,6 +282,8 @@ def train(
             info["tail"] = True
         if fixed_bias:
             info["fixed_bias"] = True
+        if build_block_scale != 1:
+            info["build_block_lr_multiplier"] = build_block_scale
         if reward_spread:
             info["reward_spread"] = True
         if reset_build_momentum:

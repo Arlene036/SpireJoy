@@ -381,30 +381,46 @@ def ranking(model, menus, alpha, *, select_pairs=pairs, replay=False, fix_spread
     }, dict(summary)
 
 
-def optimizer_step(model, opt, head_scale):
-    """Temporarily split the first Adam group. Preserve optimizer state and ordering."""
+def optimizer_step(model, opt, head_scale, *, block_scale=1.0):
+    """Apply independent LR multipliers while preserving Adam slots and ordering."""
     if not math.isfinite(head_scale) or head_scale <= 0:
         raise ValueError("invalid head learning rate multiplier")
-    if head_scale == 1:
+    if not math.isfinite(block_scale) or block_scale <= 0:
+        raise ValueError("invalid block learning rate multiplier")
+    if head_scale == block_scale == 1:
         opt.step()
         return
     first = opt.param_groups[0]
     params = first["params"]
-    chosen = {id(p) for p in model.base.head_ooc.parameters()}
-    head = [p for p in params if id(p) in chosen]
-    if not head or len(head) != len(chosen):
-        raise ValueError("Build policy parameters missing from joint optimizer")
-    first["params"] = [p for p in params if id(p) not in chosen]
+    head = {id(p) for p in model.base.head_ooc.parameters()}
+    groups = [(head, head_scale)]
+    if block_scale != 1:
+        block = {
+            id(p) for m in (model.build_last, model.build_norm) for p in m.parameters()
+        }
+        if block & head:
+            raise ValueError("Build block overlaps policy head")
+        groups.append((block, block_scale))
+    selected = set()
+    splits = []
+    for ids, scale in groups:
+        chosen = [p for p in params if id(p) in ids]
+        if not chosen or len(chosen) != len(ids):
+            raise ValueError("Build parameters missing from joint optimizer")
+        selected.update(ids)
+        splits.append(dict(first, params=chosen, lr=first["lr"] * scale))
+    first["params"] = [p for p in params if id(p) not in selected]
     original_count = len(opt.param_groups)
     try:
-        opt.add_param_group(dict(first, params=head, lr=first["lr"] * head_scale))
+        for group in splits:
+            opt.add_param_group(group)
         opt.step()
     finally:
         del opt.param_groups[original_count:]
         first["params"] = params
 
 
-def merge(model, opt, grad, *, head_scale=1.0):
+def merge(model, opt, grad, *, head_scale=1.0, block_scale=1.0):
     common = [
         (p, grad[k])
         for k, p in model.named_parameters()
@@ -417,7 +433,7 @@ def merge(model, opt, grad, *, head_scale=1.0):
     for p, g in common:
         p.grad.add_(g, alpha=coef)
     norm = nn.utils.clip_grad_norm_(model.parameters(), 0.5, error_if_nonfinite=True)
-    optimizer_step(model, opt, head_scale)
+    optimizer_step(model, opt, head_scale, block_scale=block_scale)
     return {
         "coef": coef,
         "joint_norm": a if common else None,

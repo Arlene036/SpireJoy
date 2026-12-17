@@ -38,89 +38,99 @@ def compare(a, b):
     check_matched(a, b)
 
 
-def verify():
+def verify(out=OUT, check=compare):
     parent = SOURCE
     for i, sub in enumerate(("epoch1", "epoch2", "epoch3", "V9"), 1):
-        control, trial = PREV / sub, OUT / sub
+        control, trial = PREV / sub, out / sub
         if not done(control) or not done(trial):
             raise ValueError("unfinished checkpoint")
         a, b = [json.loads((m / "summary.json").read_text()) for m in (control, trial)]
         if b["epoch"] != i or b["parent"] != list(map(digest, weights(parent))):
             raise ValueError("bad checkpoint lineage")
-        compare(a, b)
+        check(a, b)
         parent = trial
 
 
-def main():
+def run(out, name, check, **treatment):
+    model = out / "V9"
     torch.set_num_threads(4)
-    OUT.mkdir(parents=True, exist_ok=True)
-    with (OUT / "fit.lock").open("a") as lock:
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "fit.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if not (PREV / "complete").is_file():
             raise ValueError("missing control")
         verify_control()
-        if not (OUT / "complete").is_file():
+        if not (out / "complete").is_file():
             print("Checking frozen ABAB data", flush=True)
             check_data()
             start = monotonic()
-            if not done(MODEL):
+            if not done(model):
                 train(
-                    out=OUT,
+                    out=out,
                     fix_spread=True,
                     alternate=(SECOND, None),
                     second_folder=ROLLS / "B",
                     boss_pool="mean",
                     tail=True,
                     fixed_bias=True,
-                    reward_spread=True,
+                    **treatment,
                     rollout_folder=ROLLS,
                 )
                 print("training seconds", monotonic() - start, flush=True)
-            verify()
+            verify(out, check)
             start = monotonic()
-            if not (OUT / "mean-draft.json").exists():
+            if not (out / "mean-draft.json").exists():
                 transfer(
                     CONTROL,
-                    MODEL,
-                    OUT,
+                    model,
+                    out,
                     second=SECOND,
                     second_folder=ROLLS / "B",
                     first_folder=ROLLS / "A",
                     boss_pool="mean",
                     tail=True,
                 )
-            if not (OUT / "audit.json").exists():
+            if not (out / "audit.json").exists():
                 assess(
-                    out=OUT,
+                    out=out,
                     prev=PREV,
-                    name="V9.15",
+                    name=name,
                     anchor="V9.14",
                     rollout_folder=ROLLS,
                 )
-            if not (OUT / "scale.json").exists():
-                scale(CONTROL, MODEL, OUT, "V9.15")
-            pooled(OUT, CONTROL, MODEL, "V9.14", "V9.15")
+            if not (out / "scale.json").exists():
+                scale(CONTROL, model, out, name)
+            pooled(out, CONTROL, model, "V9.14", name)
             bosses(
-                OUT,
-                MODEL,
+                out,
+                model,
                 CONTROL,
-                "V9.15",
+                name,
                 "V9.14",
                 first=ROLLS / "A",
                 second=ROLLS / "B",
             )
-            dest = OUT / "blockB"
+            dest = out / "blockB"
             dest.mkdir(exist_ok=True)
-            audit(MODEL, CONTROL, dest, folder=ROLLS / "B", block=SECOND)
-            motion(OUT, CONTROL, MODEL, "V9.15")
+            audit(model, CONTROL, dest, folder=ROLLS / "B", block=SECOND)
+            motion(out, CONTROL, model, name)
             print("assessment seconds", monotonic() - start, flush=True)
-            (OUT / "complete").write_text("ok\n")
-        verify()
-        if not (OUT / "usage.complete").exists():
+            (out / "complete").write_text("ok\n")
+        verify(out, check)
+        if not (out / "usage.complete").exists():
             from v9_usage import run as report_usage
 
-            report_usage(OUT, "V9.15", PREV, "V9.14")
-            (OUT / "usage.complete").write_text("ok\n")
+            report_usage(out, name, PREV, "V9.14")
+            from v915_layers import run as layer_audit
+
+            (out / "layers.json").write_text(
+                json.dumps(layer_audit(PREV, out), indent=2, allow_nan=False) + "\n"
+            )
+            (out / "usage.complete").write_text("ok\n")
+
+
+def main():
+    run(OUT, "V9.15", compare, reward_spread=True)
 
 
 if __name__ == "__main__":

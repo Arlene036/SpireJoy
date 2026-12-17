@@ -1,6 +1,6 @@
-# SpireJoy V9.15 · Reproduction
+# SpireJoy V9.16 · Reproduction
 
-[Model card](../README.md) · [Report](V915_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V916_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,20 +13,19 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py
 ```
 
-## Menu spread experiment
+## Final Build block learning rate
 
-First prepare the fixed exploration control below. Both training batches, the initial weights and the optimizer state are shared with that control. The only change affects the PPO numerator and entropy on autonomous card reward menus after a fork.
+Prepare the fixed exploration control below. The trial starts from the same original joint checkpoint with the same optimizer state. It uses the same rollout batches and reward as the control. Run the joint training and evaluation first, then the read-only margin diagnostic.
 
 ~~~bash
-uv run --locked --with torch python -u v915_run.py
-uv run --locked --with torch python v915_sensitivity.py
-uv run --locked --with torch python v915_layers.py runs/v914 runs/v915
+uv run --locked --with torch python -u v916_run.py
+uv run --locked --with torch python v916_gaps.py runs/v916
 ~~~
 
-The runner checks checkpoint ancestry and matching budgets. It writes the model under runs/v915/V9, the primary completion marker in runs/v915/complete and the all-card audit marker in runs/v915/usage.complete. The separate diagnostics check the derivative of the chosen action at the original policy and replay eight frozen combinations of the two Build exports. The replay rejects any mismatch with the original endpoints. Human and community data do not enter training or checkpoint selection.
+The runner checks the initial gradient norms, histories, labels and sample counts. It saves weights and optimizer state under runs/v916/V9 and writes the primary marker runs/v916/complete. After the frozen all-card audit and eight-way layer replay it writes runs/v916/usage.complete. The margin diagnostic verifies the training and historical comparison counts and ordering against the independent transfer audit. Its results are in runs/v916/gaps.json. Neither evaluation data nor individual cards determine the learning rates or checkpoint.
 
 ## Fixed exploration adjustment
 

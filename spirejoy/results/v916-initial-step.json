@@ -1,0 +1,7 @@
+{
+  "block_tensors": 8,
+  "update_norm_ratio": 3.9999979681156588,
+  "max_residual": 2.384185791015625e-07,
+  "other_tensors_with_any_difference": 0,
+  "max_outside_difference": 0.0
+}
