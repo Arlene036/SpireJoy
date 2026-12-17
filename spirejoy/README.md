@@ -29,7 +29,7 @@ Both policies start from the same original weights and optimizer. The runner che
 
 The standalone audit reads both evaluation panels only after the models are frozen and checks reward counts against the pooled table. It writes `runs/v914/usage.csv` for every card. The suffix `_runs` counts distinct starts. Within combat, instance IDs are scoped to one Act III boss. Repeated manual play requires the same instance on at least two turns of one fight without an observed generation event. A reward choice and a later play on the same run do not prove the same copy was used.
 
-For a separate diagnostic, use `uv run --locked --with torch python -u v914_cross.py`. It holds each full Build or Combat export fixed in turn while switching the other export. The two original arms reuse all 96 starts per character. Two additional arms replay the same starts without exploration. The standalone evaluation writes `runs/v914/cross/summary.json` and never updates model weights.
+For a separate diagnostic, use `uv run --locked --with torch python -u v914_cross.py`. It holds each full Build or Combat export fixed in turn while switching the other export. The two original arms reuse all 96 starts per character. Two additional arms replay the same starts without exploration. The standalone evaluation writes `runs/v914/cross/summary.json` and never updates model weights. Then run `uv run --locked --with torch python v914_splits.py` to verify the pooled contrasts, compare the disjoint panels and measure dependence on individual starts in `runs/v914/cross/splits.json`.
 
 ## Exploration on autonomous card rewards
 

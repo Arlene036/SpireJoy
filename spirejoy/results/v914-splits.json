@@ -1,0 +1,136 @@
+{
+  "Ironclad": {
+    "joint": {
+      "first_WM_delta": -0.03029883274231679,
+      "repeat_WM_delta": 0.007036790780141855,
+      "higher": 5,
+      "lower": 7,
+      "ties": 84,
+      "leave_one_out_range": [
+        -0.016358715938783127,
+        -0.005832400149309443
+      ],
+      "same_rewards_and_end_deck": 90,
+      "wm_changed_with_same_rewards_and_end_deck": 7
+    },
+    "build_given_C13": {
+      "first_WM_delta": -0.007249187352245864,
+      "repeat_WM_delta": 0.0,
+      "higher": 2,
+      "lower": 1,
+      "ties": 93,
+      "leave_one_out_range": [
+        -0.005174505412467337,
+        0.001973684210526316
+      ],
+      "same_rewards_and_end_deck": 93,
+      "wm_changed_with_same_rewards_and_end_deck": 0
+    },
+    "build_given_C14": {
+      "first_WM_delta": -0.008163416075650125,
+      "repeat_WM_delta": 0.0,
+      "higher": 1,
+      "lower": 1,
+      "ties": 94,
+      "leave_one_out_range": [
+        -0.0056364315042926475,
+        0.001511758118701005
+      ],
+      "same_rewards_and_end_deck": 94,
+      "wm_changed_with_same_rewards_and_end_deck": 0
+    },
+    "combat_given_B13": {
+      "first_WM_delta": -0.022135416666666668,
+      "repeat_WM_delta": 0.007036790780141855,
+      "higher": 4,
+      "lower": 6,
+      "ties": 86,
+      "leave_one_out_range": [
+        -0.012234042553191484,
+        -0.0017077267637177996
+      ],
+      "same_rewards_and_end_deck": 92,
+      "wm_changed_with_same_rewards_and_end_deck": 7
+    },
+    "combat_given_B14": {
+      "first_WM_delta": -0.023049645390070927,
+      "repeat_WM_delta": 0.007036790780141855,
+      "higher": 4,
+      "lower": 6,
+      "ties": 86,
+      "leave_one_out_range": [
+        -0.012695968645016795,
+        -0.0017077267637177996
+      ],
+      "same_rewards_and_end_deck": 92,
+      "wm_changed_with_same_rewards_and_end_deck": 7
+    }
+  },
+  "Silent": {
+    "joint": {
+      "first_WM_delta": 0.02215909090909091,
+      "repeat_WM_delta": 0.04772727272727273,
+      "higher": 11,
+      "lower": 4,
+      "ties": 81,
+      "leave_one_out_range": [
+        0.024784688995215312,
+        0.03818181818181818
+      ],
+      "same_rewards_and_end_deck": 83,
+      "wm_changed_with_same_rewards_and_end_deck": 4
+    },
+    "build_given_C13": {
+      "first_WM_delta": -0.0018939393939393946,
+      "repeat_WM_delta": 0.027462121212121215,
+      "higher": 3,
+      "lower": 2,
+      "ties": 91,
+      "leave_one_out_range": [
+        0.002392344497607656,
+        0.01923444976076555
+      ],
+      "same_rewards_and_end_deck": 91,
+      "wm_changed_with_same_rewards_and_end_deck": 0
+    },
+    "build_given_C14": {
+      "first_WM_delta": -0.0018939393939393946,
+      "repeat_WM_delta": 0.03409090909090909,
+      "higher": 3,
+      "lower": 1,
+      "ties": 92,
+      "leave_one_out_range": [
+        0.007655502392344498,
+        0.01722488038277512
+      ],
+      "same_rewards_and_end_deck": 92,
+      "wm_changed_with_same_rewards_and_end_deck": 0
+    },
+    "combat_given_B13": {
+      "first_WM_delta": 0.024053030303030302,
+      "repeat_WM_delta": 0.013636363636363636,
+      "higher": 9,
+      "lower": 3,
+      "ties": 84,
+      "leave_one_out_range": [
+        0.013588516746411485,
+        0.021913875598086125
+      ],
+      "same_rewards_and_end_deck": 87,
+      "wm_changed_with_same_rewards_and_end_deck": 5
+    },
+    "combat_given_B14": {
+      "first_WM_delta": 0.024053030303030302,
+      "repeat_WM_delta": 0.020265151515151514,
+      "higher": 8,
+      "lower": 4,
+      "ties": 84,
+      "leave_one_out_range": [
+        0.011866028708133969,
+        0.026220095693779904
+      ],
+      "same_rewards_and_end_deck": 86,
+      "wm_changed_with_same_rewards_and_end_deck": 4
+    }
+  }
+}

@@ -115,6 +115,19 @@ The comparison uses identical trajectories, initial weights, optimizer state and
 
 The first choice changed on four of 2,054 fixed reward menus. Three changes went from skipping to taking a card. Only one changed the preferred card. Both arms agreed with 34 of 54 comparisons from disjoint historical runs. The measured Silent improvement alone gives little evidence of a different drafting strategy.
 
+### Frozen Build and Combat exports
+
+Each exported policy includes its own copy of the shared encoder. A [paired crossover](spirejoy/results/v914-cross.json) replays all 96 starts per character with each combination of frozen exports. The two mixed arms add 384 simulations. No preferences, training updates or search are applied during evaluation.
+
+| Build | Combat | Ironclad wins | Ironclad WM | Silent wins | Silent WM |
+|---|---|---:|---:|---:|---:|
+| Control | Control | 86/96 | 0.381 | 65/96 | 0.330 |
+| Current | Control | 86/96 | 0.377 | 66/96 | 0.343 |
+| Control | Current | 83/96 | 0.373 | 65/96 | 0.349 |
+| Current | Current | 83/96 | 0.369 | 65/96 | 0.365 |
+
+For Silent, changing only Combat increased WM on both panels with either Build export. The Build change increased WM on the second panel and slightly decreased it on the first. Both Build confidence intervals and one of the two Combat intervals include zero. Comparing the two full policies, Silent WM increased on 11 starts, decreased on four and tied on 81. The mean change stayed positive in every [leave-one-start-out check](spirejoy/results/v914-splits.json). Both panels are diagnostic. These results cannot identify individual card effects.
+
 ### Independent card-use audit
 
 The [all-card audit](spirejoy/results/v914-usage.csv) reads completed greedy runs only. Each row distinguishes reward menus, distinct starts, copies in the final deck, automatic plays and manual plays. Only Act III boss events are available for combat. The audit separates cards visibly generated in that fight by instance ID. Absence of a generation event does not establish how the card was obtained. Multiple plays of the same instance on different turns count as a repeat within one encounter. No result from this audit is used for sampling, training or checkpoint selection.
