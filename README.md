@@ -1,22 +1,22 @@
-# SpireJoy · Span
+# SpireJoy · Axis
 
-Span is an experimental Transformer policy for Ironclad and Silent, solo A10. Both the build tower and the combat tower learn from the same end-of-run return. A hand-written rule rewards wins with burst damage, productive resource chains and reuse of physical cards. Human gameplay inspired the hypotheses. No player actions, ratings, comments or named-card preferences enter training.
+Axis is an experimental Transformer policy for Ironclad and Silent, solo A10. Both towers use one terminal return. This checkpoint reuses the independently optimized combat block and refits the build block without auxiliary ranking. A hand-written rule rewards wins with burst damage, productive resource chains and reuse of physical cards. Human gameplay inspired the hypotheses. No player actions, ratings, comments or named-card preferences enter training.
 
-[中文报告](spirejoy/SPAN.md) · [Player video evidence](spirejoy/SPAN_VIDEO.md) · [Results](spirejoy/results/span.json) · [Terminal return](spirejoy/loom_reward.py) · [Optimizer](spirejoy/span_fit.py) · [Local usage](spirejoy/SPAN_USAGE.md)
+[中文报告](spirejoy/AXIS.md) · [Player video evidence](spirejoy/AXIS_VIDEO.md) · [Results](spirejoy/results/axis.json) · [Terminal return](spirejoy/loom_reward.py) · [Optimizer](spirejoy/axis_fit.py) · [Local usage](spirejoy/AXIS_USAGE.md)
 
 ## Results
 
-Span won **99/128 (77.3%)**. High scores accounted for **22/99 (22.2%)** of wins and **22/128 (17.2%)** of starts. The 70% target was missed. Human enjoyment and learning after instruction remain unmeasured.
+Axis won **105/128 (82.0%)**. High scores accounted for **18/105 (17.1%)** of wins and **18/128 (14.1%)** of starts. The 70% target was missed. Human enjoyment and learning after instruction remain unmeasured.
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
 | Instinct | 99/128 (77.3%) | 24/99 (24.2%) | 24/128 (18.8%) | 54 · 15 | 45 · 9 |
-| Win only | 92/128 (71.9%) | 15/92 (16.3%) | 15/128 (11.7%) | 50 · 10 | 42 · 5 |
-| Span | 99/128 (77.3%) | 22/99 (22.2%) | 22/128 (17.2%) | 52 · 12 | 47 · 10 |
+| Win only | 95/128 (74.2%) | 16/95 (16.8%) | 16/128 (12.5%) | 49 · 10 | 46 · 6 |
+| Axis | 105/128 (82.0%) | 18/105 (17.1%) | 18/128 (14.1%) | 51 · 9 | 54 · 9 |
 
-W and H are wins and high-scoring wins. All agents used their highest-scoring legal action on the same 64 development openings per character with simulator v0.111.0. These openings have been used for development before. Instinct is the upstream reference. Both training arms start from one win-only checkpoint. A win qualifies at the fixed 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. The score overlaps the training objective.
+W and H are wins and high-scoring wins. Both arms use the same data and initialization and select their highest-scoring legal option. The reference is Instinct. Each character has 64 matched A10 development openings in simulator v0.111.0. The panel was reused in development. The final 1,000 openings per character remain held out. The fixed thresholds are 0.7694 for Ironclad and 0.7559 for Silent, the 75th percentiles of independent calibration wins. These proxies overlap the training return.
 
-Relative to Win only, the estimated change in wins was +5.469 [-1.562, +12.500] percentage points, high scores per win +5.918 [-2.101, +14.022] points and high scores per start +5.469 [-0.781, +11.719] points. Relative to Instinct, high scores per start changed by -1.562 [-8.594, +5.469] points. Intervals are the 2.5th and 97.5th percentiles of 5,000 paired bootstrap draws over opening indices with both characters kept together. They exclude training variance. The final 1,000 openings per character remain held out.
+Relative to Win only, the difference in win rate was +7.812 [+1.562, +14.082] percentage points. The difference in high scores per win was +0.301 [-5.401, +6.142] points and per start +1.562 [-2.344, +5.469] points. Relative to Instinct, high scores per start changed by -4.688 [-11.719, +1.562] points. Intervals use 5,000 paired bootstrap draws over openings, keeping characters together. Training variance is excluded.
 
 ## Architecture
 
@@ -62,11 +62,11 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Evaluation: highest legal logit
 
             ONE PAYOUT AFTER THE LAST DECISION OF THE RUN
-                   W (control)    or    R (Span)
+                   W (control)    or    R (Axis)
                                 │
         Training only: subtract a state baseline fit on other openings
                                 │
-              Clipped PPO + same-state ranking update both towers
+                 Clipped PPO · no auxiliary pairwise loss
 ```
 
 The fourth block in each tower uses the same self-attention and SwiGLU layout as the shared blocks. Each option combines three linear maps of the state, option and action kind, followed by SiLU. A linear projection returns one scalar per option. The build tower has separate projections for reward menus and other decisions. The 2,001,664 trainable parameters include both fourth blocks, final norms, fusion maps and three readout vectors. Output biases cancel in the softmax. During training, we compute the last attention layer only at state and option query positions. Keys and values still include every visible token.
@@ -122,91 +122,67 @@ Card reward menus use temperature 2.5. An independent draw switches each combat 
 The following equation uses the actual sampling temperature. For each character and route, a four-fold ridge baseline is fit on other openings using the original state embedding. All siblings stay in the same fold. Divide residuals by their root mean square. Each route gives equal weight to both characters, then 70% to natural rows and 30% to continuations within each character.
 
 ```text
-y    = W for Win only, R for Span
+y    = W for Win only, R for Axis
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
 G    = min(r A, clip(r, 0.8, 1.2) A)
-L    = sum over routes m E[−G + b KL(p_old || p)] + 0.04 L_pair
+L    = sum over routes m E[−G + b KL(p_old || p)]
 m    = (0.55, 0.20, 0.25)  for draft, other build, combat
 b    = (0.025, 0.10, 0.20)
 ```
 
-For each pair of legal options, use the sign shared by both continuation differences. Ignore ties and reversals. Weight the logistic loss on the temperature-scaled score gap by the smaller absolute difference, normalized across all pairs. The win-only arm compares wins, the rule arm compares terminal returns. Three full-batch Adam steps update both towers. KL limits of 0.045, 0.005 and 0.0015 bound the changes on training rows.
+The objective above contains no auxiliary ranking. Three full-batch Adam steps optimize each independent parameter group. With the shared trunk frozen, the last combat block receives no gradients from reward menus. The implementation restores the matching combat weights and replays the build update against a reference before refitting. The maximum replay discrepancy was zero in each arm. Exported combat files match their source hashes. The KL limits for draft, other build and combat are 0.045, 0.005 and 0.0015.
 
 ## Behavioral checks
 
-On 2,054 identical public draft menus Span changed 56 first choices against Win only, 31 against initialization and 64 against Instinct. In 9 wins a physical card contributed twice to same-turn damage after an extra draw. In 14 wins an ordered pair of non-generated cards was linked to damage in both final bosses and at least once in the preceding three fights. This evidence is insufficient to establish planning.
+Axis and Win only disagree on 18 of 2,054 identical public menus. The difference from Instinct is 78. This limited movement gives little evidence for a new drafting strategy. In 10 Axis wins a physical card contributed twice to damage in a turn after a redraw. The [video observations](spirejoy/AXIS_VIDEO.md) motivated a separate test of repeated interactions.
 
-[Late damage](spirejoy/span_latency.py) measures enemy HP loss after the last finished play in a turn. In Silent wins this accounts for 21.6% on average. [Replaying selected fights](spirejoy/span_trace.py) can detect repeated numerical matches between status amounts and subsequent damage. Causation remains unresolved. Neither check changes the score.
+| Policy | Eligible wins with repeat | Excluding generated | Same run | Across runs | Same excl. | Across excl. |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ironclad · Instinct | 4/29 (13.8%) | 2/29 (6.9%) | 5/58 (8.6%) | 47/1624 (2.9%) | 3/58 (5.2%) | 29/1624 (1.8%) |
+| Ironclad · Win only | 3/26 (11.5%) | 2/26 (7.7%) | 3/52 (5.8%) | 13/1300 (1.0%) | 2/52 (3.8%) | 10/1300 (0.8%) |
+| Ironclad · Axis | 4/28 (14.3%) | 2/28 (7.1%) | 5/56 (8.9%) | 18/1512 (1.2%) | 3/56 (5.4%) | 13/1512 (0.9%) |
+| Silent · Instinct | 20/23 (87.0%) | 7/23 (30.4%) | 32/46 (69.6%) | 583/1012 (57.6%) | 7/46 (15.2%) | 44/1012 (4.3%) |
+| Silent · Win only | 18/23 (78.3%) | 2/23 (8.7%) | 29/46 (63.0%) | 543/1012 (53.7%) | 3/46 (6.5%) | 31/1012 (3.1%) |
+| Silent · Axis | 24/30 (80.0%) | 2/30 (6.7%) | 42/60 (70.0%) | 938/1740 (53.9%) | 2/60 (3.3%) | 50/1740 (2.9%) |
 
-### Replication on training openings
-
-Two fresh policy streams reproduced both signs for only 15 of 45 [training preferences](spirejoy/span_replicate.py) across 29 menus. With those same new streams, [switching both towers after each forced choice](spirejoy/span_shift.py) produced 122 wins and 34 high scores for Span versus 115 wins and 37 high scores for the training initialization. Each side had 232 continuations clustered within 20 opening indices. The estimated change in high scores per continuation was −1.29 percentage points with a 95% interval of [−5.56, +2.82]. These measurements remain separate from autonomous development results.
+The first two fractions are conditional on a win in which damage resumes on the same target after a recorded drop to zero. A repeated directed resource link must contribute to actual damage on both sides. The next columns compare adjacent segments within a run with all other-run matches on character, policy, encounter, segment count and position. The final two columns exclude links with either endpoint generated in combat. Cross-run pairs share observations. Generated cards may be central to a strategy, so both versions are diagnostics only. See [implementation](spirejoy/axis_probe.py). In Silent runs the within-run overlap was 70.0% against 53.9% across runs. Excluding generated endpoints reduced the rates to 3.3% and 2.9%. This metric alone cannot identify an intentional build.
 
 ## Pick rates
 
 Counts are accepted offers divided by reward menus containing the card. Shop purchases are excluded. The [community reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent A10 solo runs. The populations and routes differ.
 
-| Card | Community | Instinct | Win only | Span |
+| Card | Community | Instinct | Win only | Axis |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 0/40 (0.0%) | 0/42 (0.0%) | 0/39 (0.0%) |
-| Thrash | 2213/5572 (39.7%) | 3/18 (16.7%) | 2/16 (12.5%) | 4/16 (25.0%) |
-| Stoke | 2782/5602 (49.7%) | 16/17 (94.1%) | 15/17 (88.2%) | 17/18 (94.4%) |
-| Bloodletting | 7557/13184 (57.3%) | 9/38 (23.7%) | 6/39 (15.4%) | 7/38 (18.4%) |
-| Master Planner | 736/4847 (15.2%) | 0/21 (0.0%) | 0/25 (0.0%) | 0/22 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/21 (0.0%) | 0/18 (0.0%) | 0/21 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/18 (0.0%) | 0/16 (0.0%) | 0/17 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 16/22 (72.7%) | 18/24 (75.0%) | 19/25 (76.0%) |
-| Acrobatics | 4977/11060 (45.0%) | 17/37 (45.9%) | 16/32 (50.0%) | 17/36 (47.2%) |
-| Prepared | 12205/32390 (37.7%) | 41/114 (36.0%) | 48/108 (44.4%) | 46/104 (44.2%) |
-| Envenom | 1372/4886 (28.1%) | 8/19 (42.1%) | 4/16 (25.0%) | 7/22 (31.8%) |
+| Juggling | 1571/14151 (11.1%) | 0/40 (0.0%) | 0/43 (0.0%) | 0/48 (0.0%) |
+| Thrash | 2213/5572 (39.7%) | 3/18 (16.7%) | 3/16 (18.8%) | 4/18 (22.2%) |
+| Stoke | 2782/5602 (49.7%) | 16/17 (94.1%) | 17/18 (94.4%) | 13/16 (81.2%) |
+| Bloodletting | 7557/13184 (57.3%) | 9/38 (23.7%) | 7/37 (18.9%) | 7/38 (18.4%) |
+| Master Planner | 736/4847 (15.2%) | 0/21 (0.0%) | 0/24 (0.0%) | 0/24 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/21 (0.0%) | 0/18 (0.0%) | 0/18 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/18 (0.0%) | 0/17 (0.0%) | 0/17 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 16/22 (72.7%) | 17/23 (73.9%) | 15/21 (71.4%) |
+| Acrobatics | 4977/11060 (45.0%) | 17/37 (45.9%) | 16/33 (48.5%) | 18/37 (48.6%) |
+| Prepared | 12205/32390 (37.7%) | 41/114 (36.0%) | 47/112 (42.0%) | 45/104 (43.3%) |
+| Envenom | 1372/4886 (28.1%) | 8/19 (42.1%) | 5/19 (26.3%) | 6/15 (40.0%) |
 
 ## Reproduction
 
-Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run from `spirejoy`. Generate the [fixed public menus](spirejoy/README.md#run-the-four-update-diagnostic) with `v8_fork.py fork`. The historical reference policies and panels used by the report are built with the [reference commands](https://github.com/Arlene036/SpireJoy/blob/9a54de3f94f3e232167daf4a9c7c47fa58196a36/README.md#reproduction). The training stage requires the matching local simulator, the archived trajectories through `orbit_balance.py` (including the Switch sweeps and Tempo trajectories) and the win-only checkpoint. Preserve the original v9 binary. The observer builds a separate executable. The archive, private weights and local pages are external to this checkout. Hashes depend on the build environment.
+Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run from `spirejoy`. This research checkout requires the [pinned reference environment, cached trajectories, checkpoints and evaluation controls](https://github.com/Arlene036/SpireJoy/blob/f59a639460f5d6ee83a0362094a22cd6f6f31c3d/README.md#reproduction). Use the same local simulator build. Input hashes depend on the environment. The raw archives, local review pages, game files and weights stay outside Git.
 
 ```sh
-uv run --locked python -c 'from horizon_collect import build; build()'
-uv run --locked python prism_collect.py --build --jobs 3
-uv run --locked --with torch python prism_cache.py
-uv run --locked python prism_forks.py --build --start 0 --stop 3
-for i in $(seq 3 6 87); do
-    uv run --locked python prism_forks.py --start "$i" --stop $((i+6))
+uv run --locked --with torch python axis_fit.py
+for arm in axis binary; do
+    uv run --locked python axis_trial.py "$arm" --jobs 8
 done
-uv run --locked python prism_forks.py --start 93 --stop 96
-uv run --locked --with torch python loom_cache.py
-uv run --locked --with torch python loom_fit.py
-uv run --locked python loom_trial.py instinct loom binary --jobs 6
-uv run --locked --with torch python loom_views.py choices
-uv run --locked --with torch python loom_rank.py
-uv run --locked --with torch python loom_support.py
-uv run --locked python stride_expand.py --build --parallel 2 --jobs 2 $(seq 0 47)
-uv run --locked python loom_exposure.py
-uv run --locked python loom_views.py report
-uv run --locked --with torch python loom_full.py
-uv run --locked --with torch python span_fit.py
-for arm in span binary; do
-    uv run --locked python span_trial.py "$arm" --jobs 6
-done
-for arm in span binary sampled_rule sampled_win instinct; do
-    uv run --locked python span_trace.py "$arm" --jobs 3
-done
-uv run --locked --with torch python span_audit.py ranks
-uv run --locked python span_audit.py exposure
-uv run --locked python span_switch.py
-uv run --locked --with torch python span_views.py choices
-uv run --locked python span_views.py report
-uv run --locked python span_views.py review
-uv run --locked python span_confirm.py --build --jobs 3
-uv run --locked python span_replicate.py fit
-uv run --locked python span_refork.py --jobs 3
-uv run --locked python span_shift.py
-uv run --locked python span_views.py supplement
-uv run --locked --with torch python -m pytest -q test_span.py test_loom.py
-cp runs/span/report.json results/span.json
-uv run --locked python span_views.py package
-uv run --locked python span_views.py play Silent 97030000 --folder runs/span/span
+uv run --locked --with torch python axis_views.py choices
+uv run --locked python axis_views.py report
+uv run --locked python axis_views.py review
+uv run --locked --with torch python -m pytest -q test_axis.py test_span.py test_loom.py
+cp runs/axis/report.json results/axis.json
+uv run --locked python axis_views.py package
+uv run --locked python axis_views.py play Silent 97030000 --folder runs/axis/axis
 ```
 
-The supplemental comparison uses only the first 29 menus. The remaining confirmation streams are for further analysis. The reference cache and sampled controls must match the recorded hashes. Regenerating a historical report in place can overwrite the reference. The local package contains three inference files per arm, two offline review pages and the aggregate report. Packaging checks six weight hashes and replays four wins from extracted files. The simulator, game files, local pages and weights stay outside Git.
+The local package contains three inference files per arm and two offline review pages. Packaging checks six weight hashes and replays four wins from extracted files.

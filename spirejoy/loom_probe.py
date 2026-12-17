@@ -18,7 +18,7 @@ FIELDS = (
 )
 
 
-def paths(fight, exclude_created=False):
+def indexed_paths(fight, exclude_created=False):
     """Return effective-hit packets tagged with same-turn ordered card-type links."""
     events = fight["events"]
     graph = raw(fight, k=max(1, max(t for _, (t, *_) in events)), detail=True)
@@ -58,9 +58,15 @@ def paths(fight, exclude_created=False):
             and t == events[node][1][0]
             and i < stop.get(t, len(events))
         ):
-            packets.append((links[node], amount))
-    if sum(a for _, a in packets) > total:
+            packets.append((i, links[node], amount))
+    if sum(a for _, _, a in packets) > total:
         raise ValueError("duplicated hit")
+    return packets, total
+
+
+def paths(fight, exclude_created=False):
+    indexed, total = indexed_paths(fight, exclude_created)
+    packets = [(links, amount) for _, links, amount in indexed]
     return set().union(*(links for links, _ in packets)), packets, total
 
 

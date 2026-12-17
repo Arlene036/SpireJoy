@@ -52,7 +52,17 @@ def describe(g, role):
     return row
 
 
-def review():
+def review(
+    *,
+    root=ROOT,
+    dev=DEV,
+    policies=POLICIES,
+    check=verify,
+    names=NAMES,
+    tag="span",
+    describe_game=describe,
+    additions=(),
+):
     extra = [
         (
             "won:a.won,",
@@ -77,14 +87,14 @@ def review():
         ),
     ]
     loom_views.review(
-        root=ROOT,
-        dev=DEV,
-        policies=POLICIES,
-        check=verify,
-        names=NAMES,
-        tag="span",
-        describe_game=describe,
-        extra=extra,
+        root=root,
+        dev=dev,
+        policies=policies,
+        check=check,
+        names=names,
+        tag=tag,
+        describe_game=describe_game,
+        extra=(*extra, *additions),
     )
 
 
