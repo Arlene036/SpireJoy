@@ -1,88 +1,75 @@
-# SpireJoy · Stride
+# SpireJoy · Prism
 
-A shared Transformer learns deck building and combat for Ironclad and Silent in the solo A10 simulator. A fixed rule scores each run once at the end. A separate training task asks how the next few fights would change if the agent took another card or skipped. Human gameplay informs the design. No human moves or ratings enter training.
+Prism is an experimental solo A10 agent for Ironclad and Silent. Both characters use the same Transformer. One rule rewards wins, burst damage, resource chains and repeated conversions at the end of a run. A matched control learns from wins alone. Human gameplay informs the questions we test. No human actions, comments, preference labels or popularity statistics enter training.
 
-[Chinese report](spirejoy/STRIDE.md) · [Gameplay observations](spirejoy/STRIDE_VIDEO.md) · [Aggregate results](spirejoy/results/stride.json) · [Terminal reward](spirejoy/delta_data.py) · [Joint PPO](spirejoy/stride_fit.py) · [Forecast](spirejoy/stride_forecast.py) · [Evaluation](spirejoy/stride_report.py)
+[中文报告](spirejoy/PRISM.md) · [Player video evidence](spirejoy/PRISM_VIDEO.md) · [Results](spirejoy/results/prism.json) · [Terminal return](spirejoy/delta_data.py) · [PPO](spirejoy/prism_solver.py) · [Local usage](spirejoy/PRISM_USAGE.md)
 
 ## Results
 
-**Stride won 87/128 (68.0%). High scores accounted for 19/87 (21.8%) of wins and 19/128 (14.8%) of starts.** The paired change in high-score wins per 100 starts was +0.781 [-5.469, +7.031] against Win only and -0.781 [-2.344, +0.000] against Rules only. The target requires both more than 70% high scores among wins and more high scores per start than Win only. This pilot falls short. Enjoyment and teachability still require human evaluation.
+**Prism won 102/128 (79.7%). High scores accounted for 28/102 (27.5%) of wins and 28/128 (21.9%) of starts.** Relative to Win only, the change was +4.679 [-4.698, +14.449] percentage points among wins and +3.906 [-3.906, +11.719] per 100 starts. The target requires more than 70% high scores among wins and more high scores per start than Win only. The five extra high-score wins relative to Win only all came from Ironclad. Instinct and Prism had equal high-score counts in both characters. This pilot falls short. Human enjoyment and learnability remain unmeasured.
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
-| Instinct | 94/128 (73.4%) | 24/94 (25.5%) | 24/128 (18.8%) | 54 · 16 | 40 · 8 |
-| Win only | 95/128 (74.2%) | 18/95 (18.9%) | 18/128 (14.1%) | 53 · 12 | 42 · 6 |
-| Rules only | 86/128 (67.2%) | 20/86 (23.3%) | 20/128 (15.6%) | 49 · 14 | 37 · 6 |
-| Stride | 87/128 (68.0%) | 19/87 (21.8%) | 19/128 (14.8%) | 50 · 13 | 37 · 6 |
+| Instinct | 99/128 (77.3%) | 28/99 (28.3%) | 28/128 (21.9%) | 54 · 15 | 45 · 13 |
+| Win only | 101/128 (78.9%) | 23/101 (22.8%) | 23/128 (18.0%) | 57 · 10 | 44 · 13 |
+| Prism | 102/128 (79.7%) | 28/102 (27.5%) | 28/128 (21.9%) | 56 · 15 | 46 · 13 |
 
-W and H are wins and high-score wins in 64 fresh development openings per character. All four agents took their top legal actions under the same openings in v0.111.0. The 95% intervals resample 64 opening indices 5,000 times with both roles and all policies together. They exclude training variance. The 1,000 final openings per role remain held out.
+W and H denote wins and high-score wins. All three agents chose the highest legal logit in 64 fresh development openings per character on v0.111.0. The 95% intervals resample opening indices 5,000 times with both characters and all agents together. They exclude training variance. A win qualifies as high at the frozen 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This Pulse score overlaps the training objective. Mean terminal rule return per start was 0.4333 for Prism and 0.4305 for Win only. The 1,000 final openings per character remain held out.
 
-Instinct is the upstream reference. All other agents start from the same archived win-only policy. Win only uses W. Rules only uses R. Stride uses R and a training-only forecast. A high score requires a win with Pulse at or above the 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. Pulse overlaps the training objective. Mean continuous R per start was 0.3785 for Win only, 0.3594 for Rules only and 0.3616 for Stride.
+Instinct is the upstream reference. Win only and Prism start from one archived win-only policy. On 2,054 fixed reward menus, Prism changed 53 top choices versus Win only, 150 versus initialization and 175 versus Instinct. On these menus it never preferred Master Planner or Corrosive Wave. These diagnostics test choice. Combat proficiency requires separate evidence.
 
 ## Architecture
 
-Each bracket denotes a token. Matching deck copies can share a token with a count. Tokens preserve identity, visible numbers, upgrades, enchantments and the existing partial static priors. The actor receives no hidden draw order, trace or future outcome. Each decision uses one tower. The value heads and fork returns are training-only.
+Each bracket represents one visible token. Identical copies may share a token with a count. The agent sees card identity, upgrade, enchantment, visible numbers and partial structured priors. It cannot access hidden draw order or the continuation. The two towers process different decision types. Both receive credit for the same outcome.
 
 ```text
-              Public observations · one bracket per example token
+PUBLIC TOKENS    one bracket = one token
 
-BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
-         [Offer A] [Offer B+] [Offer C] [Skip]
-COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
-         [Play A → Enemy 1] [Play B] [End turn]
+Build    [run] [boss] [deck A ×2] [deck B+] [relic] [potion] [map] ...
+         [offer A] [offer B+] [offer C] [skip]
+Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
+         [play A → enemy] [play B] [end turn]
 
-                       For each visible token
-         ID / category / section         210 numeric + 48 prior slots
-               embeddings                 symlog → 512 → SiLU → 256
-                   └──────────────── add ──────────────────┘
-                                      │
-                         [x₀] [x₁] ... [xₙ]   d = 256
-                                      │
-                ┌────── Shared Transformer block × 3 ──────┐
-                │ U = RMSNorm(X)                           │
-                │ Q = U Wq       K = U Wk       V = U Wv   │
-                │ Y = X + SelfAttention(Q,K,V)  4 × 64     │
-                │ Z = Y + SwiGLU(RMSNorm(Y))   256→704→256 │
-                └─────────────────────┬────────────────────┘
-                                      │
-                         Route by public decision type
-                 ┌────────────────────┴─────────────────────┐
-           BUILD TOWER                                 COMBAT TOWER
-         Block 4B → RMSNorm                         Block 4C → RMSNorm
-            │            │                           │             │
- [option] [state] [kind] │                [option] [state] [kind]  │
-            │         [state]                        │          [state]
-       Select head     V_W,V_Q                  Combat head      V_W,V_Q
-     ┌──────┴─────┐   MSE loss                 256 → 1          MSE loss
- Reward menu   Other build                           │
- Draft head    Build head                      Legal softmax
-  256 → 1       256 → 1                              │
-     │             │                             Combat PPO
- Legal softmax  Legal softmax
-     │             │
+                  ID, category and section embeddings
+                      + numeric features per token
+               (210 fields + 48 prior slots → 512 → SiLU → 256)
+                                   │
+                       [x₀] [x₁] ... [xₙ]      width 256
+                                   │
+             ┌────── Frozen shared Transformer × 3 ───────┐
+             │ U = RMSNorm(X)                             │
+             │ Q = U Wq          K = U Wk       V = U Wv  │
+             │ Y = X + SelfAttention(Q,K,V)   4 × 64      │
+             │ Z = Y + SwiGLU(RMSNorm(Y))  256 → 704 → 256│
+             └─────────────────────┬──────────────────────┘
+                            Decision type
+                    ┌──────────────┴──────────────┐
+               BUILD TOWER                    COMBAT TOWER
+          Frozen block 4B + norm          Frozen block 4C + norm
+            [option] [state]                [option] [state]
+                   + [kind]                        + [kind]
+                     │                               │
+               Frozen fusion                   Frozen fusion
+                 SiLU → 256                      SiLU → 256
+              ┌──────┴────────┐                      │
+         Card rewards   Other build                Combat
+           w_draft        w_build                 w_combat
+           256 → 1        256 → 1                 256 → 1
+              │               │                      │
+              └───────────────┴──────────────────────┘
+              One scalar per legal option in the active head
+                Training: sample from softmax(logits / T)
+                Evaluation: highest legal logit
 
- Joint PPO on simulated decisions from both towers
-   L = clipped policy loss + 0.5 value MSE − 0.002 entropy
-
- Training-only branch from the normalized output of block 4B
-    [h_A]   [h_B]   [h_C]   [h_skip]        all legal reward options
-      └────────┴───────┴─────────┘
-                  │ subtract the menu mean
-        [x_A] [x_B] [x_C] [x_skip]        256 features each
-                  │
-          linear readout B on three folds   ← paired simulator targets
-                  │
-        predictions on the remaining fold
-        [resupply] [energy] [generation] [exhaust]
-                  │
-           normalized squared error
-                  │
-        gradients to block 4B and shared layers
-
- Deployment uses only the policy logits. No simulation or readout at play time.
+            ONE PAYOUT AFTER THE LAST DECISION OF THE RUN
+                   W (control)    or    R (Prism)
+                                │
+        Training only: subtract a state baseline fit on other openings
+                                │
+              Clipped PPO updates w_draft, w_build and w_combat
 ```
 
-At each head, combine the option representation, first state token and action-kind embedding with three learned linear maps. Apply SiLU to their sum. The last projection maps the resulting 256 activations to one logit. Reward menus and other build actions use distinct final projections over the same hidden representation. The query, key and value inputs all come from the active token sequence.
+Each option combines the representations of its own token, the first state token and its action kind through three affine maps followed by SiLU. The final linear weight assigns a score to that option. The 768 updated parameters are three vectors of length 256. Shared layers, both tower blocks and the fusion maps are frozen. The per-head scalar bias cancels in the softmax.
 
 ## Terminal score
 
@@ -124,106 +111,63 @@ For I, take damage before the first enemy action each turn. Require a same-turn 
 
 ## Training
 
-Both towers learn from the same 96 complete on-policy runs, 48 per character. The collector sampled up to 16 decisions per tower per run, yielding 3,058 examples. Three full-batch Adam updates reuse the same behavior probabilities and fixed terminal advantages. Learning rates are 0.00006 for the shared and tower parameters and 0.0006 for the final draft projection. A mean training-menu KL above 0.03 aborts the run.
+Both arms use the same 192 complete sampled trajectories. They contain 3,811 card reward decisions, 9,341 other build decisions and 123,105 combat decisions. A reward menu samples at temperature 2.5. A separate random stream switches a combat decision to temperature 5 with probability 1/128. All remaining decisions use temperature 1. [Replay checks](spirejoy/prism_cache.py) reproduce every choice from its recorded conditional logits and check the activation cache against the simulator. The heat draw is independent of the policy parameters.
+
+[Four-fold regression](spirejoy/prism_data.py) estimates the state baseline for each character and head. All decisions from one opening stay together. The fit uses the other three folds and only their terminal payouts. Center the state vectors and target, fit ridge with penalty max(1e-6, trace(XᵀX)/32), restore the intercept, clip predictions to [0, 1] and divide residuals by their root mean square. There is no learned reward function.
 
 ```text
-a        = 0 for Win only, 0.8 for both rule agents
-R        = (1 − a) W + a Q
-A        = standardize((1 − a)(W − V_W_old) + a(Q − V_Q_old))
-ratio    = current action probability / behavior action probability
-L_policy = −min(ratio × A, clip(ratio, 0.8, 1.2) × A)
-L_value  = (1 − a)(V_W − W)² + a(V_Q − Q)²
-L_PPO    = mean(L_policy + 0.5 L_value − 0.002 normalized_entropy)
+payoff y    = W for Win only, R for Prism
+advantage A = (y − held-out baseline) / max(1e−6, RMS residual)
+ratio r     = new probability of the sampled action / recorded probability
+loss        = −mean min(r A, clip(r, 0.8, 1.2) A)
 ```
 
-Standardization is separate per character and tower on decisions with multiple legal actions. Forced moves receive zero policy advantage. Entropy is divided by log(max(2, legal count)). Terminal outcomes are undiscounted. No short-term branch enters PPO.
+Use the same conditional temperature in both probabilities. Each character contributes half of each head's loss. All eligible decisions within each group have equal weight. Each of the three disjoint readouts takes up to five full-batch steps with the initial categorical Fisher matrix and diagonal damping max(1e−8, trace(F)/128). Backtracking requires an improved surrogate and mean KL from the behavior policy below 0.035 for draft, 0.004 for other build actions and 0.001 for combat. These are in-sample bounds. [Export checks](spirejoy/prism_fit.py) compare the updated network against the cached computation before writing inference weights.
 
-### Paired forecasting
+## Independent checks
 
-Sample one reward menu per act with offers. At 266 such menus, run all 1,065 legal options twice for 2,130 short continuations, sharing a policy stream across options within each repetition. Use the common prefix length of up to three observed fights at that menu. The environment seed is held fixed. Trajectories can diverge. For each fight and axis use √(n / (n + turns)), where n counts distinct plays contributing to effective damage or spent block on a same-turn path. The axes track extra draws or discard-triggered plays, regenerated energy that is spent, cards generated into hand and played, and exhausting other cards before a linked outcome. The [observer](spirejoy/stride_events.py) can miss delayed, passive or unlinked output.
+The [video probes](spirejoy/prism_probe.py) count two patterns among wins in the final two boss fights. One requires three consecutive damaging manual plays with increasing effective damage. The other requires three equal outputs of the same card identity within one turn. Multiple hits of one play are grouped. Prism showed these patterns in 65 and 51 wins respectively. Win only showed them in 59 and 55. Neither pattern earns a separate bonus or establishes enjoyment. In all 44 Silent wins with equal outputs under Prism, the first match involved Shivs. A post hoc check for playing the same damaging instance again after redrawing it in the same turn found 4/56 Ironclad wins and 0/46 Silent wins. It misses passive effects, support cards and reuse across turns.
 
-Center both the final option vectors X and the observed scores Y within each menu after averaging fights and repetitions. Give equal mass to character-act groups, then menus, then their options. Split the training openings into four folds, keeping both roles together. Fit on three folds and predict the fourth, rotating through all four.
-
-```text
-G        = X_fitᵀ D_fit X_fit                     D holds observation weights
-B        = solve(G + trace(G) I / 32, X_fitᵀ D_fit Y_fit)
-scale_j  = max(0.025, weighted RMS of Y_fit on axis j)
-L_aux    = weighted mean over rows and axes of ((X_other B − Y_other) / scale)²
-c        = min(0.2, ‖g_PPO‖ / (‖g_aux‖ + 1e−12)) on common parameters
-g        = clip_global_norm(g_PPO + c g_aux, 0.5)
-```
-
-Gradients pass through the solve and the predictions into the build and shared blocks. The auxiliary objective measures prediction error equally in either direction. None of the four quantities is directly maximized. The auxiliary head has no role at deployment.
-
-### Generalization
-
-On 92 menus from 32 separate runs, refit each linear readout on the 96 training runs and report held-out R² against predicting zero within-menu change. Input uses Stride option embeddings before attention. The other columns use the normalized final build block. Order checks the sign of the predicted difference on pairs whose observations differ. Pairs within a menu are correlated.
-
-| Role | Axis | Input | Parent | Win only | Rules only | Stride | Stride order |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | resupply | 0.03364 | 0.04200 | 0.04202 | 0.04184 | 0.04189 | 150/266 (56.4%) |
-| Ironclad | energy | -0.01227 | 0.00135 | 0.00126 | 0.00127 | 0.00127 | 72/155 (46.5%) |
-| Ironclad | generation | 0.03094 | -0.00726 | -0.00778 | -0.00751 | -0.00747 | 37/65 (56.9%) |
-| Ironclad | exhaust | 0.06422 | 0.02514 | 0.02523 | 0.02528 | 0.02531 | 73/122 (59.8%) |
-| Silent | resupply | 0.03766 | 0.01632 | 0.01635 | 0.01637 | 0.01638 | 152/272 (55.9%) |
-| Silent | energy | 0.01756 | 0.00094 | 0.00039 | 0.00060 | 0.00060 | 45/109 (41.3%) |
-| Silent | generation | 0.10268 | 0.03517 | 0.03527 | 0.03513 | 0.03521 | 139/271 (51.3%) |
-| Silent | exhaust | -0.42066 | -0.16595 | -0.16559 | -0.16670 | -0.16699 | 2/5 (40.0%) |
-
-Stride changed 0/92 top actions compared with Rules only on this panel and 0/2054 on a separate fixed-menu panel. Only 1 of the 46 Silent menus had any observed difference in exhaustion. Sparse targets make their R² particularly unstable. A [diagnostic copy](spirejoy/stride_stress.py) trained only on predictions for twelve extra steps reduced fit loss from 1.0093 to 0.9837. Both energy readouts then underperformed the zero prediction on held-out openings. The diagnostic copy was discarded.
-
-### What the actors experienced
-
-Of 2,049 natural training menus, 443 were included in the PPO subsample and 266 in the short-fork task. The two subsets can overlap. In the 96 training runs, Master Planner and Corrosive Wave appeared 16 and 13 times respectively. Neither appeared in the forecast training menus. In the held-out subset each had one menu. Forcing the former yielded ten recorded draws and zero plays across both continuations. Forcing the latter yielded no draws. This distinction matters when interpreting an apparent failure to use a card. The [exposure audit](spirejoy/stride_coverage.py) uses names after fitting only.
+The training runs included 24 reward menus with Master Planner and 20 with Corrosive Wave. Neither was chosen. A separate [follow-up sampler](spirejoy/prism_forks.py) rotates the assigned act across training openings and branches on the first menu where any option has less than 3% probability after temperature scaling. Two policy streams play every legal option to terminal. The [initial audit](spirejoy/results/prism-fork-pilot.json) covers 13 menus from the first nine opening indices. In 16 of 39 non-tied pairs the rule ordering changed across streams. Pairs within each menu are correlated. These interventions do not train Prism and do not enter its evaluation.
 
 ## Pick rates
 
-Counts are accepted offers divided by menus containing the card. Shop purchases are excluded. The [community reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent A10 solo runs. The distributions cover different routes. No community counts enter fitting.
+Counts are accepted offers divided by reward menus containing the card. Shop purchases are excluded. The [community reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent A10 solo runs. The populations and routes differ.
 
-
-| Card | Community | Instinct | Win only | Rules only | Stride |
-| --- | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 3/34 (8.8%) | 2/39 (5.1%) | 2/42 (4.8%) | 2/42 (4.8%) |
-| Thrash | 2213/5572 (39.7%) | 2/27 (7.4%) | 2/21 (9.5%) | 2/23 (8.7%) | 2/23 (8.7%) |
-| Stoke | 2782/5602 (49.7%) | 11/16 (68.8%) | 11/11 (100.0%) | 13/13 (100.0%) | 13/13 (100.0%) |
-| Bloodletting | 7557/13184 (57.3%) | 7/50 (14.0%) | 10/52 (19.2%) | 11/53 (20.8%) | 10/53 (18.9%) |
-| Master Planner | 736/4847 (15.2%) | 0/17 (0.0%) | 0/13 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/18 (0.0%) | 0/13 (0.0%) | 0/13 (0.0%) | 0/13 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/21 (0.0%) | 0/18 (0.0%) | 0/21 (0.0%) | 0/21 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 24/29 (82.8%) | 25/27 (92.6%) | 25/28 (89.3%) | 25/28 (89.3%) |
-| Acrobatics | 4977/11060 (45.0%) | 23/50 (46.0%) | 22/51 (43.1%) | 19/48 (39.6%) | 19/48 (39.6%) |
-| Prepared | 12205/32390 (37.7%) | 47/114 (41.2%) | 53/111 (47.7%) | 55/116 (47.4%) | 55/116 (47.4%) |
-| Envenom | 1372/4886 (28.1%) | 9/14 (64.3%) | 8/14 (57.1%) | 8/16 (50.0%) | 8/16 (50.0%) |
+| Card | Community | Instinct | Win only | Prism |
+| --- | --- | --- | --- | --- |
+| Juggling | 1571/14151 (11.1%) | 0/27 (0.0%) | 1/29 (3.4%) | 1/26 (3.8%) |
+| Thrash | 2213/5572 (39.7%) | 2/19 (10.5%) | 2/21 (9.5%) | 1/20 (5.0%) |
+| Stoke | 2782/5602 (49.7%) | 15/17 (88.2%) | 19/22 (86.4%) | 16/20 (80.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 12/41 (29.3%) | 12/49 (24.5%) | 15/47 (31.9%) |
+| Master Planner | 736/4847 (15.2%) | 0/18 (0.0%) | 0/24 (0.0%) | 0/23 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/15 (0.0%) | 0/22 (0.0%) | 0/18 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/18 (0.0%) | 0/21 (0.0%) | 0/22 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 7/9 (77.8%) | 9/12 (75.0%) | 9/12 (75.0%) |
+| Acrobatics | 4977/11060 (45.0%) | 22/48 (45.8%) | 16/44 (36.4%) | 20/48 (41.7%) |
+| Prepared | 12205/32390 (37.7%) | 34/98 (34.7%) | 44/99 (44.4%) | 41/102 (40.2%) |
+| Envenom | 1372/4886 (28.1%) | 9/19 (47.4%) | 10/19 (52.6%) | 11/17 (64.7%) |
 
 ## Reproduction
 
 Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run from `spirejoy`. Generate the [fixed public menus](spirejoy/README.md#run-the-four-update-diagnostic) with `v8_fork.py fork`. The historical reference policies and panels used by the report are built with the [reference commands](https://github.com/Arlene036/SpireJoy/blob/9a54de3f94f3e232167daf4a9c7c47fa58196a36/README.md#reproduction). The training stage requires the matching local simulator, the archived trajectories through `orbit_balance.py` (including the Switch sweeps and Tempo trajectories) and the win-only checkpoint. Preserve the original v9 binary. The observer builds a separate executable. The archive, private weights and local pages are external to this checkout. Hashes depend on the build environment.
 
-
-The observer checks the full natural trajectory and 32 short suffixes against the long-run observer. Keep the reference actor files unchanged. The eight pilot openings per role are separate from training, transfer checks and evaluation.
-
 ```sh
 uv run --locked python -c 'from horizon_collect import build; build()'
-uv run --locked python delta_collect.py --jobs 7
-uv run --locked python stride_collect.py --build --jobs 9
-uv run --locked python stride_events.py
-uv run --locked --with torch python stride_fit.py stride binary joint
-uv run --locked python stride_trial.py instinct stride binary joint --jobs 8
-uv run --locked --with torch python stride_views.py choices
-uv run --locked --with torch python stride_transfer.py
-uv run --locked --with torch python stride_stress.py
-uv run --locked --with torch python stride_layers.py
-uv run --locked --with torch python stride_coverage.py
-uv run --locked python stride_report.py
-uv run --locked python stride_views.py review
-uv run --locked --with torch python -m pytest -q test_stride.py
+uv run --locked python prism_collect.py --build --jobs 3
+uv run --locked --with torch python prism_cache.py
+VECLIB_MAXIMUM_THREADS=1 uv run --locked --with torch python prism_fit.py
+uv run --locked python prism_trial.py instinct prism binary --jobs 7
+uv run --locked --with torch python prism_views.py choices
+uv run --locked python prism_report.py
+uv run --locked python prism_views.py review
+uv run --locked --with torch python -m pytest -q test_prism.py
 ```
 
-### Run one game
-
-For the evaluated release, `uv run --locked python stride_package.py` builds a local archive and checks three model hashes per arm plus six replays against the published summary and matching evaluation logs. See [usage](spirejoy/STRIDE_USAGE.md). Use all three policy views from a single model directory with the matching simulator. Add `--full` for the event log. Local HTML files in `runs/stride` include a deck and relic browser for independent forecasts (`transfer.html`), a fixed-menu policy comparison (`choices.html`) and paired autonomous runs (`review.html`).
+The local [packaging tool](spirejoy/prism_package.py) compares weight hashes against the published summary and checks four full replays. A matching simulator and reference files are required.
 
 ```sh
-uv run --locked python stride_views.py play Silent 96899000 --folder runs/stride/stride
-uv run --locked python stride_views.py play Ironclad 96899000 --folder runs/stride/joint
+uv run --locked python prism_package.py
+uv run --locked python prism_views.py play Silent 97010000 --folder runs/prism/prism
+uv run --locked python prism_views.py play Ironclad 97010000 --folder runs/prism/binary
 ```

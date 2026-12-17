@@ -1,0 +1,54 @@
+{
+  "complete": false,
+  "opening_indices": 9,
+  "roles": {
+    "Ironclad": {
+      "win": {
+        "menus": 6,
+        "pairs": 36,
+        "tie_in_either": 35,
+        "reversed": 1,
+        "menus_any_reversal": 1,
+        "menus_any_agreement": 0
+      },
+      "rules": {
+        "menus": 6,
+        "pairs": 36,
+        "reversed": 10,
+        "same_order": 19,
+        "menus_any_reversal": 5,
+        "menus_any_agreement": 5,
+        "tie_in_either": 7
+      },
+      "within_winners": {
+        "menus": 5,
+        "pairs": 17,
+        "same_order": 13,
+        "menus_any_reversal": 3,
+        "menus_any_agreement": 5,
+        "reversed": 4
+      }
+    },
+    "Silent": {
+      "win": {
+        "menus": 7,
+        "pairs": 42,
+        "same_order": 2,
+        "tie_in_either": 36,
+        "menus_any_reversal": 3,
+        "menus_any_agreement": 1,
+        "reversed": 4
+      },
+      "rules": {
+        "menus": 7,
+        "pairs": 42,
+        "same_order": 4,
+        "tie_in_either": 32,
+        "reversed": 6,
+        "menus_any_reversal": 4,
+        "menus_any_agreement": 2
+      },
+      "within_winners": {}
+    }
+  }
+}
