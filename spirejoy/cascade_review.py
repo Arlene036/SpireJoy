@@ -34,8 +34,11 @@ def generate(
     report = json.loads(report_path.read_text())
 
     def annotate(r, g, role):
+        enrich(r, g, role)
         if extra is not None:
             extra(r, g, role)
+
+    def enrich(r, g, role):
         r["chain"] = True
         r["engine"] = 0
         if not g["won"]:

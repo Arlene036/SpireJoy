@@ -40,11 +40,11 @@ def columns(base, pooled):
     return names, streams
 
 
-def menus(report, data=None):
+def menus(report, data=None, *, label="accord"):
     from v8_model import N
 
     keys, base, pooled, _, info = training() if data is None else data
-    if info != report["training"]["accord"]["training"]:
+    if info != report["training"][label]["training"]:
         raise ValueError("unexpected training archive")
     data = {k: [] for k in ROLES}
     for (p, i), (role, act, _, row, grid, opts), m in zip(

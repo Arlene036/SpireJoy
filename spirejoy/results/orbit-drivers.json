@@ -1,0 +1,691 @@
+{
+  "report": "ae0a609dfa30cf6d0d44f2f892077ca1b7d271c6f7e216037752aa5699e680d6",
+  "roles": {
+    "Ironclad": {
+      "instinct": {
+        "wins": {
+          "style": {
+            "burst": 23,
+            "cycle": 16,
+            "combo": 15
+          },
+          "output": {
+            "unresolved": 16,
+            "STRIKE_IRONCLAD": 10,
+            "POMMEL_STRIKE": 2,
+            "ASHEN_STRIKE": 1,
+            "BODY_SLAM": 3,
+            "BASH": 1,
+            "UNRELENTING": 1,
+            "DISMANTLE": 3,
+            "STOMP": 1,
+            "SHIV": 1,
+            "HEADBUTT": 1,
+            "BULLY": 2,
+            "MOLTEN_FIST": 1,
+            "tied": 2,
+            "CONFLAGRATION": 2,
+            "THUNDERCLAP": 2,
+            "ANGER": 1,
+            "RAMPAGE": 1,
+            "PACTS_END": 1,
+            "FIGHT_ME": 1,
+            "GIANT_ROCK": 1
+          },
+          "damage": {
+            "total": 64771,
+            "traced": 60095,
+            "outside": 4676,
+            "unmarked": 0
+          },
+          "share_sum": 1.9960987816039835
+        },
+        "high": {
+          "style": {
+            "burst": 7,
+            "cycle": 4,
+            "combo": 3
+          },
+          "output": {
+            "POMMEL_STRIKE": 2,
+            "ASHEN_STRIKE": 1,
+            "STRIKE_IRONCLAD": 2,
+            "DISMANTLE": 3,
+            "unresolved": 2,
+            "tied": 2,
+            "BULLY": 1,
+            "CONFLAGRATION": 1
+          },
+          "damage": {
+            "total": 16750,
+            "traced": 16003,
+            "outside": 747,
+            "unmarked": 0
+          },
+          "share_sum": 0.6894965474581063
+        },
+        "new_high": {
+          "style": {
+            "cycle": 2,
+            "burst": 3,
+            "combo": 3
+          },
+          "output": {
+            "ASHEN_STRIKE": 1,
+            "STRIKE_IRONCLAD": 2,
+            "DISMANTLE": 2,
+            "tied": 1,
+            "unresolved": 1,
+            "CONFLAGRATION": 1
+          },
+          "damage": {
+            "total": 9546,
+            "traced": 9202,
+            "outside": 344,
+            "unmarked": 0
+          },
+          "share_sum": 0.50718148306757
+        }
+      },
+      "paired_win": {
+        "wins": {
+          "style": {
+            "burst": 21,
+            "cycle": 17,
+            "combo": 20
+          },
+          "output": {
+            "unresolved": 14,
+            "MANGLE": 1,
+            "BODY_SLAM": 3,
+            "SWORD_BOOMERANG": 1,
+            "STRIKE_IRONCLAD": 10,
+            "DISMANTLE": 1,
+            "BREAK": 1,
+            "POMMEL_STRIKE": 3,
+            "BREAKTHROUGH": 1,
+            "ANGER": 5,
+            "ASHEN_STRIKE": 2,
+            "BULLY": 1,
+            "UNRELENTING": 1,
+            "STOMP": 2,
+            "SPITE": 1,
+            "THUNDERCLAP": 1,
+            "PILLAGE": 1,
+            "CONFLAGRATION": 1,
+            "DEFEND_IRONCLAD": 1,
+            "UPPERCUT": 3,
+            "FISTICUFFS": 1,
+            "FIGHT_ME": 2,
+            "FLASH_OF_STEEL": 1
+          },
+          "damage": {
+            "total": 69590,
+            "traced": 64384,
+            "outside": 5206,
+            "unmarked": 0
+          },
+          "share_sum": 2.562807293022422
+        },
+        "high": {
+          "style": {
+            "burst": 10,
+            "cycle": 5,
+            "combo": 6
+          },
+          "output": {
+            "MANGLE": 1,
+            "BODY_SLAM": 3,
+            "STRIKE_IRONCLAD": 3,
+            "DISMANTLE": 1,
+            "unresolved": 2,
+            "STOMP": 1,
+            "ASHEN_STRIKE": 1,
+            "THUNDERCLAP": 1,
+            "ANGER": 1,
+            "PILLAGE": 1,
+            "CONFLAGRATION": 1,
+            "FISTICUFFS": 1,
+            "FIGHT_ME": 2,
+            "POMMEL_STRIKE": 1,
+            "UPPERCUT": 1
+          },
+          "damage": {
+            "total": 25220,
+            "traced": 23091,
+            "outside": 2129,
+            "unmarked": 0
+          },
+          "share_sum": 1.5253870289666447
+        },
+        "new_high": {
+          "style": {
+            "cycle": 4,
+            "combo": 3,
+            "burst": 6
+          },
+          "output": {
+            "BODY_SLAM": 2,
+            "STRIKE_IRONCLAD": 1,
+            "DISMANTLE": 1,
+            "STOMP": 1,
+            "ASHEN_STRIKE": 1,
+            "THUNDERCLAP": 1,
+            "ANGER": 1,
+            "PILLAGE": 1,
+            "CONFLAGRATION": 1,
+            "FIGHT_ME": 2,
+            "UPPERCUT": 1
+          },
+          "damage": {
+            "total": 15686,
+            "traced": 14383,
+            "outside": 1303,
+            "unmarked": 0
+          },
+          "share_sum": 1.0354798711349584
+        }
+      },
+      "reprise": {
+        "wins": {
+          "style": {
+            "burst": 23,
+            "combo": 18,
+            "cycle": 14
+          },
+          "output": {
+            "UNRELENTING": 1,
+            "STRIKE_IRONCLAD": 10,
+            "MAUL": 2,
+            "unresolved": 11,
+            "ANGER": 7,
+            "BULLY": 2,
+            "BODY_SLAM": 2,
+            "HEADBUTT": 2,
+            "FIGHT_ME": 3,
+            "UPPERCUT": 2,
+            "PACTS_END": 1,
+            "FIEND_FIRE": 1,
+            "ASHEN_STRIKE": 2,
+            "POMMEL_STRIKE": 2,
+            "FEED": 1,
+            "RIP_AND_TEAR": 1,
+            "DAGGER_THROW": 1,
+            "TEAR_ASUNDER": 1,
+            "JACKPOT": 1,
+            "SWORD_BOOMERANG": 2
+          },
+          "damage": {
+            "total": 66138,
+            "traced": 60695,
+            "outside": 5443,
+            "unmarked": 0
+          },
+          "share_sum": 2.807734141678772
+        },
+        "high": {
+          "style": {
+            "combo": 5,
+            "burst": 8,
+            "cycle": 4
+          },
+          "output": {
+            "STRIKE_IRONCLAD": 4,
+            "unresolved": 1,
+            "ANGER": 4,
+            "HEADBUTT": 2,
+            "FIGHT_ME": 2,
+            "PACTS_END": 1,
+            "DAGGER_THROW": 1,
+            "ASHEN_STRIKE": 1,
+            "SWORD_BOOMERANG": 1
+          },
+          "damage": {
+            "total": 20453,
+            "traced": 18909,
+            "outside": 1544,
+            "unmarked": 0
+          },
+          "share_sum": 1.548193818172658
+        },
+        "new_high": {
+          "style": {
+            "combo": 3,
+            "cycle": 2,
+            "burst": 3
+          },
+          "output": {
+            "STRIKE_IRONCLAD": 2,
+            "FIGHT_ME": 2,
+            "ANGER": 2,
+            "DAGGER_THROW": 1,
+            "HEADBUTT": 1
+          },
+          "damage": {
+            "total": 9647,
+            "traced": 8847,
+            "outside": 800,
+            "unmarked": 0
+          },
+          "share_sum": 0.5918297772291776
+        }
+      },
+      "orbit_win": {
+        "wins": {
+          "style": {
+            "burst": 23,
+            "cycle": 8,
+            "combo": 25
+          },
+          "output": {
+            "unresolved": 14,
+            "MANGLE": 1,
+            "SWORD_BOOMERANG": 4,
+            "CONFLAGRATION": 1,
+            "BREAK": 1,
+            "TWIN_STRIKE": 2,
+            "UNRELENTING": 2,
+            "DISMANTLE": 2,
+            "ANGER": 5,
+            "PILLAGE": 1,
+            "BREAKTHROUGH": 1,
+            "STRIKE_IRONCLAD": 5,
+            "FLASH_OF_STEEL": 1,
+            "STOMP": 2,
+            "COLOSSUS_CARD": 1,
+            "ASHEN_STRIKE": 5,
+            "BLUDGEON": 1,
+            "POMMEL_STRIKE": 2,
+            "FISTICUFFS": 1,
+            "SHIV": 1,
+            "FIGHT_ME": 1,
+            "EXTERMINATE": 1,
+            "PERFECTED_STRIKE": 1
+          },
+          "damage": {
+            "total": 67113,
+            "traced": 62081,
+            "outside": 5032,
+            "unmarked": 0
+          },
+          "share_sum": 2.509330120104235
+        },
+        "high": {
+          "style": {
+            "cycle": 2,
+            "combo": 12,
+            "burst": 7
+          },
+          "output": {
+            "MANGLE": 1,
+            "CONFLAGRATION": 1,
+            "UNRELENTING": 1,
+            "PILLAGE": 1,
+            "unresolved": 1,
+            "SWORD_BOOMERANG": 3,
+            "STRIKE_IRONCLAD": 1,
+            "COLOSSUS_CARD": 1,
+            "ASHEN_STRIKE": 5,
+            "POMMEL_STRIKE": 1,
+            "FISTICUFFS": 1,
+            "FIGHT_ME": 1,
+            "EXTERMINATE": 1,
+            "DISMANTLE": 1,
+            "TWIN_STRIKE": 1
+          },
+          "damage": {
+            "total": 25018,
+            "traced": 23128,
+            "outside": 1890,
+            "unmarked": 0
+          },
+          "share_sum": 1.559491061457205
+        }
+      },
+      "orbit": {
+        "wins": {
+          "style": {
+            "burst": 22,
+            "cycle": 15,
+            "combo": 12
+          },
+          "output": {
+            "POMMEL_STRIKE": 2,
+            "UNRELENTING": 3,
+            "BULLY": 2,
+            "unresolved": 13,
+            "JACKPOT": 2,
+            "UPPERCUT": 2,
+            "STRIKE_IRONCLAD": 6,
+            "ASHEN_STRIKE": 3,
+            "ANGER": 4,
+            "MANGLE": 3,
+            "tied": 2,
+            "FIGHT_ME": 2,
+            "MOLTEN_FIST": 1,
+            "MAD_SCIENCE": 1,
+            "MAUL": 1,
+            "CONFLAGRATION": 1,
+            "SWORD_BOOMERANG": 1
+          },
+          "damage": {
+            "total": 58916,
+            "traced": 54684,
+            "outside": 4232,
+            "unmarked": 0
+          },
+          "share_sum": 1.6796365804300915
+        },
+        "high": {
+          "style": {
+            "combo": 3,
+            "burst": 8,
+            "cycle": 3
+          },
+          "output": {
+            "BULLY": 1,
+            "UPPERCUT": 1,
+            "STRIKE_IRONCLAD": 3,
+            "unresolved": 5,
+            "ASHEN_STRIKE": 1,
+            "MANGLE": 1,
+            "POMMEL_STRIKE": 1,
+            "SWORD_BOOMERANG": 1
+          },
+          "damage": {
+            "total": 16756,
+            "traced": 15551,
+            "outside": 1205,
+            "unmarked": 0
+          },
+          "share_sum": 0.5136223560134687
+        },
+        "new_high": {
+          "style": {
+            "combo": 1,
+            "burst": 2,
+            "cycle": 2
+          },
+          "output": {
+            "BULLY": 1,
+            "STRIKE_IRONCLAD": 1,
+            "ASHEN_STRIKE": 1,
+            "unresolved": 1,
+            "POMMEL_STRIKE": 1
+          },
+          "damage": {
+            "total": 6039,
+            "traced": 5736,
+            "outside": 303,
+            "unmarked": 0
+          },
+          "share_sum": 0.21873021470975978
+        }
+      }
+    },
+    "Silent": {
+      "instinct": {
+        "wins": {
+          "style": {
+            "combo": 17,
+            "burst": 17,
+            "cycle": 12
+          },
+          "output": {
+            "SHIV": 42,
+            "SUPPRESS": 1,
+            "NEUTRALIZE": 1,
+            "FLECHETTES": 1,
+            "STRIKE_SILENT": 1
+          },
+          "damage": {
+            "total": 55436,
+            "traced": 35418,
+            "outside": 12578,
+            "unmarked": 7440
+          },
+          "share_sum": 7.3835075774751315
+        },
+        "high": {
+          "style": {
+            "burst": 5,
+            "combo": 2
+          },
+          "output": {
+            "SHIV": 7
+          },
+          "damage": {
+            "total": 8381,
+            "traced": 7110,
+            "outside": 634,
+            "unmarked": 637
+          },
+          "share_sum": 2.149597366719567
+        },
+        "new_high": {
+          "style": {
+            "burst": 5,
+            "combo": 2
+          },
+          "output": {
+            "SHIV": 7
+          },
+          "damage": {
+            "total": 8381,
+            "traced": 7110,
+            "outside": 634,
+            "unmarked": 637
+          },
+          "share_sum": 2.149597366719567
+        }
+      },
+      "paired_win": {
+        "wins": {
+          "style": {
+            "burst": 20,
+            "cycle": 16,
+            "combo": 11
+          },
+          "output": {
+            "SHIV": 43,
+            "STRIKE_SILENT": 2,
+            "FISTICUFFS": 1,
+            "SLICE": 1
+          },
+          "damage": {
+            "total": 56592,
+            "traced": 36544,
+            "outside": 11752,
+            "unmarked": 8296
+          },
+          "share_sum": 7.695699367150609
+        },
+        "high": {
+          "style": {
+            "burst": 6,
+            "combo": 2,
+            "cycle": 3
+          },
+          "output": {
+            "SHIV": 11
+          },
+          "damage": {
+            "total": 12952,
+            "traced": 9581,
+            "outside": 2035,
+            "unmarked": 1336
+          },
+          "share_sum": 3.0151559171837783
+        },
+        "new_high": {
+          "style": {
+            "burst": 6,
+            "combo": 1,
+            "cycle": 1
+          },
+          "output": {
+            "SHIV": 8
+          },
+          "damage": {
+            "total": 9445,
+            "traced": 6958,
+            "outside": 1782,
+            "unmarked": 705
+          },
+          "share_sum": 1.9790889599829822
+        }
+      },
+      "reprise": {
+        "wins": {
+          "style": {
+            "cycle": 19,
+            "combo": 11,
+            "burst": 16
+          },
+          "output": {
+            "SHIV": 43,
+            "SUPPRESS": 1,
+            "STRIKE_SILENT": 1,
+            "NEOWS_FURY": 1
+          },
+          "damage": {
+            "total": 55326,
+            "traced": 34251,
+            "outside": 12553,
+            "unmarked": 8522
+          },
+          "share_sum": 6.319055736089769
+        },
+        "high": {
+          "style": {
+            "burst": 5,
+            "cycle": 2
+          },
+          "output": {
+            "SHIV": 7
+          },
+          "damage": {
+            "total": 8292,
+            "traced": 6376,
+            "outside": 1316,
+            "unmarked": 600
+          },
+          "share_sum": 1.4876056964842013
+        },
+        "new_high": {
+          "style": {
+            "burst": 5
+          },
+          "output": {
+            "SHIV": 5
+          },
+          "damage": {
+            "total": 5950,
+            "traced": 4651,
+            "outside": 1128,
+            "unmarked": 171
+          },
+          "share_sum": 0.767979528259902
+        }
+      },
+      "orbit_win": {
+        "wins": {
+          "style": {
+            "cycle": 18,
+            "burst": 16,
+            "combo": 11
+          },
+          "output": {
+            "SHIV": 42,
+            "SUCKER_PUNCH": 1,
+            "FISTICUFFS": 1,
+            "JACKPOT": 1
+          },
+          "damage": {
+            "total": 54155,
+            "traced": 34755,
+            "outside": 11844,
+            "unmarked": 7556
+          },
+          "share_sum": 7.077205106459205
+        },
+        "high": {
+          "style": {
+            "burst": 3,
+            "cycle": 3,
+            "combo": 1
+          },
+          "output": {
+            "SHIV": 6,
+            "JACKPOT": 1
+          },
+          "damage": {
+            "total": 8286,
+            "traced": 6088,
+            "outside": 1471,
+            "unmarked": 727
+          },
+          "share_sum": 1.5272773201445393
+        }
+      },
+      "orbit": {
+        "wins": {
+          "style": {
+            "burst": 13,
+            "combo": 14,
+            "cycle": 18
+          },
+          "output": {
+            "FIGHT_ME": 1,
+            "SHIV": 42,
+            "SUPPRESS": 1,
+            "STRIKE_SILENT": 1
+          },
+          "damage": {
+            "total": 54060,
+            "traced": 35120,
+            "outside": 11038,
+            "unmarked": 7902
+          },
+          "share_sum": 7.42653195175678
+        },
+        "high": {
+          "style": {
+            "burst": 4,
+            "combo": 6,
+            "cycle": 3
+          },
+          "output": {
+            "FIGHT_ME": 1,
+            "SHIV": 12
+          },
+          "damage": {
+            "total": 15401,
+            "traced": 12225,
+            "outside": 1408,
+            "unmarked": 1768
+          },
+          "share_sum": 3.6299604224220694
+        },
+        "new_high": {
+          "style": {
+            "burst": 4,
+            "combo": 3,
+            "cycle": 2
+          },
+          "output": {
+            "FIGHT_ME": 1,
+            "SHIV": 8
+          },
+          "damage": {
+            "total": 10723,
+            "traced": 8419,
+            "outside": 1090,
+            "unmarked": 1214
+          },
+          "share_sum": 2.0481225841303425
+        }
+      }
+    }
+  }
+}

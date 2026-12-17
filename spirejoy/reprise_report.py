@@ -35,10 +35,10 @@ NEW = (
 )
 
 
-def recurrences(path, role, rows, meta):
+def recurrences(path, role, rows, meta, *, starts=DEV):
     rule = Reprise(role)
     counts = Counter()
-    for game, r in zip(games(path, role, DEV), rows, strict=True):
+    for game, r in zip(games(path, role, starts), rows, strict=True):
         if "fork" in game:
             raise ValueError("forced action in evaluation")
         score, stats = observe(game)

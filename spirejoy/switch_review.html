@@ -77,10 +77,22 @@ function battle([title,rows,links,both]){
  return '<details><summary>'+esc(title)+' · '+rows.length+' 回合</summary>'+
   rows.map(([t,draw,discard,gain,hits,plays])=>'<div class="turn"><small>第 '+t+' 回合　额外抽 '+draw+'　弃 '+discard+'　获费 '+gain+'　敌方损血 '+hits+(links?'　补牌后连到伤害 '+(links[t]?.length||0)+' 次':'')+(both?.includes(t)?'　★ 补牌与回费连到同一笔伤害':'')+'</small>'+(links?.[t]?.length?'<div class="ok">'+links[t].map(esc).join('　')+'</div>':'')+plays.map(esc).join(' → ')+'</div>').join('')+'</details>'
 }
+function explain(g){
+ const e=g.explanation
+ if(!e)return ''
+ const subtitle='同局重算　纯胜负 '+e.win+'　规则 '+e.terminal.toFixed(3)
+ const message='<small>两种计分方式用于同一局，分叉训练时才比较不同的选择。高分胜看 S 是否达到 '+e.cut.toFixed(4)+'，与终局回报分开。</small>'
+ const formula=e.win?'<p>通关 0.2 ＋ 0.4 × '+(g.engine>g.score?'连锁分 C':'固定分 S')+' '+Math.max(g.score,g.engine).toFixed(3)+' ＋ 0.4 × 跨回合分 I '+g.reprise.toFixed(3)+'</p>'+
+ '<p>固定分 S 取以下最高分的 70%，再加三项各 10%。</p>'+sources(e.axes.map((v,i)=>[['爆发','运转','联动'][i],v]))+
+ '<p class="caption">两场首领战能追溯到出牌的敌方损血。其余伤害可能包含延迟结算，不能直接分给某张牌。</p>'+
+ e.coverage.map(([x,y],i)=>'<div>第 '+(i+1)+' 战　'+x+' / '+y+'　未归因 '+(y-x)+'</div>').join(''):'<p>未通关，两种回报均为 0。</p>'
+ return '<details><summary>'+subtitle+'</summary>'+message+formula+'</details>'
+}
 function render(g,title,idx){
  const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
  return '<article><div class="bar"><h2>'+esc(title)+'</h2><span class="pill '+(g.high?'flag':'')+'">'+state(g)+' · '+g.floor+' 层</span></div>'+
  '<div class="nums">'+metric('牌组',g.size+' 张')+metric('固定分 S',g.won?g.score.toFixed(3):'—')+(g.engine==null?'':metric(g.chain?'连锁分 C':'运转分 E',g.won?g.engine.toFixed(3):'—'))+(g.reprise==null?'':metric('跨回合分 I',g.won?g.reprise.toFixed(3):'—'))+metric('复现比例',g.won?fmt(g.overlap):'—')+'</div>'+
+ explain(g)+
  (g.loops?'<h3>跨回合重复参与有效输出</h3><p class="caption">按日志分摊的敌方损血，同一笔伤害的来源和输出分别统计。实体编号只在本场有效。</p>'+g.loops.map((xs,i)=>'<p class="ok">第 '+(i+1)+' 战</p>'+(xs.map(esc).join('<br>')||'未观测到')).join(''):'')+
  '<h3>最终记录的永久牌组</h3><div class="cards">'+g.cards.map(([s,n])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(n>1?' ×'+n:'')+'</span>').join('')+'</div>'+
  (g.won?'<h3>两战都有贡献的资源来源</h3>'+sources(g.repeat[0])+'<h3>两战都有贡献的输出端</h3>'+sources(g.repeat[1])+

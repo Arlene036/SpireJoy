@@ -25,20 +25,28 @@ def leading(bosses):
     return (winners[0] if len(winners) == 1 else "tied"), max(overlap.values())
 
 
-def audit(path):
+def audit(
+    path,
+    *,
+    root=ROOT,
+    starts=DEV,
+    labels=POLICIES,
+    actor_fn=actors,
+    control="paired_win",
+):
     reference = json.loads(path.read_text())
     result = {"report": digest(path), "roles": {}}
     for role in ROLES:
         rule = Pulse(role)
         facts = {}
-        for label in POLICIES:
-            folder = ROOT / ("eval-" + label)
-            files = actors(label)
-            check(folder, files, DEV, "eval")
+        for label in labels:
+            folder = root / ("eval-" + label)
+            files = actor_fn(label)
+            check(folder, files, starts, "eval")
             if [digest(p) for p in files] != reference["actors"][label]:
                 raise ValueError("unexpected model")
             rows = []
-            for idx in DEV:
+            for idx in starts:
                 (g,) = read(folder / f"{role}-{idx}.gz")
                 if not g["won"]:
                     rows.append(None)
@@ -64,7 +72,7 @@ def audit(path):
         result["roles"][role] = {}
         for label, rows in facts.items():
             groups = {}
-            for r, other in zip(rows, facts["paired_win"], strict=True):
+            for r, other in zip(rows, facts[control], strict=True):
                 if not r:
                     continue
                 for group in [

@@ -89,12 +89,12 @@ def training():
     return paired_data(Cascade)[1:]
 
 
-def paired_data(scorer):
+def paired_data(scorer, *, build=dataset):
     validate_split()
     roots = audit()
     legacy_check()
     keys = []
-    sample, menus, guards, info = dataset(
+    sample, menus, guards, info = build(
         scorer=scorer, observe_menu=lambda p, i: keys.append((p, i))
     )
     rules = {k: scorer(k) for k in ROLES}

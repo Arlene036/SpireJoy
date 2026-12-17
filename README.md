@@ -1,25 +1,39 @@
-# SpireJoy · Reprise
+# SpireJoy · Orbit
 
-A solo A10 policy for Ironclad and Silent. Reprise learns to rank card rewards from alternative continuations of the same game. The two characters share one Transformer with separate build and combat towers. The terminal score measures both productive hand replenishment within a turn and repeated contributions from the same physical card across turns. Human play informs the design. All action labels, terminal measurements and gradients come from simulator trajectories. This is rule-guided RL with no learned preference model.
+A solo A10 policy for Ironclad and Silent. Orbit learns to rank card rewards from alternative continuations of the same game. The two characters share one Transformer with separate build and combat towers. The terminal score measures both productive hand replenishment within a turn and repeated contributions from the same physical card across turns. Human play informs the design. All action labels, terminal measurements and gradients come from simulator trajectories. This is rule-guided RL with no learned preference model.
 
-[Chinese report](spirejoy/REPRISE.md) · [Aggregate results](spirejoy/results/reprise.json) · [Human gameplay audit](spirejoy/REPRISE_VIDEO.md) · [Reward](spirejoy/reprise_reward.py) · [Training](spirejoy/reprise_fit.py) · [Evaluation](spirejoy/reprise_report.py)
+[Chinese report](spirejoy/ORBIT.md) · [Aggregate results](spirejoy/results/orbit.json) · [Human gameplay audit](spirejoy/ORBIT_VIDEO.md) · [Reward](spirejoy/reprise_reward.py) · [Training](spirejoy/orbit_fit.py) · [Evaluation](spirejoy/orbit_report.py)
 
 ## Results
 
-**Reprise won 93/128 (72.7%). Its high-score rate was 28/93 (30.1%) among wins and 28/128 (21.9%) among starts.** The target is above 70% of wins. The difference in high-scoring wins per start against the matched win-only control was +6.25 [+0.00, +12.50] percentage points with a paired 95% interval.
+**Orbit won 94/128 (73.4%). Its high-score rate was 27/94 (28.7%) among wins and 27/128 (21.1%) among starts.** The target is above 70% of wins. The difference in high-scoring wins per start against the matched win-only control was -0.78 [-8.59, +7.03] percentage points with a paired 95% interval.
 
 | Policy | Wins | High / wins | High / starts | Ironclad wins · high | Silent wins · high |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Instinct | 96/128 (75.0%) | 21/96 (21.9%) | 21/128 (16.4%) | 50 · 12 | 46 · 9 |
-| Paired win | 95/128 (74.2%) | 20/95 (21.1%) | 20/128 (15.6%) | 55 · 13 | 40 · 7 |
-| Accord | 95/128 (74.2%) | 18/95 (18.9%) | 18/128 (14.1%) | 54 · 14 | 41 · 4 |
-| Reprise | 93/128 (72.7%) | 28/93 (30.1%) | 28/128 (21.9%) | 54 · 18 | 39 · 10 |
+| Instinct | 100/128 (78.1%) | 21/100 (21.0%) | 21/128 (16.4%) | 54 · 14 | 46 · 7 |
+| Matched win | 101/128 (78.9%) | 28/101 (27.7%) | 28/128 (21.9%) | 56 · 21 | 45 · 7 |
+| Orbit | 94/128 (73.4%) | 27/94 (28.7%) | 27/128 (21.1%) | 49 · 14 | 45 · 13 |
 
-All four policies played the same 64 opening indices per character on v0.111.0. Instinct is the upstream reference. Paired win is the primary outcome-only control. Accord isolates the objective without the recurrence term. The three trained policies share the starting checkpoint, samples, schedule and continuation policies. Each evaluation takes the legal argmax. The paired bootstrap resamples opening indices 5,000 times with both characters and all policies kept together. It excludes retraining variance. The final 1,000 openings per character remain unused.
+All policies played the same 64 opening indices per character on v0.111.0. Instinct is the upstream reference. The matched win-only control uses the same starting checkpoint, samples, schedule and continuation policies as Orbit. Each evaluation takes the legal argmax. The paired bootstrap resamples opening indices 5,000 times, keeping both characters and all policies together. It excludes retraining variance. The final 1,000 openings per character remain unused.
 
 The fixed endpoint is the 75th percentile of independent Pulse calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This proxy overlaps with training. The new term cannot change the cutoff. Human enjoyment and learnability remain unmeasured.
 
-**Interpretation.** The high-score difference per start is compatible with zero at the lower confidence bound. Wins with any repeated contribution actually fell from 88 to 79. In the [output audit](spirejoy/results/reprise-drivers.json), a single output type, Shiv, led the cross-boss linked damage measure in all ten high-scoring Silent wins. About 35% of enemy HP loss in the model's Silent wins could not be tied to an active play. This experiment does not establish more varied builds or better handling of delayed payoffs. Reprise remains a research checkpoint.
+Silent gained six high-scoring wins at 45 wins in each arm. Ironclad lost seven wins and seven high-scoring wins. Neither the pooled result nor the independent menu test establishes an advantage over the matched control. In 2,054 identical reward menus, the models disagreed 225 times. None of those switches selected an action to which the matched control assigned less than 1% probability. Exploring every option supplied counterexamples, but the fitted correction still favored familiar choices. This checkpoint is experimental.
+
+The [score mixing test](spirejoy/orbit_envelope.py) checks whether a choice can rank first under any nonnegative combination of the fixed post-PPO score and the learned correction. Even allowing ties and a different ratio on every menu, neither Master Planner (0/14) nor Corrosive Wave (0/12) can win on this panel. Grand Finale can rank first on 4/20. [Audit counts](spirejoy/results/orbit-envelope.json) describe the two fixed projections only.
+
+Switching to Orbit combat increased wins with both inputs linked to a hit from 39 to 48 under the win-only build policy. Under Orbit's own build policy, they fell from 40 to 27. The interaction was −17.19 percentage points per start (paired 95% interval −24.22 to −10.16). This exploratory comparison includes changes to the game path and needs replication on new openings.
+
+### Swapping policies at inference
+
+Each cell reports wins · high-scoring wins · wins with at least one linked hit supported by both hand replenishment and newly gained, spent energy. The two mixed arms add 256 simulations on the same opening indices. Both full policies were trained jointly. A swap includes the exported shared layers for the selected decision type, and changes future states. The [paired analysis](spirejoy/results/orbit-cross.json) measures policy combinations.
+
+| Build and draft | Combat | Ironclad | Silent | Pooled |
+| --- | --- | ---: | ---: | ---: |
+| Win | Win | 56 · 21 · 31 | 45 · 7 · 8 | 101 · 28 · 39 |
+| Orbit | Win | 54 · 17 · 31 | 44 · 11 · 9 | 98 · 28 · 40 |
+| Win | Orbit | 57 · 19 · 35 | 45 · 7 · 13 | 102 · 26 · 48 |
+| Orbit | Orbit | 49 · 14 · 23 | 45 · 13 · 4 | 94 · 27 · 27 |
 
 ## Architecture
 
@@ -114,30 +128,30 @@ For I, take damage before the first enemy action each turn. Require a same-turn 
 
 ## Training
 
-1. Try every legal option at 187 selected reward menus. The 753 options yielded 1,326 continuations. Sample 7,680 positions, 6,461 distinct, across character, tower and five sources including 64 natural training runs. Forced actions and duplicated prefixes are excluded from PPO.
-2. Update 5,908,231 parameters in three joint PPO steps. Use the clipped surrogate with ratios clipped to [0.8, 1.2], plus 0.5 times weighted squared terminal value error and minus 0.002 times normalized entropy. Weight the win and quality terms by 0.20 and 0.80. Paired win uses weights 1 and 0. Accord uses J = W × max(S, C).
-3. Add 860 simulations for ranking only, including 764 archived continuations and 96 fresh ones. Both continuation policies start with identical legal choices and matched random streams, then control the entire remainder. Average signed evidence equally across policies at the 71 crossed menus. This yields 2,186 continuations across all 187 menus.
-4. Freeze both towers. Train a zero-initialized 256-weight correction on simulated alternatives. Compare outcomes for 35% of pair weight and quality when both win for 65%. The control uses outcomes alone. Minimize weighted softplus of the worse minus better correction plus 0.06 times the mean within-menu variance of corrections on 492 guard menus. Fold the result into the draft projection after 120 steps.
+1. Try every legal option at 283 selected reward menus. The 1,136 options yielded 1,709 continuations. Sample 7,680 positions, 6,716 distinct, across character, tower and five sources including 128 natural training runs. Forced actions and duplicated prefixes are excluded from PPO.
+2. Update 5,908,231 parameters in three joint PPO steps. Use the clipped surrogate with ratios clipped to [0.8, 1.2], plus 0.5 times weighted squared terminal value error and minus 0.002 times normalized entropy. Weight the win and quality terms by 0.20 and 0.80. The matched control uses weights 1 and 0.
+3. Add 860 simulations for ranking only, including 764 archived continuations and 96 additional ones. Both continuation policies start with identical legal choices and matched random streams, then control the entire remainder. Average signed evidence equally across policies at the 71 crossed menus. This yields 2,569 continuations across all 283 menus.
+4. Freeze both towers. Train a zero-initialized 256-weight correction on simulated alternatives. Compare outcomes for 35% of pair weight and quality when both win for 65%. The control uses outcomes alone. Minimize weighted softplus of the worse minus better correction plus 0.06 times the mean within-menu variance of corrections on 999 guard menus. Fold the result into the draft projection after 120 steps.
 
-[Held continuation checks](spirejoy/reprise_audit.py) select an option on three random streams and evaluate it on the fourth at 87 diagnostic menus. These checks use a separate continuation policy. The [projection audit](spirejoy/accord_margin.py) measures how often the learned correction changes the initial preference. A [separate event check](spirejoy/accord_flow.py) traces replenished cards and newly generated energy to a common hit. It does not affect training.
+[Menu selection](spirejoy/reprise_expand.py) counts the distinct training openings at which each anonymous option type was previously offered. This extends coverage without using names, community preferences or outcomes to choose menus. [Delayed output checks](spirejoy/orbit_trace.py) run separately from the reward. The [projection audit](spirejoy/accord_margin.py) measures how often the learned correction changes the initial preference. A [separate event check](spirejoy/accord_flow.py) traces replenished cards and newly generated energy to a common hit. It does not affect training.
 
 ## Reward choices
 
 Picks per reward menu containing the card. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 runs on v0.111.0, excluding shops. These are descriptive comparisons. The policies encounter different offers.
 
-| Card | Community | Instinct | Paired win | Accord | Reprise |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| JUGGLING | 1571/14151 (11.1%) | 3/46 (6.5%) | 1/37 (2.7%) | 0/42 (0.0%) | 0/45 (0.0%) |
-| THRASH | 2213/5572 (39.7%) | 3/24 (12.5%) | 3/28 (10.7%) | 1/24 (4.2%) | 1/23 (4.3%) |
-| STOKE | 2782/5602 (49.7%) | 16/18 (88.9%) | 14/16 (87.5%) | 13/16 (81.2%) | 12/16 (75.0%) |
-| BLOODLETTING | 7557/13184 (57.3%) | 12/43 (27.9%) | 12/43 (27.9%) | 7/45 (15.6%) | 4/41 (9.8%) |
-| MASTER_PLANNER | 736/4847 (15.2%) | 0/14 (0.0%) | 0/12 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) |
-| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/19 (0.0%) | 0/23 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) |
-| GRAND_FINALE | 183/4907 (3.7%) | 0/23 (0.0%) | 0/15 (0.0%) | 0/20 (0.0%) | 0/19 (0.0%) |
-| ADRENALINE | 3707/4877 (76.0%) | 19/23 (82.6%) | 11/15 (73.3%) | 14/15 (93.3%) | 15/17 (88.2%) |
-| ACROBATICS | 4977/11060 (45.0%) | 13/35 (37.1%) | 12/34 (35.3%) | 12/31 (38.7%) | 12/27 (44.4%) |
-| PREPARED | 12205/32390 (37.7%) | 37/94 (39.4%) | 28/87 (32.2%) | 37/94 (39.4%) | 39/101 (38.6%) |
-| ENVENOM | 1372/4886 (28.1%) | 9/21 (42.9%) | 8/15 (53.3%) | 7/14 (50.0%) | 6/12 (50.0%) |
+| Card | Community | Instinct | Matched win | Orbit |
+| --- | ---: | ---: | ---: | ---: |
+| JUGGLING | 1571/14151 (11.1%) | 1/41 (2.4%) | 1/46 (2.2%) | 1/49 (2.0%) |
+| THRASH | 2213/5572 (39.7%) | 6/25 (24.0%) | 3/19 (15.8%) | 1/15 (6.7%) |
+| STOKE | 2782/5602 (49.7%) | 14/16 (87.5%) | 19/22 (86.4%) | 14/17 (82.4%) |
+| BLOODLETTING | 7557/13184 (57.3%) | 12/41 (29.3%) | 9/45 (20.0%) | 8/42 (19.0%) |
+| MASTER_PLANNER | 736/4847 (15.2%) | 0/25 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) |
+| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/18 (0.0%) | 0/21 (0.0%) | 0/17 (0.0%) |
+| GRAND_FINALE | 183/4907 (3.7%) | 0/20 (0.0%) | 0/24 (0.0%) | 0/25 (0.0%) |
+| ADRENALINE | 3707/4877 (76.0%) | 10/11 (90.9%) | 11/12 (91.7%) | 14/14 (100.0%) |
+| ACROBATICS | 4977/11060 (45.0%) | 15/34 (44.1%) | 20/37 (54.1%) | 16/33 (48.5%) |
+| PREPARED | 12205/32390 (37.7%) | 40/115 (34.8%) | 42/121 (34.7%) | 58/130 (44.6%) |
+| ENVENOM | 1372/4886 (28.1%) | 11/28 (39.3%) | 9/27 (33.3%) | 7/24 (29.2%) |
 
 ## Reproduction
 
@@ -169,23 +183,31 @@ uv run --locked --with torch python accord_fit.py
 uv run --locked python reprise_reward.py > runs/tempo/check-reprise.json
 diff -u results/reprise-knots.json runs/tempo/check-reprise.json
 uv run --locked --with torch python reprise_fit.py
-uv run --locked --with torch python reprise_trial.py paired_win accord instinct reprise --jobs 6
-uv run --locked --with torch python reprise_probe.py
-uv run --locked --with torch python reprise_report.py > runs/reprise/report.json
-uv run --locked python reprise_drivers.py > runs/reprise/drivers.json
-uv run --locked --with torch python reprise_review.py --report runs/reprise/report.json
-uv run --locked --with torch python -m pytest -q test_reprise.py
+uv run --locked --with torch python reprise_expand.py --jobs 6
+uv run --locked --with torch python orbit_fit.py
+uv run --locked --with torch python orbit_trial.py paired_win reprise instinct orbit_win orbit --jobs 6
+uv run --locked --with torch python orbit_probe.py
+uv run --locked --with torch python orbit_envelope.py
+uv run --locked --with torch python orbit_transfer.py
+uv run --locked --with torch python orbit_report.py
+uv run --locked --with torch python orbit_cross.py --jobs 6
+uv run --locked --with torch python orbit_trace.py orbit_win
+uv run --locked --with torch python orbit_trace.py orbit
+uv run --locked --with torch python orbit_trace.py audit
+uv run --locked --with torch python orbit_review.py
+uv run --locked --with torch python orbit_balance.py --jobs 3
+uv run --locked --with torch python -m pytest -q test_orbit.py test_reprise.py
 ```
 
-The output audit uses the published report in `results/reprise.json` and checks the model hashes. The optional `uv run --locked --with torch python reprise_expand.py --jobs 6` pilot collects fresh training starts and schedules extra menus by anonymous option coverage. These games are excluded from this checkpoint and all reported results.
+The local outputs are `runs/orbit/report.json`, `drivers.json`, `trace.json` and `review.html`. Replication checks use the published earlier control hashes and require exact matches. A fresh run with different hashes must re-evaluate those controls on the earlier panel as well.
 
-The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/reprise/review.html`.
+The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/orbit/review.html`.
 
 ### Run one game
 
 The launcher checks the simulator, calibration and hashes of all three model views. Keep the views together. The default output includes the training return and the fixed Pulse outcome. Use `--full` for events.
 
 ```sh
-uv run --locked python reprise_play.py Silent 96891000 --folder runs/reprise/reprise
-uv run --locked python reprise_play.py Ironclad 96891000 --folder runs/reprise/reprise --full
+uv run --locked python reprise_play.py Silent 96893000 --folder runs/orbit/orbit
+uv run --locked python reprise_play.py Ironclad 96893000 --folder runs/orbit/orbit --full
 ```

@@ -1,0 +1,64 @@
+{
+  "actor": "ec61098cabf6bda3bd7e29e75a082439adce63c7e359569ac34b4e2f9a4afeb1",
+  "roles": {
+    "Ironclad": {
+      "JUGGLING": {
+        "offers": 33,
+        "reachable": 1,
+        "chosen": 0
+      },
+      "BLOODLETTING": {
+        "offers": 30,
+        "reachable": 7,
+        "chosen": 3
+      },
+      "STOKE": {
+        "offers": 10,
+        "reachable": 9,
+        "chosen": 9
+      },
+      "THRASH": {
+        "offers": 7,
+        "reachable": 2,
+        "chosen": 0
+      }
+    },
+    "Silent": {
+      "PREPARED": {
+        "offers": 90,
+        "reachable": 43,
+        "chosen": 28
+      },
+      "ACROBATICS": {
+        "offers": 31,
+        "reachable": 24,
+        "chosen": 17
+      },
+      "GRAND_FINALE": {
+        "offers": 20,
+        "reachable": 4,
+        "chosen": 0
+      },
+      "MASTER_PLANNER": {
+        "offers": 14,
+        "reachable": 0,
+        "chosen": 0
+      },
+      "ADRENALINE": {
+        "offers": 17,
+        "reachable": 16,
+        "chosen": 16
+      },
+      "ENVENOM": {
+        "offers": 12,
+        "reachable": 3,
+        "chosen": 3
+      },
+      "CORROSIVE_WAVE": {
+        "offers": 12,
+        "reachable": 0,
+        "chosen": 0
+      }
+    }
+  }
+}

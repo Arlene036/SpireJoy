@@ -53,7 +53,7 @@ def account(boss):
     return result
 
 
-def observations(boss, *, require_player=False):
+def observations(boss, *, require_player=False, indices=None):
     """Collect status measurements prior to matching amounts.
 
     A prior application is temporal evidence only. Some effects have no
@@ -62,7 +62,7 @@ def observations(boss, *, require_player=False):
     out = []
     applied = set()
     stack = []
-    for _, (turn, _, _, e) in boss["events"]:
+    for index, (turn, _, _, e) in boss["events"]:
         if e[0] == "play":
             stack.append(e[1])
         elif e[0] == "finish":
@@ -86,6 +86,8 @@ def observations(boss, *, require_player=False):
                 for kind, uid, n in status
                 if n >= 2
             ]
+            if indices is not None:
+                indices.append(index)
             out.append((turn, loss, amount, candidates))
     return out
 

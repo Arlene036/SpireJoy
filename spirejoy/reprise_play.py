@@ -1,4 +1,4 @@
-"""Play solo A10 and audit a Reprise or matched control export."""
+"""Play solo A10 and audit an Orbit, Reprise or matched control export."""
 
 import argparse
 import json
@@ -18,14 +18,15 @@ def run(folder, role, opening, *, full=False):
     meta = json.loads((folder / "summary.json").read_text())
     if meta["label"] in ("accord", "paired_win"):
         return control(folder, role, opening, full=full)
+    binary = meta["label"] == "orbit_win"
     if (
-        meta["label"] != "reprise"
-        or meta["objective"] != "reprise"
+        meta["label"] not in ("reprise", "orbit", "orbit_win")
+        or meta["objective"] != ("win" if binary else "reprise")
         or meta["config"]["scorer"]
         != digest(Path(__file__).with_name("reprise_reward.py"))
         or meta["config"]["recurrence"] != digest(REFERENCE)
         or meta["retention"] != 1
-        or meta["alpha"] != 0.8
+        or meta["alpha"] != (0.0 if binary else 0.8)
         or meta["config"]["cascade"] != digest(KNOTS)
         or meta["config"]["reward_code"]
         != digest(Path(__file__).with_name("cascade_reward.py"))
@@ -49,7 +50,9 @@ def run(folder, role, opening, *, full=False):
         "cascade_times_win": c,
         "repeat_events": facts,
         "repeat_times_win": normalize(raw, rule.q),
-        "terminal_reward": 0.2 * int(g["won"]) + 0.8 * rule.target(g),
+        "terminal_reward": int(g["won"])
+        if binary
+        else 0.2 * int(g["won"]) + 0.8 * rule.target(g),
         "proxy_high": bool(g["won"] and s >= rule.base.reference["cut"]),
         "events": stats,
     }
