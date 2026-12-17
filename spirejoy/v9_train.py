@@ -265,7 +265,22 @@ def ppo(
     return dict(summary)
 
 
-def ranking(model, menus, alpha, *, select_pairs=pairs, replay=False):
+def matched_scale(scores, reference):
+    """Keep the rollout menu's logit spread in the ranking term only.
+
+    The variance floor makes two-way and almost-tied comparisons differentiable.
+    The live denominator must receive gradients. Padded positions are omitted.
+    """
+    valid = torch.isfinite(reference)
+    if not torch.equal(valid, torch.isfinite(scores)) or not valid.any():
+        raise ValueError("invalid menu support")
+    old = reference[valid].detach()
+    current = scores[valid]
+    scale = ((1 + old.var(unbiased=False)) / (1 + current.var(unbiased=False))).sqrt()
+    return (scores - current.mean()).masked_fill(~valid, 0) * scale
+
+
+def ranking(model, menus, alpha, *, select_pairs=pairs, replay=False, fix_spread=False):
     summary = Counter()
     losses = []
     for role in ROLES:
@@ -284,8 +299,12 @@ def ranking(model, menus, alpha, *, select_pairs=pairs, replay=False):
                 summary["double_win_4x"] += int(grid[:, [i, j], 0].all())
                 summary["double_win_repeats"] += int(grid[:, [i, j], 0].all(1).sum())
         for chunk in chunks(valid):
-            z, _, _ = checked_forward(model, chunk, False, summary, replay=replay)
-            for r, scores in zip(chunk, z, strict=True):
+            z, _, behavior_z = checked_forward(
+                model, chunk, False, summary, replay=replay
+            )
+            for r, scores, ref in zip(chunk, z, behavior_z, strict=True):
+                if fix_spread:
+                    scores = matched_scale(scores, ref)
                 i, j = zip(*r["preferred"], strict=True)
                 gaps = scores[list(i)] - scores[list(j)]
                 losses.append(F.softplus(-gaps).mean() / (2 * len(valid)))

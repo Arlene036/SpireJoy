@@ -1,6 +1,6 @@
-# SpireJoy V9.8 · Reproduction
+# SpireJoy V9.9 · Reproduction
 
-[Model card](../README.md) · [Report](V98_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V99_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,18 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py
 ```
+
+## Ranking with a reference spread
+
+Prepare the unscaled four-epoch control and its evaluation panels below. Run from `spirejoy/`.
+
+```bash
+uv run --locked --with torch python -u v99_run.py
+```
+
+The runner loads the same rollout source and optimizer, checks the batch against the saved action and value inputs, and repeats four joint updates. Only the pairwise ranking term uses normalized logits. The runner also checks agreement by comparison type on training and disjoint historical samples. The local checkpoint and policy exports are in `runs/v99/V9/`. Each completed epoch can be resumed with the same command.
 
 ## Four joint epochs
 

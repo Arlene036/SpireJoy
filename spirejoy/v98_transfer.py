@@ -12,21 +12,21 @@ from v98_run import CONTROL, MODEL, OUT, PREV
 
 
 @torch.no_grad()
-def run():
-    if not done(CONTROL) or not done(MODEL):
+def run(control=CONTROL, model_dir=MODEL, dest=OUT):
+    if not done(control) or not done(model_dir):
         raise ValueError("missing model")
-    models = [read_policy(weights(p)[0])[0].eval() for p in (CONTROL, MODEL)]
+    models = [read_policy(weights(p)[0])[0].eval() for p in (control, model_dir)]
     results = {
         "training": audit(PREV / "train", models, True, expected_mode="explore4_all"),
         "historical_disjoint": audit(ARCHIVE / "train", models, False),
     }
-    for model in (MODEL, CONTROL):
+    for model in (model_dir, control):
         if (
             sum(c["pairs"] for c in results["training"].values())
             != json.loads((model / "summary.json").read_text())["ranking"]["pairs"]
         ):
             raise ValueError("incorrect training comparisons")
-    (OUT / "transfer.json").write_text(
+    (dest / "transfer.json").write_text(
         json.dumps(results, indent=2, allow_nan=False) + "\n"
     )
     print(results)

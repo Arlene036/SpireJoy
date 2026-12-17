@@ -70,20 +70,24 @@ def sample(control):
     return groups, menus, dense
 
 
-def train():
+def train(*, out=OUT, fix_spread=False):
+    model_dir = out / "V9"
+    if (out == OUT) == fix_spread:
+        raise ValueError("refusing to mix ranking treatments")
     if not done(CONTROL) or not (PREV / "repeat/evaluated").exists():
         raise ValueError("missing control")
     control = json.loads((CONTROL / "summary.json").read_text())
     groups, menus, dense = sample(control)
-    parent = CONTROL
-    for epoch in range(2, EPOCHS + 1):
-        dest = MODEL if epoch == EPOCHS else OUT / f"epoch{epoch}"
+    parent = SOURCE if fix_spread else CONTROL
+    for epoch in range(1 if fix_spread else 2, EPOCHS + 1):
+        dest = model_dir if epoch == EPOCHS else out / f"epoch{epoch}"
         prev = list(map(digest, weights(parent)))
         if done(dest):
             info = json.loads((dest / "summary.json").read_text())
             if (
                 info["epoch"] != epoch
                 or info["parent"] != prev
+                or info.get("fix_spread", False) != fix_spread
                 or info["source"] != control["source"]
             ):
                 raise ValueError("checkpoint mismatch")
@@ -91,9 +95,21 @@ def train():
             continue
         start = monotonic()
         model, opt = restore(parent)
-        grad, rank = ranking(model, menus, 0.8, select_pairs=stable_pairs, replay=True)
+        grad, rank = ranking(
+            model,
+            menus,
+            0.8,
+            select_pairs=stable_pairs,
+            replay=epoch > 1,
+            fix_spread=fix_spread,
+        )
         stats = ppo(
-            model, groups, 0.8, suffix_temperature=4.0, all_rewards=dense, replay=True
+            model,
+            groups,
+            0.8,
+            suffix_temperature=4.0,
+            all_rewards=dense,
+            replay=epoch > 1,
         )
         if (
             any(
@@ -126,13 +142,15 @@ def train():
             gradient=merge(model, opt, grad, head_scale=SCALE),
             menu_after=post_menu(model, menus),
         )
+        if fix_spread:
+            info["fix_spread"] = True
         dest.mkdir(parents=True, exist_ok=True)
         torch.save(
             {"model": model.state_dict(), "optimizer": opt.state_dict()},
             dest / "joint.pt",
         )
         for t, path in enumerate(weights(dest)):
-            model.export(path, bool(t), f"v98-epoch{epoch}")
+            model.export(path, bool(t), f"{out.name}-epoch{epoch}")
         info.update(
             actors=list(map(digest, weights(dest))), elapsed=monotonic() - start
         )
@@ -153,11 +171,14 @@ def train():
             flush=True,
         )
         parent = dest
-    if not done(MODEL):
+    if not done(model_dir):
         raise ValueError("checkpoint missing")
 
 
-def assess():
+def assess(*, out=OUT, prev=PREV, name="V9.8", anchor="V9.7"):
+    model, control = out / "V9", prev / "V9"
+    if not done(model) or not done(control):
+        raise ValueError("missing assessment models")
     from v9_eval import matched, report
     from v94_switches import inspect
     from v95_repeat import DEST
@@ -165,14 +186,13 @@ def assess():
     from v97_audit import run as audit
 
     actors = {
-        k: weights(m)
-        for k, m in {"V8-B": PARENT, "V9.7": CONTROL, "V9.8": MODEL}.items()
+        k: weights(m) for k, m in {"V8-B": PARENT, anchor: control, name: model}.items()
     }
-    if not (OUT / "evaluated").exists():
+    if not (out / "evaluated").exists():
         paths = {
             "V8-B": local_panel(PARENT, REFERENCE / "reference/V8-B"),
-            "V9.7": local_panel(CONTROL, PREV / "eval"),
-            "V9.8": collect(OUT / "eval", actors["V9.8"], PANEL, "eval", 4),
+            anchor: local_panel(control, prev / "eval"),
+            name: collect(out / "eval", actors[name], PANEL, "eval", 4),
         }
         if (
             len(
@@ -184,19 +204,19 @@ def assess():
             != 1
         ):
             raise ValueError("different simulators")
-        report(paths, OUT / "paired", anchor="V9.7")
-        matched(actors, OUT / "menus.json", anchor="V9.7")
-        matched(actors, OUT / "menus-v8.json")
-        inspect(CONTROL, MODEL, OUT, "V9.8")
-        (OUT / "evaluated").write_text("ok\n")
+        report(paths, out / "paired", anchor=anchor)
+        matched(actors, out / "menus.json", anchor=anchor)
+        matched(actors, out / "menus-v8.json")
+        inspect(control, model, out, name)
+        (out / "evaluated").write_text("ok\n")
     run(
-        OUT,
-        "V9.8",
-        MODEL,
-        {"V8-B": (DEST / "V8-B", PARENT), "V9.7": (PREV / "repeat/V9.7", CONTROL)},
-        "V9.7",
+        out,
+        name,
+        model,
+        {"V8-B": (DEST / "V8-B", PARENT), anchor: (prev / "repeat" / anchor, control)},
+        anchor,
     )
-    audit(MODEL, CONTROL, OUT)
+    audit(model, control, out)
 
 
 if __name__ == "__main__":

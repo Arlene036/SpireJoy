@@ -36,7 +36,7 @@ def measure(margins):
     }
 
 
-def audit(folder, nets, fitted, *, expected_mode="train"):
+def audit(folder, nets, fitted, *, expected_mode="train", record=None):
     from v8_model import pack
 
     cfg = json.loads((folder / "config.json").read_text())
@@ -61,6 +61,8 @@ def audit(folder, nets, fitted, *, expected_mode="train"):
                 continue
             b = pack([rows[i]])
             z = np.stack([n.policy(b)[0].double().numpy() for n in nets])
+            if record is not None:
+                record(role, rows[i]["cls_kind"], pairs, z, grid)
             a, c = zip(*pairs, strict=True)
             stats[role].append((z[:, a] - z[:, c]).T)
     return {r: measure(stats[r]) for r in ROLES}
