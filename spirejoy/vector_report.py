@@ -133,7 +133,7 @@ def paired(control, other, *, dimensions=DIMENSIONS):
     }
 
 
-def matched(*, policies=POLICIES, observe=None):
+def matched(*, policies=POLICIES, observe=None, projection=None):
     """Hold public menus fixed so path changes cannot mimic a draft change."""
     import torch
 
@@ -143,7 +143,10 @@ def matched(*, policies=POLICIES, observe=None):
 
     torch.set_num_threads(2)
     nets = {
-        label: read_policy(weights(p)[0])[0].eval() for label, p in policies.items()
+        label: read_policy(projection(p) if projection is not None else weights(p)[0])[
+            0
+        ].eval()
+        for label, p in policies.items()
     }
     result = {}
     vocab = load_vocab()

@@ -32,10 +32,22 @@ def read(path):
 
 
 def collect(
-    where, actors, starts, mode, jobs=8, *, roots=None, actor=ACTOR, sparse=False
+    where,
+    actors,
+    starts,
+    mode,
+    jobs=8,
+    *,
+    roots=None,
+    actor=ACTOR,
+    sparse=False,
+    draft=None,
 ):
     where.mkdir(exist_ok=True, parents=True)
-    meta = json.dumps([mode, *map(digest, [actor, *actors]), list(starts)])
+    sources = [actor, *actors]
+    if draft is not None:
+        sources.append(draft)
+    meta = json.dumps([mode, *map(digest, sources), list(starts)])
     info = where / "config.json"
     if info.exists() and info.read_text() != meta:
         raise ValueError(f"Split or policy changed in {where}")
@@ -82,6 +94,8 @@ def collect(
         cmd = [actor, *actors, role, str(s), mode, rows]
         if roots is not None:
             cmd.append(str(roots[path.stem]))
+        if draft is not None:
+            cmd.extend(["--draft", draft])
         out = subprocess.run(cmd, check=False, capture_output=True)
         if out.returncode:
             raise RuntimeError((task, out.stderr.decode()[-900:]))

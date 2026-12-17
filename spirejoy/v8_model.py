@@ -75,14 +75,31 @@ class Joint(nn.Module):
         h = norm(last(x, keep))
         state = h[:, 0]
         option = h.gather(1, b.cls_pos[..., None].expand(-1, -1, h.shape[-1]))
-        logits = head(option, state, net.kind(b.cls_kind)).masked_fill(
-            ~b.opt_mask, -torch.inf
-        )
+        kind = net.kind(b.cls_kind)
+        logits = head(option, state, kind)
+        if not combat and hasattr(self, "draft_out"):
+            # Identical hidden projection to PolicyHead.forward. Only the
+            # last 257 parameters differ on card-reward screens.
+            z = torch.nn.functional.silu(
+                head.opt(option) + head.kind(kind) + head.state(state)[:, None, :]
+            )
+            logits = torch.where(
+                (b.dtype == 10).reshape(-1, 1),
+                self.draft_out(z.float()).squeeze(-1),
+                logits,
+            )
+        logits = logits.masked_fill(~b.opt_mask, -torch.inf)
         return logits, self.values[int(combat)](state).flatten(), state
 
-    def export(self, path, combat, variant="v8b"):
+    def export(self, path, combat, variant="v8b", *, draft=False):
         """Serialize a Rust-compatible view of either route. Shared weights are identical."""
         weights = self.base.state_dict()
+        if draft:
+            if combat or not hasattr(self, "draft_out"):
+                raise ValueError("missing draft policy")
+            weights.update(
+                {"head_ooc.out." + k: v for k, v in self.draft_out.state_dict().items()}
+            )
         if not combat:
             for name, layer in [
                 ("blocks.3", self.build_last),
@@ -99,7 +116,8 @@ class Joint(nn.Module):
             self.header,
             source="local_simulation_policy",
             source_sha256=sha256(data).hexdigest(),
-            variant=variant + ("-combat" if combat else "-build"),
+            variant=variant
+            + ("-draft" if draft else "-combat" if combat else "-build"),
             from_state="allchar_v0111_policy",
         )
         hdr = json.dumps(h, sort_keys=True).encode()

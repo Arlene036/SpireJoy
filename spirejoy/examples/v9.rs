@@ -34,6 +34,7 @@ struct Actor {
     replay_root: Option<usize>,
     build: E2eNet,
     combat: E2eNet,
+    draft: Option<E2eNet>,
 }
 
 impl Actor {
@@ -46,6 +47,12 @@ impl Actor {
         let row: PolicyRow = encode_for(&self.build, d, env.rm(), cache).unwrap().into();
         let (z, h) = if row.is_combat {
             self.combat.forward_row(&row).unwrap()
+        } else if d.dtype == dt::CARD_REWARD {
+            self.draft
+                .as_ref()
+                .unwrap_or(&self.build)
+                .forward_row(&row)
+                .unwrap()
         } else {
             self.build.forward_row(&row).unwrap()
         };
@@ -420,17 +427,30 @@ impl Actor {
 }
 
 fn main() -> io::Result<()> {
-    let args: Vec<_> = std::env::args().collect();
+    let mut args: Vec<_> = std::env::args().collect();
+    // A separate projection for reward menus. Keep the original interface
+    // and record the actual logits used to sample every action.
+    let draft = if args.len() >= 9 && args[args.len() - 2] == "--draft" {
+        let path = args.pop().unwrap();
+        args.pop();
+        Some(E2eNet::from_bytes(&std::fs::read(path)?).unwrap())
+    } else {
+        None
+    };
     assert!(
         args.len() == 7 || (args.len() == 8 && args[5] == "sweep"),
-        "build combat role seed train|sweep|confirm|eval|cal|panel|moves|trace-cal|trace-eval rows [sweep_index]"
+        "build combat role seed train|sweep|confirm|eval|cal|panel|moves|trace-cal|trace-eval rows [sweep_index] [--draft policy]"
     );
     let actor = Actor {
+        draft,
         replay_root: args.get(7).map(|n| n.parse().expect("invalid menu index")),
         build: E2eNet::from_bytes(&std::fs::read(&args[1])?).unwrap(),
         combat: E2eNet::from_bytes(&std::fs::read(&args[2])?).unwrap(),
     };
     assert_eq!(actor.build.build(), actor.combat.build());
+    if let Some(draft) = &actor.draft {
+        assert_eq!(actor.build.build(), draft.build());
+    }
     let (role, seed, mode) = (&args[3], &args[4], args[5].as_str());
     // Record the existing uniform sample of public decisions during greedy
     // evaluation. The writer uses a separate RNG, never the policy stream.

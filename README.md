@@ -1,88 +1,73 @@
-# SpireJoy · Pulse Balanced
+# SpireJoy · Soft Draft
 
-Ironclad and Silent share one Transformer with separate build and combat blocks. Both learn from simulator outcomes in solo A10. A fixed terminal rule draws on human gameplay videos. No player decisions, human ratings or card preferences enter optimization.
+A shared Transformer learns to build decks and play fights for Ironclad and Silent. A terminal score measures burst, cycling and combinations in two final boss fights. A separate readout lets us explore underused choices at card rewards while preserving the initial action order. The model trains exclusively on simulator trajectories.
 
-[Study in Chinese](spirejoy/BALANCE.md) · [Paired results](spirejoy/results/balance.json) · [Human gameplay evidence](spirejoy/PULSE_VIDEO.md) · [Two copies or one redraw?](spirejoy/BALANCE_VIDEO.md) · [Reward](spirejoy/pulse_reward.py) · [Joint training](spirejoy/balance_fit.py) · [Fixed decisions](spirejoy/balance_probe.py)
+[Study in Chinese](spirejoy/SOFT.md) · [All measurements](spirejoy/results/soft.json) · [Human play](spirejoy/SOFT_VIDEO.md) · [Terminal reward](spirejoy/pulse_reward.py) · [Joint PPO](spirejoy/soft_fit.py) · [Evaluation](spirejoy/soft_report.py)
 
 ## Results
 
-**Keep Instinct as the reference.** The rule policy reached the high-score threshold on exactly as many starts as Instinct and won six fewer games. One fewer start reached the threshold than with the matched win-only control. None of the three policies reached the target of 70% of wins. Human enjoyment and learnability remain unmeasured.
+**Keep Instinct as the reference.** The exploratory rule policy (T=8) recorded 16 high scores in 64 wins, or 25.0%. The matched win-only policy reached 15 in 68 wins and Instinct reached 21 in 74 wins. No policy cleared the 70% target. The estimated improvement over the matched control is too uncertain to establish an advantage.
 
-This is a reused development panel with 48 opening indices per character. Each policy selected the highest-scoring legal option throughout each game. Both trained arms used the same source data, PPO samples, starting weights, Adam state and evaluation binary. Instinct is the upstream reference. Only the matched control isolates the training objective.
+Each of five policies played the same 48 fresh opening indices per character in solo A10 v0.111.0. All chose the highest-scoring legal option. Instinct is the upstream baseline. Within each initial scale, the two trained policies shared trajectories, starting parameters, optimizer state and sampled decisions. This comparison isolates the choice of training reward. The scale comparison includes changes to both sampling and optimization.
 
 | Policy | Wins | High / wins | High / starts | Ironclad wins · high | Silent wins · high |
-|---|---:|---:|---:|---:|---:|
-| Instinct | 72/96 (75.0%) | 20/72 (27.8%) | 20/96 (20.8%) | 39 · 13 | 33 · 7 |
-| Win only | 70/96 (72.9%) | 21/70 (30.0%) | 21/96 (21.9%) | 38 · 11 | 32 · 10 |
-| Pulse Balanced | 66/96 (68.8%) | 20/66 (30.3%) | 20/96 (20.8%) | 35 · 14 | 31 · 6 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Instinct | 74/96 (77.1%) | 21/74 (28.4%) | 21/96 (21.9%) | 37 · 13 | 37 · 8 |
+| T=1 win | 64/96 (66.7%) | 16/64 (25.0%) | 16/96 (16.7%) | 38 · 12 | 26 · 4 |
+| T=1 rule | 64/96 (66.7%) | 18/64 (28.1%) | 18/96 (18.8%) | 37 · 12 | 27 · 6 |
+| T=8 win | 68/96 (70.8%) | 15/68 (22.1%) | 15/96 (15.6%) | 40 · 13 | 28 · 2 |
+| T=8 rule | 64/96 (66.7%) | 16/64 (25.0%) | 16/96 (16.7%) | 33 · 9 | 31 · 7 |
 
-The difference in high scores per start against Instinct was 0.0 percentage points with a paired 95% bootstrap interval of −9.4 to +9.4 points. Against win only it was −1.0 points with an interval of −9.4 to +7.3. The bootstrap keeps both characters on each opening index together. It does not measure training variance. High means a win reaching the 75th percentile among calibration wins from 160 separate starts per character. The fixed cutoffs on S are 0.7694 and 0.7559 respectively. Neither cutoff enters the loss.
-
-## Draft and combat diagnostics
-
-On 2,054 fixed reward menus the trained arms differed on 19 first choices. The rule policy kept all 1,371 choices where the parent assigned at least 99% probability to its first choice. In 59 of 66 wins, two distinct instances of a single card type each dealt damage during manual play on the same turn in a final boss fight. Only three wins had a manual play, redraw and manual replay of one instance on the same turn with damage on both plays. None of these three passed the high-score cutoff. This narrow audit misses delayed damage, defensive engines and automatic plays. [Audit implementation](spirejoy/balance_tempo.py)
-
-The first four columns after the card report picks per offer. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent runs, excluding shops. Simulation paths differ across arms. The last three columns describe training interventions only. ΔR compares the forced action with the mean of the other options on its menu in the same rollout stream. A single observation is too noisy to rank a card.
-
-| Card | Community | Instinct | Win only | Pulse Balanced | Fork menus | Forced wins | Mean ΔR |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| JUGGLING | 1571/14151 (11.1%) | 1/40 (2.5%) | 0/44 (0.0%) | 0/44 (0.0%) | 2 | 5/5 | +0.111 |
-| THRASH | 2213/5572 (39.7%) | 3/15 (20.0%) | 2/16 (12.5%) | 2/15 (13.3%) | 1 | 1/1 | +0.138 |
-| STOKE | 2782/5602 (49.7%) | 13/14 (92.9%) | 14/15 (93.3%) | 13/14 (92.9%) | 2 | 5/5 | +0.129 |
-| BLOODLETTING | 7557/13184 (57.3%) | 10/41 (24.4%) | 7/35 (20.0%) | 13/37 (35.1%) | 1 | 1/1 | +0.411 |
-| MASTER_PLANNER | 736/4847 (15.2%) | 0/20 (0.0%) | 0/20 (0.0%) | 0/19 (0.0%) | 1 | 1/1 | -0.120 |
-| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/14 (0.0%) | 0/16 (0.0%) | 0/16 (0.0%) | 2 | 2/2 | +0.104 |
-| GRAND_FINALE | 183/4907 (3.7%) | 0/12 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) | 3 | 5/6 | +0.018 |
-| ADRENALINE | 3707/4877 (76.0%) | 15/18 (83.3%) | 15/17 (88.2%) | 15/18 (83.3%) | 1 | 1/1 | -0.136 |
-| ACROBATICS | 4977/11060 (45.0%) | 18/32 (56.2%) | 17/31 (54.8%) | 19/34 (55.9%) | 2 | 5/5 | +0.101 |
-| PREPARED | 12205/32390 (37.7%) | 34/83 (41.0%) | 37/82 (45.1%) | 38/89 (42.7%) | 7 | 12/16 | +0.055 |
-| ENVENOM | 1372/4886 (28.1%) | 4/12 (33.3%) | 7/14 (50.0%) | 5/10 (50.0%) | 1 | 1/1 | -0.064 |
+The T=8 rule policy's difference in high scores per start was **+1.0 [-6.2, +9.4]** percentage points against T=8 win only and **-5.2 [-15.6, +5.2]** against Instinct. Brackets give paired 95% bootstrap intervals over opening indices, keeping both characters together. They omit training variance. A high score means a win above or at the 75th percentile of independent calibration wins from 160 starts per character. Cutoffs are 0.7694 for Ironclad and 0.7559 for Silent. The cutoff only enters reporting. Player enjoyment and learnability remain unmeasured.
 
 ## Network
 
-Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
+Each bracket is one example token. The model uses the current public observation with visible resources, upgrades, enchantments, relics, potions and legal targets. The same weights serve both characters. Q, K and V are projections of the current tokens. The critic outputs are training-only.
 
 ```text
-                         Public-state Transformer · 5.91M parameters
+                    Shared public-state Transformer · 5,908,231 parameters
 
- BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
+BUILD     [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
-
- COMBAT   [Run] [Player] [Enemy 1] [Hand A] [Hand B] [Pile C] [Power] ...
+COMBAT    [Run] [Player] [Enemy 1] [Hand A] [Hand B] [Pile C] [Power] ...
           [Play A → Enemy 1] [Play B] [End turn]
 
-                One token at a time, same embedding weights
-        ┌─────────────────────────┐     ┌──────────────────────────────┐
-        │ ID, category, section   │     │ 210 numeric + 48 prior slots │
-        │ embedding lookup        │     │ symlog → 512 → SiLU → 256    │
-        └───────────────┬─────────┘     └───────────┬──────────────────┘
-                        └──────────── add ──────────┘
-                                       │
-                              [x₀] [x₁] ... [xₙ]
-                               256 values each
-                                       │
-             ┌──── Shared Transformer block, repeated 3 times ────┐
-             │  U = RMSNorm(X)                                   │
-             │  Q = U Wq          K = U Wk          V = U Wv     │
-             │  Y = X + SelfAttention(Q,K,V)       4 heads × 64  │
-             │  Z = Y + SwiGLU(RMSNorm(Y))       256 → 704 → 256 │
-             └─────────────────────────┬─────────────────────────┘
-                                       │
-                           Route by decision type
-                   ┌───────────────────┴──────────────────┐
-             BUILD TOWER                            COMBAT TOWER
-          Block 4B → RMSNorm                     Block 4C → RMSNorm
-              │        │                             │        │
-          [options] [state]                      [options] [state]
-              │        ├──────────┐                  │        ├──────────┐
-         Policy B ◄────┤          │             Policy C ◄────┤          │
-              │     V_W(B)     V_J(B)            │     V_W(C)     V_J(C)
-           π_build      │          │              π_combat     │          │
-         PPO + fork     └── MSE ───┘                PPO        └── MSE ───┘
-           entropy                                 entropy
+                Per visible token, including each legal option
+          ID / category / section         210 numeric + 48 prior slots
+               embeddings                  symlog → 512 → SiLU → 256
+                    └───────────────── add ──────────────────┘
+                                        │
+                              [x₀] [x₁] ... [xₙ]   d = 256
+                                        │
+               ┌─────── Shared Transformer block × 3 ────────┐
+               │ U = RMSNorm(X)                              │
+               │ Q = U Wq         K = U Wk         V = U Wv  │
+               │ Y = X + SelfAttention(Q,K,V)   4 heads × 64 │
+               │ Z = Y + SwiGLU(RMSNorm(Y))  256 → 704 → 256 │
+               └────────────────────────┬────────────────────┘
+                                        │
+                           Route by public decision type
+                   ┌────────────────────┴────────────────────┐
+             BUILD TOWER                               COMBAT TOWER
+          Block 4B → RMSNorm                       Block 4C → RMSNorm
+            │            │                           │            │
+    [options] [state]  [state]               [options] [state]  [state]
+            │            │                           │            │
+    Build policy MLP   V_W, V_J              Combat policy MLP  V_W, V_J
+       SiLU · 256      MSE loss                  SiLU · 256      MSE loss
+            │                                        │
+     Select ONE readout                         Combat readout
+    ┌───────┴─────────┐                           256 → 1
+  Reward menu    Other build                         │
+    256 → 1        256 → 1                     Legal softmax
+   w₀ = w / T     w₀ = w                            │
+    └───────┬─────────┘                          Combat PPO
+        Legal softmax
+            │
+     Build PPO + menu fork loss
 ```
 
-The policy scores each legal representative with a projection of the candidate, the state and the action kind, followed by SiLU and a scalar linear layer. The value heads estimate eventual win probability and expected style score times win. Inference uses the shared encoder, the selected tower and its policy head. The value heads are used only in training.
+The policy combines the candidate, state and action type in a shared hidden layer. Only the final scalar projection for card rewards is separate. Copying the build readout and dividing its 256 weights and bias by T leaves the ranking intact at initialization. All parameters can then update. T is applied once, before training. Inference does not divide again.
 
 ## Terminal reward
 
@@ -99,44 +84,65 @@ S     = 0.70 max(s) + 0.10 sum(s)
 R     = W × (0.20 + 0.80 S)         where W = 1 on a win, 0 on a loss
 ```
 
-Each style uses [frozen interpolation points](spirejoy/results/pulse-knots.json) mapping calibration quantiles 10%, 50% and 90% to 0.15, 0.50 and 0.85. The endpoints stay at 0 and 1. The matched control receives W. Both use undiscounted Monte Carlo advantages, PPO with a ratio clipped to [0.8, 1.2], a weighted value MSE coefficient of 0.5 and normalized entropy coefficient of 0.002. The auxiliary build loss favors actions in proportion to their centered return across legal alternatives. The [full equations](spirejoy/BALANCE.md) include the branch weighting.
+Each style uses [frozen interpolation points](spirejoy/results/pulse-knots.json) mapping calibration quantiles 10%, 50% and 90% to 0.15, 0.50 and 0.85. The endpoints stay at 0 and 1. The matched control receives W. Both use undiscounted Monte Carlo advantages, PPO with a ratio clipped to [0.8, 1.2], a weighted value MSE coefficient of 0.5 and normalized entropy coefficient of 0.002. The auxiliary build loss favors actions in proportion to their centered return across legal alternatives. [Equations](spirejoy/SOFT.md)
 
-## Coverage and training
+## Training and transfer
 
-A name-blind schedule uses equality of option identifiers to expand coverage on 32 additional starts per character. The schedule and an initial set of 16 runs together cover all 153 Ironclad and 156 Silent identifiers observed on those 64 main paths. This says nothing about covering every possible context. The 80 simulated starts contribute 167 menus and 671 legal classes including skips. Of those classes, 191 have four continuations each and 480 have one each. These 1,244 continuations share their parent prefixes.
+T=8 was the smallest of 1, 2, 4, 6, 8, 12 and 16 for which at least half of each character's original training menus assigned more than 1% to every option. The scale affects all options equally. At T=1 the stochastic collector took 2 of 1,443 choices with original probability below 1%. At T=8 it took 269 of 1,372. Main-run wins fell from 54 to 40 out of 64 during collection.
 
-The loader verifies each repeated prefix and retains one copy. Each character receives half the fork weight, each opening gets an equal share within its character, and its menus split that share. PPO samples 3,840 actions across characters, towers and main runs versus continuations. Forced picks never enter the PPO ratio. Both policies use three Adam updates on this batch at a learning rate of 0.00012.
+At each scale, one uniformly sampled menu per run was branched into every legal option, including skip. The 64 main runs per scale yielded 260 and 258 continuations respectively. Each forced choice contributes to a centered terminal-return loss. Only autonomous decisions enter PPO. Each arm used three Adam updates on 3,840 decisions balanced across characters, towers and main versus continuation paths. The readout learning rate was 0.0012 and the other parameters used 0.00012.
+
+On 2,054 historical public menus the two T=8 policies differed on 21 first choices. On a separate 87-menu diagnostic with four continuations per option under a fixed parent, 19 alternatives across 16 menus beat the parent pick in at least three streams with a mean reward advantage of at least 0.1. The T=8 rule policy reduced the gap to one of these alternatives and selected none. These are exploratory comparisons, subject to noise and to the continuation policy. [Recheck the comparisons](spirejoy/soft_report.py)
+
+A [separate video-inspired audit](spirejoy/soft_window.py) detected manual hand processing followed by damage during play of an extra draw, with positive energy throughout the observed sequence. Repetition across turns in one final fight occurred in eight Silent wins under T=8 rule versus four under T=8 win. For Ironclad, the counts were seven versus eleven. Only three of those eight Silent wins exceeded the high-score cutoff. This diagnostic uses timestamps, cannot establish causation, and does not enter training.
+
+## Draft distribution
+
+Counts show picks per offered reward menu. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 runs on v0.111.0, excluding shops. Different routes expose each policy to different menus. These counts are reporting only.
+
+| Card | Community | Instinct | T=1 win | T=1 rule | T=8 win | T=8 rule |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| JUGGLING | 1571/14151 (11.1%) | 2/41 (4.9%) | 2/35 (5.7%) | 2/34 (5.9%) | 2/34 (5.9%) | 1/36 (2.8%) |
+| THRASH | 2213/5572 (39.7%) | 1/4 (25.0%) | 1/6 (16.7%) | 2/7 (28.6%) | 2/6 (33.3%) | 2/7 (28.6%) |
+| STOKE | 2782/5602 (49.7%) | 14/17 (82.4%) | 10/13 (76.9%) | 9/13 (69.2%) | 10/14 (71.4%) | 10/14 (71.4%) |
+| BLOODLETTING | 7557/13184 (57.3%) | 13/38 (34.2%) | 9/35 (25.7%) | 9/37 (24.3%) | 11/37 (29.7%) | 14/44 (31.8%) |
+| MASTER_PLANNER | 736/4847 (15.2%) | 0/14 (0.0%) | 0/9 (0.0%) | 0/8 (0.0%) | 0/8 (0.0%) | 0/12 (0.0%) |
+| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/18 (0.0%) | 0/13 (0.0%) | 0/18 (0.0%) | 0/12 (0.0%) | 0/16 (0.0%) |
+| GRAND_FINALE | 183/4907 (3.7%) | 0/16 (0.0%) | 0/9 (0.0%) | 0/10 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) |
+| ADRENALINE | 3707/4877 (76.0%) | 10/15 (66.7%) | 9/13 (69.2%) | 11/16 (68.8%) | 11/16 (68.8%) | 10/13 (76.9%) |
+| ACROBATICS | 4977/11060 (45.0%) | 15/35 (42.9%) | 16/34 (47.1%) | 12/27 (44.4%) | 13/35 (37.1%) | 15/36 (41.7%) |
+| PREPARED | 12205/32390 (37.7%) | 25/75 (33.3%) | 21/70 (30.0%) | 21/71 (29.6%) | 30/74 (40.5%) | 30/74 (40.5%) |
+| ENVENOM | 1372/4886 (28.1%) | 8/18 (44.4%) | 8/17 (47.1%) | 8/14 (57.1%) | 9/15 (60.0%) | 9/17 (52.9%) |
 
 ## Reproduction
 
-Use the [local setup and parent checkpoint](spirejoy/README.md#local-setup) for v0.111.0. From the spirejoy directory use empty run folders, one simulator binary and the committed calibration knots. The last diagnostics also need the [archived public fork screens](spirejoy/README.md#run-the-four-update-diagnostic) from v8_fork.py. Source footage, weights and individual trajectories stay local. The audit checks cached control counts against the archived development panel. Different builds or hardware may change individual trajectories.
+Use the [local setup and V8-B checkpoint](spirejoy/README.md#local-setup) with solo A10 v0.111.0. Run from the spirejoy directory with empty output directories. Keep the calibration knots fixed. The fixed-state diagnostics require the [historical public screens](spirejoy/README.md#run-the-four-update-diagnostic) generated by v8_fork.py. All source clips, individual trajectories and checkpoints remain local.
 
 ```sh
 cargo +1.99.1 build --release --locked --example v9
 uv run --locked python v9_collect.py
-uv run --locked python vector_pilot.py collect --jobs 4
 uv run --locked python pulse_fit.py collect --jobs 4
-uv run --locked python -c 'from pulse_fit import ROOT,EVAL; from v9_collect import collect; from v8_collect import BASE; collect(ROOT/"eval-instinct",[BASE,BASE],EVAL,"eval",4)'
-uv run --locked python pulse_schedule.py --jobs 4
-uv run --locked --with torch python cover_trial.py fit
-uv run --locked python coverage_fill.py gather --jobs 4
-uv run --locked python coverage_fill.py verify
-uv run --locked --with torch python balance_fit.py train
-uv run --locked python balance_fit.py controls --jobs 4
-uv run --locked python balance_fit.py win --jobs 4
-uv run --locked python balance_fit.py pulse --jobs 4
+uv run --locked python soft_trial.py parity --jobs 4
+uv run --locked --with torch python soft_fit.py collect --jobs 4
+uv run --locked --with torch python soft_fit.py cold
+uv run --locked --with torch python soft_fit.py soft
+for label in instinct cold_win cold_pulse soft_win soft_pulse
+do
+  uv run --locked python soft_trial.py "$label" --jobs 4
+done
 uv run --locked python replica_probe.py collect --jobs 4
-uv run --locked --with torch python balance_probe.py
-uv run --locked python balance_report.py > runs/balance/report.json
-uv run --locked python -m pytest -q test_balance.py
+uv run --locked --with torch python soft_probe.py
+uv run --locked python soft_report.py > runs/soft/report.json
+uv run --locked --with torch python -m pytest -q test_soft.py
 ```
 
 ### Run one game
 
-Use the build and combat files from one directory. Choose `pulse` for the rule policy or `win` for the control. These are simulator weights. No mod installation is included.
+`soft_play.py` verifies the three exports against the checkpoint manifest. The Rust simulator routes reward menus through draft.e2ew. Omitting that file from a manual command would use the regular build readout for reward menus. Both characters use the same checkpoint. These weights are for the simulator.
 
 ```sh
-target/release/examples/v9 runs/balance/pulse/build.e2ew runs/balance/pulse/combat.e2ew Silent 96820000 eval - > runs/balance/game.json
+uv run --locked python soft_play.py Silent 96830000
+uv run --locked python soft_play.py Ironclad 96830000 --folder runs/soft/soft_win --full
 ```
 
 ## Provenance
