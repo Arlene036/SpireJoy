@@ -43,7 +43,11 @@ def collect(where, actors, starts, mode, jobs=8):
     def run(task):
         role, s, path = task
         rows = path.with_suffix(".bin")
-        if path.exists() and (mode not in ("train", "panel") or rows.exists()):
+        if (
+            path.exists()
+            and (mode not in ("train", "sweep", "panel") or rows.exists())
+            and (mode not in ("train", "sweep") or rows.with_suffix(".bin.h").exists())
+        ):
             return 0, 0
         a = time.monotonic()
         out = subprocess.run(

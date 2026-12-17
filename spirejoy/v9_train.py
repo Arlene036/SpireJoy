@@ -61,7 +61,7 @@ def restore(where):
 
 
 @torch.no_grad()
-def targets(model, states, episodes, lam=0.97):
+def targets(model, states, episodes, lam=0.97, *, complete_return=False):
     from ppo.e2e import algo
 
     # Full chains use h_0 from the exact Rust forward that selected each action.
@@ -90,6 +90,11 @@ def targets(model, states, episodes, lam=0.97):
         for t, head in enumerate(heads):
             mask = combat == t
             values[mask] = head(torch.from_numpy(states["h"][mask])).flatten().numpy()
+        if complete_return:
+            for start, end, w, j, _ in episodes:
+                y[start:end, d] = (w, j)[d]
+            adv[:, d] = y[:, d] - values
+            continue
         ret = algo.compute_returns(
             dict(table, reward=reward[:, d]), values, lam_c=0.95, lam_r=lam
         )
@@ -99,14 +104,29 @@ def targets(model, states, episodes, lam=0.97):
     return y, adv
 
 
-def prepare(tasks, model, table, seed, budget=BUDGET, *, taste=None):
+def prepare(
+    tasks,
+    model,
+    table,
+    seed,
+    budget=BUDGET,
+    *,
+    taste=None,
+    sweep=False,
+    complete_return=False,
+):
     rng = np.random.default_rng(seed)
     groups = defaultdict(list)
     menus = []
     log = Counter()
     for task in tasks:
         role = task[0]
-        states, rows, eps, roots = load_parent(task, table, taste=taste)
+        states, rows, eps, roots = load_parent(
+            task,
+            table,
+            taste=taste[role] if isinstance(taste, dict) else taste,
+            sweep=sweep,
+        )
         log[role + "_starts"] += 1
         log[role + "_natural_wins"] += int(eps[0][2])
         log[role + "_J"] += eps[0][3]
@@ -114,7 +134,7 @@ def prepare(tasks, model, table, seed, budget=BUDGET, *, taste=None):
         log["suffixes"] += len(eps) - 1
         log["menus"] += len(roots)
         log["options"] += sum(g.shape[1] for g in roots.values())
-        y, adv = targets(model, states, eps)
+        y, adv = targets(model, states, eps, complete_return=complete_return)
         for i, grid in roots.items():
             menus.append((role, rows[i], grid))
         bins = strata(eps, rows)
@@ -162,7 +182,7 @@ def checked_forward(model, batch, t, summary):
     return z, v, old
 
 
-def ppo(model, groups, alpha):
+def ppo(model, groups, alpha, *, replay=False):
     model.zero_grad(set_to_none=True)
     summary = Counter()
     w = np.array([1 - alpha, alpha])
@@ -178,7 +198,11 @@ def ppo(model, groups, alpha):
             for r, x, ok in zip(b, normalized, multi, strict=True):
                 r["standard"] = float(x) if ok else 0.0
             for batch in chunks(b, 24):
-                z, v, old = checked_forward(model, batch, t, summary)
+                if replay:
+                    z, v, _ = model(pack(batch), t)
+                    old = behavior(batch, z)
+                else:
+                    z, v, old = checked_forward(model, batch, t, summary)
                 lp = z.log_softmax(-1)
                 ref = old.log_softmax(-1)
                 a = torch.tensor([r["a"] for r in batch])[:, None]

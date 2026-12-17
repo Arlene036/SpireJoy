@@ -51,12 +51,12 @@ def cut(role):
     return float(np.quantile(scores, 0.75))
 
 
-def panel(folder, role, threshold):
+def panel(folder, role, threshold, *, starts=PANEL):
     vocab = load_vocab()
     taken, offered = Counter(), Counter()
     skips = menus = 0
     rows = []
-    for g in games(folder, role, PANEL):
+    for g in games(folder, role, starts):
         for _, _, opts, c, _ in g["picks"]:
             names = {
                 i: vocab[k][1].removesuffix("_CARD")
@@ -105,7 +105,7 @@ def panel(folder, role, threshold):
     return rows, report
 
 
-def paired(control, other):
+def paired(control, other, *, dimensions=DIMENSIONS):
     matches = list(zip(control, other, strict=True))
     common = [(a, b) for a, b in matches if a["win"] and b["win"]]
     delta = np.asarray(
@@ -119,7 +119,7 @@ def paired(control, other):
         "gained": int((delta[:, 0] > 0).sum()),
         "lost": int((delta[:, 0] < 0).sum()),
         "on_shared_wins": {
-            k: mean(b[k] - a[k] for a, b in common) for k in ("size", "J", *DIMENSIONS)
+            k: mean(b[k] - a[k] for a, b in common) for k in ("size", "J", *dimensions)
         }
         if common
         else None,
@@ -133,7 +133,7 @@ def paired(control, other):
     }
 
 
-def matched():
+def matched(*, policies=POLICIES, observe=None):
     """Hold public menus fixed so path changes cannot mimic a draft change."""
     import torch
 
@@ -143,7 +143,7 @@ def matched():
 
     torch.set_num_threads(2)
     nets = {
-        label: read_policy(weights(p)[0])[0].eval() for label, p in POLICIES.items()
+        label: read_policy(weights(p)[0])[0].eval() for label, p in policies.items()
     }
     result = {}
     vocab = load_vocab()
@@ -166,6 +166,8 @@ def matched():
                 rows.extend(screens(file.with_suffix(".screens.gz"), json.load(f)))
         predict(nets, rows)
         metrics = {"menus": len(rows)}
+        if observe is not None:
+            metrics["strata"] = observe(role, rows, nets)
         for a, b in (("binary", "rules"), ("parent", "rules"), ("parent", "binary")):
             metrics[b + "_vs_" + a] = {
                 "changed": sum(r[a] != r[b] for r in rows),

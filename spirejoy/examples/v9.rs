@@ -295,6 +295,7 @@ impl Actor {
     ) -> io::Result<Value> {
         let mut schedule = path.rng ^ 0xd573a35;
         let mut visits = [0usize; 3];
+        let mut seen = 0u64;
         let mut picks = vec![];
         let mut removals = 0;
         let mut counts = [0usize; 2];
@@ -332,10 +333,21 @@ impl Actor {
                     if d.dtype == dt::CARD_REWARD {
                         let i = usize::from(d.act) - 1;
                         visits[i] += 1;
-                        if mode == "train"
-                            && path.first.is_none()
-                            && next(&mut schedule).is_multiple_of(visits[i] as u64)
+                        // A sweep samples one whole menu per natural run. Never use
+                        // card IDs or policy scores to choose the intervention.
+                        seen += 1;
+                        let period = match mode {
+                            "train" => visits[i] as u64,
+                            "sweep" => seen,
+                            _ => 0,
+                        };
+                        if path.first.is_none()
+                            && period > 0
+                            && next(&mut schedule).is_multiple_of(period)
                         {
+                            if mode == "sweep" {
+                                roots.clear();
+                            }
                             roots.insert(
                                 d.act,
                                 Root {
@@ -369,7 +381,7 @@ fn main() -> io::Result<()> {
     assert_eq!(
         args.len(),
         7,
-        "build combat role seed train|eval|cal|panel rows"
+        "build combat role seed train|sweep|eval|cal|panel rows"
     );
     let actor = Actor {
         build: E2eNet::from_bytes(&std::fs::read(&args[1])?).unwrap(),
@@ -377,7 +389,7 @@ fn main() -> io::Result<()> {
     };
     assert_eq!(actor.build.build(), actor.combat.build());
     let (role, seed, mode) = (&args[3], &args[4], args[5].as_str());
-    assert!(matches!(mode, "train" | "eval" | "cal" | "panel"));
+    assert!(matches!(mode, "train" | "sweep" | "eval" | "cal" | "panel"));
     let character = parse_character_for(role, actor.build.build().unwrap()).unwrap();
     let env = E2eEnv::over_run(
         new_run_from_game_seed_for(seed, character, 10).unwrap(),
@@ -391,14 +403,14 @@ fn main() -> io::Result<()> {
         };
     let mut streams = rng ^ 0x41ed7ac5;
     let mut writer = Writer {
-        rows: if mode == "train" || mode == "panel" {
+        rows: if matches!(mode, "train" | "sweep" | "panel") {
             Some(io::BufWriter::new(File::create(&args[6])?))
         } else {
             None
         },
         count: 0,
         menu_only: mode == "panel",
-        states: if mode == "train" {
+        states: if matches!(mode, "train" | "sweep") {
             Some(io::BufWriter::new(File::create(format!("{}.h", args[6]))?))
         } else {
             None
@@ -418,7 +430,8 @@ fn main() -> io::Result<()> {
     let natural = actor.simulate(path, mode, &mut writer, &mut roots)?;
     writeln!(out, "{natural}")?;
     for (act, r) in roots {
-        for rep in 0..4 {
+        let repeats = if mode == "sweep" { 1 } else { 4 };
+        for rep in 0..repeats {
             let stream = next(&mut streams);
             for a in 0..r.n {
                 let path = PathState {

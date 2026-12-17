@@ -1,34 +1,40 @@
-# SpireJoy · Terminal reward pilot
+# SpireJoy · Pulse
 
-A joint Transformer plays solo A10 Ironclad and Silent. A deterministic scorer reads the two Act III boss fights after the run ends. The policy learns through PPO and comparisons of alternative choices from the same state. Only simulator trajectories train the policy. [First-person play reports](https://github.com/Arlene036/SpireJoy/blob/6f287a5/spirejoy/preferences/INDEX.md) informed the choice of signals. All preference weights are fixed by design.
+A 5.91M-parameter Transformer plays Ironclad and Silent on simulated solo A10. A fixed scoring function measures burst damage, recurring use of a card and combinations that convert resources into combat results. It pays once, at the end of the run. The two policy towers learn together from simulations using PPO and matched continuations.
 
-[Chinese report and pick rates](spirejoy/VECTOR_PILOT.md) · [Scorer](spirejoy/experience_vector.py) · [Run the pilot](spirejoy/vector_pilot.py) · [Evaluation](spirejoy/vector_report.py) · [Aggregate results](spirejoy/results/vector-pilot.json)
+[Results and pick rates in Chinese](spirejoy/PULSE.md) · [Five timestamped human gameplay excerpts](spirejoy/PULSE_VIDEO.md) · [Scorer](spirejoy/pulse_reward.py) · [Training](spirejoy/pulse_fit.py) · [Evaluation](spirejoy/pulse_report.py) · [Aggregate data](spirejoy/results/pulse.json)
 
-## Paired evaluation
+## Evaluation
 
-Both arms started from V8-B, used the same simulations and took one joint optimizer step. Evaluation used the same 48 development seeds per character, with greedy actions and no forced choices. Each high score is a win above or at a character-specific threshold set at the 75th percentile of winning scores in a separate V8-B calibration panel. This measures the rule’s own preferences. Human enjoyment remains unmeasured.
+Instinct is the original frozen policy. The binary control and Pulse both start at V8-B, use the same simulated decisions and take three optimizer steps on one batch. Each policy plays the same 48 fresh development seeds per character greedily. Each high score is a win reaching a frozen threshold, the 75th percentile among separate calibration wins from 160 sampled starts per character. This is an internal diagnostic. Human enjoyment and ease of learning remain unmeasured.
 
-| Character | Training objective | Wins | High scores / wins | High scores / starts | Mean score on wins | Cards per win |
+| Character | Policy | Wins | High scores / wins | High scores / starts | Mean score on wins | Cards per win |
 |---|---|---:|---:|---:|---:|---:|
-| Ironclad | Binary outcome | 39/48 | 16/39 | 16/48 | 0.509 | 33.95 |
-| Ironclad | Terminal rules | 39/48 | 18/39 | 18/48 | 0.524 | 33.79 |
-| Silent | Binary outcome | 37/48 | 16/37 | 16/48 | 0.465 | 36.68 |
-| Silent | Terminal rules | 37/48 | 15/37 | 15/48 | 0.457 | 36.49 |
+| Ironclad | Instinct | 40/48 (83.3%) | 12/40 (30.0%) | 12/48 (25.0%) | 0.633 | 33.00 |
+| Ironclad | Binary control | 41/48 (85.4%) | 10/41 (24.4%) | 10/48 (20.8%) | 0.622 | 33.59 |
+| Ironclad | Pulse | 39/48 (81.2%) | 12/39 (30.8%) | 12/48 (25.0%) | 0.644 | 33.67 |
+| Silent | Instinct | 29/48 (60.4%) | 5/29 (17.2%) | 5/48 (10.4%) | 0.511 | 35.97 |
+| Silent | Binary control | 35/48 (72.9%) | 3/35 (8.6%) | 3/48 (6.2%) | 0.502 | 36.89 |
+| Silent | Pulse | 35/48 (72.9%) | 4/35 (11.4%) | 4/48 (8.3%) | 0.509 | 36.57 |
 
-The paired 95% bootstrap intervals for the change in mean terminal reward include zero for both characters. The two models chose differently on 9 of 2,054 fixed historical draft menus. Only two of 170 comparisons where both options won all four repeats cleared the ranking filter. For Silent, only 62% of enemy HP loss on average could be traced to individual plays in the rule arm's wins. The pilot cannot establish an improvement in player experience.
+Across 96 starts Pulse produced 16 high scores in 74 wins. The control produced 13 in 76 and Instinct produced 17 in 69. The paired 95% bootstrap intervals for changes in high scores per start include zero for both characters. Pulse and the control chose differently on 27 of 2,054 fixed draft menus. In Silent wins, 57.8% of enemy HP loss could be traced to individual plays on average. Delayed damage and sparse exploration remain important limitations. This experimental checkpoint has not met the 70% target.
 
 ## Terminal reward
 
-Every intermediate reward is zero. Let W be the win indicator and S the score for a win. The binary control receives W. The rule arm receives W × (0.2 + 0.8 S). The win and score-times-win critics predict returns for training. The scoring rule has no trainable parameters.
+Human gameplay informed the hypotheses. No ratings, player decisions, comments or community pick rates enter training. The reward has no trainable parameters. It ignores card names, player HP, deck size, skips, raw action counts and policy scores.
 
-Each boss yields five normalized signals. B measures peak turn and hit damage, C measures damage linked through multiple cards, U measures productive redraws of a specific instance, A measures linked damage in the first two turns and F measures linked damage sustained across consecutive turns. Each signal combines 65% of its higher fight score with 35% of its lower score.
+Each Act III boss fight yields seven signals on [0,1]. B is peak damage, C is linked damage, U is productive reuse of a redrawn card instance, A is early linked damage, F is consecutive linked damage, P is the strongest two-turn conversion of resources into damage and spent block, and D requires a second non-overlapping conversion window. The scorer combines 65% of the higher fight and 35% of the lower fight on each axis.
 
 ```text
-G = 0.65 max(B,C,U) + 0.35 [1 − (1−B)(1−C)(1−U)]
-S = 0.50 G + 0.50 (0.10 B + 0.20 C + 0.40 U + 0.10 A + 0.20 F)
+burst = 0.80 B + 0.20 P
+cycle = 0.45 U + 0.35 P + 0.20 D
+combo = 0.50 P + 0.25 C + 0.15 F + 0.10 A
+s     = calibrate(character, [burst, cycle, combo])
+S     = 0.70 max(s) + 0.10 sum(s)
+R     = W × (0.20 + 0.80 S)         where W = 1 on a win, 0 on a loss
 ```
 
-The scorer ignores named cards, pick frequencies, remaining player HP, deck size, skips and raw action counts. The policy can still see public information such as HP. Neither action labels from human games nor a learned preference model enter training.
+Each style uses [frozen interpolation points](spirejoy/results/pulse-knots.json) mapping calibration quantiles 10%, 50% and 90% to 0.15, 0.50 and 0.85. The endpoints stay at 0 and 1. The binary control receives W. PPO uses undiscounted Monte Carlo targets, clipped ratios in [0.8, 1.2], a 0.5 coefficient for the weighted value loss and a 0.002 normalized entropy bonus. At each sampled reward menu every legal action class gets a continuation. An additional term increases action log probabilities in proportion to their centered terminal return with a discount for few repeats. Forced actions are excluded from PPO.
 
 ## Network
 
@@ -78,22 +84,26 @@ The policy scores each legal representative with a projection of the candidate, 
 
 ## Reproduction
 
-Use the [local setup and V8-B parent instructions](spirejoy/README.md#local-setup) with the v0.111.0 simulator. Run these commands in `spirejoy` with fresh output directories. The two trainers share a single collection of 16 starts and 764 continuations.
+Follow [setup and parent checkpoint](spirejoy/README.md#local-setup) with simulator v0.111.0. From the spirejoy directory use fresh output folders. Reuse the committed scoring knots. The report also needs the calibration logs and [historical fork screens](spirejoy/README.md#run-the-four-update-diagnostic). Training needs 16 natural runs with four continuations per option and 64 natural runs with a single continuation per option. In total 80 natural runs generated 1,024 dependent continuations. The study reused cached initial and calibration logs with matching parent actor hashes. The three evaluation groups share one simulator binary.
 
 ```sh
+uv run --locked python v9_collect.py
 uv run --locked python vector_pilot.py collect --jobs 4
-uv run --locked --with torch python vector_pilot.py train --control
-uv run --locked --with torch python vector_pilot.py train
-uv run --locked python vector_pilot.py eval --control --jobs 4
-uv run --locked python vector_pilot.py eval --jobs 4
-uv run --locked --with torch python -m pytest -q test_experience_vector.py test_video_rules.py
+uv run --locked python pulse_fit.py collect --jobs 5
+uv run --locked --with torch python pulse_fit.py train
+uv run --locked python pulse_fit.py win --jobs 3
+uv run --locked python pulse_fit.py pulse --jobs 4
+uv run --locked python -c 'from pulse_fit import ROOT,EVAL; from v9_collect import collect; from v8_collect import BASE; collect(ROOT/"eval-instinct",[BASE,BASE],EVAL,"eval",2)'
+uv run --locked --with torch python pulse_report.py > runs/pulse/report.json
+uv run --locked --with torch python -m pytest -q test_pulse.py
 ```
 
-The full comparison also uses the [calibration, parent and historical menu fixtures](spirejoy/README.md#run-the-four-update-diagnostic). The published pilot reused cached training, parent and calibration logs. The results record the executable and policy digests. Both new arms used the same evaluation binary. Keep raw trajectories and weights local.
+### Run one game
+
+Keep the two policy files from the same checkpoint. The output includes the outcome, permanent deck, draft choices and the Act III boss logs. Checkpoints and raw trajectories stay local.
 
 ```sh
-uv run --locked --with torch python vector_report.py --menus
-uv run --locked python vector_report.py > runs/vector/report.json
+target/release/examples/v9 runs/pulse/pulse/build.e2ew runs/pulse/pulse/combat.e2ew Silent 96720000 eval - > runs/pulse/game.json
 ```
 
 ## Provenance

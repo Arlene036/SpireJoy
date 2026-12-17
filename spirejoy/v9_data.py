@@ -60,7 +60,8 @@ def pairs(grid, alpha):
     ]
 
 
-def validate(games, rows, states, role, table, *, taste=None):
+def validate(games, rows, states, role, table, *, taste=None, sweep=False):
+    repeats = 1 if sweep else 4
     roots = {}
     by_act = {}
     episodes = []
@@ -93,28 +94,28 @@ def validate(games, rows, states, role, table, *, taste=None):
                 and n == len(opts) == r["n_classes"]
                 and r["dtype"] == 10
                 and r["a"] == c
-                and 0 <= rep < 4
+                and 0 <= rep < repeats
                 and 0 <= a < n
                 and not r["is_combat"]
                 and list(r["cls_kind"]) == [o[0] for o in opts]
             ):
                 raise ValueError("root changed")
             if root not in roots:
-                roots[root] = np.full((4, n, 2), np.nan)
+                roots[root] = np.full((repeats, n, 2), np.nan)
             if np.isfinite(roots[root][rep, a, 0]):
                 raise ValueError("duplicate intervention")
             roots[root][rep, a] = w, j
         episodes.append((start, end, w, j, root))
-    if set(by_act) != {a for a, _, _, _, _ in natural["picks"]} or cursor != len(
-        states
-    ):
+    expected = {a for a, _, _, _, _ in natural["picks"]}
+    complete = len(roots) == int(bool(menus)) if sweep else set(by_act) == expected
+    if not complete or cursor != len(states):
         raise ValueError("missing act or incomplete states")
     if not all(np.isfinite(grid).all() for grid in roots.values()):
         raise ValueError("missing interventions")
     return episodes, roots
 
 
-def load_parent(task, table, *, taste=None):
+def load_parent(task, table, *, taste=None, sweep=False):
     role, _, path = task
     games = read(path)
     data = list(decode(path.with_suffix(".bin")))
@@ -129,7 +130,9 @@ def load_parent(task, table, *, taste=None):
     for i, r in rows.items():
         if r["is_combat"] != states["tower"][i]:
             raise ValueError("wrong route")
-    episodes, roots = validate(games, rows, states, role, table, taste=taste)
+    episodes, roots = validate(
+        games, rows, states, role, table, taste=taste, sweep=sweep
+    )
     return states, rows, episodes, roots
 
 
