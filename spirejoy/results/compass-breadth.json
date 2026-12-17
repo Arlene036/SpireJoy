@@ -1,0 +1,58 @@
+{
+  "roots": "e4e1008671c491620c6d7aeb08832a84136619660fb329e081bae27b52807db6",
+  "manifest": "f0f1cae55dff66a6893675081eed0babde3ced7f09d3f5daa3de35b20cd1c85e",
+  "coverage": {
+    "Ironclad": {
+      "before": {
+        "at_least_1_acts": 113,
+        "at_least_2_acts": 58,
+        "at_least_3_acts": 20,
+        "at_least_1_openings": 113,
+        "at_least_2_openings": 75,
+        "at_least_3_openings": 41
+      },
+      "after": {
+        "at_least_1_acts": 113,
+        "at_least_2_acts": 75,
+        "at_least_3_acts": 22,
+        "at_least_1_openings": 113,
+        "at_least_2_openings": 79,
+        "at_least_3_openings": 53
+      }
+    },
+    "Silent": {
+      "before": {
+        "at_least_1_acts": 114,
+        "at_least_2_acts": 56,
+        "at_least_3_acts": 16,
+        "at_least_1_openings": 114,
+        "at_least_2_openings": 76,
+        "at_least_3_openings": 38
+      },
+      "after": {
+        "at_least_1_acts": 114,
+        "at_least_2_acts": 72,
+        "at_least_3_acts": 20,
+        "at_least_1_openings": 114,
+        "at_least_2_openings": 78,
+        "at_least_3_openings": 54
+      }
+    }
+  },
+  "counts": {
+    "Ironclad": {
+      "menus": 8,
+      "options": 32,
+      "wins": 22,
+      "win_ties": 4,
+      "both_win": 4
+    },
+    "Silent": {
+      "menus": 8,
+      "options": 32,
+      "wins": 30,
+      "win_ties": 6,
+      "both_win": 8
+    }
+  }
+}

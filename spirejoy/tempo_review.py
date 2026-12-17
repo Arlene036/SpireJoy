@@ -13,12 +13,12 @@ from v9_collect import ROLES, read
 from v9_data import decode
 
 
-def all_menus(report, rules):
+def all_menus(report, rules, *, sources=None, arm="tempo"):
     from v8_model import N
 
     data = {k: [] for k in ROLES}
     count = 0
-    for _, role, seed, path in paths():
+    for _, role, seed, path in paths() if sources is None else sources:
         g, *rest = read(path)
         groups = defaultdict(list)
         for x in rest:
@@ -72,7 +72,7 @@ def all_menus(report, rules):
             )
         if groups:
             raise ValueError("missing training menu")
-    expected = report["training"]["tempo"]["training"]
+    expected = report["training"][arm]["training"]
     if (
         count != expected["options"]
         or sum(map(len, data.values())) != expected["menus"]

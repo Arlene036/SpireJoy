@@ -79,7 +79,7 @@ def choose(groups, n, rng):
     return [rows[i] for i in sel]
 
 
-def collect_sample():
+def collect_sample(*, additional=(), exclude=frozenset()):
     rng = np.random.default_rng(SEED)
     bins = defaultdict(list)
     menus = []
@@ -88,7 +88,8 @@ def collect_sample():
     counts = defaultdict(Counter)
     file_digest = sha256()
     rules = {k: Tempo(k) for k in ROLES}
-    for group, role, seed, path in paths():
+    strata = STRATA + (("extension",) if additional else ())
+    for group, role, seed, path in (*paths(), *additional):
         # Always score all three columns before the choice of training arm.
         for ext in (".gz", ".bin", ".bin.h"):
             file_digest.update(bytes.fromhex(digest(path.with_suffix(ext))))
@@ -127,7 +128,11 @@ def collect_sample():
             counts[group]["options"] += len(opts)
         if group == "new":
             eligible = [
-                i for i in parents if i not in slots and rows[i]["n_classes"] > 1
+                i
+                for i in parents
+                if i not in slots
+                and rows[i]["n_classes"] > 1
+                and (role, seed, i) not in exclude
             ]
             if eligible:
                 guards.extend(
@@ -163,7 +168,7 @@ def collect_sample():
     unique = set()
     for role in ROLES:
         for t in (False, True):
-            for name in STRATA:
+            for name in strata:
                 selected = choose(bins[role, t, name], SAMPLES, rng)
                 for row in selected:
                     unique.add(row["key"])

@@ -13,7 +13,7 @@ from v2_blind import LABELS, deck, entity, name
 from v9_collect import ROLES, read
 
 
-def describe(g, rule):
+def describe(g, rule, *, detailed=False):
     won = g["won"]
     joy = rule.target(g)
     offers = []
@@ -50,7 +50,19 @@ def describe(g, rule):
                 elif e[0] == "hit":
                     row[4] += max(0, e[2] - max(e[3], 0))
                 elif e[0] == "play":
-                    row[5].append(name(e[2]) + ("·自" if e[3] else ""))
+                    label = name(e[2]) + (f" #{e[1]}" if detailed else "")
+                    row[5].append(label + ("·自" if e[3] else ""))
+                if detailed:
+                    if e[0] == "hit":
+                        loss = max(0, e[2] - max(e[3], 0))
+                        if loss:
+                            row[5].append(f"敌方 −{loss}")
+                    elif e[0] == "burn":
+                        row[5].append(f"消耗 {name(e[2])} #{e[1]}")
+                    elif e[0] == "draw" and not e[3]:
+                        row[5].append(f"抽 {name(e[2])} #{e[1]}")
+                    elif e[0] == "discard":
+                        row[5].append(f"弃 {name(e[2])} #{e[1]}")
             fights.append([title, list(turns.values())])
         recurring = [
             [[name(k), round(p, 6)] for k, p in hist.most_common()] for hist in both
@@ -142,7 +154,7 @@ def example_menus():
     return results
 
 
-def comparison(root, labels, starts, files, report, *, engine=None):
+def comparison(root, labels, starts, files, report, *, engine=None, detailed=False):
     paths = {k: root / ("eval-" + k) for k in labels}
     for k, path in paths.items():
         check(path, files(k), starts, "eval")
@@ -155,7 +167,7 @@ def comparison(root, labels, starts, files, report, *, engine=None):
             row = {}
             for label, path in paths.items():
                 (g,) = read(path / f"{role}-{s}.gz")
-                r = describe(g, rule)
+                r = describe(g, rule, detailed=detailed)
                 if "fork" in g or sum(n for c, n in r["cards"]) != r["size"]:
                     raise ValueError("invalid opening")
                 tally[label].update(wins=int(g["won"]), proxy_high=int(r["high"]))
@@ -172,27 +184,52 @@ def comparison(root, labels, starts, files, report, *, engine=None):
 
 def write_review(data, root, variant):
     page = Path(__file__).with_suffix(".html").read_text()
+    options = {
+        "win": "纯胜负",
+        "instinct": "原版 Instinct",
+        "pulse": "Pulse 规则",
+        "start": "训练起点",
+    }
+    if variant == "tempo":
+        options.update(short="纯胜负 · 同步数", relay="Relay")
+    if variant == "compass":
+        options = {
+            "win": "纯胜负 · 原权重",
+            "weak_rules": "规则 · 1/8",
+            "weak_win": "纯胜负 · 1/8",
+            "tempo": "Tempo",
+            "instinct": "原版 Instinct",
+        }
+    active = "rules" if variant == "compass" else variant
+    for role in ROLES:
+        if any(set(item) != {active, *options} for item in data[role].values()):
+            raise ValueError("missing review variant")
+    title = "规则 · 原权重" if variant == "compass" else variant.title()
+    options = {active: title, **options}
     page = (
-        page.replace("__ACTIVE__", variant)
-        .replace("__TITLE__", variant.title())
+        page.replace("__COUNT__", str(len(data["Ironclad"])))
         .replace("__BADGE__", variant.upper())
-    )
-    page = page.replace(
-        "__PREVIOUS__",
-        '<option value="short">纯胜负 · 同步数</option><option value="relay">Relay</option>'
-        if variant == "tempo"
-        else "",
+        .replace(
+            "__OPTIONS__",
+            "".join(f'<option value="{k}">{v}</option>' for k, v in options.items()),
+        )
     )
     page = page.replace(
         "__HINT__",
         "查看训练用的所有分叉。每个选项均从相同的状态继续，分别比较通关和两套规则对同一批结果的评分。按开局顺序排列。单次尝试只能说明一种可能。"
-        if variant == "tempo"
+        if variant in ("tempo", "compass")
         else "同状态分叉后由两套策略接手，按前四次续局中首选互换的幅度排序。复核另跑两次，仅更换策略抽样，不更换游戏开局。",
     )
     page = page.replace(
         "__ENGINE__",
         "运转分 E 观察补充手牌后实际打出并造成有效伤害的回合，未计入高分胜判定。"
-        if variant == "tempo"
+        if variant in ("tempo", "compass")
+        else "",
+    )
+    page = page.replace(
+        "__DETAIL__",
+        "战斗中 # 后是场内实体编号，·自 表示自动打出。箭头表示事件顺序，可能包含其他伤害来源。"
+        if variant == "compass"
         else "",
     )
     content = json.dumps(

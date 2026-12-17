@@ -22,14 +22,17 @@ def options(row, col):
     ]
 
 
-def audit():
+def audit(*, data=collect_sample, trained=None, objectives=None, files=actors):
     import torch
 
     from v8_model import N, read_policy
 
     torch.set_num_threads(2)
-    trained = {label: validated(label) for label in ARMS}
-    sample, menus, _, info = collect_sample()
+    if trained is None:
+        trained = {label: validated(label) for label in ARMS}
+    if objectives is None:
+        objectives = {k: k for k in ARMS}
+    sample, menus, _, info = data()
     if any(d["training"] != info for d in trained.values()):
         raise ValueError("inconsistent rollout reconstruction")
     v = load_vocab()
@@ -89,15 +92,15 @@ def audit():
             c["high"] += int((grid[:, j, 1] >= cuts[role]).sum())
             c["engine_higher"] += int((grid[:, j, 2] > grid[:, j, 1]).sum())
     public = [row for _, _, _, row, _, _ in menus]
-    for label in ("start", *ARMS):
-        z = scores(read_policy(actors(label)[-1])[0].eval(), public)
+    for label in ("start", *objectives):
+        z = scores(read_policy(files(label)[-1])[0].eval(), public)
         for i, (role, *_) in enumerate(menus):
             for j, key in named[i].items():
                 counts[role][key][label + "_selected"] += int(np.argmax(z[i]) == j)
                 counts[role][key][label + "_gap_sum"] += float(max(z[i]) - z[i][j])
         if label == "start":
             continue
-        terms, profile = preferences(menus, label)
+        terms, profile = preferences(menus, objectives[label])
         if profile != trained[label]["rank"]["comparisons"]:
             raise ValueError("preference schedule changed")
         for i, a, b, w in terms:
