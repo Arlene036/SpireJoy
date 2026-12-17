@@ -1,15 +1,15 @@
-# SpireJoy V9.4
+# SpireJoy V9.5
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V94_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V95_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.4 ·  Public-state Transformer
+                         V9.5 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -48,11 +48,11 @@ Each bracket represents one example public token. Each forward pass takes one de
            entropy                                 entropy
 ```
 
-The policy scores each legal representative with a projection of the candidate, the state and the action kind, followed by SiLU and a scalar linear layer. The value heads estimate eventual win probability and expected score times win. Only the policy heads are needed at inference.
+The policy scores each legal representative with a projection of the candidate, the state and the action kind, followed by SiLU and a scalar linear layer. The value heads estimate eventual win probability and expected score times win. Only the policy heads are needed at inference. The Build policy head scores all out-of-combat decisions, including route selection, purchases and upgrades. Its six tensors use a learning rate of 0.00096. All other tensors use 0.00003.
 
 ## Objective
 
-For each Act III boss, V9.4 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
+For each Act III boss, V9.5 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
 
 $$
 J=WS,\quad R_\alpha=(1-\alpha)W+\alpha J,\qquad
@@ -69,22 +69,26 @@ All training signals come from simulated play. Card names carry no preference we
 
 ## Results
 
-This is a single diagnostic checkpoint on the v0.111.0 simulator. The two roles share weights. Greedy evaluation uses the same 48 starts per character as the reference panel. All policies use one simulator executable. Replaying 192 reference runs reproduced all archived records. The 1,000-start test split remains untouched. Human enjoyment and learning transfer have not been measured.
+This is one joint update on the v0.111.0 simulator. It uses 16 natural runs, 45 menus, 186 legal options, 744 continuations, 63 ordered pairs and 4,096 sampled PPO decisions. Greedy evaluation uses one executable and 48 paired starts per character. The held-out 1,000-start test split remains untouched. Human enjoyment and learning transfer have not been measured.
 
 | Character | Policy | Community pick gap (pp) | Changed first choices vs V8-B | Wins | Cards per win | Skip rate | Mean S on wins | Mean WS per start |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Ironclad | V8-B | 14.15 | — | 37/48 | 33.86 | 22.0% | 0.536 | 0.413 |
-| Ironclad | V9.4 | 14.04 | 13/1,044 | 38/48 | 33.18 | 21.4% | 0.588 | 0.465 |
+| Ironclad | V9.5 | 13.82 | 18/1,044 | 38/48 | 33.32 | 21.5% | 0.638 | 0.505 |
 | Silent | V8-B | 14.75 | — | 35/48 | 36.71 | 18.4% | 0.548 | 0.399 |
-| Silent | V9.4 | 15.12 | 15/1,010 | 37/48 | 36.65 | 16.7% | 0.594 | 0.458 |
+| Silent | V9.5 | 15.08 | 15/1,010 | 35/48 | 36.71 | 16.5% | 0.594 | 0.433 |
 
-The model differs from V8-B on 28 of 2,054 fixed first choices. Against the matched $\lambda_B=0.97$ control, just two first choices change. In both cases, the top two options originally received nearly equal probability. Effective extra draws per observed boss turn average 0.907 for Ironclad and 0.761 for Silent. The score reaches its cap in 6 of 38 Ironclad wins and 15 of 37 Silent wins.
+### Additional paired starts
 
-### Training checks and limitations
+On 48 fresh starts per character, Ironclad won 41 games with either learning rate. The score difference on wins was +0.007 (paired 95% interval −0.070 to +0.088). Silent won 32 games versus 31 at the lower learning rate. Its score difference was +0.012 (−0.017 to +0.050). The larger Ironclad gain on the primary panel did not replicate reliably. [Independent runs](spirejoy/results/v95-repeat.json) · [Independent card counts](spirejoy/results/v95-repeat.csv)
 
-The single joint update uses 16 natural runs, 45 menus, 186 legal options, 744 continuations, 63 qualifying ordered pairs and 4,096 sampled PPO decisions. All 26,227 Build targets agree with terminal outcomes. Combat targets and advantages match the control at all 346,387 decisions. Changes to shared weights can still affect combat behavior. There is little evidence of a shift in deck-building strategy after one step.
+### Sensitivity to the Build policy learning rate
 
-[All card counts](spirejoy/results/v94-paired.csv) · [Fixed menus](spirejoy/results/v94-menus-v8.json) · [Trace control](spirejoy/results/v94-menus.json) · [Credit audit](spirejoy/results/v94-credit.json) · [Training statistics](spirejoy/results/v94-training.json) · [Paired outcomes](spirejoy/results/v94-paired.json) · [Replay check](spirejoy/results/v94-verified.json)
+The control uses 0.00003 for all parameters. Both policies start from the same weights and optimizer state. All tensors outside the Build policy head match exactly after the update. Relative to the control, only 5 of 1,044 fixed Ironclad choices and 0 of 1,010 fixed Silent choices changed. The ranking loss fell, but the ordering stayed the same on all 63 training comparisons and 65 comparisons from a separate historical sample.
+
+In the 21 paired runs with divergent records, the first change was a card reward in 8 of 11 Ironclad runs and 3 of 10 Silent runs. Replaying only these cases with the two reward policies swapped shows that other decisions can change the outcome even when a fixed card panel shows no changes. These cases were selected for divergence and cannot estimate population effects.
+
+[All card counts](spirejoy/results/v95-paired.csv) · [Fixed menus](spirejoy/results/v95-menus-v8.json) · [Step-size control](spirejoy/results/v95-menus.json) · [Weight check](spirejoy/results/v95-weights.json) · [Ranking check](spirejoy/results/v95-transfer.json) · [Policy swaps](spirejoy/results/v95-paths.json) · [Training statistics](spirejoy/results/v95-training.json) · [Paired outcomes](spirejoy/results/v95-paired.json)
 
 The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 96.9% of Ironclad and 96.7% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
 

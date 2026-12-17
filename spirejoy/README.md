@@ -1,6 +1,6 @@
-# SpireJoy V9.4 · Reproduction
+# SpireJoy V9.5 · Reproduction
 
-[Model card](../README.md) · [Report](V94_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V95_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,22 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py
 ```
+
+## Build policy learning rate
+
+Prepare the trace control and its prerequisites below. Use the same release executable for all evaluations. The separate audit binary allows local comparisons with a frozen evaluation executable.
+
+```bash
+uv run --locked --with torch python -u v95_run.py
+uv run --locked --with torch python v95_transfer.py
+cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v95/trace-build
+uv run --locked --with torch python -u v95_paths.py
+uv run --locked --with torch python -u v95_repeat.py
+```
+
+The runner changes only the optimizer step on the Build policy head. It checks every other tensor against the control. Local weights and optimizer state are in `runs/v95/V9/`. The audit replays divergent records with a pair of hybrid policies. The repeat evaluates both policies and the baseline on 48 additional matched starts per character. Keep individual decision logs, including `switches.json`, local.
 
 ## Build trace experiment
 

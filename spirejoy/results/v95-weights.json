@@ -1,0 +1,6 @@
+{
+  "lr_multiplier": 32.0,
+  "head_tensors": 6,
+  "max_scale_residual": 9.5367431640625e-07,
+  "other_tensors_equal": true
+}

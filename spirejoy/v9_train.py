@@ -246,7 +246,30 @@ def ranking(model, menus, alpha, *, select_pairs=pairs):
     }, dict(summary)
 
 
-def merge(model, opt, grad):
+def optimizer_step(model, opt, head_scale):
+    """Temporarily split the first Adam group. Preserve optimizer state and ordering."""
+    if not math.isfinite(head_scale) or head_scale <= 0:
+        raise ValueError("invalid head learning rate multiplier")
+    if head_scale == 1:
+        opt.step()
+        return
+    first = opt.param_groups[0]
+    params = first["params"]
+    chosen = {id(p) for p in model.base.head_ooc.parameters()}
+    head = [p for p in params if id(p) in chosen]
+    if not head or len(head) != len(chosen):
+        raise ValueError("Build policy parameters missing from joint optimizer")
+    first["params"] = [p for p in params if id(p) not in chosen]
+    original_count = len(opt.param_groups)
+    try:
+        opt.add_param_group(dict(first, params=head, lr=first["lr"] * head_scale))
+        opt.step()
+    finally:
+        del opt.param_groups[original_count:]
+        first["params"] = params
+
+
+def merge(model, opt, grad, *, head_scale=1.0):
     common = [
         (p, grad[k])
         for k, p in model.named_parameters()
@@ -259,7 +282,7 @@ def merge(model, opt, grad):
     for p, g in common:
         p.grad.add_(g, alpha=coef)
     norm = nn.utils.clip_grad_norm_(model.parameters(), 0.5, error_if_nonfinite=True)
-    opt.step()
+    optimizer_step(model, opt, head_scale)
     return {
         "coef": coef,
         "joint_norm": a if common else None,
@@ -297,6 +320,7 @@ def step(
     *,
     select_pairs=pairs,
     build_lam=0.97,
+    head_scale=1.0,
 ):
     started = time.monotonic()
     table = json.loads((ROOT / "calibration.json").read_text())
@@ -330,7 +354,8 @@ def step(
                 "training": totals,
                 "ppo": summary,
                 "ranking": info,
-                "gradient": merge(m, opt, grad),
+                "gradient": merge(m, opt, grad, head_scale=head_scale),
+                "build_head_lr_multiplier": head_scale,
                 "menu_after": post_menu(m, menus),
                 "calibration": digest(ROOT / "calibration.json"),
                 "source": [digest(f) for f in weights(source)],

@@ -1,0 +1,72 @@
+{
+  "Ironclad": {
+    "first_change": {
+      "CARD_REWARD": 8,
+      "REST": 1,
+      "MAP": 1,
+      "SMITH": 1
+    },
+    "runs": {
+      "control": {
+        "n": 11,
+        "changed": 0,
+        "wins": 10,
+        "ws": 5.00265957446809
+      },
+      "reward_only": {
+        "n": 11,
+        "changed": 8,
+        "wins": 10,
+        "ws": 6.530141843971633
+      },
+      "other_only": {
+        "n": 11,
+        "changed": 4,
+        "wins": 10,
+        "ws": 5.37765957446809
+      },
+      "full": {
+        "n": 11,
+        "changed": 11,
+        "wins": 10,
+        "ws": 6.905141843971633
+      }
+    }
+  },
+  "Silent": {
+    "first_change": {
+      "REST": 2,
+      "MAP": 1,
+      "CARD_REWARD": 3,
+      "SHOP": 2,
+      "EVENT": 1,
+      "BOSS_RELIC": 1
+    },
+    "runs": {
+      "control": {
+        "n": 10,
+        "changed": 0,
+        "wins": 7,
+        "ws": 3.7818181818181817
+      },
+      "reward_only": {
+        "n": 10,
+        "changed": 3,
+        "wins": 6,
+        "ws": 2.090909090909091
+      },
+      "other_only": {
+        "n": 10,
+        "changed": 8,
+        "wins": 5,
+        "ws": 3.290909090909091
+      },
+      "full": {
+        "n": 10,
+        "changed": 10,
+        "wins": 5,
+        "ws": 2.5999999999999996
+      }
+    }
+  }
+}

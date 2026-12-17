@@ -33,6 +33,7 @@ fn draw(z: &[f32], rng: &mut u64) -> usize {
 struct Actor {
     build: E2eNet,
     combat: E2eNet,
+    reward_audit: Option<E2eNet>,
     menu_indices: Option<Vec<usize>>,
     trace: Option<(usize, usize)>,
 }
@@ -48,7 +49,12 @@ impl Actor {
         let (z, h) = if row.is_combat {
             self.combat.forward_row(&row).unwrap()
         } else {
-            self.build.forward_row(&row).unwrap()
+            let net = if d.dtype == dt::CARD_REWARD {
+                self.reward_audit.as_ref().unwrap_or(&self.build)
+            } else {
+                &self.build
+            };
+            net.forward_row(&row).unwrap()
         };
         assert_eq!(z.len(), d.members.len());
         (row, z, h)
@@ -318,18 +324,21 @@ impl Actor {
                         .collect();
                     let mut result = json!({"won":t.outcome=="won","floor":t.floor,"bosses":path.history.fights,
              "picks":picks,"removals":removals,"visits":visits,"deck":deck,"start":start,"end":writer.count,"counts":counts});
-                    if self.trace.is_some() {
+                    if self.trace.is_some() || mode == "audit" {
                         result["audit"] = json!(audit);
                     }
                     return Ok(result);
                 }
                 Step::Decision(d) => {
                     let (row, z, h) = self.policy(&d, &path.env, &mut path.cache);
-                    let c = if mode == "eval" || mode == "panel" {
+                    let c = if matches!(mode, "eval" | "panel" | "audit") {
                         argmax(&z)
                     } else {
                         draw(&z, &mut path.rng)
                     };
+                    if mode == "audit" {
+                        audit.push(json!([d.dtype, d.floor, c, row.cls_kind[c], row.is_combat]));
+                    }
                     counts[usize::from(row.is_combat)] += 1;
                     if row.cls_kind[c] == sts2_e2e::contracts::ak::SHOP_REMOVE_CARD {
                         removals += 1;
@@ -401,7 +410,7 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     assert!(
         matches!(args.len(), 7..=9),
-        "build combat role seed train|eval|cal|panel|confirm rows [menu indices JSON] [audit root and option JSON]"
+        "build combat role seed train|eval|cal|panel|confirm|audit rows [menu indices JSON] [audit root and option JSON]"
     );
     let menu_indices = args
         .get(7)
@@ -412,17 +421,28 @@ fn main() -> io::Result<()> {
     let trace = args
         .get(8)
         .map(|v| serde_json::from_str::<(usize, usize)>(v).unwrap());
+    // The audit mode never writes training rows. Pass "-" for an unchanged
+    // replay or an alternate Build checkpoint for card rewards alone.
+    let reward_audit = if args[5] == "audit" && args[6] != "-" {
+        Some(E2eNet::from_bytes(&std::fs::read(&args[6])?).unwrap())
+    } else {
+        None
+    };
     let actor = Actor {
+        reward_audit,
         trace,
         menu_indices,
         build: E2eNet::from_bytes(&std::fs::read(&args[1])?).unwrap(),
         combat: E2eNet::from_bytes(&std::fs::read(&args[2])?).unwrap(),
     };
     assert_eq!(actor.build.build(), actor.combat.build());
+    if let Some(net) = &actor.reward_audit {
+        assert_eq!(actor.build.build(), net.build());
+    }
     let (role, seed, mode) = (&args[3], &args[4], args[5].as_str());
     assert!(matches!(
         mode,
-        "train" | "eval" | "cal" | "panel" | "confirm"
+        "train" | "eval" | "cal" | "panel" | "confirm" | "audit"
     ));
     let character = parse_character_for(role, actor.build.build().unwrap()).unwrap();
     let env = E2eEnv::over_run(
