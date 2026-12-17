@@ -208,7 +208,9 @@ def ppo_targets(model, sample, label):
                 ]
             )
         for r, v in zip(xs, values, strict=True):
-            y = r["outcome"][[0, 2 if label in ("tempo", "cascade", "reprise") else 1]]
+            y = r["outcome"][
+                [0, 2 if label in ("tempo", "cascade", "reprise", "duet") else 1]
+            ]
             if label == "win":
                 # Even the zero-weight logging channel sees no play-style label.
                 y[1] = 0

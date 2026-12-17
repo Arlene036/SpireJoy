@@ -79,7 +79,7 @@ def preferences(menus, label):
     profile = {}
     for channel, budget in [
         (0, 1 - rank_mix),
-        (2 if label in ("tempo", "cascade", "reprise") else 1, rank_mix),
+        (2 if label in ("tempo", "cascade", "reprise", "duet") else 1, rank_mix),
     ]:
         if not budget:
             continue

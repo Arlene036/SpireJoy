@@ -82,7 +82,8 @@ function explain(g){
  if(!e)return ''
  const subtitle='同局重算　纯胜负 '+e.win+'　规则 '+e.terminal.toFixed(3)
  const message='<small>两种计分方式用于同一局，分叉训练时才比较不同的选择。高分胜看 S 是否达到 '+e.cut.toFixed(4)+'，与终局回报分开。</small>'
- const formula=e.win?'<p>通关 0.2 ＋ 0.4 × '+(g.engine>g.score?'连锁分 C':'固定分 S')+' '+Math.max(g.score,g.engine).toFixed(3)+' ＋ 0.4 × 跨回合分 I '+g.reprise.toFixed(3)+'</p>'+
+ const formula=e.win?'<p>通关 0.2 ＋ 0.4 × '+(g.engine>g.score?'连锁分 C':'固定分 S')+' '+Math.max(g.score,g.engine).toFixed(3)+' ＋ '+(e.linked==null?'0.4':'0.2')+' × 跨回合分 I '+g.reprise.toFixed(3)+(e.linked==null?'':' ＋ 0.2 × 互补分 E '+e.linked.toFixed(3))+'</p>'+
+ (e.linked==null?'':'<p>两场首领战中，资源互补路径造成的有效伤害为 '+e.link_damage+' / '+e.total+'。E 先对每场占比开平方，再给较高分 65%、较低分 35%。</p>')+
  '<p>固定分 S 取以下最高分的 70%，再加三项各 10%。</p>'+sources(e.axes.map((v,i)=>[['爆发','运转','联动'][i],v]))+
  '<p class="caption">两场首领战能追溯到出牌的敌方损血。其余伤害可能包含延迟结算，不能直接分给某张牌。</p>'+
  e.coverage.map(([x,y],i)=>'<div>第 '+(i+1)+' 战　'+x+' / '+y+'　未归因 '+(y-x)+'</div>').join(''):'<p>未通关，两种回报均为 0。</p>'
