@@ -1,6 +1,6 @@
-# SpireJoy V9.5 · Reproduction
+# SpireJoy V9.6 · Reproduction
 
-[Model card](../README.md) · [Report](V95_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V96_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,22 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py
 ```
+
+## Continuation exploration
+
+Prepare the learning rate control below, including its paired repeat. Run these commands from `spirejoy/`. Keep the same greedy evaluation executable throughout. The separate release directory isolates the training collector.
+
+```bash
+cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v96/build
+uv run --locked --with torch python -u v96_run.py
+uv run --locked --with torch python v96_audit.py
+uv run --locked --with torch python v96_choices.py
+uv run --locked --with torch python -u v96_repeat.py
+```
+
+The collector raises the sampling temperature to four on autonomous reward screens after an intervention. The audit checks both routes and their 256-dimensional state vectors through the first such screen. The coverage table counts autonomous choices and PPO draws separately, including choices on branches which ultimately won. Decisions sharing a parent can be highly correlated. The repeat reuses verified reference games from a separate validation panel. Local policy exports and optimizer state are in `runs/v96/V9/`.
 
 ## Build policy learning rate
 

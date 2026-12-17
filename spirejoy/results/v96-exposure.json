@@ -1,0 +1,20 @@
+{
+  "Ironclad": {
+    "suffixes": 384,
+    "with_reward": 367,
+    "first_changed": 66,
+    "rare_actions": 179,
+    "decisions": 3974,
+    "old_wins": 335,
+    "new_wins": 329
+  },
+  "Silent": {
+    "suffixes": 360,
+    "with_reward": 328,
+    "first_changed": 80,
+    "rare_actions": 140,
+    "decisions": 3154,
+    "old_wins": 287,
+    "new_wins": 272
+  }
+}

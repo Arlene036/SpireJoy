@@ -1,0 +1,40 @@
+{
+  "matched_prefix": {
+    "Ironclad": {
+      "states": 11770,
+      "suffixes": 384
+    },
+    "Silent": {
+      "states": 20201,
+      "suffixes": 360
+    }
+  },
+  "T1": {
+    "Ironclad": {
+      "build_suffix_draws": 512,
+      "reward_draws": 136,
+      "below_one_percent": 1,
+      "below_one_per_mille": 0
+    },
+    "Silent": {
+      "build_suffix_draws": 512,
+      "reward_draws": 129,
+      "below_one_percent": 1,
+      "below_one_per_mille": 0
+    }
+  },
+  "T4": {
+    "Ironclad": {
+      "build_suffix_draws": 512,
+      "reward_draws": 149,
+      "below_one_percent": 4,
+      "below_one_per_mille": 2
+    },
+    "Silent": {
+      "build_suffix_draws": 512,
+      "reward_draws": 145,
+      "below_one_percent": 13,
+      "below_one_per_mille": 7
+    }
+  }
+}

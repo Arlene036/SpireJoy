@@ -125,7 +125,13 @@ def prepare(tasks, model, table, seed, budget=BUDGET, *, build_lam=0.97):
                 for i in sample(bins[t, branch], budget, rng):
                     r = rows[i]
                     groups[role, t, branch].append(
-                        dict(r, target=y[i], adv=adv[i], h=states["h"][i].copy())
+                        dict(
+                            r,
+                            target=y[i],
+                            adv=adv[i],
+                            h=states["h"][i].copy(),
+                            suffix=branch,
+                        )
                     )
     # Early deaths can produce no reward screen or no battle after a late menu.
     # Fill the affected source from other parents of that role only.
@@ -162,7 +168,16 @@ def checked_forward(model, batch, t, summary):
     return z, v, old
 
 
-def ppo(model, groups, alpha):
+def behavior_logits(batch, z, old, temperature):
+    """Apply the same collection temperature to both policies, after logit checks."""
+    heated = [
+        bool(r.get("suffix")) and not r["is_combat"] and r["dtype"] == 10 for r in batch
+    ]
+    scale = z.new_tensor([temperature if flag else 1.0 for flag in heated])[:, None]
+    return z / scale, old / scale, sum(heated)
+
+
+def ppo(model, groups, alpha, *, suffix_temperature=1.0):
     model.zero_grad(set_to_none=True)
     summary = Counter()
     w = np.array([1 - alpha, alpha])
@@ -179,6 +194,9 @@ def ppo(model, groups, alpha):
                 r["standard"] = float(x) if ok else 0.0
             for batch in chunks(b, 24):
                 z, v, old = checked_forward(model, batch, t, summary)
+                if suffix_temperature != 1:
+                    z, old, count = behavior_logits(batch, z, old, suffix_temperature)
+                    summary["heated_draws"] += count
                 lp = z.log_softmax(-1)
                 ref = old.log_softmax(-1)
                 a = torch.tensor([r["a"] for r in batch])[:, None]
@@ -321,10 +339,18 @@ def step(
     select_pairs=pairs,
     build_lam=0.97,
     head_scale=1.0,
+    suffix_temperature=1.0,
 ):
     started = time.monotonic()
     table = json.loads((ROOT / "calibration.json").read_text())
     base, _ = restore(source)
+    if suffix_temperature not in (1.0, 4.0):
+        raise ValueError("unrecognized temperature")
+    for folder in {p.parent for _, _, p in tasks}:
+        cfg = folder / "config.json"
+        warm = cfg.exists() and json.loads(cfg.read_text())[0] == "explore4"
+        if warm != (suffix_temperature == 4.0):
+            raise ValueError("wrong rollout temperature")
     if not 0 <= build_lam <= 1:
         raise ValueError("bad Build GAE lambda")
     groups, menus, totals = prepare(
@@ -337,7 +363,7 @@ def step(
     }
     for alpha in sorted({ARMS[k][0] for k in arms}):
         print("PPO", alpha, flush=True)
-        summary = ppo(base, groups, alpha)
+        summary = ppo(base, groups, alpha, suffix_temperature=suffix_temperature)
         for key in arms:
             beta, rank = ARMS[key]
             if alpha != beta:
@@ -350,6 +376,7 @@ def step(
                 "arm": key,
                 "alpha": alpha,
                 "build_lam": build_lam,
+                "suffix_temperature": suffix_temperature,
                 "rank_alpha": rank,
                 "training": totals,
                 "ppo": summary,

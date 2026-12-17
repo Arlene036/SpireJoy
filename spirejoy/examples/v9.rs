@@ -34,6 +34,7 @@ struct Actor {
     build: E2eNet,
     combat: E2eNet,
     reward_audit: Option<E2eNet>,
+    explore_suffix: bool,
     menu_indices: Option<Vec<usize>>,
     trace: Option<(usize, usize)>,
 }
@@ -307,6 +308,7 @@ impl Actor {
         let mut removals = 0;
         let mut audit = vec![];
         let mut counts = [0usize; 2];
+        let mut exposure = [0usize; 2];
         let start = writer.count;
         let mut step = path.history.advance(&mut path.env, path.first);
         loop {
@@ -327,12 +329,25 @@ impl Actor {
                     if self.trace.is_some() || mode == "audit" {
                         result["audit"] = json!(audit);
                     }
+                    if self.explore_suffix && path.first.is_some() {
+                        result["explore"] = json!([4, exposure]);
+                    }
                     return Ok(result);
                 }
                 Step::Decision(d) => {
                     let (row, z, h) = self.policy(&d, &path.env, &mut path.cache);
                     let c = if matches!(mode, "eval" | "panel" | "audit") {
                         argmax(&z)
+                    } else if self.explore_suffix
+                        && path.first.is_some()
+                        && d.dtype == dt::CARD_REWARD
+                    {
+                        // Keep the unscaled network output in the PPO file for parity checks.
+                        let warm: Vec<_> = z.iter().map(|x| x * 0.25).collect();
+                        let picked = draw(&warm, &mut path.rng);
+                        exposure[0] += 1;
+                        exposure[1] += usize::from(softmax(&z)[picked] < 0.001);
+                        picked
                     } else {
                         draw(&z, &mut path.rng)
                     };
@@ -410,12 +425,12 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     assert!(
         matches!(args.len(), 7..=9),
-        "build combat role seed train|eval|cal|panel|confirm|audit rows [menu indices JSON] [audit root and option JSON]"
+        "build combat role seed train|eval|cal|panel|confirm|audit|explore4 rows [menu indices JSON] [audit root and option JSON]"
     );
     let menu_indices = args
         .get(7)
         .map(|v| serde_json::from_str::<Vec<usize>>(v).unwrap());
-    assert!(menu_indices.is_none() || matches!(args[5].as_str(), "train" | "confirm"));
+    assert!(menu_indices.is_none() || matches!(args[5].as_str(), "train" | "confirm" | "explore4"));
     assert!(args[5] != "confirm" || menu_indices.is_some());
     // Optional replay for diagnostics only. Never write policy rows.
     let trace = args
@@ -428,7 +443,10 @@ fn main() -> io::Result<()> {
     } else {
         None
     };
+    let explore_suffix = args[5] == "explore4";
+    assert!(!explore_suffix || (menu_indices.is_some() && trace.is_none()));
     let actor = Actor {
+        explore_suffix,
         reward_audit,
         trace,
         menu_indices,
@@ -439,7 +457,12 @@ fn main() -> io::Result<()> {
     if let Some(net) = &actor.reward_audit {
         assert_eq!(actor.build.build(), net.build());
     }
-    let (role, seed, mode) = (&args[3], &args[4], args[5].as_str());
+    let (role, seed) = (&args[3], &args[4]);
+    let mode = if explore_suffix {
+        "train"
+    } else {
+        args[5].as_str()
+    };
     assert!(matches!(
         mode,
         "train" | "eval" | "cal" | "panel" | "confirm" | "audit"
