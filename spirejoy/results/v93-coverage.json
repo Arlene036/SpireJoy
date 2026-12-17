@@ -1,0 +1,130 @@
+[
+  {
+    "Ironclad": {
+      "identity": {
+        "menus": 23,
+        "distinct": 57,
+        "new": 10,
+        "contrasts": 1
+      },
+      "context": {
+        "menus": 23,
+        "distinct": 56,
+        "new": 10,
+        "contrasts": 10
+      },
+      "changes": 10
+    },
+    "Silent": {
+      "identity": {
+        "menus": 22,
+        "distinct": 48,
+        "new": 15,
+        "contrasts": 9
+      },
+      "context": {
+        "menus": 22,
+        "distinct": 49,
+        "new": 15,
+        "contrasts": 15
+      },
+      "changes": 8
+    }
+  },
+  {
+    "Ironclad": {
+      "identity": {
+        "menus": 24,
+        "distinct": 49,
+        "new": 9,
+        "contrasts": 9
+      },
+      "context": {
+        "menus": 24,
+        "distinct": 49,
+        "new": 9,
+        "contrasts": 18
+      },
+      "changes": 9
+    },
+    "Silent": {
+      "identity": {
+        "menus": 22,
+        "distinct": 52,
+        "new": 21,
+        "contrasts": 4
+      },
+      "context": {
+        "menus": 22,
+        "distinct": 51,
+        "new": 21,
+        "contrasts": 10
+      },
+      "changes": 7
+    }
+  },
+  {
+    "Ironclad": {
+      "identity": {
+        "menus": 24,
+        "distinct": 52,
+        "new": 17,
+        "contrasts": 3
+      },
+      "context": {
+        "menus": 24,
+        "distinct": 50,
+        "new": 17,
+        "contrasts": 13
+      },
+      "changes": 13
+    },
+    "Silent": {
+      "identity": {
+        "menus": 21,
+        "distinct": 54,
+        "new": 21,
+        "contrasts": 3
+      },
+      "context": {
+        "menus": 21,
+        "distinct": 55,
+        "new": 21,
+        "contrasts": 7
+      },
+      "changes": 6
+    }
+  },
+  {
+    "Ironclad": {
+      "identity": {
+        "menus": 24,
+        "distinct": 52,
+        "new": 10,
+        "contrasts": 8
+      },
+      "context": {
+        "menus": 24,
+        "distinct": 47,
+        "new": 10,
+        "contrasts": 19
+      },
+      "changes": 9
+    },
+    "Silent": {
+      "identity": {
+        "menus": 24,
+        "distinct": 46,
+        "new": 19,
+        "contrasts": 12
+      },
+      "context": {
+        "menus": 24,
+        "distinct": 51,
+        "new": 19,
+        "contrasts": 16
+      },
+      "changes": 8
+    }
+  }
+]

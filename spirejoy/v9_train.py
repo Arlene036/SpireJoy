@@ -208,7 +208,7 @@ def ppo(model, groups, alpha):
     return dict(summary)
 
 
-def ranking(model, menus, alpha):
+def ranking(model, menus, alpha, *, select_pairs=pairs):
     summary = Counter()
     losses = []
     for role in ROLES:
@@ -217,7 +217,7 @@ def ranking(model, menus, alpha):
             if role != who:
                 continue
             summary["menus"] += 1
-            selected = pairs(grid, alpha)
+            selected = select_pairs(grid, alpha)
             if not selected:
                 continue
             valid.append(dict(r, preferred=selected))
@@ -287,13 +287,16 @@ def post_menu(model, menus):
     return dict(out)
 
 
-def step(tasks, source, where, arms, seed, budget=BUDGET):
+def step(tasks, source, where, arms, seed, budget=BUDGET, *, select_pairs=pairs):
     started = time.monotonic()
     table = json.loads((ROOT / "calibration.json").read_text())
     base, _ = restore(source)
     groups, menus, totals = prepare(tasks, base, table, seed, budget)
     print("data", totals, flush=True)
-    ranks = {a: ranking(base, menus, a) for a in sorted({ARMS[k][1] for k in arms})}
+    ranks = {
+        a: ranking(base, menus, a, select_pairs=select_pairs)
+        for a in sorted({ARMS[k][1] for k in arms})
+    }
     for alpha in sorted({ARMS[k][0] for k in arms}):
         print("PPO", alpha, flush=True)
         summary = ppo(base, groups, alpha)
@@ -319,6 +322,8 @@ def step(tasks, source, where, arms, seed, budget=BUDGET):
                 "elapsed": time.monotonic() - started,
             }
             path = where / key
+            if select_pairs is not pairs:
+                report["pair_selector"] = select_pairs.__name__
             path.mkdir(parents=True, exist_ok=True)
             torch.save(
                 {"model": m.state_dict(), "optimizer": opt.state_dict()},

@@ -1,6 +1,6 @@
-# SpireJoy V9.1 · Reproduction
+# SpireJoy V9.2 · Reproduction
 
-[Model card](../README.md) · [Report](V91_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V92_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,33 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py
 ```
+
+## Paired ranking experiment
+
+Prepare the coverage experiment below through the source checkpoint and the training and confirmation grids. Run these commands from `spirejoy/`.
+
+```bash
+uv run --locked --with torch python -u v92_rank.py
+uv run --locked --with torch python v92_report.py
+```
+
+The learner starts from the same four-update source as the coverage experiment. It repeats the PPO draw and verifies every PPO summary against the control. The only treatment is a new filter for the ranking objective. A single training start and all its forks stay together. Data from the confirmation grid, additional probes and human choices have no role in learning or checkpoint selection. The fixed-menu and paired reports compare V9.2 to V9.1. The second menu table uses V8-B as its reference. The two policy exports and optimizer state are under `runs/v92/V9`.
+
+## Context sampling experiment
+
+This experimental runner uses the same loss and source weights in two arms. Install the prerequisites above and prepare the source checkpoints, calibration, historical training logs and V9.2 evaluation panel as described here. Run from `spirejoy/`.
+
+```bash
+uv run --locked python v93_profiles.py
+uv run --locked --with torch python v93_schedule.py
+uv run --locked --with torch python -u v93_run.py
+```
+
+The scanner tags cards by co-occurrence with extra draws, discards, energy gains and exhausts of other cards during a logged play in historical simulator training runs. The observations can include passive triggers. A tag requires at least two distinct training parents with the card played, with at least half of those parents recording the event on at least half of the plays. Only the sampler uses the tags. Deck fractions are binned at 5%, 10% and 15%. A contrast counts once per block, character, act and offered identity if two distinct parents differ by at least two band steps in total. Upgraded copies share their base identity in this diagnostic.
+
+The screen covers four independent blocks of eight starts per character. The paired training pilot always uses the first block. Each arm reuses the source model and the same training starts and per-act option counts. The context sampler optimizes contrasts while preserving at least the count of previously untried identities. Individual identities may differ. To recover an interrupted pilot, check `runs/v93/progress.json` and the process first, then rerun `v93_run.py`. A file lock guards the paired runner. Completed inputs, models and evaluations stay in separate directories under `runs/v93/`. The paired comparison uses ID as its control.
 
 ## Coverage experiment
 

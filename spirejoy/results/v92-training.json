@@ -1,0 +1,60 @@
+{
+  "arm": "V9",
+  "alpha": 0.8,
+  "rank_alpha": 0.8,
+  "training": {
+    "Ironclad_starts": 8,
+    "Ironclad_natural_wins": 6,
+    "Ironclad_J": 3.125,
+    "available": 324624,
+    "suffixes": 704,
+    "menus": 44,
+    "options": 176,
+    "Silent_starts": 8,
+    "Silent_natural_wins": 5,
+    "Silent_J": 2.2
+  },
+  "ppo": {
+    "max_logit_error": 8.0108642578125e-05,
+    "max_state_error": 8.106231689453125e-06,
+    "entropy": 0.15097457252159074,
+    "policy": -1.4551915228366852e-08,
+    "mse_W": 0.05409421408921844,
+    "mse_J": 0.042824889751817086,
+    "draws": 4096
+  },
+  "ranking": {
+    "menus": 44,
+    "ranked": 26,
+    "pairs": 65,
+    "double_win_4x": 23,
+    "double_win_repeats": 156,
+    "max_logit_error": 2.09808349609375e-05,
+    "correct_before": 39,
+    "margin_sum": 500.1451334953308,
+    "loss": 7.049553871154785
+  },
+  "gradient": {
+    "coef": 0.018656605207291736,
+    "joint_norm": 0.4641423594416581,
+    "fork_norm": 24.878178762138056,
+    "cosine": -0.13974871622034132,
+    "pre_clip": 0.6246742010116577
+  },
+  "menu_after": {
+    "kl": 0.0005637211090123112,
+    "tv": 0.005355429242957722,
+    "changed": 0
+  },
+  "calibration": "2abab824f8c81e464068ba46236cb16763bde159396db97fcb44919bafdf9315",
+  "source": [
+    "5c95f6ef689fac545b177602f37bac183c2eb9dfbf8ea8ab873470696f9611d8",
+    "8e74d895849199bbe9456fea8bbb87204efe6111ada124e36dcea74e1034b4c9"
+  ],
+  "elapsed": 13.282283499836922,
+  "pair_selector": "stable_pairs",
+  "actors": [
+    "b556c16ab2f073093891b3f319ef03fd85a4b2330f07a0d5289450c800ec6b3d",
+    "385ac3c30941ab6eeeca786229757ba51a2fa7f7ed21d2e214932cf4c036e10c"
+  ]
+}

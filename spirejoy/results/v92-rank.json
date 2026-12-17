@@ -1,0 +1,610 @@
+{
+  "Ironclad": {
+    "options": {
+      "AGGRESSION": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "BLOODLETTING": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "BLOOD_WALL": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "BLUDGEON": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 2
+      },
+      "BODY_SLAM": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 2
+      },
+      "BONE_SHARDS": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "BRAND": {
+        "original_negative": 0,
+        "original_positive": 4,
+        "stable_negative": 0,
+        "stable_positive": 4
+      },
+      "BULLY": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "CASCADE": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "CINDER": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "CRIMSON_MANTLE": {
+        "original_negative": 3,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "DARK_EMBRACE": {
+        "original_negative": 3,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "DEMON_FORM": {
+        "original_negative": 0,
+        "original_positive": 3,
+        "stable_negative": 0,
+        "stable_positive": 3
+      },
+      "DOMINATE": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "DRUM_OF_BATTLE": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 2
+      },
+      "EXPECT_A_FIGHT": {
+        "original_negative": 1,
+        "original_positive": 2,
+        "stable_negative": 1,
+        "stable_positive": 2
+      },
+      "FEED": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "FEEL_NO_PAIN": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "FIEND_FIRE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "FIGHT_ME": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "FLASH_OF_STEEL": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "HAVOC": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "IMPERVIOUS": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 1
+      },
+      "INFERNAL_BLADE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "JUGGERNAUT": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 2
+      },
+      "MOLTEN_FIST": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "OFFERING": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "ONE_TWO_PUNCH": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "PACTS_END": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "PARRY": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "POMMEL_STRIKE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "PRIMAL_FORCE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "PYRE": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 2
+      },
+      "RAGE": {
+        "original_negative": 0,
+        "original_positive": 1,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "RAMPAGE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "RUPTURE": {
+        "original_negative": 0,
+        "original_positive": 3,
+        "stable_negative": 0,
+        "stable_positive": 1
+      },
+      "SALVO": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "SECOND_WIND": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "SETUP_STRIKE": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "SHRUG_IT_OFF": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "SUBROUTINE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "SWORD_BOOMERANG": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "TEAR_ASUNDER": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "ULTIMATE_STRIKE": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "UNRELENTING": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "UPPERCUT": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "WHIRLWIND": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      }
+    },
+    "recheck": {
+      "kept": 10,
+      "kept_positive": 9,
+      "kept_repeat_pass": 5,
+      "kept_tie": 1,
+      "menus": 6
+    },
+    "training": {
+      "original": 36,
+      "original_menus": 12,
+      "stable": 28,
+      "stable_menus": 11
+    }
+  },
+  "Silent": {
+    "options": {
+      "ABRASIVE": {
+        "original_negative": 0,
+        "original_positive": 1,
+        "stable_negative": 0,
+        "stable_positive": 1
+      },
+      "AFTERIMAGE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "ASHEN_STRIKE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "ASSASSINATE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "AUTOMATION": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "BLUR": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "BULLET_TIME": {
+        "original_negative": 1,
+        "original_positive": 2,
+        "stable_negative": 1,
+        "stable_positive": 2
+      },
+      "BURST": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "CLOAK_AND_DAGGER": {
+        "original_negative": 0,
+        "original_positive": 1,
+        "stable_negative": 0,
+        "stable_positive": 1
+      },
+      "DASH": {
+        "original_negative": 0,
+        "original_positive": 1,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "DEADLY_POISON": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "DEFLECT": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "DODGE_AND_ROLL": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "ENVENOM": {
+        "original_negative": 3,
+        "original_positive": 4,
+        "stable_negative": 1,
+        "stable_positive": 3
+      },
+      "EXPERTISE": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "FAN_OF_KNIVES": {
+        "original_negative": 1,
+        "original_positive": 2,
+        "stable_negative": 1,
+        "stable_positive": 2
+      },
+      "FINISHER": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "FLICK_FLACK": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "FOOTWORK": {
+        "original_negative": 1,
+        "original_positive": 2,
+        "stable_negative": 1,
+        "stable_positive": 2
+      },
+      "GRAND_FINALE": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "HIDDEN_DAGGERS": {
+        "original_negative": 0,
+        "original_positive": 3,
+        "stable_negative": 0,
+        "stable_positive": 1
+      },
+      "INFINITE_BLADES": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "KNIFE_TRAP": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "LETHALITY": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "MALAISE": {
+        "original_negative": 0,
+        "original_positive": 3,
+        "stable_negative": 0,
+        "stable_positive": 2
+      },
+      "MASTER_PLANNER": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 1
+      },
+      "MURDER": {
+        "original_negative": 2,
+        "original_positive": 4,
+        "stable_negative": 1,
+        "stable_positive": 3
+      },
+      "NIGHTMARE": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "NOXIOUS_FUMES": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "OUTBREAK": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "PHANTOM_BLADES": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "PINPOINT": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 2
+      },
+      "POUNCE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "PROWESS": {
+        "original_negative": 0,
+        "original_positive": 2,
+        "stable_negative": 0,
+        "stable_positive": 2
+      },
+      "REFLEX": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "SERPENT_FORM": {
+        "original_negative": 0,
+        "original_positive": 5,
+        "stable_negative": 0,
+        "stable_positive": 5
+      },
+      "SHADOW_STEP": {
+        "original_negative": 5,
+        "original_positive": 0,
+        "stable_negative": 4,
+        "stable_positive": 0
+      },
+      "SKEWER": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "SNAKEBITE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "STORM_OF_STEEL": {
+        "original_negative": 1,
+        "original_positive": 1,
+        "stable_negative": 1,
+        "stable_positive": 1
+      },
+      "STRANGLE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "SUBROUTINE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "SUCKER_PUNCH": {
+        "original_negative": 0,
+        "original_positive": 1,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "THE_HUNT": {
+        "original_negative": 2,
+        "original_positive": 0,
+        "stable_negative": 2,
+        "stable_positive": 0
+      },
+      "TOOLS_OF_THE_TRADE": {
+        "original_negative": 0,
+        "original_positive": 3,
+        "stable_negative": 0,
+        "stable_positive": 3
+      },
+      "TRACKING": {
+        "original_negative": 1,
+        "original_positive": 0,
+        "stable_negative": 1,
+        "stable_positive": 0
+      },
+      "UP_MY_SLEEVE": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      },
+      "VOLLEY": {
+        "original_negative": 0,
+        "original_positive": 0,
+        "stable_negative": 0,
+        "stable_positive": 0
+      }
+    },
+    "recheck": {
+      "excluded": 2,
+      "excluded_negative": 1,
+      "excluded_positive": 1,
+      "excluded_repeat_pass": 0,
+      "kept": 10,
+      "kept_negative": 3,
+      "kept_positive": 7,
+      "kept_repeat_pass": 7,
+      "menus": 6
+    },
+    "training": {
+      "original": 47,
+      "original_menus": 15,
+      "stable": 37,
+      "stable_menus": 15
+    }
+  }
+}
