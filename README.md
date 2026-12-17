@@ -1,4 +1,28 @@
-# SpireJoy V8-Fork
+# Firejoy2 · Learning a reward model for SpireJoy
+
+When two builds both win, which one would players rather play? This branch explores that question for Ironclad and Silent at A10. The [rule-based reward experiment](https://github.com/Arlene036/SpireJoy/tree/codex/spirejoy) remains the control.
+
+**Status** · The offline pairwise scorer and event diagnostics are available. No reward model has been fitted to verified player preferences yet. PPO still uses the baseline objective.
+
+[Research design](spirejoy/V9_SOCIAL_REWARD.md) · [Pairwise scorer](spirejoy/v9_social_rm.py) · [Event audit](spirejoy/v9_social_events.py) · [Tests](spirejoy/test_v9_social.py)
+
+## RLHF experiment
+
+1. Compare anonymous combat outcomes using explicit first-hand player preferences. Danmaku can help locate a clip during review. It has no role in training, weighting or evaluation.
+2. Evaluate the scorer on held-out players and blinded simulator replays. Freeze it before policy training.
+3. Train the build and combat towers together with PPO on simulator trajectories. Compare all legal options from the same sampled states, keeping the training budget matched to the control.
+
+Human draft and combat decisions are never action targets. Specific cards, deck size, skips and remaining HP receive no direct reward.
+
+## Check the offline prototype
+
+```sh
+cd spirejoy
+uv run --locked python -m pytest -q test_v9_social.py
+```
+
+<details>
+<summary>Shared V8-Fork baseline · architecture and results before RLHF</summary>
 
 **Do broader trials change what the policy chooses?** On 128 selected A10 reward menus, all 512 legal options received two attempts from the same simulator snapshot. Of the 297 actions with less than 0.01% probability under the parent, **187 won both sampled continuations**.
 
@@ -103,6 +127,8 @@ A [highlight](spirejoy/metrics.py) flags at least one late boss burst, fast fini
 [All card counts](spirejoy/results/v8-fork.csv) · [Matched state replay](spirejoy/v8_fork_replay.py) · [Community aggregation](spirejoy/community_eval.py)
 
 Simulated offers count a card once per reward menu. The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Survival, route changes and upload selection affect these comparisons. The named probes and reference rates are read only after training.
+
+</details>
 
 ## Provenance
 
