@@ -206,6 +206,13 @@ def write_review(data, root, variant):
         }
     if variant == "cascade":
         options = {"win": "纯胜负", "compass": "Compass", "instinct": "原版 Instinct"}
+    if variant == "accord":
+        options = {
+            "paired_win": "复测 · 纯胜负",
+            "cascade": "单策略 · Cascade",
+            "win": "单策略 · 纯胜负",
+            "instinct": "原版 Instinct",
+        }
     active = "rules" if variant == "compass" else variant
     for role in ROLES:
         if any(set(item) != {active, *options} for item in data[role].values()):
@@ -232,9 +239,18 @@ def write_review(data, root, variant):
         hint = "训练时同一局面下的所有合法选项都尝试过。下方显示同一批模拟续局用不同规则计分的结果。Tempo 是 Compass 所用的规则。"
         engine = "连锁分 C 单独显示，不改变高分门槛。逐回合标注只统计补牌后能追到同回合实际扣血的出牌次数。相同出牌的多段命中合并。"
         labels = "Pulse、Tempo 和 Cascade"
+    if variant == "accord":
+        hint = "187 个训练局面均尝试全部选项。71 个另用第二套打法接手。A 和 B 分别是两套续局策略，比较同一个选项换打法后能否兑现。"
+        engine = "连锁分 C 单独显示，不改变高分胜门槛。"
+    menu_note = (
+        "每个选项的分数含败局，胜负只计通关，规则回报另计运转等表现。合并列对两套打法等权。两种打法共用随机流，不能当作独立开局。下方评测另用新开局。"
+        if variant == "accord"
+        else "末列均含失败局，依次为平均胜负、__LABELS__ 终局回报，以及固定高分胜占尝试数。每个局面用相同的续局策略比较全部合法选项。下方自主评测另用新开局。"
+    )
+    page = page.replace("__MENU_NOTE__", menu_note)
     detail = (
         "战斗中 # 后是场内实体编号，·自 表示自动打出。箭头表示事件顺序，可能包含其他伤害来源。"
-        if variant in ("compass", "cascade")
+        if variant in ("compass", "cascade", "accord")
         else ""
     )
     page = (

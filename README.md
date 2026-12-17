@@ -1,25 +1,26 @@
-# SpireJoy · Cascade
+# SpireJoy · Accord
 
-A solo A10 policy for Ironclad and Silent. The two characters share one Transformer with separate build and combat towers. A terminal score measures whether replenishing the hand led to damage in the same turn. Human play informs the design. All action labels, terminal measurements and gradients come from simulator trajectories. This is rule-guided RL with no learned preference model.
+A solo A10 policy for Ironclad and Silent. Accord learns to rank card rewards from alternative continuations of the same game. The two characters share one Transformer with separate build and combat towers. A terminal score measures whether replenishing the hand led to damage in the same turn. Human play informs the design. All action labels, terminal measurements and gradients come from simulator trajectories. This is rule-guided RL with no learned preference model.
 
-[Chinese report](spirejoy/CASCADE.md) · [Aggregate results](spirejoy/results/cascade.json) · [Human gameplay audit](spirejoy/CASCADE_VIDEO.md) · [Reward](spirejoy/cascade_reward.py) · [Training](spirejoy/cascade_fit.py) · [Evaluation](spirejoy/cascade_report.py)
+[Chinese report](spirejoy/ACCORD.md) · [Aggregate results](spirejoy/results/accord.json) · [Human gameplay audit](spirejoy/ACCORD_VIDEO.md) · [Reward](spirejoy/cascade_reward.py) · [Training](spirejoy/accord_fit.py) · [Evaluation](spirejoy/accord_report.py)
 
 ## Results
 
-**Cascade won 146/192 (76.0%). Its high-score rate was 32/146 (21.9%) among wins and 32/192 (16.7%) among starts.** The target is above 70% of wins. The difference in high-scoring wins per start against the matched win-only control was -2.6 [-8.3, +3.6] percentage points with a paired 95% interval.
+**Accord won 84/128 (65.6%). Its high-score rate was 26/84 (31.0%) among wins and 26/128 (20.3%) among starts.** The target is above 70% of wins. The difference in high-scoring wins per start against the matched win-only control was -0.8 [-7.8, +6.2] percentage points with a paired 95% interval.
 
 | Policy | Wins | High / wins | High / starts | Ironclad wins · high | Silent wins · high |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Instinct | 149/192 (77.6%) | 39/149 (26.2%) | 39/192 (20.3%) | 80 · 24 | 69 · 15 |
-| Win only | 142/192 (74.0%) | 37/142 (26.1%) | 37/192 (19.3%) | 76 · 21 | 66 · 16 |
-| Compass | 142/192 (74.0%) | 36/142 (25.4%) | 36/192 (18.8%) | 78 · 24 | 64 · 12 |
-| Cascade | 146/192 (76.0%) | 32/146 (21.9%) | 32/192 (16.7%) | 78 · 19 | 68 · 13 |
+| Instinct | 88/128 (68.8%) | 36/88 (40.9%) | 36/128 (28.1%) | 49 · 18 | 39 · 18 |
+| Win only | 81/128 (63.3%) | 26/81 (32.1%) | 26/128 (20.3%) | 45 · 15 | 36 · 11 |
+| Cascade | 88/128 (68.8%) | 31/88 (35.2%) | 31/128 (24.2%) | 52 · 22 | 36 · 9 |
+| Paired win | 88/128 (68.8%) | 27/88 (30.7%) | 27/128 (21.1%) | 49 · 17 | 39 · 10 |
+| Accord | 84/128 (65.6%) | 26/84 (31.0%) | 26/128 (20.3%) | 49 · 15 | 35 · 11 |
 
-All four policies played the same 96 new opening indices per character on v0.111.0. Instinct is the upstream policy. The three trained arms share a win-only warm start, training sample, optimization settings and draft score scale. Compass uses a temporal refresh score. Each evaluation policy chooses the legal argmax throughout play. The interval resamples opening indices 5,000 times, keeping both characters and all policies together. It excludes retraining variance. The final 1,000 openings per character remain unused.
+All five policies played the same 64 opening indices per character on v0.111.0. Instinct is the upstream reference. The other four arms cross the terminal objective (binary or rules) with one or two continuation policies for the ranking targets. Win only and Cascade use one policy throughout. Paired win and Accord add a second policy at 71 menus. The primary control for Accord is Paired win. Each evaluation policy chooses the legal argmax throughout play. The interval resamples opening indices 5,000 times, keeping both characters and all policies together. It excludes retraining variance. The final 1,000 openings per character remain unused.
 
 The high-score threshold is the 75th percentile of independent Pulse calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This fixed proxy overlaps with training. The new chain score cannot move the threshold. A high score does not establish that a player would enjoy the run or learn the strategy.
 
-**Decision.** Keep Cascade as an experimental checkpoint. It gained four wins but lost five high-scoring wins relative to win only. Its own mean chain score among wins also fell, from 0.554 to 0.506 for Ironclad and 0.522 to 0.516 for Silent. The data do not justify replacing the reference policy. Neither of the two statistical goals was met.
+Accord is an experimental checkpoint. It produced one fewer high-scoring win than the matched control. In fixed situations, the learned correction by itself ranked Juggling first on 6 of 33 offers. It never ranked Master Planner or Corrosive Wave first in 14 and 12 offers respectively. The original projection alone cannot explain this pattern.
 
 ## Architecture
 
@@ -110,31 +111,32 @@ R   = W × (0.20 + 0.80 max(S, C))
 
 1. Try every legal option at 187 selected reward menus. The 753 options yielded 1,326 continuations. Sample 7,680 positions, 6,461 distinct, across character, tower and five sources including 64 natural training runs. Forced actions and duplicated prefixes are excluded from PPO.
 2. Update 5,908,231 parameters in three joint PPO steps. Use the clipped surrogate with ratios clipped to [0.8, 1.2], plus 0.5 times weighted squared terminal value error and minus 0.002 times normalized entropy. Weight the win and quality terms by 0.20 and 0.80. Win only uses weights 1 and 0.
-3. Freeze both towers. Train a zero-initialized 256-weight correction on simulated alternatives. Compare outcomes for 35% of pair weight and quality when both win for 65%. The control uses outcomes alone. Minimize weighted softplus of the worse minus better correction plus 0.06 times the mean within-menu variance of corrections on 492 guard menus. Fold the result into the draft projection after 120 steps.
+3. Reuse these joint checkpoints unchanged. Add 860 simulations for ranking only, including 764 archived continuations and 96 fresh ones. Both continuation policies start with identical legal choices and matched random streams, then control the entire remainder. Average signed evidence equally across policies at the 71 crossed menus. This yields 2,186 continuations across all 187 menus.
+4. Freeze both towers. Train a zero-initialized 256-weight correction on simulated alternatives. Compare outcomes for 35% of pair weight and quality when both win for 65%. The control uses outcomes alone. Minimize weighted softplus of the worse minus better correction plus 0.06 times the mean within-menu variance of corrections on 492 guard menus. Fold the result into the draft projection after 120 steps.
 
-The [audit](spirejoy/cascade_audit.py) recomputes labels and checks ranking stability across four continuations at 87 archived evaluation menus. In pairs where both options always won and three draws agreed, the fourth agreed 68/146 times for Ironclad and 124/175 times for Silent, excluding ties. Comparisons share openings. This limits what can be inferred from single continuations. [Crossed continuation tests](spirejoy/cascade_transfer.py) also isolate changes after the same initial pick. Across 12 archived states, the two models had the same first choice in all 12. Switching the continuation policy changed the win outcome for 7 of 48 forced options. Among pairs that always won, 12 of 29 quality orderings flipped. Each cell has just one continuation. The [status audit](spirejoy/cascade_report.py) records enemy effects that lack a direct damage path. Linking delayed damage remains unresolved.
+[Held continuation checks](spirejoy/accord_audit.py) use two reserved draws on 47 training menus. The [projection audit](spirejoy/accord_margin.py) measures how often the learned correction changes the initial preference. A [separate event check](spirejoy/accord_flow.py) traces replenished cards and newly generated energy to a common hit. It does not affect training.
 
 ## Reward choices
 
 Picks per reward menu containing the card. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 runs on v0.111.0, excluding shops. These are descriptive comparisons. The policies encounter different offers.
 
-| Card | Community | Instinct | Win only | Compass | Cascade |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| JUGGLING | 1571/14151 (11.1%) | 1/67 (1.5%) | 4/67 (6.0%) | 3/66 (4.5%) | 3/70 (4.3%) |
-| THRASH | 2213/5572 (39.7%) | 4/39 (10.3%) | 3/34 (8.8%) | 4/39 (10.3%) | 4/40 (10.0%) |
-| STOKE | 2782/5602 (49.7%) | 24/32 (75.0%) | 26/29 (89.7%) | 24/31 (77.4%) | 26/32 (81.2%) |
-| BLOODLETTING | 7557/13184 (57.3%) | 17/63 (27.0%) | 13/55 (23.6%) | 11/53 (20.8%) | 10/58 (17.2%) |
-| MASTER_PLANNER | 736/4847 (15.2%) | 0/39 (0.0%) | 0/36 (0.0%) | 0/34 (0.0%) | 0/35 (0.0%) |
-| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/31 (0.0%) | 0/38 (0.0%) | 0/39 (0.0%) | 0/36 (0.0%) |
-| GRAND_FINALE | 183/4907 (3.7%) | 0/32 (0.0%) | 0/31 (0.0%) | 0/28 (0.0%) | 0/27 (0.0%) |
-| ADRENALINE | 3707/4877 (76.0%) | 22/26 (84.6%) | 20/28 (71.4%) | 24/26 (92.3%) | 25/26 (96.2%) |
-| ACROBATICS | 4977/11060 (45.0%) | 21/55 (38.2%) | 23/57 (40.4%) | 22/56 (39.3%) | 22/57 (38.6%) |
-| PREPARED | 12205/32390 (37.7%) | 66/166 (39.8%) | 53/173 (30.6%) | 49/164 (29.9%) | 55/164 (33.5%) |
-| ENVENOM | 1372/4886 (28.1%) | 12/26 (46.2%) | 6/17 (35.3%) | 9/21 (42.9%) | 9/22 (40.9%) |
+| Card | Community | Instinct | Win only | Cascade | Paired win | Accord |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| JUGGLING | 1571/14151 (11.1%) | 0/42 (0.0%) | 0/34 (0.0%) | 0/36 (0.0%) | 0/36 (0.0%) | 0/37 (0.0%) |
+| THRASH | 2213/5572 (39.7%) | 1/23 (4.3%) | 2/17 (11.8%) | 1/14 (7.1%) | 1/17 (5.9%) | 1/16 (6.2%) |
+| STOKE | 2782/5602 (49.7%) | 26/27 (96.3%) | 27/27 (100.0%) | 25/26 (96.2%) | 27/27 (100.0%) | 26/26 (100.0%) |
+| BLOODLETTING | 7557/13184 (57.3%) | 14/48 (29.2%) | 8/47 (17.0%) | 8/47 (17.0%) | 9/44 (20.5%) | 8/46 (17.4%) |
+| MASTER_PLANNER | 736/4847 (15.2%) | 0/28 (0.0%) | 0/21 (0.0%) | 0/24 (0.0%) | 0/22 (0.0%) | 0/23 (0.0%) |
+| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/17 (0.0%) | 0/16 (0.0%) | 0/21 (0.0%) | 0/17 (0.0%) | 0/19 (0.0%) |
+| GRAND_FINALE | 183/4907 (3.7%) | 0/26 (0.0%) | 0/23 (0.0%) | 0/26 (0.0%) | 0/23 (0.0%) | 0/28 (0.0%) |
+| ADRENALINE | 3707/4877 (76.0%) | 9/15 (60.0%) | 9/14 (64.3%) | 12/15 (80.0%) | 13/19 (68.4%) | 13/15 (86.7%) |
+| ACROBATICS | 4977/11060 (45.0%) | 23/44 (52.3%) | 25/40 (62.5%) | 23/39 (59.0%) | 21/39 (53.8%) | 28/43 (65.1%) |
+| PREPARED | 12205/32390 (37.7%) | 40/104 (38.5%) | 25/92 (27.2%) | 24/92 (26.1%) | 32/87 (36.8%) | 26/90 (28.9%) |
+| ENVENOM | 1372/4886 (28.1%) | 9/17 (52.9%) | 6/16 (37.5%) | 6/17 (35.3%) | 5/16 (31.2%) | 6/18 (33.3%) |
 
 ## Reproduction
 
-Use the [local setup and V8-B checkpoint](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run in `spirejoy` with empty output directories. The supplied calibration files are fixed. The transfer study also requires [the historical public menus](spirejoy/README.md#run-the-four-update-diagnostic) generated with `v8_fork.py fork`. Simulated trajectories, training checkpoints, media and the populated review page stay local.
+Use the [local setup and V8-B checkpoint](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run in `spirejoy` with empty output directories. The supplied calibration files are fixed. The fixed-menu study also requires [the historical public menus](spirejoy/README.md#run-the-four-update-diagnostic) generated with `v8_fork.py fork`. Simulated trajectories, training checkpoints, media and the populated review page stay local.
 
 ```sh
 cargo +1.99.1 build --release --locked --example v9
@@ -144,6 +146,7 @@ uv run --locked python match_trial.py confirm --jobs 4
 uv run --locked --with torch python soft_fit.py collect --jobs 4
 uv run --locked --with torch python soft_fit.py soft
 uv run --locked python switch_collect.py train --jobs 4
+uv run --locked python switch_collect.py confirm --jobs 4
 uv run --locked --with torch python switch_fit.py relay
 uv run --locked python switch_expand.py --jobs 4
 uv run --locked python tempo_trial.py collect --jobs 4
@@ -156,23 +159,22 @@ uv run --locked --with torch python compass_fit.py --threads 2
 uv run --locked python cascade_reward.py > runs/tempo/check-calibration.json
 diff -u results/cascade-knots.json runs/tempo/check-calibration.json
 uv run --locked --with torch python cascade_fit.py
-uv run --locked --with torch python cascade_trial.py instinct win compass cascade --jobs 6
-uv run --locked --with torch python cascade_probe.py
-uv run --locked --with torch python cascade_audit.py
-uv run --locked --with torch python cascade_transfer.py --jobs 3
-uv run --locked --with torch python cascade_cases.py
-uv run --locked --with torch python cascade_report.py > runs/cascade/report.json
-uv run --locked --with torch python cascade_review.py --report runs/cascade/report.json
-uv run --locked --with torch python -m pytest -q test_cascade.py
+uv run --locked python accord_collect.py --jobs 4
+uv run --locked --with torch python accord_fit.py
+uv run --locked --with torch python accord_trial.py win cascade instinct paired_win accord --jobs 6
+uv run --locked --with torch python accord_probe.py
+uv run --locked --with torch python accord_report.py > runs/accord/report.json
+uv run --locked --with torch python accord_review.py --report runs/accord/report.json
+uv run --locked --with torch python -m pytest -q test_accord.py
 ```
 
-The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/cascade/review.html`.
+The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/accord/review.html`.
 
 ### Run one game
 
 The launcher checks the simulator, calibration and hashes of all three model views. Keep the views together. The default output includes the training return and the fixed Pulse outcome. Use `--full` for events.
 
 ```sh
-uv run --locked python cascade_play.py Silent 96880000 --folder runs/cascade/cascade
-uv run --locked python cascade_play.py Ironclad 96880000 --folder runs/cascade/cascade --full
+uv run --locked python accord_play.py Silent 96890000 --folder runs/accord/accord
+uv run --locked python accord_play.py Ironclad 96890000 --folder runs/accord/accord --full
 ```

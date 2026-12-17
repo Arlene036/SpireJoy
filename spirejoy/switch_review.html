@@ -73,9 +73,9 @@ function sources(rows){
  if(!rows.length)return '<p class="caption">未观察到跨场复现</p>'
  return rows.map(([s,x])=>'<div class="entry"><span>'+esc(s)+'</span><meter min="0" max="1" value="'+x+'" aria-label="'+esc(s)+'"></meter><b>'+fmt(x)+'</b></div>').join('')
 }
-function battle([title,rows,links]){
+function battle([title,rows,links,both]){
  return '<details><summary>'+esc(title)+' · '+rows.length+' 回合</summary>'+
-  rows.map(([t,draw,discard,gain,hits,plays])=>'<div class="turn"><small>第 '+t+' 回合　额外抽 '+draw+'　弃 '+discard+'　获费 '+gain+'　敌方损血 '+hits+(links?'　补牌后连到伤害 '+(links[t]?.length||0)+' 次':'')+'</small>'+(links?.[t]?.length?'<div class="ok">'+links[t].map(esc).join('　')+'</div>':'')+plays.map(esc).join(' → ')+'</div>').join('')+'</details>'
+  rows.map(([t,draw,discard,gain,hits,plays])=>'<div class="turn"><small>第 '+t+' 回合　额外抽 '+draw+'　弃 '+discard+'　获费 '+gain+'　敌方损血 '+hits+(links?'　补牌后连到伤害 '+(links[t]?.length||0)+' 次':'')+(both?.includes(t)?'　★ 补牌与回费连到同一笔伤害':'')+'</small>'+(links?.[t]?.length?'<div class="ok">'+links[t].map(esc).join('　')+'</div>':'')+plays.map(esc).join(' → ')+'</div>').join('')+'</details>'
 }
 function render(g,title,idx){
  const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
@@ -118,7 +118,7 @@ function fork(){
  text+='<h3>当时的遗物</h3><p>'+r.relics.map(esc).join('、')+'</p>'
  const name=r.names||['前四次 · 原策略','前四次 · 更换后','复核 · 原策略','复核 · 更换后']
  text+='<div class="pair">'+r.streams.map((m,i)=>'<article><h3>'+name[i]+'</h3>'+m.map(([w,n,v],j)=>'<div class="entry"><span>'+esc(r.offers[j])+'</span><small>'+w+'/'+n+' 胜</small><b>'+v.toFixed(3)+'</b></div>').join('')+'</article>').join('')+'</div>'
- if(r.names){el('fork').innerHTML=text+'<p class="caption">末列均含失败局，依次为平均胜负、__LABELS__ 终局回报，以及固定高分胜占尝试数。每个局面用相同的续局策略比较全部合法选项。下方自主评测另用新开局。</p>';return}
+ if(r.names){el('fork').innerHTML=text+'<p class="caption">__MENU_NOTE__</p>';return}
  el('fork').innerHTML=text+'<p class="caption">末列为各次续局的平均终局回报。失败为 0，胜利为 0.2 + 0.8 × Pulse 规则分。这两套续局策略均在本轮训练前固定，和下方最终策略的自主选牌分开看。</p>'
 }
 function examples(){

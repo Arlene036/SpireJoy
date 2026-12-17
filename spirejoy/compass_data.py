@@ -54,11 +54,12 @@ def extension():
     return extra
 
 
-def dataset(*, scorer=Tempo):
+def dataset(*, scorer=Tempo, observe_menu=None):
     validate_split()
     extra = extension()
     sample, menus, guards, info = collect_sample(
         scorer=scorer,
+        observe_menu=observe_menu,
         additional=[("extension", k, s, path) for k, s, _, path in extra],
         exclude={(k, s, i) for k, s, i, _ in extra},
     )

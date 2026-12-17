@@ -97,14 +97,14 @@ def continuity(game, vocab):
     return data
 
 
-def supplement(role, path, rows, meta):
+def supplement(role, path, rows, meta, *, starts=DEV):
     rule = Cascade(role)
     vocab = load_vocab()
     carried = {k: Counter() for k in ("supply", "output")}
     counts = Counter()
     rec = Counter()
     stats = Counter()
-    for g, r in zip(games(path, role, DEV), rows, strict=True):
+    for g, r in zip(games(path, role, starts), rows, strict=True):
         events = incidence(g)
         counts.update(events)
         rec.update(events.keys())

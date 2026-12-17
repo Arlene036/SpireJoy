@@ -79,7 +79,9 @@ def choose(groups, n, rng):
     return [rows[i] for i in sel]
 
 
-def collect_sample(*, additional=(), exclude=frozenset(), scorer=Tempo):
+def collect_sample(
+    *, additional=(), exclude=frozenset(), scorer=Tempo, observe_menu=None
+):
     rng = np.random.default_rng(SEED)
     bins = defaultdict(list)
     menus = []
@@ -122,6 +124,8 @@ def collect_sample(*, additional=(), exclude=frozenset(), scorer=Tempo):
                 raise ValueError("duplicate root or changed rewards")
             seen.add((role, seed, i))
             act, opts = parents[i]
+            if observe_menu is not None:
+                observe_menu(path, i)
             menus.append((role, act, group, rows[i], y, opts))
             counts[group]["act_" + str(act)] += 1
             counts[group]["menus"] += 1

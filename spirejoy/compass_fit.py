@@ -156,8 +156,6 @@ def fit(data, objective, *, root=ROOT, arms=ARMS, config=manifest, project="comp
 
     import torch
 
-    from match_rank import cache
-
     labels = [k for k, v in arms.items() if v[0] == objective]
     if not labels:
         raise ValueError("unknown PPO objective")
@@ -170,6 +168,29 @@ def fit(data, objective, *, root=ROOT, arms=ARMS, config=manifest, project="comp
     torch.manual_seed(SEED)
     model, opt = restore()
     updates = train(model, opt, sample, objective)
+    export_rank(
+        model,
+        opt,
+        updates,
+        menus,
+        guards,
+        info,
+        objective,
+        root=root,
+        arms=arms,
+        config=config,
+        project=project,
+    )
+
+
+def export_rank(
+    model, opt, updates, menus, guards, info, objective, *, root, arms, config, project
+):
+    import torch
+
+    from match_rank import cache
+
+    labels = [k for k, v in arms.items() if v[0] == objective]
     n = len(menus)
     draft = deepcopy(model)
     head = draft.base.head_ooc
@@ -219,7 +240,7 @@ def fit(data, objective, *, root=ROOT, arms=ARMS, config=manifest, project="comp
         tmp.write_text(json.dumps(result, indent=2, allow_nan=False))
         tmp.replace(folder / "summary.json")
         print(label, rank, checks, flush=True)
-        validate(label)
+        validated(label, root=root, arms=arms, config=config)
 
 
 def check_pairs():

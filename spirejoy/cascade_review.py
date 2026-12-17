@@ -18,7 +18,17 @@ from v9_collect import ROLES
 from v9_score import raw
 
 
-def generate(report_path=Path("results/cascade.json")):
+def generate(
+    report_path=Path("results/cascade.json"),
+    *,
+    root=ROOT,
+    labels=POLICIES,
+    starts=DEV,
+    actor_fn=actors,
+    arm="cascade",
+    menu_fn=None,
+    mark=None,
+):
     rules = {k: Cascade(k) for k in ROLES}
     report = json.loads(report_path.read_text())
 
@@ -52,6 +62,8 @@ def generate(report_path=Path("results/cascade.json")):
                     if x
                 }
             )
+            if mark is not None:
+                entry.append(mark(b))
         score, stats = observe(g)
         if sum(len(ids) for a in r["battles"] for ids in a[2].values()) != stats.get(
             "productive", 0
@@ -60,19 +72,23 @@ def generate(report_path=Path("results/cascade.json")):
         r["engine"] = round(normalize(score, rules[role].q), 5)
 
     data = comparison(
-        ROOT, POLICIES, DEV, actors, report, detailed=True, annotate=annotate
+        root, labels, starts, actor_fn, report, detailed=True, annotate=annotate
     )
     sources = chain(
         paths(), (("extension", role, s, path) for role, s, _, path in extension())
     )
-    data["menus"] = all_menus(
-        report,
-        {k: Tempo(k) for k in ROLES},
-        sources=sources,
-        arm="cascade",
-        extra=("Cascade 回报", rules),
+    data["menus"] = (
+        menu_fn(report)
+        if menu_fn
+        else all_menus(
+            report,
+            {k: Tempo(k) for k in ROLES},
+            sources=sources,
+            arm="cascade",
+            extra=("Cascade 回报", rules),
+        )
     )
-    write_review(data, ROOT, "cascade")
+    write_review(data, root, arm)
 
 
 if __name__ == "__main__":
