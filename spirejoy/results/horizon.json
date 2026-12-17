@@ -106,8 +106,7 @@
           "v9_train": "361c29f41c92914f62e6e30b21c102dd3fd33ebd12678fd7287e3ef9050e8204"
         },
         "draws_per_stratum": 768,
-        "steps": 3,
-        "seed": 96853
+        "steps": 3
       },
       "actors": [
         "e09b6e1079b43d74bea412d2048df0ee393557293bcf714966919be0b83b4fe1",
@@ -217,8 +216,7 @@
           "v9_train": "361c29f41c92914f62e6e30b21c102dd3fd33ebd12678fd7287e3ef9050e8204"
         },
         "draws_per_stratum": 768,
-        "steps": 3,
-        "seed": 96853
+        "steps": 3
       },
       "actors": [
         "4656f224f098dc756f38bb293e11c20b4e56ee6c9389cdcc352b5cdfc341a725",
@@ -328,8 +326,7 @@
           "v9_train": "361c29f41c92914f62e6e30b21c102dd3fd33ebd12678fd7287e3ef9050e8204"
         },
         "draws_per_stratum": 768,
-        "steps": 3,
-        "seed": 96853
+        "steps": 3
       },
       "actors": [
         "781b9fb2032646b42ef0963751510fa4639eb0936f6bbb62a3272413c40f2298",

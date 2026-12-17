@@ -34,21 +34,26 @@ def files():
     }
 
 
-def render(choices):
+def render(choices, labels=LABELS):
     template = Path("pivot_choices.html").read_text()
     old = next(t for t in template.splitlines() if t.startswith("const names="))
-    template = template.replace("PIVOT", "HORIZON").replace("与 Pivot", "与 Horizon")
+    template = template.replace("PIVOT", labels["rules"].upper()).replace(
+        "与 Pivot", "与 " + labels["rules"]
+    )
     template = template.replace(
-        old, "const names=" + json.dumps(LABELS, ensure_ascii=False)
+        old, "const names=" + json.dumps(labels, ensure_ascii=False)
     )
     template = template.replace(
         '<option value="locked">Fixed</option><option value="prior">Duet</option>',
         "".join(
-            f'<option value="{k}">{LABELS[k]}</option>'
-            for k in ("finale", "parent", "duet", "pivot")
+            f'<option value="{k}">{labels[k]}</option>'
+            for k in labels
+            if k not in ("rules", "binary", "instinct")
         ),
     )
-    if 'value="locked"' in template or 'value="finale"' not in template:
+    if 'value="locked"' in template or any(
+        f'value="{k}"' not in template for k in labels if k != "rules"
+    ):
         raise ValueError("changed menu template")
     body = json.dumps(
         choices, ensure_ascii=False, allow_nan=False, separators=(",", ":")
@@ -56,7 +61,7 @@ def render(choices):
     return template.replace("__MENUS__", body)
 
 
-def generate():
+def generate(*, root=ROOT, policies=files, labels=LABELS):
     import torch
 
     from v8_fork import TEST, path
@@ -64,7 +69,9 @@ def generate():
     from v8_model import N, read_policy
 
     torch.set_num_threads(2)
-    paths = files()
+    paths = policies()
+    if set(paths) != set(labels):
+        raise ValueError("unlabeled policy")
     nets = {k: read_policy(p)[0].eval() for k, p in paths.items()}
     out = {"weights": {k: digest(p) for k, p in paths.items()}, "roles": {}}
     choices = []
@@ -104,8 +111,8 @@ def generate():
                     "picks": {k: r[k] for k in nets},
                 }
             )
-    (ROOT / "choices.html").write_text(render(choices))
-    (ROOT / "choices.json").write_text(json.dumps(out, indent=2, allow_nan=False))
+    (root / "choices.html").write_text(render(choices, labels))
+    (root / "choices.json").write_text(json.dumps(out, indent=2, allow_nan=False))
     print("paired menus", len(choices))
 
 

@@ -1,0 +1,2871 @@
+{
+  "dev": [
+    96897000,
+    96897063
+  ],
+  "training": {
+    "binary": {
+      "label": "binary",
+      "training": {
+        "sources": {
+          "repeat": {
+            "continuations": 764,
+            "decisions": 342951,
+            "act_1": 16,
+            "menus": 47,
+            "options": 191,
+            "act_2": 16,
+            "act_3": 15
+          },
+          "extra": {
+            "continuations": 177,
+            "decisions": 97001,
+            "act_2": 12,
+            "menus": 44,
+            "options": 177,
+            "act_1": 29,
+            "act_3": 3
+          },
+          "natural": {
+            "games": 128,
+            "decisions": 105508
+          },
+          "new": {
+            "continuations": 513,
+            "decisions": 258616,
+            "act_2": 49,
+            "menus": 128,
+            "options": 513,
+            "act_1": 53,
+            "act_3": 26
+          },
+          "extension": {
+            "continuations": 353,
+            "decisions": 204981,
+            "act_2": 40,
+            "menus": 88,
+            "options": 353,
+            "act_1": 37,
+            "act_3": 11
+          }
+        },
+        "draws": 7680,
+        "unique": 6961,
+        "menus": 307,
+        "options": 1234,
+        "guards": 999,
+        "files_sha256": "dde4e90649846015dae034f2b5f35d759f229ca941d11e5dcf8f9e238768df37",
+        "sample_sha256": "60c866031fe37b9b66786a224c6e1adc0b67260c21f9fb5158ef8285fd64dfe3",
+        "coverage": {
+          "Ironclad": {
+            "before": {
+              "types": [
+                145,
+                89,
+                62,
+                41,
+                29
+              ],
+              "contexts": [
+                252,
+                107,
+                41,
+                16,
+                5
+              ]
+            },
+            "planned": {
+              "types": [
+                167,
+                90,
+                65,
+                46,
+                29
+              ],
+              "contexts": [
+                287,
+                108,
+                41,
+                16,
+                5
+              ]
+            },
+            "quota": {
+              "2": 4,
+              "1": 4,
+              "3": 4
+            }
+          },
+          "Silent": {
+            "before": {
+              "types": [
+                140,
+                91,
+                69,
+                45,
+                24
+              ],
+              "contexts": [
+                244,
+                109,
+                45,
+                19,
+                5
+              ]
+            },
+            "planned": {
+              "types": [
+                154,
+                91,
+                76,
+                55,
+                29
+              ],
+              "contexts": [
+                275,
+                114,
+                46,
+                19,
+                5
+              ]
+            },
+            "quota": {
+              "2": 4,
+              "3": 4,
+              "1": 4
+            }
+          }
+        },
+        "parents": 144,
+        "seed_indices": 72,
+        "forks": 1807,
+        "streams": {
+          "1": 260,
+          "4": 47
+        }
+      },
+      "updates": [
+        {
+          "ppo": {
+            "max_logit_error": 0.00014495849609375,
+            "max_state_error": 7.62939453125e-06,
+            "entropy": 0.21495577400783095,
+            "policy": -8.312053974366546e-09,
+            "mse_W": 0.13284974068034588,
+            "mse_J": 0.25000000000000144,
+            "draws": 7680
+          },
+          "pre_clip": 0.2559267580509186,
+          "shift": {
+            "kl": 0.0002480939751732581,
+            "tv": 0.007148278540378936,
+            "changed": 2
+          }
+        },
+        {
+          "ppo": {
+            "entropy": 0.21292746744196253,
+            "policy": -0.0028305939941977256,
+            "mse_W": 0.13255727290331085,
+            "mse_J": 0.25000000000000144,
+            "draws": 7680
+          },
+          "pre_clip": 0.19311848282814026,
+          "shift": {
+            "kl": 0.0009283903768367921,
+            "tv": 0.013694664408225449,
+            "changed": 4
+          }
+        },
+        {
+          "ppo": {
+            "entropy": 0.2108599399914966,
+            "policy": -0.005037811002694096,
+            "mse_W": 0.13225254940334716,
+            "mse_J": 0.25000000000000144,
+            "draws": 7680
+          },
+          "pre_clip": 0.15729321539402008,
+          "shift": {
+            "kl": 0.0017581597927565837,
+            "tv": 0.018604159644358735,
+            "changed": 4
+          }
+        }
+      ],
+      "config": {
+        "parent": "8a8187d7b1ea452349281b2cae37dd211540a3e25d5836b6d157d44ba3052b40",
+        "simulator": "d7cc7ca1533d063b5c436bd1f9900e7129f8b0d4d803cdb1e856d5f3ed10e4f3",
+        "reference": "42970e7f339352f5060a5f794016e40a20835c0551dbbe434f03459ccf26f546",
+        "sources": {
+          "pulse_reward": "83a06ef29b007079e4ba2e6d88d7986390867bf940c608324da9b67365b0ba98",
+          "cascade_reward": "5b28757ea6d75b5ba3ce78077ee83cbd94e4ad2f8c8ac9ce9b8a9e9bba4d4c94",
+          "reprise_reward": "831c060b9bb8dd79705c3561962f21c67706a0acd4942f4504c279e8b7f854f1",
+          "duet_reward": "518176414e4d12304c943e3686e172af3b7b9d3dc080ea692a30b4adee174445",
+          "delta_data": "26deabd66f9a038b66e695ddc043822c9ed0d6b3dcc89bdb5b3d70bd709f5f84",
+          "delta_joint": "3e61d694d7ee868b7fb71f812e109512bdd8549286c2f879e27cabe1af2714e1",
+          "v9_train": "361c29f41c92914f62e6e30b21c102dd3fd33ebd12678fd7287e3ef9050e8204",
+          "compass_fit": "03eab05aa3c256fc1a51289442b63a05b3528f0fa5615890cabbdb7e15be2a09",
+          "tempo_data": "9ae7441392d0f044cae40adb1ef6524921b7366973e23b26bc6cdc9bfadf14c5"
+        },
+        "checkpoint": "9994948e4843f0df09043ab36c9ba0b057bf78c7ea002afe2f8db77a0ef4caaf",
+        "projection": "0b1915a6b68a6abd01d9874fa7ed5fd751ab2b52e87e4c6668de28e70c7c0bd6",
+        "temperature": 0.035,
+        "max_tv": 0.1,
+        "shrink": 0.03125
+      },
+      "regression": {
+        "heads_only_cv": {
+          "menus": 307,
+          "rmse": 0.2685509198504958,
+          "zero_rmse": 0.2678573036453429,
+          "alignment": -0.00019601312185123476,
+          "top_gain": -0.0018051031487513573
+        },
+        "fitted": {
+          "menus": 307,
+          "rmse": 0.2661299628020623,
+          "zero_rmse": 0.2678573036453429,
+          "alignment": 0.13132467161864236,
+          "top_gain": 0.034025515743756785
+        },
+        "penalty": 16.01942757609642
+      },
+      "guard": {
+        "tv": 0.03409369388630622,
+        "change_rate": 0.02002002002002002,
+        "gain": 28.57142857142857
+      },
+      "actors": [
+        "32a5518c192ff15415245ae94770b680ab71749768c82bd73f9f1487e7403f79",
+        "d0099c352f369a6c7aa9317fdf53eba5f3b5fdb936de5e07c1788a23669f58cb",
+        "c00189830832331d219263f43d7674d9919cb5ccd98771911e3cc8dd8c7ab774"
+      ]
+    },
+    "delta": {
+      "label": "delta",
+      "training": {
+        "sources": {
+          "repeat": {
+            "continuations": 764,
+            "decisions": 342951,
+            "act_1": 16,
+            "menus": 47,
+            "options": 191,
+            "act_2": 16,
+            "act_3": 15
+          },
+          "extra": {
+            "continuations": 177,
+            "decisions": 97001,
+            "act_2": 12,
+            "menus": 44,
+            "options": 177,
+            "act_1": 29,
+            "act_3": 3
+          },
+          "natural": {
+            "games": 128,
+            "decisions": 105508
+          },
+          "new": {
+            "continuations": 513,
+            "decisions": 258616,
+            "act_2": 49,
+            "menus": 128,
+            "options": 513,
+            "act_1": 53,
+            "act_3": 26
+          },
+          "extension": {
+            "continuations": 353,
+            "decisions": 204981,
+            "act_2": 40,
+            "menus": 88,
+            "options": 353,
+            "act_1": 37,
+            "act_3": 11
+          }
+        },
+        "draws": 7680,
+        "unique": 6961,
+        "menus": 307,
+        "options": 1234,
+        "guards": 999,
+        "files_sha256": "dde4e90649846015dae034f2b5f35d759f229ca941d11e5dcf8f9e238768df37",
+        "sample_sha256": "60c866031fe37b9b66786a224c6e1adc0b67260c21f9fb5158ef8285fd64dfe3",
+        "coverage": {
+          "Ironclad": {
+            "before": {
+              "types": [
+                145,
+                89,
+                62,
+                41,
+                29
+              ],
+              "contexts": [
+                252,
+                107,
+                41,
+                16,
+                5
+              ]
+            },
+            "planned": {
+              "types": [
+                167,
+                90,
+                65,
+                46,
+                29
+              ],
+              "contexts": [
+                287,
+                108,
+                41,
+                16,
+                5
+              ]
+            },
+            "quota": {
+              "2": 4,
+              "1": 4,
+              "3": 4
+            }
+          },
+          "Silent": {
+            "before": {
+              "types": [
+                140,
+                91,
+                69,
+                45,
+                24
+              ],
+              "contexts": [
+                244,
+                109,
+                45,
+                19,
+                5
+              ]
+            },
+            "planned": {
+              "types": [
+                154,
+                91,
+                76,
+                55,
+                29
+              ],
+              "contexts": [
+                275,
+                114,
+                46,
+                19,
+                5
+              ]
+            },
+            "quota": {
+              "2": 4,
+              "3": 4,
+              "1": 4
+            }
+          }
+        },
+        "parents": 144,
+        "seed_indices": 72,
+        "forks": 1807,
+        "streams": {
+          "1": 260,
+          "4": 47
+        }
+      },
+      "updates": [
+        {
+          "ppo": {
+            "max_logit_error": 0.00014495849609375,
+            "max_state_error": 7.62939453125e-06,
+            "entropy": 0.21495577400783095,
+            "policy": -1.7132454878387993e-08,
+            "mse_W": 0.13284974068034588,
+            "mse_J": 0.09136726366511237,
+            "draws": 7680
+          },
+          "pre_clip": 0.3771662414073944,
+          "shift": {
+            "kl": 0.0003776843707144748,
+            "tv": 0.008844683314002937,
+            "changed": 1
+          }
+        },
+        {
+          "ppo": {
+            "entropy": 0.2117928594428426,
+            "policy": -0.002995212184032452,
+            "mse_W": 0.13265098401655762,
+            "mse_J": 0.09110258009750392,
+            "draws": 7680
+          },
+          "pre_clip": 0.3584122657775879,
+          "shift": {
+            "kl": 0.0017565780521900344,
+            "tv": 0.018754639621896323,
+            "changed": 4
+          }
+        },
+        {
+          "ppo": {
+            "entropy": 0.20751275757017235,
+            "policy": -0.005449250907016297,
+            "mse_W": 0.13251271848906382,
+            "mse_J": 0.09077398488298061,
+            "draws": 7680
+          },
+          "pre_clip": 0.333873987197876,
+          "shift": {
+            "kl": 0.0036298941870327507,
+            "tv": 0.02677206148653156,
+            "changed": 7
+          }
+        }
+      ],
+      "config": {
+        "parent": "8a8187d7b1ea452349281b2cae37dd211540a3e25d5836b6d157d44ba3052b40",
+        "simulator": "d7cc7ca1533d063b5c436bd1f9900e7129f8b0d4d803cdb1e856d5f3ed10e4f3",
+        "reference": "42970e7f339352f5060a5f794016e40a20835c0551dbbe434f03459ccf26f546",
+        "sources": {
+          "pulse_reward": "83a06ef29b007079e4ba2e6d88d7986390867bf940c608324da9b67365b0ba98",
+          "cascade_reward": "5b28757ea6d75b5ba3ce78077ee83cbd94e4ad2f8c8ac9ce9b8a9e9bba4d4c94",
+          "reprise_reward": "831c060b9bb8dd79705c3561962f21c67706a0acd4942f4504c279e8b7f854f1",
+          "duet_reward": "518176414e4d12304c943e3686e172af3b7b9d3dc080ea692a30b4adee174445",
+          "delta_data": "26deabd66f9a038b66e695ddc043822c9ed0d6b3dcc89bdb5b3d70bd709f5f84",
+          "delta_joint": "3e61d694d7ee868b7fb71f812e109512bdd8549286c2f879e27cabe1af2714e1",
+          "v9_train": "361c29f41c92914f62e6e30b21c102dd3fd33ebd12678fd7287e3ef9050e8204",
+          "compass_fit": "03eab05aa3c256fc1a51289442b63a05b3528f0fa5615890cabbdb7e15be2a09",
+          "tempo_data": "9ae7441392d0f044cae40adb1ef6524921b7366973e23b26bc6cdc9bfadf14c5"
+        },
+        "checkpoint": "5d03397d6eb5f396b388064aa889f0a6c796210ed3cdecc2b257d4f3fa6d0ae6",
+        "projection": "0b1915a6b68a6abd01d9874fa7ed5fd751ab2b52e87e4c6668de28e70c7c0bd6",
+        "temperature": 0.035,
+        "max_tv": 0.1,
+        "shrink": 0.03125
+      },
+      "regression": {
+        "heads_only_cv": {
+          "menus": 307,
+          "rmse": 0.15891083254792507,
+          "zero_rmse": 0.15861365042373732,
+          "alignment": 0.01628956709246975,
+          "top_gain": -0.012876788017040995
+        },
+        "fitted": {
+          "menus": 307,
+          "rmse": 0.15755239770404705,
+          "zero_rmse": 0.15861365042373732,
+          "alignment": 0.12937770337463125,
+          "top_gain": 0.01153240806638814
+        },
+        "penalty": 16.137007984251426
+      },
+      "guard": {
+        "tv": 0.019417488193074015,
+        "change_rate": 0.01001001001001001,
+        "gain": 28.57142857142857
+      },
+      "actors": [
+        "5ae4145d6c251a582540cdc37036aa285b318ef11b1b91859fdbbc9f9d967f93",
+        "b54e08318be53a8330d6cfb98dcbf4c45ef53adf0985d90ee7d73e003f5e13df",
+        "19dd9770d038ce448b61972664acc74fd9e45cda455f9416c5411e29bdcfcf64"
+      ]
+    },
+    "joint": {
+      "label": "joint",
+      "training": {
+        "sources": {
+          "repeat": {
+            "continuations": 764,
+            "decisions": 342951,
+            "act_1": 16,
+            "menus": 47,
+            "options": 191,
+            "act_2": 16,
+            "act_3": 15
+          },
+          "extra": {
+            "continuations": 177,
+            "decisions": 97001,
+            "act_2": 12,
+            "menus": 44,
+            "options": 177,
+            "act_1": 29,
+            "act_3": 3
+          },
+          "natural": {
+            "games": 128,
+            "decisions": 105508
+          },
+          "new": {
+            "continuations": 513,
+            "decisions": 258616,
+            "act_2": 49,
+            "menus": 128,
+            "options": 513,
+            "act_1": 53,
+            "act_3": 26
+          },
+          "extension": {
+            "continuations": 353,
+            "decisions": 204981,
+            "act_2": 40,
+            "menus": 88,
+            "options": 353,
+            "act_1": 37,
+            "act_3": 11
+          }
+        },
+        "draws": 7680,
+        "unique": 6961,
+        "menus": 307,
+        "options": 1234,
+        "guards": 999,
+        "files_sha256": "dde4e90649846015dae034f2b5f35d759f229ca941d11e5dcf8f9e238768df37",
+        "sample_sha256": "60c866031fe37b9b66786a224c6e1adc0b67260c21f9fb5158ef8285fd64dfe3",
+        "coverage": {
+          "Ironclad": {
+            "before": {
+              "types": [
+                145,
+                89,
+                62,
+                41,
+                29
+              ],
+              "contexts": [
+                252,
+                107,
+                41,
+                16,
+                5
+              ]
+            },
+            "planned": {
+              "types": [
+                167,
+                90,
+                65,
+                46,
+                29
+              ],
+              "contexts": [
+                287,
+                108,
+                41,
+                16,
+                5
+              ]
+            },
+            "quota": {
+              "2": 4,
+              "1": 4,
+              "3": 4
+            }
+          },
+          "Silent": {
+            "before": {
+              "types": [
+                140,
+                91,
+                69,
+                45,
+                24
+              ],
+              "contexts": [
+                244,
+                109,
+                45,
+                19,
+                5
+              ]
+            },
+            "planned": {
+              "types": [
+                154,
+                91,
+                76,
+                55,
+                29
+              ],
+              "contexts": [
+                275,
+                114,
+                46,
+                19,
+                5
+              ]
+            },
+            "quota": {
+              "2": 4,
+              "3": 4,
+              "1": 4
+            }
+          }
+        },
+        "parents": 144,
+        "seed_indices": 72,
+        "forks": 1807,
+        "streams": {
+          "1": 260,
+          "4": 47
+        }
+      },
+      "updates": [
+        {
+          "ppo": {
+            "max_logit_error": 0.00014495849609375,
+            "max_state_error": 7.62939453125e-06,
+            "entropy": 0.21495577400783095,
+            "policy": -1.7132454878387993e-08,
+            "mse_W": 0.13284974068034588,
+            "mse_J": 0.09136726366511237,
+            "draws": 7680
+          },
+          "pre_clip": 0.3771662414073944,
+          "shift": {
+            "kl": 0.0003776843707144748,
+            "tv": 0.008844683314002937,
+            "changed": 1
+          }
+        },
+        {
+          "ppo": {
+            "entropy": 0.2117928594428426,
+            "policy": -0.002995212184032452,
+            "mse_W": 0.13265098401655762,
+            "mse_J": 0.09110258009750392,
+            "draws": 7680
+          },
+          "pre_clip": 0.3584122657775879,
+          "shift": {
+            "kl": 0.0017565780521900344,
+            "tv": 0.018754639621896323,
+            "changed": 4
+          }
+        },
+        {
+          "ppo": {
+            "entropy": 0.20751275757017235,
+            "policy": -0.005449250907016297,
+            "mse_W": 0.13251271848906382,
+            "mse_J": 0.09077398488298061,
+            "draws": 7680
+          },
+          "pre_clip": 0.333873987197876,
+          "shift": {
+            "kl": 0.0036298941870327507,
+            "tv": 0.02677206148653156,
+            "changed": 7
+          }
+        }
+      ],
+      "config": {
+        "parent": "8a8187d7b1ea452349281b2cae37dd211540a3e25d5836b6d157d44ba3052b40",
+        "simulator": "d7cc7ca1533d063b5c436bd1f9900e7129f8b0d4d803cdb1e856d5f3ed10e4f3",
+        "reference": "42970e7f339352f5060a5f794016e40a20835c0551dbbe434f03459ccf26f546",
+        "sources": {
+          "pulse_reward": "83a06ef29b007079e4ba2e6d88d7986390867bf940c608324da9b67365b0ba98",
+          "cascade_reward": "5b28757ea6d75b5ba3ce78077ee83cbd94e4ad2f8c8ac9ce9b8a9e9bba4d4c94",
+          "reprise_reward": "831c060b9bb8dd79705c3561962f21c67706a0acd4942f4504c279e8b7f854f1",
+          "duet_reward": "518176414e4d12304c943e3686e172af3b7b9d3dc080ea692a30b4adee174445",
+          "delta_data": "26deabd66f9a038b66e695ddc043822c9ed0d6b3dcc89bdb5b3d70bd709f5f84",
+          "delta_joint": "3e61d694d7ee868b7fb71f812e109512bdd8549286c2f879e27cabe1af2714e1",
+          "v9_train": "361c29f41c92914f62e6e30b21c102dd3fd33ebd12678fd7287e3ef9050e8204",
+          "compass_fit": "03eab05aa3c256fc1a51289442b63a05b3528f0fa5615890cabbdb7e15be2a09",
+          "tempo_data": "9ae7441392d0f044cae40adb1ef6524921b7366973e23b26bc6cdc9bfadf14c5"
+        },
+        "checkpoint": "5d03397d6eb5f396b388064aa889f0a6c796210ed3cdecc2b257d4f3fa6d0ae6",
+        "projection": "0b1915a6b68a6abd01d9874fa7ed5fd751ab2b52e87e4c6668de28e70c7c0bd6",
+        "temperature": 0.035,
+        "max_tv": 0.1,
+        "shrink": 0.03125
+      },
+      "regression": {
+        "heads_only_cv": {
+          "menus": 307,
+          "rmse": 0.15891083254792507,
+          "zero_rmse": 0.15861365042373732,
+          "alignment": 0.01628956709246975,
+          "top_gain": -0.012876788017040995
+        },
+        "fitted": {
+          "menus": 307,
+          "rmse": 0.15755239770404705,
+          "zero_rmse": 0.15861365042373732,
+          "alignment": 0.12937770337463125,
+          "top_gain": 0.01153240806638814
+        },
+        "penalty": 16.137007984251426
+      },
+      "guard": {
+        "tv": 0.0,
+        "change_rate": 0.0,
+        "gain": 0.0
+      },
+      "actors": [
+        "46f25cbfd154c324998e4731245abb799e52651dcf0fd84409bfcd3d92c38de6",
+        "9f84baf61b26683339553a14037b3c96c1103669458ba796cb9d1af40e37a7fa",
+        "66009f4b53828cb1bfe383aaee1707c85e48025f426592a24728bdde60412c5c"
+      ]
+    }
+  },
+  "actors": {
+    "instinct": [
+      "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+      "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29"
+    ],
+    "binary": [
+      "32a5518c192ff15415245ae94770b680ab71749768c82bd73f9f1487e7403f79",
+      "d0099c352f369a6c7aa9317fdf53eba5f3b5fdb936de5e07c1788a23669f58cb",
+      "c00189830832331d219263f43d7674d9919cb5ccd98771911e3cc8dd8c7ab774"
+    ],
+    "delta": [
+      "5ae4145d6c251a582540cdc37036aa285b318ef11b1b91859fdbbc9f9d967f93",
+      "b54e08318be53a8330d6cfb98dcbf4c45ef53adf0985d90ee7d73e003f5e13df",
+      "19dd9770d038ce448b61972664acc74fd9e45cda455f9416c5411e29bdcfcf64"
+    ],
+    "joint": [
+      "46f25cbfd154c324998e4731245abb799e52651dcf0fd84409bfcd3d92c38de6",
+      "9f84baf61b26683339553a14037b3c96c1103669458ba796cb9d1af40e37a7fa",
+      "66009f4b53828cb1bfe383aaee1707c85e48025f426592a24728bdde60412c5c"
+    ]
+  },
+  "roles": {
+    "Ironclad": {
+      "policies": {
+        "instinct": {
+          "starts": 64,
+          "wins": 54,
+          "high": 17,
+          "under30": 16,
+          "means_won": {
+            "size": 32.111111111111114,
+            "pulse": 0.6148513634217103,
+            "finale": 0.5285521695829523,
+            "recurrence": 0.08159679628252542,
+            "horizon": 0.5461576427392058,
+            "rule_return": 0.5761082192430043
+          },
+          "per_start": {
+            "pulse": 0.5187808378870681,
+            "finale": 0.44596589308561596,
+            "recurrence": 0.06884729686338083,
+            "horizon": 0.46082051106120486,
+            "rule_return": 0.4860913099862848
+          },
+          "menus": 1424,
+          "skips": 367,
+          "act": [
+            [
+              63,
+              563
+            ],
+            [
+              168,
+              478
+            ],
+            [
+              136,
+              383
+            ]
+          ],
+          "picks": {
+            "JUGGLING": [
+              0,
+              42
+            ],
+            "THRASH": [
+              1,
+              16
+            ],
+            "STOKE": [
+              15,
+              15
+            ],
+            "BLOODLETTING": [
+              14,
+              40
+            ]
+          },
+          "usage": {
+            "drawn": 7562,
+            "same": 4738,
+            "later_play": 211,
+            "unused": 2824,
+            "later_burn": 33
+          },
+          "events": {
+            "JUGGLING_held": 1,
+            "THRASH_held": 4,
+            "STOKE_held": 12,
+            "BLOODLETTING_held": 14,
+            "discard_auto": 0,
+            "repeat_draw_pay": 52,
+            "repeat_discard_auto": 0,
+            "reused_uid": 50,
+            "STOKE_played": 16,
+            "THRASH_played": 14,
+            "complement": 44,
+            "repeat_complement": 36,
+            "BLOODLETTING_played": 15,
+            "JUGGLING_played": 3
+          },
+          "joint": {
+            "scoped_hits": 3253,
+            "replenished": 807,
+            "wins": 54,
+            "joint": 33,
+            "both": 21,
+            "multiple": 23,
+            "high_joint": 13,
+            "resourced": 212,
+            "joint_hits": 163,
+            "joint_turns": 78
+          },
+          "follow_through": {
+            "both": 54,
+            "per_win": 0.496594955242754,
+            "per_start": 0.41900199348607375
+          }
+        },
+        "binary": {
+          "starts": 64,
+          "wins": 51,
+          "high": 18,
+          "under30": 14,
+          "means_won": {
+            "size": 31.980392156862745,
+            "pulse": 0.6547469105448056,
+            "finale": 0.531155408885141,
+            "recurrence": 0.08069785179791232,
+            "horizon": 0.5484785251725394,
+            "rule_return": 0.5955954504794085
+          },
+          "per_start": {
+            "pulse": 0.521751444340392,
+            "finale": 0.4232644664553467,
+            "recurrence": 0.06430610065146138,
+            "horizon": 0.4370688247468673,
+            "rule_return": 0.47461512460077865
+          },
+          "menus": 1401,
+          "skips": 363,
+          "act": [
+            [
+              56,
+              565
+            ],
+            [
+              175,
+              476
+            ],
+            [
+              132,
+              360
+            ]
+          ],
+          "picks": {
+            "JUGGLING": [
+              0,
+              34
+            ],
+            "THRASH": [
+              2,
+              18
+            ],
+            "STOKE": [
+              21,
+              21
+            ],
+            "BLOODLETTING": [
+              13,
+              39
+            ]
+          },
+          "usage": {
+            "drawn": 6775,
+            "same": 4270,
+            "later_play": 153,
+            "later_burn": 35,
+            "unused": 2505
+          },
+          "events": {
+            "JUGGLING_held": 2,
+            "THRASH_held": 5,
+            "STOKE_held": 20,
+            "BLOODLETTING_held": 14,
+            "STOKE_played": 22,
+            "discard_auto": 0,
+            "repeat_draw_pay": 48,
+            "repeat_discard_auto": 0,
+            "reused_uid": 46,
+            "THRASH_played": 14,
+            "complement": 39,
+            "repeat_complement": 28,
+            "BLOODLETTING_played": 20,
+            "JUGGLING_played": 9
+          },
+          "joint": {
+            "scoped_hits": 2888,
+            "replenished": 690,
+            "resourced": 270,
+            "joint_hits": 141,
+            "joint_turns": 63,
+            "wins": 51,
+            "joint": 32,
+            "both": 14,
+            "multiple": 17,
+            "high_joint": 14
+          },
+          "follow_through": {
+            "both": 51,
+            "per_win": 0.4914296794953801,
+            "per_start": 0.391608025847881
+          }
+        },
+        "delta": {
+          "starts": 64,
+          "wins": 48,
+          "high": 15,
+          "under30": 11,
+          "means_won": {
+            "size": 32.354166666666664,
+            "pulse": 0.6342082366060926,
+            "finale": 0.5131558520291555,
+            "recurrence": 0.07933644153313578,
+            "horizon": 0.5300319568292147,
+            "rule_return": 0.578880074425791
+          },
+          "per_start": {
+            "pulse": 0.47565617745456945,
+            "finale": 0.3848668890218666,
+            "recurrence": 0.05950233114985183,
+            "horizon": 0.397523967621911,
+            "rule_return": 0.4341600558193433
+          },
+          "menus": 1396,
+          "skips": 356,
+          "act": [
+            [
+              60,
+              564
+            ],
+            [
+              167,
+              475
+            ],
+            [
+              129,
+              357
+            ]
+          ],
+          "picks": {
+            "JUGGLING": [
+              0,
+              33
+            ],
+            "THRASH": [
+              2,
+              17
+            ],
+            "STOKE": [
+              19,
+              19
+            ],
+            "BLOODLETTING": [
+              11,
+              37
+            ]
+          },
+          "usage": {
+            "drawn": 6370,
+            "same": 3978,
+            "later_burn": 32,
+            "later_play": 191,
+            "unused": 2392,
+            "later_discard": 1
+          },
+          "events": {
+            "JUGGLING_held": 1,
+            "THRASH_held": 4,
+            "STOKE_held": 18,
+            "BLOODLETTING_held": 9,
+            "STOKE_played": 20,
+            "discard_auto": 0,
+            "repeat_draw_pay": 46,
+            "repeat_discard_auto": 0,
+            "reused_uid": 45,
+            "THRASH_played": 14,
+            "complement": 40,
+            "repeat_complement": 29,
+            "BLOODLETTING_played": 13,
+            "JUGGLING_played": 5
+          },
+          "joint": {
+            "scoped_hits": 2743,
+            "replenished": 595,
+            "resourced": 219,
+            "wins": 48,
+            "joint": 31,
+            "both": 12,
+            "multiple": 14,
+            "high_joint": 13,
+            "joint_hits": 125,
+            "joint_turns": 54
+          },
+          "follow_through": {
+            "both": 48,
+            "per_win": 0.465905546727106,
+            "per_start": 0.3494291600453294
+          }
+        },
+        "joint": {
+          "starts": 64,
+          "wins": 49,
+          "high": 16,
+          "under30": 10,
+          "means_won": {
+            "size": 32.42857142857143,
+            "pulse": 0.6255467890989304,
+            "finale": 0.49735152603568283,
+            "recurrence": 0.08161319565307011,
+            "horizon": 0.5160371372481416,
+            "rule_return": 0.5683800920040829
+          },
+          "per_start": {
+            "pulse": 0.47893426040386855,
+            "finale": 0.38078476212106965,
+            "recurrence": 0.0624851029218818,
+            "horizon": 0.3950909332056084,
+            "rule_return": 0.435166007940626
+          },
+          "menus": 1413,
+          "skips": 354,
+          "act": [
+            [
+              57,
+              566
+            ],
+            [
+              170,
+              484
+            ],
+            [
+              127,
+              363
+            ]
+          ],
+          "picks": {
+            "JUGGLING": [
+              0,
+              36
+            ],
+            "THRASH": [
+              2,
+              17
+            ],
+            "STOKE": [
+              20,
+              20
+            ],
+            "BLOODLETTING": [
+              13,
+              37
+            ]
+          },
+          "usage": {
+            "drawn": 6578,
+            "same": 4101,
+            "later_burn": 39,
+            "later_play": 194,
+            "unused": 2477,
+            "later_discard": 1
+          },
+          "events": {
+            "JUGGLING_held": 1,
+            "THRASH_held": 5,
+            "STOKE_held": 18,
+            "BLOODLETTING_held": 11,
+            "STOKE_played": 18,
+            "discard_auto": 0,
+            "repeat_draw_pay": 47,
+            "repeat_discard_auto": 0,
+            "reused_uid": 44,
+            "THRASH_played": 13,
+            "complement": 38,
+            "repeat_complement": 31,
+            "BLOODLETTING_played": 13,
+            "JUGGLING_played": 3
+          },
+          "joint": {
+            "scoped_hits": 2775,
+            "replenished": 583,
+            "resourced": 206,
+            "wins": 49,
+            "joint": 30,
+            "both": 14,
+            "multiple": 15,
+            "high_joint": 14,
+            "joint_hits": 113,
+            "joint_turns": 51
+          },
+          "follow_through": {
+            "both": 49,
+            "per_win": 0.46729923901444603,
+            "per_start": 0.35777597987043513
+          }
+        }
+      },
+      "cut": 0.769409519550226,
+      "community": {
+        "JUGGLING": [
+          1571,
+          14151
+        ],
+        "THRASH": [
+          2213,
+          5572
+        ],
+        "STOKE": [
+          2782,
+          5602
+        ],
+        "BLOODLETTING": [
+          7557,
+          13184
+        ]
+      }
+    },
+    "Silent": {
+      "policies": {
+        "instinct": {
+          "starts": 64,
+          "wins": 48,
+          "high": 7,
+          "under30": 1,
+          "means_won": {
+            "size": 36.5,
+            "pulse": 0.5330883707637665,
+            "finale": 0.42904581408063236,
+            "recurrence": 0.08768750732405804,
+            "horizon": 0.4532471460533935,
+            "rule_return": 0.5014230871020945
+          },
+          "per_start": {
+            "pulse": 0.3998162780728248,
+            "finale": 0.32178436056047427,
+            "recurrence": 0.06576563049304353,
+            "horizon": 0.3399353595400451,
+            "rule_return": 0.3760673153265709
+          },
+          "menus": 1397,
+          "skips": 238,
+          "act": [
+            [
+              58,
+              547
+            ],
+            [
+              117,
+              482
+            ],
+            [
+              63,
+              368
+            ]
+          ],
+          "picks": {
+            "MASTER_PLANNER": [
+              0,
+              19
+            ],
+            "CORROSIVE_WAVE": [
+              0,
+              15
+            ],
+            "GRAND_FINALE": [
+              0,
+              14
+            ],
+            "ADRENALINE": [
+              17,
+              21
+            ],
+            "ACROBATICS": [
+              18,
+              36
+            ],
+            "PREPARED": [
+              41,
+              122
+            ],
+            "ENVENOM": [
+              18,
+              30
+            ]
+          },
+          "usage": {
+            "drawn": 7670,
+            "same": 4967,
+            "later_play": 587,
+            "later_burn": 21,
+            "later_discard": 127,
+            "unused": 2703
+          },
+          "events": {
+            "MASTER_PLANNER_held": 0,
+            "CORROSIVE_WAVE_held": 0,
+            "GRAND_FINALE_held": 0,
+            "ADRENALINE_held": 12,
+            "ACROBATICS_held": 16,
+            "PREPARED_held": 28,
+            "ENVENOM_held": 17,
+            "discard_auto": 8,
+            "repeat_draw_pay": 43,
+            "repeat_discard_auto": 4,
+            "reused_uid": 47,
+            "complement": 9,
+            "repeat_complement": 5,
+            "ACROBATICS_played": 16,
+            "ADRENALINE_played": 13,
+            "ENVENOM_played": 20,
+            "PREPARED_played": 29,
+            "CORROSIVE_WAVE_played": 1
+          },
+          "joint": {
+            "scoped_hits": 3382,
+            "wins": 48,
+            "joint": 7,
+            "both": 5,
+            "multiple": 5,
+            "high_joint": 2,
+            "replenished": 575,
+            "resourced": 40,
+            "joint_hits": 26,
+            "joint_turns": 14
+          },
+          "follow_through": {
+            "both": 48,
+            "per_win": 0.3667323727233796,
+            "per_start": 0.2750492795425346
+          }
+        },
+        "binary": {
+          "starts": 64,
+          "wins": 45,
+          "high": 6,
+          "under30": 2,
+          "means_won": {
+            "size": 36.46666666666667,
+            "pulse": 0.5330717451546358,
+            "finale": 0.4424261200676266,
+            "recurrence": 0.08905655130734702,
+            "horizon": 0.4666229749819,
+            "rule_return": 0.5068990310796445
+          },
+          "per_start": {
+            "pulse": 0.3748160708118533,
+            "finale": 0.31108086567254994,
+            "recurrence": 0.06261788763797838,
+            "horizon": 0.3280942792841484,
+            "rule_return": 0.356413381227875
+          },
+          "menus": 1362,
+          "skips": 256,
+          "act": [
+            [
+              52,
+              542
+            ],
+            [
+              123,
+              472
+            ],
+            [
+              81,
+              348
+            ]
+          ],
+          "picks": {
+            "MASTER_PLANNER": [
+              0,
+              19
+            ],
+            "CORROSIVE_WAVE": [
+              0,
+              15
+            ],
+            "GRAND_FINALE": [
+              0,
+              16
+            ],
+            "ADRENALINE": [
+              14,
+              18
+            ],
+            "ACROBATICS": [
+              15,
+              37
+            ],
+            "PREPARED": [
+              48,
+              115
+            ],
+            "ENVENOM": [
+              12,
+              21
+            ]
+          },
+          "usage": {
+            "drawn": 7117,
+            "same": 4766,
+            "later_play": 495,
+            "later_discard": 128,
+            "unused": 2351,
+            "later_burn": 13
+          },
+          "events": {
+            "MASTER_PLANNER_held": 0,
+            "CORROSIVE_WAVE_held": 0,
+            "GRAND_FINALE_held": 0,
+            "ADRENALINE_held": 13,
+            "ACROBATICS_held": 12,
+            "PREPARED_held": 27,
+            "ENVENOM_held": 9,
+            "discard_auto": 11,
+            "repeat_draw_pay": 42,
+            "repeat_discard_auto": 7,
+            "reused_uid": 40,
+            "complement": 10,
+            "repeat_complement": 2,
+            "ACROBATICS_played": 12,
+            "ADRENALINE_played": 14,
+            "PREPARED_played": 28,
+            "ENVENOM_played": 10,
+            "CORROSIVE_WAVE_played": 1
+          },
+          "joint": {
+            "scoped_hits": 3304,
+            "wins": 45,
+            "joint": 7,
+            "both": 1,
+            "multiple": 1,
+            "high_joint": 1,
+            "replenished": 609,
+            "resourced": 36,
+            "joint_hits": 13,
+            "joint_turns": 8
+          },
+          "follow_through": {
+            "both": 45,
+            "per_win": 0.3584525278988337,
+            "per_start": 0.25203693367886737
+          }
+        },
+        "delta": {
+          "starts": 64,
+          "wins": 46,
+          "high": 9,
+          "under30": 3,
+          "means_won": {
+            "size": 36.26086956521739,
+            "pulse": 0.5777191138252007,
+            "finale": 0.4452302925061819,
+            "recurrence": 0.08382318122227934,
+            "horizon": 0.4677516178878533,
+            "rule_return": 0.5263219818540967
+          },
+          "per_start": {
+            "pulse": 0.415235613061863,
+            "finale": 0.32000927273881824,
+            "recurrence": 0.06024791150351328,
+            "horizon": 0.33619647535689456,
+            "rule_return": 0.37829392445763205
+          },
+          "menus": 1378,
+          "skips": 257,
+          "act": [
+            [
+              50,
+              540
+            ],
+            [
+              124,
+              483
+            ],
+            [
+              83,
+              355
+            ]
+          ],
+          "picks": {
+            "MASTER_PLANNER": [
+              0,
+              18
+            ],
+            "CORROSIVE_WAVE": [
+              0,
+              17
+            ],
+            "GRAND_FINALE": [
+              0,
+              15
+            ],
+            "ADRENALINE": [
+              15,
+              19
+            ],
+            "ACROBATICS": [
+              15,
+              35
+            ],
+            "PREPARED": [
+              49,
+              117
+            ],
+            "ENVENOM": [
+              9,
+              21
+            ]
+          },
+          "usage": {
+            "drawn": 7199,
+            "same": 4783,
+            "later_play": 491,
+            "later_discard": 115,
+            "unused": 2416,
+            "later_burn": 12
+          },
+          "events": {
+            "MASTER_PLANNER_held": 0,
+            "CORROSIVE_WAVE_held": 0,
+            "GRAND_FINALE_held": 0,
+            "ADRENALINE_held": 11,
+            "ACROBATICS_held": 11,
+            "PREPARED_held": 27,
+            "ENVENOM_held": 8,
+            "discard_auto": 11,
+            "repeat_draw_pay": 43,
+            "repeat_discard_auto": 3,
+            "reused_uid": 42,
+            "complement": 6,
+            "repeat_complement": 1,
+            "ACROBATICS_played": 10,
+            "PREPARED_played": 27,
+            "MASTER_PLANNER_played": 2,
+            "ADRENALINE_played": 11,
+            "ENVENOM_played": 9,
+            "GRAND_FINALE_played": 1,
+            "CORROSIVE_WAVE_played": 1
+          },
+          "joint": {
+            "scoped_hits": 3504,
+            "wins": 46,
+            "joint": 4,
+            "both": 0,
+            "multiple": 0,
+            "high_joint": 1,
+            "replenished": 546,
+            "resourced": 16,
+            "joint_hits": 6,
+            "joint_turns": 4
+          },
+          "follow_through": {
+            "both": 46,
+            "per_win": 0.3601474207581366,
+            "per_start": 0.25885595866991074
+          }
+        },
+        "joint": {
+          "starts": 64,
+          "wins": 46,
+          "high": 9,
+          "under30": 3,
+          "means_won": {
+            "size": 36.43478260869565,
+            "pulse": 0.5432877944006955,
+            "finale": 0.4313185739861108,
+            "recurrence": 0.08200677691672688,
+            "horizon": 0.4536134730605788,
+            "rule_return": 0.5087094091980279
+          },
+          "per_start": {
+            "pulse": 0.3904881022254999,
+            "finale": 0.31001022505251713,
+            "recurrence": 0.058942370908897444,
+            "horizon": 0.326034683762291,
+            "rule_return": 0.36563488786108256
+          },
+          "menus": 1391,
+          "skips": 244,
+          "act": [
+            [
+              47,
+              541
+            ],
+            [
+              119,
+              490
+            ],
+            [
+              78,
+              360
+            ]
+          ],
+          "picks": {
+            "MASTER_PLANNER": [
+              0,
+              17
+            ],
+            "CORROSIVE_WAVE": [
+              0,
+              18
+            ],
+            "GRAND_FINALE": [
+              0,
+              15
+            ],
+            "ADRENALINE": [
+              16,
+              20
+            ],
+            "ACROBATICS": [
+              17,
+              38
+            ],
+            "PREPARED": [
+              50,
+              114
+            ],
+            "ENVENOM": [
+              11,
+              22
+            ]
+          },
+          "usage": {
+            "drawn": 7313,
+            "same": 4854,
+            "later_play": 524,
+            "later_discard": 121,
+            "unused": 2459,
+            "later_burn": 22
+          },
+          "events": {
+            "MASTER_PLANNER_held": 0,
+            "CORROSIVE_WAVE_held": 0,
+            "GRAND_FINALE_held": 0,
+            "ADRENALINE_held": 12,
+            "ACROBATICS_held": 11,
+            "PREPARED_held": 27,
+            "ENVENOM_held": 10,
+            "discard_auto": 11,
+            "repeat_draw_pay": 43,
+            "repeat_discard_auto": 3,
+            "reused_uid": 42,
+            "complement": 5,
+            "repeat_complement": 1,
+            "PREPARED_played": 27,
+            "MASTER_PLANNER_played": 2,
+            "ADRENALINE_played": 12,
+            "ACROBATICS_played": 10,
+            "ENVENOM_played": 11,
+            "CORROSIVE_WAVE_played": 1
+          },
+          "joint": {
+            "scoped_hits": 3490,
+            "wins": 46,
+            "joint": 3,
+            "both": 0,
+            "multiple": 0,
+            "high_joint": 0,
+            "replenished": 544,
+            "resourced": 23,
+            "joint_hits": 6,
+            "joint_turns": 3
+          },
+          "follow_through": {
+            "both": 46,
+            "per_win": 0.36456403938578696,
+            "per_start": 0.2620304033085344
+          }
+        }
+      },
+      "cut": 0.7558740973917422,
+      "community": {
+        "MASTER_PLANNER": [
+          736,
+          4847
+        ],
+        "CORROSIVE_WAVE": [
+          617,
+          4748
+        ],
+        "GRAND_FINALE": [
+          183,
+          4907
+        ],
+        "ADRENALINE": [
+          3707,
+          4877
+        ],
+        "ACROBATICS": [
+          4977,
+          11060
+        ],
+        "PREPARED": [
+          12205,
+          32390
+        ],
+        "ENVENOM": [
+          1372,
+          4886
+        ]
+      }
+    }
+  },
+  "paired": {
+    "delta_vs_instinct": {
+      "win": {
+        "mean": -0.0625,
+        "interval": [
+          -0.1484375,
+          0.015625
+        ],
+        "valid": 5000
+      },
+      "high": {
+        "mean": 0.0,
+        "interval": [
+          -0.0703125,
+          0.0703125
+        ],
+        "valid": 5000
+      },
+      "conditional": {
+        "mean": 0.020025031289111372,
+        "interval": [
+          -0.06794474900268088,
+          0.1107493449087176
+        ],
+        "valid": 5000
+      },
+      "recurrence_per_start": {
+        "mean": -0.007431342351529622,
+        "interval": [
+          -0.01840462508444308,
+          0.0023055785209793594
+        ]
+      },
+      "rule_return": {
+        "mean": -0.024852322517940173,
+        "interval": [
+          -0.07764615742621471,
+          0.026277104602647587
+        ]
+      }
+    },
+    "delta_vs_binary": {
+      "win": {
+        "mean": -0.015625,
+        "interval": [
+          -0.0859375,
+          0.046875
+        ],
+        "valid": 5000
+      },
+      "high": {
+        "mean": 0.0,
+        "interval": [
+          -0.0625,
+          0.0625
+        ],
+        "valid": 5000
+      },
+      "conditional": {
+        "mean": 0.005319148936170193,
+        "interval": [
+          -0.07910352558198949,
+          0.09360108137829903
+        ],
+        "valid": 5000
+      },
+      "recurrence_per_start": {
+        "mean": -0.003586872818037317,
+        "interval": [
+          -0.01226652814507728,
+          0.004365099218757198
+        ]
+      },
+      "rule_return": {
+        "mean": -0.009287262775839142,
+        "interval": [
+          -0.046662728453790825,
+          0.025034419045317766
+        ]
+      }
+    },
+    "delta_vs_joint": {
+      "win": {
+        "mean": -0.0078125,
+        "interval": [
+          -0.046875,
+          0.0234375
+        ],
+        "valid": 5000
+      },
+      "high": {
+        "mean": -0.0078125,
+        "interval": [
+          -0.0390625,
+          0.0234375
+        ],
+        "valid": 5000
+      },
+      "conditional": {
+        "mean": -0.007838745800671898,
+        "interval": [
+          -0.05075586385718116,
+          0.03667482324051251
+        ],
+        "valid": 5000
+      },
+      "recurrence_per_start": {
+        "mean": -0.0008386155887070674,
+        "interval": [
+          -0.004421793633334033,
+          0.0028530026458503817
+        ]
+      },
+      "rule_return": {
+        "mean": 0.005826542237633403,
+        "interval": [
+          -0.02068991675156984,
+          0.032372490397452804
+        ]
+      }
+    }
+  },
+  "fixed": {
+    "weights": {
+      "rules": "19dd9770d038ce448b61972664acc74fd9e45cda455f9416c5411e29bdcfcf64",
+      "binary": "c00189830832331d219263f43d7674d9919cb5ccd98771911e3cc8dd8c7ab774",
+      "instinct": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+      "joint": "66009f4b53828cb1bfe383aaee1707c85e48025f426592a24728bdde60412c5c",
+      "parent": "234bb0ac5957a50ea59fe20b88230f3630432bfd99ba7e3e774b8b16155534be"
+    },
+    "roles": {
+      "Ironclad": {
+        "rates": {
+          "skip_act_1": {
+            "offers": 427,
+            "rules": 43,
+            "rules_mass": 57.661324839336885,
+            "binary": 42,
+            "binary_mass": 56.27804144381571,
+            "instinct": 44,
+            "instinct_mass": 47.41085809690113,
+            "joint": 44,
+            "joint_mass": 56.33299587997681,
+            "parent": 44,
+            "parent_mass": 58.328839566871466
+          },
+          "JUGGLING": {
+            "offers": 33,
+            "rules": 0,
+            "rules_mass": 0.9237401958926057,
+            "binary": 0,
+            "binary_mass": 0.8864418840971666,
+            "instinct": 0,
+            "instinct_mass": 0.10692608051265365,
+            "joint": 0,
+            "joint_mass": 1.1991713578026975,
+            "parent": 0,
+            "parent_mass": 1.3904153372859582
+          },
+          "energy_draw_low": {
+            "offers": 103,
+            "rules": 44,
+            "rules_mass": 41.44142069779946,
+            "binary": 44,
+            "binary_mass": 40.902504597412644,
+            "instinct": 45,
+            "instinct_mass": 45.0042896688561,
+            "joint": 45,
+            "joint_mass": 42.08642621994477,
+            "parent": 45,
+            "parent_mass": 41.87450117112894
+          },
+          "energy_draw_high": {
+            "offers": 27,
+            "rules": 13,
+            "rules_mass": 10.883484404970659,
+            "binary": 13,
+            "binary_mass": 10.648225507364259,
+            "instinct": 13,
+            "instinct_mass": 12.779249023379375,
+            "joint": 13,
+            "joint_mass": 11.121960764576215,
+            "parent": 13,
+            "parent_mass": 11.032150886487216
+          },
+          "BLOODLETTING": {
+            "offers": 30,
+            "rules": 6,
+            "rules_mass": 4.999599514721922,
+            "binary": 6,
+            "binary_mass": 4.787385323102171,
+            "instinct": 6,
+            "instinct_mass": 5.4922886647298865,
+            "joint": 6,
+            "joint_mass": 5.292094347525563,
+            "parent": 6,
+            "parent_mass": 5.4819907874116325
+          },
+          "STOKE": {
+            "offers": 10,
+            "rules": 9,
+            "rules_mass": 8.696868013590574,
+            "binary": 9,
+            "binary_mass": 8.68934803456068,
+            "instinct": 9,
+            "instinct_mass": 8.99999749688557,
+            "joint": 9,
+            "joint_mass": 8.721386261284351,
+            "parent": 9,
+            "parent_mass": 8.653768196702003
+          },
+          "THRASH": {
+            "offers": 7,
+            "rules": 0,
+            "rules_mass": 0.5038360810569884,
+            "binary": 0,
+            "binary_mass": 0.49784958025185233,
+            "instinct": 0,
+            "instinct_mass": 0.14053702497870438,
+            "joint": 0,
+            "joint_mass": 0.48450903767934506,
+            "parent": 0,
+            "parent_mass": 0.5481260571214079
+          },
+          "skip_act_2": {
+            "offers": 352,
+            "rules": 112,
+            "rules_mass": 104.07846022392914,
+            "binary": 111,
+            "binary_mass": 104.7699251640679,
+            "instinct": 113,
+            "instinct_mass": 108.33532368464779,
+            "joint": 109,
+            "joint_mass": 99.01449115829018,
+            "parent": 111,
+            "parent_mass": 99.40296109690098
+          },
+          "skip_act_3": {
+            "offers": 264,
+            "rules": 96,
+            "rules_mass": 87.30212030700204,
+            "binary": 94,
+            "binary_mass": 87.7729670647168,
+            "instinct": 93,
+            "instinct_mass": 89.80293526228078,
+            "joint": 94,
+            "joint_mass": 82.74021980026009,
+            "parent": 94,
+            "parent_mass": 82.07899559001089
+          }
+        },
+        "sensitivity": {
+          "INFLAME__DARK_EMBRACE_CARD__EXHAUSTS_OTHER": {
+            "rules": {
+              "n": 117,
+              "before": 12,
+              "after": 16,
+              "p0": 0.1458797878872761,
+              "p1": 0.16641940660699883,
+              "higher": 108,
+              "margin_delta": 0.4468375322783095,
+              "median": 0.21600306034088135
+            },
+            "binary": {
+              "n": 117,
+              "before": 12,
+              "after": 16,
+              "p0": 0.1431352338219083,
+              "p1": 0.1634188132652395,
+              "higher": 106,
+              "margin_delta": 0.46765435181367093,
+              "median": 0.20441937446594238
+            },
+            "instinct": {
+              "n": 117,
+              "before": 12,
+              "after": 16,
+              "p0": 0.11329899497179749,
+              "p1": 0.13520670545708605,
+              "higher": 108,
+              "margin_delta": 2.4925697243366485,
+              "median": 1.0504448413848877
+            },
+            "joint": {
+              "n": 117,
+              "before": 12,
+              "after": 16,
+              "p0": 0.15389513439816807,
+              "p1": 0.17402647545660052,
+              "higher": 106,
+              "margin_delta": 0.40990495673802674,
+              "median": 0.17640763521194458
+            },
+            "parent": {
+              "n": 117,
+              "before": 12,
+              "after": 16,
+              "p0": 0.15859597616403026,
+              "p1": 0.17901331183132022,
+              "higher": 105,
+              "margin_delta": 0.3768901116668414,
+              "median": 0.1631297841668129
+            }
+          },
+          "INFLAME__DARK_EMBRACE_CARD__MULTIHIT": {
+            "rules": {
+              "n": 123,
+              "before": 18,
+              "after": 19,
+              "p0": 0.18975561976384966,
+              "p1": 0.192714971172109,
+              "higher": 45,
+              "margin_delta": 0.0018971706551264942,
+              "median": -0.07930189371109009
+            },
+            "binary": {
+              "n": 123,
+              "before": 19,
+              "after": 21,
+              "p0": 0.19288709031285034,
+              "p1": 0.19484208117837779,
+              "higher": 46,
+              "margin_delta": -0.011175255737895889,
+              "median": -0.10714572668075562
+            },
+            "instinct": {
+              "n": 123,
+              "before": 22,
+              "after": 22,
+              "p0": 0.17738121078309468,
+              "p1": 0.1834683576888744,
+              "higher": 50,
+              "margin_delta": 0.34364359940939804,
+              "median": -0.33835822343826294
+            },
+            "joint": {
+              "n": 123,
+              "before": 18,
+              "after": 20,
+              "p0": 0.1967691898927985,
+              "p1": 0.19914067937223762,
+              "higher": 44,
+              "margin_delta": 0.033716978883840204,
+              "median": -0.07051613926887512
+            },
+            "parent": {
+              "n": 123,
+              "before": 19,
+              "after": 21,
+              "p0": 0.20177877290644297,
+              "p1": 0.20413590043222093,
+              "higher": 44,
+              "margin_delta": 0.03542846921316492,
+              "median": -0.05925096571445465
+            }
+          },
+          "INFLAME__DARK_EMBRACE_CARD__THRASH": {
+            "rules": {
+              "n": 2,
+              "before": 0,
+              "after": 0,
+              "p0": 0.01480330684666169,
+              "p1": 0.053717509173287444,
+              "higher": 2,
+              "margin_delta": 0.5202414989471436,
+              "median": 0.5202414989471436
+            },
+            "binary": {
+              "n": 2,
+              "before": 0,
+              "after": 0,
+              "p0": 0.01772562683421048,
+              "p1": 0.06151686237017581,
+              "higher": 2,
+              "margin_delta": 0.5261393189430237,
+              "median": 0.5261393189430237
+            },
+            "instinct": {
+              "n": 2,
+              "before": 0,
+              "after": 0,
+              "p0": 6.306252937673069e-11,
+              "p1": 1.366064517955024e-06,
+              "higher": 2,
+              "margin_delta": 3.0911272764205933,
+              "median": 3.0911272764205933
+            },
+            "joint": {
+              "n": 2,
+              "before": 0,
+              "after": 0,
+              "p0": 0.012640656124679229,
+              "p1": 0.045815896886574205,
+              "higher": 2,
+              "margin_delta": 0.5149137675762177,
+              "median": 0.5149137675762177
+            },
+            "parent": {
+              "n": 2,
+              "before": 0,
+              "after": 0,
+              "p0": 0.01864493502051352,
+              "p1": 0.055467742774292714,
+              "higher": 2,
+              "margin_delta": 0.47463850677013397,
+              "median": 0.47463850677013397
+            }
+          },
+          "INFLAME__DARK_EMBRACE_CARD__STOKE": {
+            "rules": {
+              "n": 3,
+              "before": 3,
+              "after": 3,
+              "p0": 0.9787287125442838,
+              "p1": 0.9925805842820195,
+              "higher": 3,
+              "margin_delta": 0.6247097353140513,
+              "median": 0.7823714315891266
+            },
+            "binary": {
+              "n": 3,
+              "before": 3,
+              "after": 3,
+              "p0": 0.9842083680557451,
+              "p1": 0.9953023714794215,
+              "higher": 3,
+              "margin_delta": 0.7059807380040487,
+              "median": 0.8851938843727112
+            },
+            "instinct": {
+              "n": 3,
+              "before": 3,
+              "after": 3,
+              "p0": 0.9999999974488216,
+              "p1": 0.9999999999990203,
+              "higher": 3,
+              "margin_delta": 3.8944803973038993,
+              "median": 4.89635506272316
+            },
+            "joint": {
+              "n": 3,
+              "before": 3,
+              "after": 3,
+              "p0": 0.9793526515505824,
+              "p1": 0.992872143591844,
+              "higher": 3,
+              "margin_delta": 0.6390849351882935,
+              "median": 0.8057586550712585
+            },
+            "parent": {
+              "n": 3,
+              "before": 3,
+              "after": 3,
+              "p0": 0.970235461964335,
+              "p1": 0.9884325173064568,
+              "higher": 3,
+              "margin_delta": 0.592882310350736,
+              "median": 0.7518422454595566
+            }
+          }
+        },
+        "changes": {
+          "rules": 0,
+          "binary": 21,
+          "instinct": 34,
+          "joint": 16,
+          "parent": 14
+        },
+        "menus": 1044,
+        "tv": {
+          "rules": 0.0,
+          "binary": 0.01944129870622177,
+          "instinct": 0.2159133585474256,
+          "joint": 0.020342073929316935,
+          "parent": 0.03786043045995586
+        }
+      },
+      "Silent": {
+        "rates": {
+          "skip_act_1": {
+            "offers": 410,
+            "rules": 54,
+            "rules_mass": 61.54567295188053,
+            "binary": 54,
+            "binary_mass": 60.50662676512445,
+            "instinct": 52,
+            "instinct_mass": 52.94033046379226,
+            "joint": 50,
+            "joint_mass": 58.14613698480622,
+            "parent": 51,
+            "parent_mass": 59.97332310536581
+          },
+          "energy_draw_low": {
+            "offers": 50,
+            "rules": 10,
+            "rules_mass": 10.440139869900435,
+            "binary": 10,
+            "binary_mass": 10.286312630232212,
+            "instinct": 8,
+            "instinct_mass": 8.44938815460397,
+            "joint": 10,
+            "joint_mass": 10.87212085766243,
+            "parent": 10,
+            "parent_mass": 10.914439370141224
+          },
+          "PREPARED": {
+            "offers": 90,
+            "rules": 30,
+            "rules_mass": 25.3718438144424,
+            "binary": 27,
+            "binary_mass": 24.46819374279039,
+            "instinct": 27,
+            "instinct_mass": 27.36050207696838,
+            "joint": 31,
+            "joint_mass": 26.126724824374833,
+            "parent": 31,
+            "parent_mass": 25.06298092727957
+          },
+          "ACROBATICS": {
+            "offers": 31,
+            "rules": 19,
+            "rules_mass": 15.38901357492432,
+            "binary": 18,
+            "binary_mass": 15.094650747720152,
+            "instinct": 20,
+            "instinct_mass": 18.958686576582643,
+            "joint": 19,
+            "joint_mass": 15.553011035081,
+            "parent": 19,
+            "parent_mass": 14.995766771025956
+          },
+          "GRAND_FINALE": {
+            "offers": 20,
+            "rules": 0,
+            "rules_mass": 0.3686695773426436,
+            "binary": 0,
+            "binary_mass": 0.3499093774578057,
+            "instinct": 0,
+            "instinct_mass": 0.005805635171537808,
+            "joint": 0,
+            "joint_mass": 0.5767147606381968,
+            "parent": 0,
+            "parent_mass": 0.7156994790798308
+          },
+          "MASTER_PLANNER": {
+            "offers": 14,
+            "rules": 0,
+            "rules_mass": 0.05786260630350171,
+            "binary": 0,
+            "binary_mass": 0.04997161210927459,
+            "instinct": 0,
+            "instinct_mass": 2.118130530639198e-05,
+            "joint": 0,
+            "joint_mass": 0.1119456942033139,
+            "parent": 0,
+            "parent_mass": 0.16075766215453768
+          },
+          "planner_discard_0to1": {
+            "offers": 8,
+            "rules": 0,
+            "rules_mass": 0.04062950361333151,
+            "binary": 0,
+            "binary_mass": 0.03748551384671828,
+            "instinct": 0,
+            "instinct_mass": 2.0495825936046487e-05,
+            "joint": 0,
+            "joint_mass": 0.06545826521642084,
+            "parent": 0,
+            "parent_mass": 0.09527150013218488
+          },
+          "energy_draw_high": {
+            "offers": 46,
+            "rules": 17,
+            "rules_mass": 16.030498615473675,
+            "binary": 17,
+            "binary_mass": 15.930877277092886,
+            "instinct": 18,
+            "instinct_mass": 16.264064604366748,
+            "joint": 17,
+            "joint_mass": 16.40458907277622,
+            "parent": 17,
+            "parent_mass": 16.115791385755074
+          },
+          "ADRENALINE": {
+            "offers": 17,
+            "rules": 15,
+            "rules_mass": 14.879697866737843,
+            "binary": 15,
+            "binary_mass": 14.940571151673794,
+            "instinct": 15,
+            "instinct_mass": 15.028016438668757,
+            "joint": 15,
+            "joint_mass": 14.773054949939251,
+            "parent": 15,
+            "parent_mass": 14.650854140520096
+          },
+          "ENVENOM": {
+            "offers": 12,
+            "rules": 3,
+            "rules_mass": 3.5656326615189755,
+            "binary": 4,
+            "binary_mass": 3.5404227088922653,
+            "instinct": 4,
+            "instinct_mass": 3.810187159020531,
+            "joint": 3,
+            "joint_mass": 3.6613539496888734,
+            "parent": 4,
+            "parent_mass": 3.6558210808507283
+          },
+          "poison_skull_0": {
+            "offers": 18,
+            "rules": 3,
+            "rules_mass": 3.164479328706875,
+            "binary": 3,
+            "binary_mass": 3.110619300628713,
+            "instinct": 3,
+            "instinct_mass": 3.181144739370024,
+            "joint": 3,
+            "joint_mass": 3.2852305694723327,
+            "parent": 3,
+            "parent_mass": 3.271494061464182
+          },
+          "CORROSIVE_WAVE": {
+            "offers": 12,
+            "rules": 0,
+            "rules_mass": 0.022412867121602176,
+            "binary": 0,
+            "binary_mass": 0.018151423444777492,
+            "instinct": 0,
+            "instinct_mass": 6.223374880785648e-10,
+            "joint": 0,
+            "joint_mass": 0.07312746358502409,
+            "parent": 0,
+            "parent_mass": 0.10085965906546335
+          },
+          "skip_act_2": {
+            "offers": 340,
+            "rules": 88,
+            "rules_mass": 90.79714954447468,
+            "binary": 88,
+            "binary_mass": 90.68856299660354,
+            "instinct": 90,
+            "instinct_mass": 88.39192906598242,
+            "joint": 83,
+            "joint_mass": 86.13116103772359,
+            "parent": 85,
+            "parent_mass": 87.37303059941405
+          },
+          "poison_skull_1": {
+            "offers": 6,
+            "rules": 0,
+            "rules_mass": 0.4235661999337026,
+            "binary": 1,
+            "binary_mass": 0.44795483170832995,
+            "instinct": 1,
+            "instinct_mass": 0.6290424202728446,
+            "joint": 0,
+            "joint_mass": 0.44925084380156477,
+            "parent": 1,
+            "parent_mass": 0.4851866784520098
+          },
+          "skip_act_3": {
+            "offers": 260,
+            "rules": 67,
+            "rules_mass": 68.6591699630244,
+            "binary": 67,
+            "binary_mass": 69.08382886838535,
+            "instinct": 61,
+            "instinct_mass": 62.03912796050945,
+            "joint": 65,
+            "joint_mass": 64.31786636591005,
+            "parent": 66,
+            "parent_mass": 64.82556926441066
+          },
+          "planner_discard_2plus": {
+            "offers": 6,
+            "rules": 0,
+            "rules_mass": 0.0172331026901702,
+            "binary": 0,
+            "binary_mass": 0.012486098262556311,
+            "instinct": 0,
+            "instinct_mass": 6.854793703454911e-07,
+            "joint": 0,
+            "joint_mass": 0.046487428986893065,
+            "parent": 0,
+            "parent_mass": 0.0654861620223528
+          }
+        },
+        "sensitivity": {
+          "BACKFLIP__ACROBATICS__MASTER_PLANNER": {
+            "rules": {
+              "n": 7,
+              "before": 0,
+              "after": 0,
+              "p0": 0.005829559944667447,
+              "p1": 0.003638052909088477,
+              "higher": 1,
+              "margin_delta": -0.0839087963104248,
+              "median": -0.06276059150695801
+            },
+            "binary": {
+              "n": 7,
+              "before": 0,
+              "after": 0,
+              "p0": 0.005374295154506714,
+              "p1": 0.003355253083591271,
+              "higher": 1,
+              "margin_delta": -0.10461530089378357,
+              "median": -0.08519375324249268
+            },
+            "instinct": {
+              "n": 7,
+              "before": 0,
+              "after": 0,
+              "p0": 2.927976461283387e-06,
+              "p1": 4.3446344302271444e-07,
+              "higher": 1,
+              "margin_delta": -0.29073269026620047,
+              "median": -0.45673704147338867
+            },
+            "joint": {
+              "n": 7,
+              "before": 0,
+              "after": 0,
+              "p0": 0.009418612569104982,
+              "p1": 0.006748425641731371,
+              "higher": 1,
+              "margin_delta": -0.06143804107393537,
+              "median": -0.051993489265441895
+            },
+            "parent": {
+              "n": 7,
+              "before": 0,
+              "after": 0,
+              "p0": 0.013668510619840637,
+              "p1": 0.010590854976856304,
+              "higher": 1,
+              "margin_delta": -0.0540322693330901,
+              "median": -0.05700421333312988
+            }
+          },
+          "BACKFLIP__ACROBATICS__CORROSIVE_WAVE": {
+            "rules": {
+              "n": 8,
+              "before": 0,
+              "after": 0,
+              "p0": 0.002181135337079443,
+              "p1": 0.0019136734441275657,
+              "higher": 2,
+              "margin_delta": -0.06735650449991226,
+              "median": -0.045529186725616455
+            },
+            "binary": {
+              "n": 8,
+              "before": 0,
+              "after": 0,
+              "p0": 0.0018581828238455984,
+              "p1": 0.001584299686207939,
+              "higher": 2,
+              "margin_delta": -0.08346814662218094,
+              "median": -0.06540420651435852
+            },
+            "instinct": {
+              "n": 8,
+              "before": 0,
+              "after": 0,
+              "p0": 3.505917535055354e-11,
+              "p1": 1.0791244464433864e-11,
+              "higher": 2,
+              "margin_delta": -0.41591187193989754,
+              "median": -0.31927382946014404
+            },
+            "joint": {
+              "n": 8,
+              "before": 0,
+              "after": 0,
+              "p0": 0.007577202041022606,
+              "p1": 0.006944881463567603,
+              "higher": 2,
+              "margin_delta": -0.05079046729952097,
+              "median": -0.034890055656433105
+            },
+            "parent": {
+              "n": 8,
+              "before": 0,
+              "after": 0,
+              "p0": 0.010539745824522957,
+              "p1": 0.009676841179233476,
+              "higher": 2,
+              "margin_delta": -0.053728788159787655,
+              "median": -0.03885775804519653
+            }
+          },
+          "VAJRA__SNECKO_SKULL__ENVENOM": {
+            "rules": {
+              "n": 12,
+              "before": 2,
+              "after": 3,
+              "p0": 0.21447852442723866,
+              "p1": 0.2321049780254164,
+              "higher": 10,
+              "margin_delta": 0.19944043705860773,
+              "median": 0.10453172028064728
+            },
+            "binary": {
+              "n": 12,
+              "before": 3,
+              "after": 4,
+              "p0": 0.21050962931184913,
+              "p1": 0.22784808729813344,
+              "higher": 10,
+              "margin_delta": 0.20022288213173547,
+              "median": 0.10277915000915527
+            },
+            "instinct": {
+              "n": 12,
+              "before": 4,
+              "after": 4,
+              "p0": 0.26558010314570085,
+              "p1": 0.30027093584838876,
+              "higher": 10,
+              "margin_delta": 1.1748983537157376,
+              "median": 0.6881972849369049
+            },
+            "joint": {
+              "n": 12,
+              "before": 2,
+              "after": 3,
+              "p0": 0.22609876406189824,
+              "p1": 0.24351697049717314,
+              "higher": 10,
+              "margin_delta": 0.19579651082555452,
+              "median": 0.10312917828559875
+            },
+            "parent": {
+              "n": 12,
+              "before": 3,
+              "after": 4,
+              "p0": 0.22325810088689688,
+              "p1": 0.23979029318392178,
+              "higher": 10,
+              "margin_delta": 0.17263318660358587,
+              "median": 0.09366695582866669
+            }
+          },
+          "VAJRA__SNECKO_SKULL__CORROSIVE_WAVE": {
+            "rules": {
+              "n": 12,
+              "before": 0,
+              "after": 0,
+              "p0": 0.0026305778403097895,
+              "p1": 0.0025360647250296567,
+              "higher": 3,
+              "margin_delta": -0.040773529559373856,
+              "median": -0.025661855936050415
+            },
+            "binary": {
+              "n": 12,
+              "before": 0,
+              "after": 0,
+              "p0": 0.002222581244399589,
+              "p1": 0.0021277603916302194,
+              "higher": 3,
+              "margin_delta": -0.05396882382531961,
+              "median": -0.04811519384384155
+            },
+            "instinct": {
+              "n": 12,
+              "before": 0,
+              "after": 0,
+              "p0": 3.220125537753625e-09,
+              "p1": 2.25389780562753e-09,
+              "higher": 4,
+              "margin_delta": -0.1944416513045629,
+              "median": -0.08014261722564697
+            },
+            "joint": {
+              "n": 12,
+              "before": 0,
+              "after": 0,
+              "p0": 0.007179061485391768,
+              "p1": 0.007059348490361145,
+              "higher": 4,
+              "margin_delta": -0.01975816550354163,
+              "median": -0.009221658110618591
+            },
+            "parent": {
+              "n": 12,
+              "before": 0,
+              "after": 0,
+              "p0": 0.00982881978506677,
+              "p1": 0.009658767327265528,
+              "higher": 4,
+              "margin_delta": -0.022011047850052517,
+              "median": -0.010573595762252808
+            }
+          }
+        },
+        "changes": {
+          "rules": 0,
+          "binary": 10,
+          "instinct": 45,
+          "joint": 19,
+          "parent": 16
+        },
+        "menus": 1010,
+        "tv": {
+          "rules": 0.0,
+          "binary": 0.014798412062881742,
+          "instinct": 0.15894683275995952,
+          "joint": 0.021046873392463344,
+          "parent": 0.035587736699439314
+        }
+      }
+    }
+  },
+  "audit": {
+    "openings_per_role": 8,
+    "weights": {
+      "instinct": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+      "binary": "c00189830832331d219263f43d7674d9919cb5ccd98771911e3cc8dd8c7ab774",
+      "delta": "19dd9770d038ce448b61972664acc74fd9e45cda455f9416c5411e29bdcfcf64",
+      "joint": "66009f4b53828cb1bfe383aaee1707c85e48025f426592a24728bdde60412c5c",
+      "parent": "234bb0ac5957a50ea59fe20b88230f3630432bfd99ba7e3e774b8b16155534be"
+    },
+    "roles": {
+      "Ironclad": {
+        "counts": {
+          "menus": 23,
+          "options": 93,
+          "branches": 372,
+          "all_win": 8,
+          "none_win": 0
+        },
+        "consistency": {
+          "win": {
+            "variance": 0.08288043478260869,
+            "cross_moment": 0.010869565217391302,
+            "ratio": 0.13114754098360654,
+            "interval": [
+              -0.07070707070707069,
+              0.39814814814814814
+            ],
+            "valid": 5000
+          },
+          "delta": {
+            "variance": 0.03192911830924179,
+            "cross_moment": 0.002012081894066049,
+            "ratio": 0.06301714549642473,
+            "interval": [
+              -0.07778533700083336,
+              0.25424228821727807
+            ],
+            "valid": 5000
+          },
+          "high": {
+            "variance": 0.09119565217391305,
+            "cross_moment": 0.004420289855072463,
+            "ratio": 0.048470401271354775,
+            "interval": [
+              -0.06306439575670346,
+              0.23803923258084894
+            ],
+            "valid": 5000
+          }
+        },
+        "policy_effects": {
+          "instinct": {
+            "gain_vs_uniform": {
+              "win": 0.043478260869565216,
+              "reward": 0.007303985546984057,
+              "high": -0.029347826086956522
+            },
+            "changed_vs_joint": 1
+          },
+          "binary": {
+            "gain_vs_uniform": {
+              "win": 0.03260869565217391,
+              "reward": 0.004258706796255908,
+              "high": -0.029347826086956522
+            },
+            "changed_vs_joint": 1
+          },
+          "delta": {
+            "gain_vs_uniform": {
+              "win": 0.043478260869565216,
+              "reward": 0.008284007697058253,
+              "high": -0.029347826086956522
+            },
+            "changed_vs_joint": 0
+          },
+          "joint": {
+            "gain_vs_uniform": {
+              "win": 0.043478260869565216,
+              "reward": 0.008284007697058253,
+              "high": -0.029347826086956522
+            },
+            "changed_vs_joint": 0
+          },
+          "parent": {
+            "gain_vs_uniform": {
+              "win": 0.043478260869565216,
+              "reward": 0.008284007697058253,
+              "high": -0.029347826086956522
+            },
+            "changed_vs_joint": 0
+          }
+        },
+        "regression": {
+          "menus": 23,
+          "rmse": 0.09819147928538981,
+          "zero_rmse": 0.0975067354573236,
+          "alignment": -0.03681269544264283,
+          "top_gain": -0.034410410232926195
+        },
+        "stream_test": {
+          "win": {
+            "win": 0.0253623188405797,
+            "reward": 0.004573719526306987,
+            "high": 0.0018115942028985466
+          },
+          "horizon": {
+            "win": 0.021739130434782608,
+            "reward": 0.0051286509485559285,
+            "high": 0.003260869565217394
+          },
+          "delta": {
+            "win": 0.043478260869565216,
+            "reward": 0.007475406472198572,
+            "high": -0.02934782608695652
+          }
+        }
+      },
+      "Silent": {
+        "counts": {
+          "menus": 20,
+          "options": 80,
+          "branches": 320,
+          "all_win": 3,
+          "none_win": 1
+        },
+        "consistency": {
+          "win": {
+            "variance": 0.121875,
+            "cross_moment": 0.006770833333333334,
+            "ratio": 0.055555555555555566,
+            "interval": [
+              -0.057471264367816084,
+              0.1684273937856689
+            ],
+            "valid": 5000
+          },
+          "delta": {
+            "variance": 0.0371532795453333,
+            "cross_moment": 0.0014715976686250475,
+            "ratio": 0.039608822872001084,
+            "interval": [
+              -0.052809452063123874,
+              0.16709380081582786
+            ],
+            "valid": 5000
+          },
+          "high": {
+            "variance": 0.078125,
+            "cross_moment": -0.002604166666666667,
+            "ratio": -0.03333333333333334,
+            "interval": [
+              -0.16666666666666669,
+              0.1397990945104695
+            ],
+            "valid": 5000
+          }
+        },
+        "policy_effects": {
+          "instinct": {
+            "gain_vs_uniform": {
+              "win": 0.075,
+              "reward": 0.03269170322925284,
+              "high": -0.00625
+            },
+            "changed_vs_joint": 1
+          },
+          "binary": {
+            "gain_vs_uniform": {
+              "win": 0.075,
+              "reward": 0.035719443798491096,
+              "high": 0.00625
+            },
+            "changed_vs_joint": 1
+          },
+          "delta": {
+            "gain_vs_uniform": {
+              "win": 0.05,
+              "reward": 0.017842699337437172,
+              "high": -0.01875
+            },
+            "changed_vs_joint": 3
+          },
+          "joint": {
+            "gain_vs_uniform": {
+              "win": 0.075,
+              "reward": 0.03465387175161178,
+              "high": 0.00625
+            },
+            "changed_vs_joint": 0
+          },
+          "parent": {
+            "gain_vs_uniform": {
+              "win": 0.075,
+              "reward": 0.03465387175161178,
+              "high": 0.00625
+            },
+            "changed_vs_joint": 0
+          }
+        },
+        "regression": {
+          "menus": 20,
+          "rmse": 0.10129579394730524,
+          "zero_rmse": 0.10194124846107247,
+          "alignment": 0.1123550538919994,
+          "top_gain": 0.006158323781721544
+        },
+        "stream_test": {
+          "win": {
+            "win": 0.04583333333333332,
+            "reward": 0.01963487461433872,
+            "high": -0.017708333333333336
+          },
+          "horizon": {
+            "win": 0.0375,
+            "reward": 0.02315613549261086,
+            "high": -0.00625
+          },
+          "delta": {
+            "win": 0.05,
+            "reward": 0.025313759911378676,
+            "high": -0.01875
+          }
+        }
+      }
+    }
+  },
+  "confirmation": {
+    "new_branches": 128,
+    "openings_per_role": 3,
+    "disagreements": [
+      {
+        "role": "Silent",
+        "floor": 14,
+        "act": 1,
+        "joint": {
+          "first": {
+            "n": 4,
+            "wins": 2,
+            "high": 2
+          },
+          "repeat": {
+            "n": 2,
+            "wins": 2,
+            "high": 2
+          }
+        },
+        "delta": {
+          "first": {
+            "n": 4,
+            "wins": 0,
+            "high": 0
+          },
+          "repeat": {
+            "n": 2,
+            "wins": 0,
+            "high": 0
+          }
+        }
+      },
+      {
+        "role": "Silent",
+        "floor": 41,
+        "act": 3,
+        "joint": {
+          "first": {
+            "n": 4,
+            "wins": 4,
+            "high": 0
+          },
+          "repeat": {
+            "n": 2,
+            "wins": 2,
+            "high": 0
+          }
+        },
+        "delta": {
+          "first": {
+            "n": 4,
+            "wins": 4,
+            "high": 0
+          },
+          "repeat": {
+            "n": 2,
+            "wins": 2,
+            "high": 0
+          }
+        }
+      },
+      {
+        "role": "Silent",
+        "floor": 42,
+        "act": 3,
+        "joint": {
+          "first": {
+            "n": 4,
+            "wins": 0,
+            "high": 0
+          },
+          "repeat": {
+            "n": 2,
+            "wins": 0,
+            "high": 0
+          }
+        },
+        "delta": {
+          "first": {
+            "n": 4,
+            "wins": 0,
+            "high": 0
+          },
+          "repeat": {
+            "n": 2,
+            "wins": 0,
+            "high": 0
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,23 +1,25 @@
-# SpireJoy · Horizon
+# SpireJoy · Delta
 
-A rule-guided A10 reinforcement learning experiment for Ironclad and Silent. The two characters share a Transformer with dedicated build and combat blocks. The policy learns from complete simulator continuations. One terminal reward captures explosive finishes and repeated use of an engine across fights. Human runs provide design examples only. The experiment uses no human actions, preference labels, learned reward network, card-specific incentives, deck-size target or player health reward.
+A solo A10 simulator experiment for Ironclad and Silent. A shared Transformer learns combat and deck building together. A deterministic score at the end of the run measures burst, productive cycling and linked output. The last draft layer estimates how much changing an offer helps under a common continuation policy. Human gameplay informs the design only. No human decisions, ratings, card-specific incentives, deck-size target or player HP bonus enter training.
 
-[Chinese report](spirejoy/HORIZON.md) · [Results](spirejoy/results/horizon.json) · [Gameplay observations](spirejoy/HORIZON_VIDEO.md) · [Reward](spirejoy/horizon_reward.py) · [Training](spirejoy/horizon_fit.py) · [Evaluation](spirejoy/horizon_report.py)
+[Report in Chinese](spirejoy/DELTA.md) · [Aggregate results](spirejoy/results/delta.json) · [Gameplay observations](spirejoy/DELTA_VIDEO.md) · [Reward](spirejoy/delta_data.py) · [Joint training](spirejoy/delta_joint.py) · [Draft correction](spirejoy/delta_fit.py) · [Evaluation](spirejoy/delta_report.py)
 
 ## Results
 
-**Horizon won 92/128 (71.9%). Its fixed high-score rate was 22/92 (23.9%) among wins and 22/128 (17.2%) among starts.** The paired difference in high-score wins per 100 starts against the win-only control was +1.562 [-4.688, +7.812]. The research goal is over 70% high-score wins among victories and a higher high-score rate per start than win-only training. Enjoyment and human learning remain unmeasured.
+**Delta won 94/128 (73.4%). Fixed high scores accounted for 24/94 (25.5%) of wins and 24/128 (18.8%) of starts.** Compared with win-only training, the paired difference per 100 starts was +0.000 [-6.250, +6.250] high-score wins. The goal requires both over 70% high-score wins among victories and more per start than win-only training. This pilot falls short. Enjoyment and teachability are unmeasured.
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
-| Instinct | 95/128 (74.2%) | 25/95 (26.3%) | 25/128 (19.5%) | 52 · 21 | 43 · 4 |
-| Win only | 93/128 (72.7%) | 20/93 (21.5%) | 20/128 (15.6%) | 46 · 13 | 47 · 7 |
-| Finale | 95/128 (74.2%) | 23/95 (24.2%) | 23/128 (18.0%) | 48 · 16 | 47 · 7 |
-| Horizon | 92/128 (71.9%) | 22/92 (23.9%) | 22/128 (17.2%) | 47 · 15 | 45 · 7 |
+| Instinct | 102/128 (79.7%) | 24/102 (23.5%) | 24/128 (18.8%) | 54 · 17 | 48 · 7 |
+| Win only | 96/128 (75.0%) | 24/96 (25.0%) | 24/128 (18.8%) | 51 · 18 | 45 · 6 |
+| Joint | 95/128 (74.2%) | 25/95 (26.3%) | 25/128 (19.5%) | 49 · 16 | 46 · 9 |
+| Delta | 94/128 (73.4%) | 24/94 (25.5%) | 24/128 (18.8%) | 48 · 15 | 46 · 9 |
 
-All arms played the same 64 development openings per hero, v0.111.0, legal argmax. This is a reused development panel. The bootstrap resamples opening indices 5,000 times, keeping roles and treatments together. The 95% intervals exclude retraining variance. The 1,000 final openings per hero are held out. Instinct is the upstream reference. The three trained policies start at the same win-only checkpoint. Finale uses the final bosses alone. Horizon adds earlier cross-fight evidence. The fixed high-score endpoint is the Pulse score at or above the 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. Pulse overlaps with the training objective. Cross-fight credit cannot directly change the endpoint.
+W and H are wins and high-score wins in 64 fresh development openings per character. All four agents played the same openings using the highest-scoring legal action in v0.111.0. The 95% bootstrap interval resamples 64 opening indices 5,000 times, keeping characters and policies together. It excludes training variance. The 1,000 final openings per character remain held out. Instinct is the upstream reference. Win only uses the win signal in both stages. The comparison of Delta with Win only matches the training stages. Joint is an ablation of the correction within rule-guided training. Joint stops after joint rule-guided PPO. Delta adds the rule-guided draft correction to Joint.
 
-The cross-fight bonus changed the best simulated option at 2 of 47 training menus. Horizon and Finale made different first choices on just 1 of 2,054 fixed development menus. These two checks separate reward discrimination from policy changes. This pilot does not establish deployment readiness.
+A high score requires a win and Pulse at least the 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This endpoint overlaps with training. The continuous rule return per start was 0.4155 for Win only, 0.4004 for Joint and 0.4062 for Delta.
+
+The correction changed 35 of 2,054 first choices on fixed menus. In a separate panel of 43 unseen menus it changed three. Each of 173 legal options received four complete simulations. We used two new streams on every opening with a disagreement. On one 24-card Silent deck, the probability of skipping exceeded the competing option by 0.009 percentage points after correction. Skipping lost six times. The competing option won four times with high scores. This is one state under a shared continuation policy.
 
 ## Architecture
 
@@ -52,7 +54,7 @@ COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
             │            │                           │             │
  [option] [state] [kind] │                [option] [state] [kind]  │
             │         [state]                        │          [state]
-       Select head     V_W,V_J                  Combat head      V_W,V_J
+       Select head     V_W,V_Q                  Combat head      V_W,V_Q
      ┌──────┴─────┐   MSE loss                 256 → 1          MSE loss
  Reward menu   Other build                           │
  Draft head    Build head                      Legal softmax
@@ -60,17 +62,26 @@ COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
      │             │                             Combat PPO
  Legal softmax  Legal softmax
      │             │
- Joint PPO on simulated suffix decisions in both towers
- Extra build loss at the fork only
 
- [Offer A] [Offer B] [Offer C] [Skip]   ← public root tokens
-    p₁        p₂        p₃       p₄     ← current softmax probabilities
-    μ₁        μ₂        μ₃       μ₄     ← 4 full continuations per option
-      └─────────┴─────────┴────────┘
-       Maximize Σ pₐ (μₐ − mean μ)       ← through the build tower
+ Joint PPO on simulated decisions from both towers
+   L = clipped policy loss + 0.5 value MSE − 0.002 entropy
+
+ Draft calibration after PPO only
+   [Offer A]  [Offer B]  [Offer C]  [Skip]
+       │          │          │          │
+     [h₁]       [h₂]       [h₃]       [h₄]    last hidden layer per option
+       └──────────┴──────────┴──────────┘
+               Center within this menu       paired terminal advantages
+                           └──────────────────────────┘
+                                 Ridge regression
+                               w ← w + gain × b
+   At inference the same draft head still produces one logit per option.
 ```
 
+At each head, combine the option representation, first state token and action-kind embedding with three learned linear maps. Apply SiLU to their sum. The last projection maps the resulting 256 activations to one logit. Reward menus and other build actions use distinct final projections over the same hidden representation. The query, key and value inputs all come from the active token sequence.
+
 ## Terminal score
+
 Each Act III boss fight yields seven signals on [0,1]. B is peak damage, L is linked damage, U is productive reuse of a redrawn card instance, A is early linked damage, F is consecutive linked damage, P is the strongest two-turn conversion of resources into damage and spent block, and D requires a second non-overlapping conversion window. The scorer combines 65% of the higher fight and 35% of the lower fight on each axis.
 
 ```text
@@ -97,10 +108,7 @@ I   = calibrate(0.65 max(T₁, T₂) + 0.35 min(T₁, T₂))
 Eᵢ  = sqrt(effective damage on multi-resource paths / total enemy HP loss)
 E   = 0.65 max(E₁, E₂) + 0.35 min(E₁, E₂)
 J   = W × (2 max(S, C) + I + E) / 4
-Fᵢ, Tᵢ, Eᵢ are also computed on each earlier fight i, using its own totals.
-xᵢ  = 1 − (1 − Fᵢ)(1 − Tᵢ)(1 − Eᵢ)
-H   = mean of min(xᵢ, xⱼ) over all distinct pairs i < j, or 0 if fewer than two
-Q   = J + 0.50 W (1 − J) H
+Q   = 0.5 W (S² + J)
 R   = 0.20 W + 0.80 Q
 ```
 
@@ -110,51 +118,56 @@ For I, take damage before the first enemy action each turn. Require a same-turn 
 
 [Within-turn calibration](spirejoy/results/cascade-knots.json) and [recurrence calibration](spirejoy/results/reprise-knots.json) each map the median and 90th percentile to 0.50 and 0.85 on 135 Ironclad and 117 Silent baseline wins, fixing zero and one. All arms pay once at run end. Losing gives zero. There are no bonuses for a particular card, pick, skip, deck size, player HP or agreement with the community.
 
-H uses the raw fight-level measures. The final two bosses never enter H. Only fights observed after the intervention are eligible in training. In autonomous evaluation the full run is available. One standout battle cannot lift H alone. A late build may have fewer opportunities to earn the bonus. Two different mechanisms can earn points in two different battles.
-
 ## Training
 
-- Take one reservoir-sampled reward menu per available act at 16 simulated openings. Try all 191 actions at 47 menus, four paired policy streams each. Of 764 continuations, 647 won. The repeated prefixes, forced actions and original menu logits never enter the PPO sample. The instrumented observer must reproduce the original action records, sampled logits, hidden-state files and terminal summaries.
-- Sample 3072 decision positions (3072 distinct), 768 per character and tower. Three joint PPO updates use full terminal returns. The control uses W. Finale uses 0.20 W + 0.80 J. Horizon uses R. Clip the likelihood ratio to [0.8, 1.2]. Add half the weighted value MSE and subtract 0.002 times normalized legal-action entropy.
-- At each fork, compute the current policy's expected return using the four-stream action means. Center across options. Give both heroes equal weight, then average within hero over multi-action menus. Add this loss gradient at weight 0.2 or lower if it would exceed the norm of the shared PPO gradients. Clip the combined gradient norm at 0.5. The same build head makes reward-menu choices during training and inference.
+1. Collect 1,807 continuations from 307 reward menus across 144 simulated parent runs. Cover all 1,234 legal options. Use one shared policy stream per option on 260 menus and four on 47 menus. Include 128 unforced runs in the PPO pool. Forced actions and repeated prefixes are excluded from PPO.
+2. Use 7,680 sampled positions, 6,961 distinct, balanced across heroes and towers. Train both towers for three PPO updates from a shared win-only checkpoint. Mix terminal advantages for victory and quality with weights 0.2 and 0.8, standardize by hero and tower, clip ratios to [0.8, 1.2], add half the weighted value MSE and subtract 0.002 times normalized legal entropy. The control uses only victory.
+3. Center each option's return against the menu average in the same stream, then average over streams. Regress this advantage on the centered 256-dimensional activation entering the final draft projection. Weight character and act cells equally, then menus, then options. Use a ridge penalty of trace(XᵀWX)/32. Fold the coefficient into the draft projection with gain at most 1/0.035 and a mean total variation limit of 0.10 on 999 training menus. Observed mean variation was 0.0194 for Delta.
+4. Splitting opening indices into four folds for the regression alone gives RMSE 0.15891 versus 0.15861 for zero. The PPO backbone saw this pool. The separate unseen forks test transfer without this overlap. The policy needs no simulations at inference.
 
 ## Pick rates
 
 Counts are accepted offers divided by menus containing the card. Shop purchases are excluded. The [community reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent A10 solo runs. The distributions cover different routes. No community counts enter fitting.
 
-| Card | Community | Instinct | Win only | Finale | Horizon |
+
+| Card | Community | Instinct | Win only | Joint | Delta |
 | --- | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 0/36 (0.0%) | 0/39 (0.0%) | 0/38 (0.0%) | 0/39 (0.0%) |
-| Thrash | 2213/5572 (39.7%) | 2/17 (11.8%) | 2/16 (12.5%) | 3/19 (15.8%) | 2/18 (11.1%) |
-| Stoke | 2782/5602 (49.7%) | 18/18 (100.0%) | 16/16 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) |
-| Bloodletting | 7557/13184 (57.3%) | 9/39 (23.1%) | 8/35 (22.9%) | 7/36 (19.4%) | 8/36 (22.2%) |
-| Master Planner | 736/4847 (15.2%) | 0/19 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/18 (0.0%) | 0/18 (0.0%) | 0/19 (0.0%) | 0/18 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/16 (0.0%) | 0/17 (0.0%) | 0/16 (0.0%) | 0/16 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 13/15 (86.7%) | 15/16 (93.8%) | 13/14 (92.9%) | 14/15 (93.3%) |
-| Acrobatics | 4977/11060 (45.0%) | 17/35 (48.6%) | 15/35 (42.9%) | 14/33 (42.4%) | 14/33 (42.4%) |
-| Prepared | 12205/32390 (37.7%) | 42/124 (33.9%) | 49/125 (39.2%) | 48/124 (38.7%) | 48/123 (39.0%) |
-| Envenom | 1372/4886 (28.1%) | 10/18 (55.6%) | 9/19 (47.4%) | 8/19 (42.1%) | 9/20 (45.0%) |
+| Juggling | 1571/14151 (11.1%) | 0/42 (0.0%) | 0/34 (0.0%) | 0/36 (0.0%) | 0/33 (0.0%) |
+| Thrash | 2213/5572 (39.7%) | 1/16 (6.2%) | 2/18 (11.1%) | 2/17 (11.8%) | 2/17 (11.8%) |
+| Stoke | 2782/5602 (49.7%) | 15/15 (100.0%) | 21/21 (100.0%) | 20/20 (100.0%) | 19/19 (100.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 14/40 (35.0%) | 13/39 (33.3%) | 13/37 (35.1%) | 11/37 (29.7%) |
+| Master Planner | 736/4847 (15.2%) | 0/19 (0.0%) | 0/19 (0.0%) | 0/17 (0.0%) | 0/18 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/15 (0.0%) | 0/15 (0.0%) | 0/18 (0.0%) | 0/17 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/14 (0.0%) | 0/16 (0.0%) | 0/15 (0.0%) | 0/15 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 17/21 (81.0%) | 14/18 (77.8%) | 16/20 (80.0%) | 15/19 (78.9%) |
+| Acrobatics | 4977/11060 (45.0%) | 18/36 (50.0%) | 15/37 (40.5%) | 17/38 (44.7%) | 15/35 (42.9%) |
+| Prepared | 12205/32390 (37.7%) | 41/122 (33.6%) | 48/115 (41.7%) | 50/114 (43.9%) | 49/117 (41.9%) |
+| Envenom | 1372/4886 (28.1%) | 18/30 (60.0%) | 12/21 (57.1%) | 11/22 (50.0%) | 9/21 (42.9%) |
 
 ## Reproduction
 
-Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run from `spirejoy`. Generate the [fixed public menus](spirejoy/README.md#run-the-four-update-diagnostic) with `v8_fork.py fork`. The historical reference policies and panels used by the report are built with the [reference commands](https://github.com/Arlene036/SpireJoy/blob/9a54de3f94f3e232167daf4a9c7c47fa58196a36/README.md#reproduction). Only their simulation archive through `switch_collect.py train` is required for training Horizon. Keep the original v9 binary intact. The observer builds an isolated instrumented copy. Old archive hashes are platform specific.
+Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run from `spirejoy`. Generate the [fixed public menus](spirejoy/README.md#run-the-four-update-diagnostic) with `v8_fork.py fork`. The historical reference policies and panels used by the report are built with the [reference commands](https://github.com/Arlene036/SpireJoy/blob/9a54de3f94f3e232167daf4a9c7c47fa58196a36/README.md#reproduction). The training stage requires the matching local simulator, the archived trajectories through `orbit_balance.py` (including the Switch sweeps and Tempo trajectories) and the win-only checkpoint. Preserve the original v9 binary. The observer builds a separate executable. The archive, private weights and local pages are external to this checkout. Hashes depend on the build environment.
 
 ```sh
-uv run --locked python horizon_collect.py --build --jobs 6
-uv run --locked --with torch python horizon_fit.py binary finale horizon
-uv run --locked python horizon_trial.py binary finale horizon --jobs 6
-uv run --locked --with torch python horizon_choices.py
-uv run --locked python horizon_report.py
-uv run --locked python horizon_review.py
-uv run --locked python -m pytest -q test_horizon.py
+uv run --locked --with torch python delta_joint.py
+uv run --locked --with torch python delta_fit.py binary delta joint
+uv run --locked python -c 'from horizon_collect import build; build()'
+uv run --locked python delta_collect.py --jobs 7
+uv run --locked python delta_trial.py instinct binary joint delta --jobs 6
+uv run --locked --with torch python delta_views.py choices
+uv run --locked --with torch python delta_audit.py
+uv run --locked --with torch python delta_forks.py
+uv run --locked python delta_confirm.py
+uv run --locked python delta_report.py
+uv run --locked python delta_views.py review
+uv run --locked python -m pytest -q test_delta.py
 ```
 
 ### Run one game
 
-Use the matching simulator and all three policy views from a single local folder. The standard actor only needs public state. It reports the fixed endpoint and final-boss component. Full cross-fight measurement requires the instrumented evaluation above. Weights, review pages, video and rollout files stay local.
+Use all three policy views from the same directory with the matching simulator. Add `--full` for the event log.
 
 ```sh
-uv run --locked python horizon_play.py Silent 96895000 --folder runs/horizon/horizon
-uv run --locked python horizon_play.py Ironclad 96895000 --folder runs/horizon/binary --full
+uv run --locked python delta_views.py play Silent 96897000 --folder runs/delta/delta
+uv run --locked python delta_views.py play Ironclad 96897000 --folder runs/delta/joint
 ```

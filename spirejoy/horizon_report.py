@@ -94,21 +94,30 @@ def measure(role, runs, *, extended):
     }
 
 
-def paired(a, b):
-    result = cluster(a, b)
+def paired_mean(a, b, field):
     by_index = np.array(
-        [
-            [y["recurrence"] - x["recurrence"] for x, y in zip(a[k], b[k], strict=True)]
-            for k in ROLES
-        ]
+        [[y[field] - x[field] for x, y in zip(a[k], b[k], strict=True)] for k in ROLES]
     ).mean(0)
     n = len(by_index)
     ix = np.random.default_rng(96544).integers(n, size=(5000, n))
-    result["recurrence_per_start"] = {
+    return {
         "mean": float(by_index.mean()),
         "interval": np.quantile(by_index[ix].mean(1), [0.025, 0.975]).tolist(),
     }
+
+
+def paired(a, b):
+    result = cluster(a, b)
+    result["recurrence_per_start"] = paired_mean(a, b, "recurrence")
     return result
+
+
+def public_training(training):
+    """Omit the optimizer RNG field from the aggregate. Keep local manifests intact."""
+    return {
+        tag: dict(d, config={k: v for k, v in d["config"].items() if k != "seed"})
+        for tag, d in training.items()
+    }
 
 
 def report():
@@ -120,7 +129,7 @@ def report():
         raise ValueError("different fixed-menu policies")
     out = {
         "dev": [DEV.start, DEV.stop - 1],
-        "training": training,
+        "training": public_training(training),
         "fixed": fixed,
         "stability": audit(),
         "transfer": transfer(),

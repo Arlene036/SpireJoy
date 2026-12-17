@@ -27,32 +27,41 @@ def story(g, role):
     return data
 
 
-def generate():
-    report = json.loads((ROOT / "report.json").read_text())
+def generate(
+    *,
+    root=ROOT,
+    seeds=DEV,
+    policies=(*BASES, *ARMS),
+    verify=validate,
+    describe_game=story,
+    template=None,
+):
+    report = json.loads((root / "report.json").read_text())
     groups = {}
-    for label in (*BASES, *ARMS):
-        folder, files = validate(label)
+    for label in policies:
+        folder, files = verify(label)
         if report["actors"][label] != list(map(digest, files)):
             raise ValueError("evaluation policies changed")
         groups[label] = {}
         for role in ROLES:
-            runs = [story(g, role) for g in games(folder, role, DEV)]
+            runs = [describe_game(g, role) for g in games(folder, role, seeds)]
             meta = report["roles"][role]["policies"][label]
             if (
                 len(runs),
                 sum(g["won"] for g in runs),
                 sum(g["high"] for g in runs),
-            ) != (len(DEV), meta["wins"], meta["high"]):
+            ) != (len(seeds), meta["wins"], meta["high"]):
                 raise ValueError("review differs from report")
             groups[label][role] = runs
     payload = json.dumps(
-        {"games": groups, "seeds": list(DEV)},
+        {"games": groups, "seeds": list(seeds)},
         ensure_ascii=False,
         allow_nan=False,
         separators=(",", ":"),
     ).replace("<", r"\u003c")
-    template = Path("horizon_review.html").read_text()
-    (ROOT / "review.html").write_text(template.replace("__GAMES__", payload))
+    if template is None:
+        template = Path("horizon_review.html").read_text()
+    (root / "review.html").write_text(template.replace("__GAMES__", payload))
 
 
 if __name__ == "__main__":

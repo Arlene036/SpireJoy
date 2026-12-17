@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>SpireJoy · 同一次抓牌的不同结局</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd48f;--muted:#b4ccc9;--line:#405e5a;--mint:#b8edbb}
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;background:#0e2424;color:#fcf5e3;font:16px/1.65 system-ui,"PingFang SC",sans-serif;padding:26px}
+a,b,header,summary{color:var(--gold)}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,42px);margin:24px 0 4px;line-height:1.3}
+h2{font-size:21px;margin:0 0 9px}small,p,label{color:var(--muted);font-size:14px}p{margin:8px 0 18px}
+#paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;align-items:start}
+article{padding:19px;background:#183632;border:1px solid var(--line);border-radius:14px;min-width:0}
+select,input,button{border-radius:9px;font:inherit;background:#23423f;border:1px solid #58746e;color:#fef4df;cursor:pointer;padding:9px;min-height:44px;max-width:100%}
+input{cursor:text;width:210px}label select,label input{display:block;margin-top:3px}nav{margin:20px 0}.line{justify-content:flex-start}
+button:disabled{opacity:.45;cursor:default}button:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#count{font-variant-numeric:tabular-nums;color:var(--gold)}.chip{background:#254a45;padding:3px 8px;display:inline-block;margin:3px;border-radius:6px}
+.up{color:var(--mint)}summary{cursor:pointer;padding:12px 0;font-weight:600}
+details{border-top:1px solid var(--line);margin-top:10px}
+.stat{font-variant-numeric:tabular-nums;font-size:17px;display:block}
+.lane{display:flex;gap:5px;margin:10px 0}.lane span{flex:1;text-align:center;border:1px solid var(--line);border-radius:5px;padding:3px}
+.chosen{border-bottom:2px solid var(--gold)!important}.here{border-color:var(--gold)}
+#branches{margin:17px 0}#paths p{margin-bottom:10px}
+@media(max-width:650px){body{padding:15px}article{padding:14px}input{width:170px}}
+</style>
+<header><strong>SPIREJOY　/　DELTA　·　A10</strong><a href="review.html">看自主爬塔 ↗</a></header>
+<h1>同一次抓牌，换个选择会怎样？</h1>
+<p>每个选项从同一状态续打四次。各组模型只给出此处首选，后续统一用训练起点策略执行。每列同编号使用相同的初始随机数流，路线和后续抽牌仍会分化。</p>
+<div class="line">
+<label>角色<select id="hero"><option value="">全部</option><option value="Silent">猎人</option><option value="Ironclad">战士</option></select></label>
+<label>牌组、遗物或选项<input id="term" type="search" placeholder="输入名称"></label>
+<label>筛选<select id="filter"><option value="all">全部局面</option><option value="diff">与纯胜负首选不同</option><option value="move">增量修正改变首选</option><option value="won">每条分支都赢</option></select></label>
+</div>
+<nav><span id="count" aria-live="polite"></span><div class="line"><button id="prev">上一局面</button><button id="next">下一局面</button></div></nav>
+<main id="main">
+<article id="root"></article>
+<div class="line" id="branches"><b>展开同一组续局</b><select aria-label="续局" id="stream"><option value="0">第 1 组</option><option value="1">第 2 组</option><option value="2">第 3 组</option><option value="3">第 4 组</option></select><small>高为规则高分胜，胜为普通通关。均值为四条续局的 Delta 终局奖励。</small></div>
+<div id="paths"></div></main>
+<p>策略概率来自当前局面的动作分数，不能解读为胜率。抽样次数少，不能把 4/4 当作真实必胜率。绿色加号表示升级，# 编号只在单场内有效，自表示自动打出。未通关的分支不展开末幕事件。所有数据只供复盘。</p>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent)
+const names={delta:'Delta',binary:'纯胜负',joint:'仅联合 PPO',instinct:'原版'}
+const add=(p,tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;p.append(e);return e}
+function cards(p,deck){for(const [s,n] of deck)add(p,'span',s+(n>1?' ×'+n:''),s.includes('+')?'chip up':'chip')}
+function section(p,title){const d=add(p,'details');add(d,'summary',title);return d}
+let rows=[],index=0
+function render(){
+ const x=rows[index],r=$('root'),p=$('paths'),j=Number($('stream').value)
+ r.replaceChildren();p.replaceChildren();$('prev').disabled=index===0;$('next').disabled=index>=rows.length-1
+ $('main').hidden=!x;$('count').textContent=x?'第 '+(index+1)+' / '+rows.length+' 个局面　·　开局 '+x.seed:'没有符合条件的局面'
+ if(!x)return
+ add(r,'h2',(x.role==='Silent'?'猎人':'战士')+'　·　第 '+x.act+' 幕 '+x.floor+' 层　·　'+x.deck.reduce((s,d)=>s+d[1],0)+' 张')
+ cards(r,x.deck);add(r,'p','遗物　'+x.relics.join('、'))
+ for(const [a,opts] of x.branches.entries()){
+  const tile=add(p,'article',undefined,x.pick.delta===a?'here':'')
+  add(tile,'h2',x.options[a])
+  add(tile,'small','策略概率 · 仅联合 PPO '+(100*x.prob.joint[a]).toFixed(3)+'% → Delta '+(100*x.prob.delta[a]).toFixed(3)+'%')
+  const who=Object.keys(names).filter(k=>x.pick[k]===a)
+  add(tile,'small',who.length?who.map(k=>names[k]).join('、')+' 首选':'四组均未首选')
+  const lane=add(tile,'div',undefined,'lane')
+  opts.forEach((g,i)=>add(lane,'span',g.high?'高':g.won?'胜':'败',(g.high?'up ':'')+(i===j?'chosen':'')))
+  add(tile,'b','均值 '+x.mean[a].toFixed(3)+'　·　'+opts.filter(g=>g.won).length+'/4 胜','stat')
+  const g=opts[j]
+  add(tile,'p','第 '+(j+1)+' 组　'+g.floor+' 层 · '+g.size+' 张 · 终局奖励 '+g.value.toFixed(3))
+  const d=section(tile,'后续抓牌 · '+g.offers.length+' 次')
+  for(const [floor,offers,c] of g.offers){add(d,'b',floor+' 层　'+offers[c]);add(d,'p',offers.join(' / '))}
+  cards(section(tile,'终局牌组'),g.cards)
+  for(const [boss,turns] of g.battles){
+   const fight=section(tile,boss+' · '+turns.length+' 回合')
+   for(const [t,draw,discard,gain,hit,events] of turns){
+    add(fight,'b','回合 '+t+'　敌损 '+hit);add(fight,'p','额外抽 '+draw+' · 弃 '+discard+' · 得费 '+gain);add(fight,'p',events.join(' → '))
+   }
+  }
+ }
+}
+function reset(){
+ index=0;const term=$('term').value.trim()
+ rows=data.filter(x=>(!$('hero').value||x.role===$('hero').value)&&
+  (!term||[...x.deck.map(d=>d[0]),...x.options,...x.relics].some(y=>y.includes(term)))&&
+  ({all:true,diff:x.pick.delta!==x.pick.binary,move:x.pick.delta!==x.pick.joint,won:x.branches.every(b=>b.every(g=>g.won))})[$('filter').value])
+ render()
+}
+$('hero').onchange=$('filter').onchange=$('term').oninput=reset;$('stream').onchange=render
+$('prev').onclick=()=>{if(index){index--;render()}};$('next').onclick=()=>{if(index+1<rows.length){index++;render()}}
+reset()
+</script>
+</html>

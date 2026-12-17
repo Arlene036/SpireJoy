@@ -13,12 +13,12 @@ from soft_fit import actor_files
 from v9_collect import ACTOR, ROLES, digest
 
 
-def run(folder, role, opening, *, full=False):
+def run(folder, role, opening, *, full=False, allowed=ARMS):
     meta = json.loads((folder / "summary.json").read_text())
     files = actor_files(folder)
     cfg = meta["config"]
     if (
-        meta["label"] not in ARMS
+        meta["label"] not in allowed
         or meta["actors"] != list(map(digest, files))
         or cfg["simulator"] != digest(ACTOR)
         or cfg["reference"] != digest(REFERENCE)
