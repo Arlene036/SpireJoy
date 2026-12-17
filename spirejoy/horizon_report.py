@@ -16,6 +16,7 @@ from horizon_choices import files
 from horizon_collect import ROOT
 from horizon_fit import ARMS, validated
 from horizon_reward import bonus, engine, repeated, split
+from horizon_transfer import audit as transfer
 from horizon_trial import BASES, DEV, validate
 from match_report import cluster
 from pulse_report import play_checks
@@ -122,6 +123,7 @@ def report():
         "training": training,
         "fixed": fixed,
         "stability": audit(),
+        "transfer": transfer(),
         "actors": {},
         "roles": {},
         "paired": {},

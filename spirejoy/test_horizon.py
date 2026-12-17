@@ -84,3 +84,18 @@ def test_bonus_resolution():
     assert c["all_won"] == c["all_lost"] == 1
     assert c["win_tied"] == 2 and c["reversed"] == 1
     assert c["rules_disagree"] == 1 and c["no_signal"] == 1
+
+
+def test_omitted_stream_and_ties():
+    from horizon_transfer import preference
+
+    y = np.ones((4, 2, 4))
+    y[:3, 0, 1:] = 0
+    y[3, 1, 1:] = 0
+    out = preference(y)
+    assert out["win"]["unique"] == 0 and out["win"]["finale"] == 0
+    assert out["finale"]["unique"] == 4
+    # Three gains of 1/2 and one loss of 1/2 when the outlier is held out.
+    assert out["finale"]["finale"] == 1
+    with pytest.raises(ValueError):
+        preference(y[:3])

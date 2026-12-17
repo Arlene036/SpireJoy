@@ -1,28 +1,27 @@
-# SpireJoy · Pivot
+# SpireJoy · Horizon
 
-A solo A10 policy for Ironclad and Silent. Pivot learns to rank card rewards from alternative continuations of the same game. The two characters share one Transformer with separate build and combat towers. The terminal score measures both productive hand replenishment within a turn and repeated contributions from the same physical card across turns, plus complementary resources on one damage path. Human play informs the design. All action labels, terminal measurements and gradients come from simulator trajectories. This is rule-guided RL with no learned preference model.
+A rule-guided A10 reinforcement learning experiment for Ironclad and Silent. The two characters share a Transformer with dedicated build and combat blocks. The policy learns from complete simulator continuations. One terminal reward captures explosive finishes and repeated use of an engine across fights. Human runs provide design examples only. The experiment uses no human actions, preference labels, learned reward network, card-specific incentives, deck-size target or player health reward.
 
-[Chinese report](spirejoy/PIVOT.md) · [Aggregate results](spirejoy/results/pivot.json) · [Human gameplay audit](spirejoy/PIVOT_VIDEO.md) · [Reward](spirejoy/duet_reward.py) · [Training](spirejoy/pivot_fit.py) · [Evaluation](spirejoy/pivot_report.py)
+[Chinese report](spirejoy/HORIZON.md) · [Results](spirejoy/results/horizon.json) · [Gameplay observations](spirejoy/HORIZON_VIDEO.md) · [Reward](spirejoy/horizon_reward.py) · [Training](spirejoy/horizon_fit.py) · [Evaluation](spirejoy/horizon_report.py)
 
 ## Results
 
-**Pivot won 79/128 (61.7%). Its high-score rate was 11/79 (13.9%) among wins and 11/128 (8.6%) among starts.** The goal is to clear the threshold in over 70% of victories and to improve high-score wins per start. The difference in high-scoring wins per start against the matched win-only control was -0.78 [-6.25, +4.69] percentage points with a paired 95% interval.
+**Horizon won 92/128 (71.9%). Its fixed high-score rate was 22/92 (23.9%) among wins and 22/128 (17.2%) among starts.** The paired difference in high-score wins per 100 starts against the win-only control was +1.562 [-4.688, +7.812]. The research goal is over 70% high-score wins among victories and a higher high-score rate per start than win-only training. Enjoyment and human learning remain unmeasured.
 
-| Policy | Wins | High / wins | High / starts | Ironclad wins · high | Silent wins · high |
-| --- | ---: | ---: | ---: | ---: | ---: |
+| Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
+| --- | --- | --- | --- | --- | --- |
 | Instinct | 95/128 (74.2%) | 25/95 (26.3%) | 25/128 (19.5%) | 52 · 21 | 43 · 4 |
-| Matched win | 81/128 (63.3%) | 12/81 (14.8%) | 12/128 (9.4%) | 40 · 8 | 41 · 4 |
-| Pivot | 79/128 (61.7%) | 11/79 (13.9%) | 11/128 (8.6%) | 48 · 8 | 31 · 3 |
+| Win only | 93/128 (72.7%) | 20/93 (21.5%) | 20/128 (15.6%) | 46 · 13 | 47 · 7 |
+| Finale | 95/128 (74.2%) | 23/95 (24.2%) | 23/128 (18.0%) | 48 · 16 | 47 · 7 |
+| Horizon | 92/128 (71.9%) | 22/92 (23.9%) | 22/128 (17.2%) | 47 · 15 | 45 · 7 |
 
-All policies played the same 64 opening indices per character on v0.111.0. Instinct is the upstream reference. The matched win-only control uses the same starting checkpoint, samples, schedule and continuation policies as Pivot. Each evaluation takes the legal argmax. The paired bootstrap resamples opening indices 5,000 times, keeping both characters and all policies together. It excludes retraining variance. The final 1,000 openings per character remain unused.
+All arms played the same 64 development openings per hero, v0.111.0, legal argmax. This is a reused development panel. The bootstrap resamples opening indices 5,000 times, keeping roles and treatments together. The 95% intervals exclude retraining variance. The 1,000 final openings per hero are held out. Instinct is the upstream reference. The three trained policies start at the same win-only checkpoint. Finale uses the final bosses alone. Horizon adds earlier cross-fight evidence. The fixed high-score endpoint is the Pulse score at or above the 75th percentile of independent calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. Pulse overlaps with the training objective. Cross-fight credit cannot directly change the endpoint.
 
-The fixed endpoint is the 75th percentile of independent Pulse calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This proxy overlaps with training. The cutoff stays fixed across policies. There is no card-specific bonus, health score, deck-size target or skip incentive. Human enjoyment and learnability remain unmeasured.
-
-The rule policy reaches the fixed high-score threshold in 11 of 79 victories. A higher skip rate alone cannot establish that the policy recognizes a complete build. On 2,054 fixed menus it changed 551 first choices relative to Instinct, with 235 switches to skipping and 98 in the opposite direction. In a separate diagnostic, 279 of 390 pairs that had quality comparisons on multiple paired streams reversed direction at least once. Repeated comparisons share openings. Each extra opening menu has only one continuation per option. This experiment does not support a deployment claim.
+The cross-fight bonus changed the best simulated option at 2 of 47 training menus. Horizon and Finale made different first choices on just 1 of 2,054 fixed development menus. These two checks separate reward discrimination from policy changes. This pilot does not establish deployment readiness.
 
 ## Architecture
 
-Each bracket shows one example token. Matching deck copies may share a token with a count. Inputs include public numbers, card identity, upgrade and enchantment, relics, potions, boss and legal options. The 48 prior slots encode partial static properties. There is no lookahead into hidden draws. All attention is self-attention. Both characters use the same tower for a given decision type. Value projections are training-only.
+Each bracket denotes a token. Matching deck copies can share a token with a count. Tokens preserve identity, visible numbers, upgrades, enchantments and the existing partial static priors. The actor receives no hidden draw order, trace or future outcome. Each decision uses one tower. The value heads and fork returns are training-only.
 
 ```text
               Public observations · one bracket per example token
@@ -61,29 +60,17 @@ COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
      │             │                             Combat PPO
  Legal softmax  Legal softmax
      │             │
- Stage 1 · Build PPO using both projections and one shared build MLP
+ Joint PPO on simulated suffix decisions in both towers
+ Extra build loss at the fork only
 
- Stage 2 · Reward menu only, towers frozen
-
-  [contextual offer a]          [contextual run]        [action kind a]
-           │                            │                      │
-    Wₒ + Bₒ Aₒ                   Wₛ + Bₛ Aₛ                  Wₖ
-    rank 4 update                 rank 4 update           frozen map
-           └────────────────────────── add ────────────────────┘
-                                        │
-                          SiLU → [256 features]
-                                        │
-                  raw logit uₐ = wᵀ hₐ + b
-                         │
-           g × uₐ, one positive scale from all guard menus
-                         │
-             ┌───────────┴──────────────────────┐
-        ranking + KL loss                fold g into (w,b)
-         during training                legal argmax at inference
+ [Offer A] [Offer B] [Offer C] [Skip]   ← public root tokens
+    p₁        p₂        p₃       p₄     ← current softmax probabilities
+    μ₁        μ₂        μ₃       μ₄     ← 4 full continuations per option
+      └─────────┴─────────┴────────┘
+       Maximize Σ pₐ (μₐ − mean μ)       ← through the build tower
 ```
 
 ## Terminal score
-
 Each Act III boss fight yields seven signals on [0,1]. B is peak damage, L is linked damage, U is productive reuse of a redrawn card instance, A is early linked damage, F is consecutive linked damage, P is the strongest two-turn conversion of resources into damage and spent block, and D requires a second non-overlapping conversion window. The scorer combines 65% of the higher fight and 35% of the lower fight on each axis.
 
 ```text
@@ -110,7 +97,11 @@ I   = calibrate(0.65 max(T₁, T₂) + 0.35 min(T₁, T₂))
 Eᵢ  = sqrt(effective damage on multi-resource paths / total enemy HP loss)
 E   = 0.65 max(E₁, E₂) + 0.35 min(E₁, E₂)
 J   = W × (2 max(S, C) + I + E) / 4
-R   = 0.20 W + 0.80 J
+Fᵢ, Tᵢ, Eᵢ are also computed on each earlier fight i, using its own totals.
+xᵢ  = 1 − (1 − Fᵢ)(1 − Tᵢ)(1 − Eᵢ)
+H   = mean of min(xᵢ, xⱼ) over all distinct pairs i < j, or 0 if fewer than two
+Q   = J + 0.50 W (1 − J) H
+R   = 0.20 W + 0.80 Q
 ```
 
 E requires evidence of at least two distinct events on the same damage path before the first enemy action of the turn. These are playing an extra draw, automatic play after a discard, spending regenerated energy attributed to a supplier, and exhausting a different card during a play. Count each effective hit once, without retroactive credit. The linkage is an observational proxy. It undercounts delayed and defensive payoffs.
@@ -119,96 +110,51 @@ For I, take damage before the first enemy action each turn. Require a same-turn 
 
 [Within-turn calibration](spirejoy/results/cascade-knots.json) and [recurrence calibration](spirejoy/results/reprise-knots.json) each map the median and 90th percentile to 0.50 and 0.85 on 135 Ironclad and 117 Silent baseline wins, fixing zero and one. All arms pay once at run end. Losing gives zero. There are no bonuses for a particular card, pick, skip, deck size, player HP or agreement with the community.
 
+H uses the raw fight-level measures. The final two bosses never enter H. Only fights observed after the intervention are eligible in training. In autonomous evaluation the full run is available. One standout battle cannot lift H alone. A late build may have fewer opportunities to earn the bonus. Two different mechanisms can earn points in two different battles.
+
 ## Training
 
-1. Explore all 1,234 legal choices at 307 menus. A rollout policy produces 1,807 continuations. Draw 7,680 decision positions (6,961 distinct) from these continuations and 128 natural runs, balanced by hero, tower and source. Omit the forced choice and repeated prefixes. [Additional coverage](spirejoy/orbit_balance.py) counts anonymous option types within each act.
-2. Update 5,908,231 parameters in three joint PPO steps. Clip probability ratios to [0.8, 1.2]. Add 0.5 times the weighted mean squared value loss and subtract 0.002 times normalized entropy. Both towers use win and quality weights of 0.20 and 0.80. The control uses 1 and 0.
-3. Use a total of 355 decision states and 1,426 distinct legal choices for ranking. Add 1,056 simulated continuations at existing states, plus 192 for the 48 early menus. The sampler covers infrequently offered types on floors 1–10 with one menu per opening and no card-specific targets. At 71 menus there are two continuation policies and at 24 there are three. Compare every pair within matched random streams. Average the signed differences before deciding a winner. Give 35% of pair weight to win differences and 65% to quality differences among joint wins. The control uses win differences alone.
-4. Freeze the towers. Update only the reward-menu head. Each rank-four matrix starts at zero through a zero output factor. Initialize the final linear projection at half the PPO weights. The initial argmax is unchanged. Train 4,352 parameters by minimizing
+- Take one reservoir-sampled reward menu per available act at 16 simulated openings. Try all 191 actions at 47 menus, four paired policy streams each. Of 764 continuations, 647 won. The repeated prefixes, forced actions and original menu logits never enter the PPO sample. The instrumented observer must reproduce the original action records, sampled logits, hidden-state files and terminal summaries.
+- Sample 3072 decision positions (3072 distinct), 768 per character and tower. Three joint PPO updates use full terminal returns. The control uses W. Finale uses 0.20 W + 0.80 J. Horizon uses R. Clip the likelihood ratio to [0.8, 1.2]. Add half the weighted value MSE and subtract 0.002 times normalized legal-action entropy.
+- At each fork, compute the current policy's expected return using the four-stream action means. Center across options. Give both heroes equal weight, then average within hero over multi-action menus. Add this loss gradient at weight 0.2 or lower if it would exceed the norm of the shared PPO gradients. Clip the combined gradient norm at 0.5. The same build head makes reward-menu choices during training and inference.
 
-$$
-\mathcal L_{\mathrm{draft}} = \sum_i q_i\log(1+e^{z_{i,-}-z_{i,+}})
-+0.35\,\mathbb E_{m\in G}D_{\mathrm{KL}}(\pi_{0,m}\Vert\pi_m).
-$$
+## Pick rates
 
-Compute one positive multiplier per training step. For each menu subtract the legal-action mean before computing the norm. With $U$ the raw logits and $U_0$ the half-scale initialization, $g=\|\operatorname{center}(U_{0,G})\|_F / \|\operatorname{center}(U_G)\|_F$. Use $z=gU$ for both terms and differentiate through $g$. This fixes the global spread on the reference menus. Individual menus can still flatten.
+Counts are accepted offers divided by menus containing the card. Shop purchases are excluded. The [community reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent A10 solo runs. The distributions cover different routes. No community counts enter fitting.
 
-Here $z$ is the deployed score, $q$ is normalized pair weight, and $G$ contains 999 regularization menus. The reference policy uses half-scale logits. Of steps 0–64, retain the lowest training loss at mean total variation at most 0.20 on $G$. Fold both updates and the last multiplier into the weights. 16 of the extra menus are also in the training regularizer. No evaluation labels enter it. Deployment requires one forward pass per decision.
-
-## Reward choices
-
-Picks per reward menu containing the card. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 runs on v0.111.0, excluding shops. These are descriptive comparisons. The policies encounter different offers.
-
-| Card | Community | Instinct | Matched win | Pivot |
-| --- | ---: | ---: | ---: | ---: |
-| JUGGLING | 1571/14151 (11.1%) | 0/36 (0.0%) | 1/42 (2.4%) | 0/43 (0.0%) |
-| THRASH | 2213/5572 (39.7%) | 2/17 (11.8%) | 1/15 (6.7%) | 1/16 (6.2%) |
-| STOKE | 2782/5602 (49.7%) | 18/18 (100.0%) | 9/13 (69.2%) | 12/16 (75.0%) |
-| BLOODLETTING | 7557/13184 (57.3%) | 9/39 (23.1%) | 11/40 (27.5%) | 6/38 (15.8%) |
-| MASTER_PLANNER | 736/4847 (15.2%) | 0/19 (0.0%) | 0/21 (0.0%) | 0/16 (0.0%) |
-| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/18 (0.0%) | 0/26 (0.0%) | 0/18 (0.0%) |
-| GRAND_FINALE | 183/4907 (3.7%) | 0/16 (0.0%) | 0/20 (0.0%) | 0/16 (0.0%) |
-| ADRENALINE | 3707/4877 (76.0%) | 13/15 (86.7%) | 9/18 (50.0%) | 2/13 (15.4%) |
-| ACROBATICS | 4977/11060 (45.0%) | 17/35 (48.6%) | 9/37 (24.3%) | 8/30 (26.7%) |
-| PREPARED | 12205/32390 (37.7%) | 42/124 (33.9%) | 25/114 (21.9%) | 27/116 (23.3%) |
-| ENVENOM | 1372/4886 (28.1%) | 10/18 (55.6%) | 3/15 (20.0%) | 8/16 (50.0%) |
+| Card | Community | Instinct | Win only | Finale | Horizon |
+| --- | --- | --- | --- | --- | --- |
+| Juggling | 1571/14151 (11.1%) | 0/36 (0.0%) | 0/39 (0.0%) | 0/38 (0.0%) | 0/39 (0.0%) |
+| Thrash | 2213/5572 (39.7%) | 2/17 (11.8%) | 2/16 (12.5%) | 3/19 (15.8%) | 2/18 (11.1%) |
+| Stoke | 2782/5602 (49.7%) | 18/18 (100.0%) | 16/16 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 9/39 (23.1%) | 8/35 (22.9%) | 7/36 (19.4%) | 8/36 (22.2%) |
+| Master Planner | 736/4847 (15.2%) | 0/19 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/18 (0.0%) | 0/18 (0.0%) | 0/19 (0.0%) | 0/18 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/16 (0.0%) | 0/17 (0.0%) | 0/16 (0.0%) | 0/16 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 13/15 (86.7%) | 15/16 (93.8%) | 13/14 (92.9%) | 14/15 (93.3%) |
+| Acrobatics | 4977/11060 (45.0%) | 17/35 (48.6%) | 15/35 (42.9%) | 14/33 (42.4%) | 14/33 (42.4%) |
+| Prepared | 12205/32390 (37.7%) | 42/124 (33.9%) | 49/125 (39.2%) | 48/124 (38.7%) | 48/123 (39.0%) |
+| Envenom | 1372/4886 (28.1%) | 10/18 (55.6%) | 9/19 (47.4%) | 8/19 (42.1%) | 9/20 (45.0%) |
 
 ## Reproduction
 
-Use the [local setup and V8-B checkpoint](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run in `spirejoy` with empty output directories. The supplied calibration files are fixed. The fixed-menu study also requires [the historical public menus](spirejoy/README.md#run-the-four-update-diagnostic) generated with `v8_fork.py fork`. Simulated trajectories, training checkpoints, media and the populated review page stay local.
+Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run from `spirejoy`. Generate the [fixed public menus](spirejoy/README.md#run-the-four-update-diagnostic) with `v8_fork.py fork`. The historical reference policies and panels used by the report are built with the [reference commands](https://github.com/Arlene036/SpireJoy/blob/9a54de3f94f3e232167daf4a9c7c47fa58196a36/README.md#reproduction). Only their simulation archive through `switch_collect.py train` is required for training Horizon. Keep the original v9 binary intact. The observer builds an isolated instrumented copy. Old archive hashes are platform specific.
 
 ```sh
-cargo +1.99.1 build --release --locked --example v9
-uv run --locked python v9_collect.py
-uv run --locked python vector_pilot.py collect --jobs 4
-uv run --locked python match_trial.py confirm --jobs 4
-uv run --locked --with torch python soft_fit.py collect --jobs 4
-uv run --locked --with torch python soft_fit.py soft
-uv run --locked python switch_collect.py train --jobs 4
-uv run --locked python switch_collect.py confirm --jobs 4
-uv run --locked --with torch python switch_fit.py relay
-uv run --locked python switch_expand.py --jobs 4
-uv run --locked python tempo_trial.py collect --jobs 4
-uv run --locked --with torch python tempo_fit.py all
-uv run --locked python tempo_depth.py --jobs 4
-uv run --locked python tempo_depth.py --revisit --jobs 4
-uv run --locked python tempo_depth.py --audit
-uv run --locked python replica_probe.py collect --jobs 4
-uv run --locked --with torch python compass_fit.py --threads 2
-uv run --locked python cascade_reward.py > runs/tempo/check-calibration.json
-diff -u results/cascade-knots.json runs/tempo/check-calibration.json
-uv run --locked --with torch python cascade_fit.py
-uv run --locked python accord_collect.py --jobs 4
-uv run --locked --with torch python accord_fit.py
-uv run --locked python reprise_reward.py > runs/tempo/check-reprise.json
-diff -u results/reprise-knots.json runs/tempo/check-reprise.json
-uv run --locked --with torch python reprise_fit.py
-uv run --locked --with torch python reprise_expand.py --jobs 6
-uv run --locked --with torch python orbit_fit.py
-uv run --locked --with torch python orbit_trial.py paired_win reprise instinct orbit_win orbit --jobs 6
-uv run --locked --with torch python orbit_balance.py --jobs 3
-uv run --locked --with torch python duet_data.py --jobs 4
-uv run --locked --with torch python duet_joint.py
-uv run --locked --with torch python duet_fit.py
-uv run --locked --with torch python pivot_extend.py --jobs 5
-uv run --locked --with torch python pivot_fit.py
-uv run --locked --with torch python pivot_trial.py instinct duet_win duet fixed_win fixed pivot_win pivot --jobs 6
-uv run --locked --with torch python pivot_probe.py
-uv run --locked --with torch python pivot_choices.py
-uv run --locked --with torch python pivot_report.py
-uv run --locked --with torch python pivot_review.py
-uv run --locked --with torch python -m pytest -q test_duet.py test_pivot.py
+uv run --locked python horizon_collect.py --build --jobs 6
+uv run --locked --with torch python horizon_fit.py binary finale horizon
+uv run --locked python horizon_trial.py binary finale horizon --jobs 6
+uv run --locked --with torch python horizon_choices.py
+uv run --locked python horizon_report.py
+uv run --locked python horizon_review.py
+uv run --locked python -m pytest -q test_horizon.py
 ```
-
-The local experiment directory contains report.json, drivers.json, choices.html, review.html and four model folders. Use pivot and pivot_win for the matched comparison. The fixed pair isolates the effect of opening coverage.
-
-The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/pivot/review.html`.
 
 ### Run one game
 
-The launcher checks the simulator, calibration and hashes of all three model views. Keep the views together. The default output includes the training return and the fixed Pulse outcome. Use `--full` for events.
+Use the matching simulator and all three policy views from a single local folder. The standard actor only needs public state. It reports the fixed endpoint and final-boss component. Full cross-fight measurement requires the instrumented evaluation above. Weights, review pages, video and rollout files stay local.
 
 ```sh
-uv run --locked python pivot_play.py Silent 96895000 --folder runs/pivot/pivot
-uv run --locked python pivot_play.py Ironclad 96895000 --folder runs/pivot/pivot --full
+uv run --locked python horizon_play.py Silent 96895000 --folder runs/horizon/horizon
+uv run --locked python horizon_play.py Ironclad 96895000 --folder runs/horizon/binary --full
 ```
