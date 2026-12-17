@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from pulse_reward import REFERENCE, Pulse
-from v9_collect import PARENT, ROLES, collect, digest, train_starts, weights
+from v9_collect import ACTOR, PARENT, ROLES, collect, digest, train_starts, weights
 from vector_pilot import SOURCE, inputs
 from video_rules_audit import check_manifest
 
@@ -83,15 +83,15 @@ def fork_gradient(model, menus, alpha, first):
     }, dict(info)
 
 
-def batch(model, n):
+def batch(model, n, *, sweep=SWEEP):
     from v9_train import prepare
 
     if n not in (8, len(STARTS)):
         raise ValueError("choose a smoke or full batch")
-    metadata = check_manifest(SWEEP, "sweep", STARTS)
+    metadata = check_manifest(sweep, "sweep", STARTS)
     if metadata[1:] != [digest(f) for f in weights(PARENT)]:
         raise ValueError("incorrect sweep policy")
-    tasks = [(role, i, SWEEP / f"{role}-{i}.gz") for i in STARTS[:n] for role in ROLES]
+    tasks = [(role, i, sweep / f"{role}-{i}.gz") for i in STARTS[:n] for role in ROLES]
     # Same behavior checkpoint for both sources. Keep the main and continuation
     # samples balanced. Do not treat forced actions as on-policy PPO samples.
     scoring = {k: Pulse(k) for k in ROLES}
@@ -110,6 +110,7 @@ def batch(model, n):
     )
     for k in old:
         old[k].extend(extra[k])
+    schedule = sweep / "roots.json"
     return (
         old,
         roots + menus,
@@ -118,21 +119,24 @@ def batch(model, n):
             "sweep": totals,
             "original": check_manifest(SOURCE, "train", train_starts(0, 0)),
             "new": metadata,
+            **({"roots_sha256": digest(schedule)} if schedule.is_file() else {}),
         },
     )
 
 
-def train(smoke=False):
+def train(smoke=False, *, sweep=SWEEP, root=ROOT, version="pulse-1"):
     from time import monotonic
 
     import torch
 
     from v9_train import merge, post_menu, ppo, restore
 
-    out = ROOT / "smoke" if smoke else ROOT
+    out = root / "smoke" if smoke else root
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
-    data, menus, counts = batch(restore(PARENT)[0], 8 if smoke else len(STARTS))
+    data, menus, counts = batch(
+        restore(PARENT)[0], 8 if smoke else len(STARTS), sweep=sweep
+    )
     print("batch", counts, flush=True)
     for name, alpha in ARMS.items():
         folder = out / name
@@ -160,7 +164,7 @@ def train(smoke=False):
             folder / "joint.pt",
         )
         for j, p in enumerate(weights(folder)):
-            model.export(p, bool(j), "pulse-1-" + name)
+            model.export(p, bool(j), version + "-" + name)
         summary = {
             "arm": name,
             "alpha": alpha,
@@ -178,8 +182,8 @@ def train(smoke=False):
         tmp.replace(folder / "summary.json")
 
 
-def evaluate(name, jobs):
-    folder = ROOT / name
+def evaluate(name, jobs, *, root=ROOT, actor=ACTOR):
+    folder = root / name
     summary = json.loads((folder / "summary.json").read_text())
     if (
         summary["smoke"]
@@ -188,7 +192,7 @@ def evaluate(name, jobs):
         or summary["actors"] != [digest(f) for f in weights(folder)]
     ):
         raise ValueError("bad evaluation checkpoint")
-    collect(ROOT / ("eval-" + name), weights(folder), EVAL, "eval", jobs)
+    collect(root / ("eval-" + name), weights(folder), EVAL, "eval", jobs, actor=actor)
 
 
 if __name__ == "__main__":

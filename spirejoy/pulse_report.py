@@ -10,6 +10,7 @@ import numpy as np
 from effect_rules import load_vocab
 from pulse_fit import ARMS, EVAL, ROOT, STARTS, SWEEP
 from pulse_reward import AXES, REFERENCE, Pulse, measure, norm_styles, raw_styles
+from pulse_schedule import schedule
 from v5_report import CARDS
 from v8_collect import BASE
 from v9_collect import PARENT, ROLES, digest, read, weights
@@ -64,7 +65,7 @@ def play_checks(g, role):
                     held.add(key)
             elif tag == "hit":
                 health[turn] += max(0, e[2] - max(e[3], 0))
-        for key in held:
+        for key in sorted(held):
             result[key + "_played"] = 1
         result["discard_auto"] |= int(bool(discards))
         result["repeat_draw_pay"] |= int(
@@ -110,41 +111,6 @@ def menu_budget(role):
     }
 
 
-def schedule(screens):
-    """Deterministic one-menu-per-start coverage proposal, independent of picks."""
-    if any(not row for row in screens):
-        raise ValueError("empty start")
-    order = sorted(range(len(screens)), key=lambda r: len(screens[r]))
-    candidates = []
-    for shift in range(max(1, len(order))):
-        rotated = order[shift:] + order[:shift]
-        candidates.append(_cover(screens, rotated))
-        candidates.append(_cover(screens, rotated[::-1]))
-    return max(candidates, key=lambda pair: pair[0])[1]
-
-
-def _cover(screens, order):
-    selected = [0] * len(screens)
-    counts = Counter()
-    for r in order:
-        row = screens[r]
-        gains = [sum(counts[t] == 0 for t in menu) for menu in row]
-        selected[r] = gains.index(max(gains))
-        counts.update(row[selected[r]])
-    while True:
-        changed = False
-        for r, row in enumerate(screens):
-            old = selected[r]
-            counts.subtract(row[old])
-            gains = [sum(counts[t] == 0 for t in menu) for menu in row]
-            if max(gains) > gains[old]:
-                selected[r] = gains.index(max(gains))
-                changed = True
-            counts.update(row[selected[r]])
-        if not changed:
-            return sum(v > 0 for v in counts.values()), selected
-
-
 def assess(role, folder, starts):
     rule = Pulse(role)
     pilot_rows, meta = panel(folder, role, cut(role), starts=starts)
@@ -179,7 +145,7 @@ def assess(role, folder, starts):
     wins = [r for r in rows if r["win"]]
     dims = ("size", "J", *AXES, *STYLES)
     meta.update(
-        win_checks=dict(checks),
+        win_checks=dict(sorted(checks.items())),
         proxy_high=sum(r["high"] for r in rows),
         J_per_start=mean(r["J"] for r in rows),
         mean_reward=mean(0.2 * r["win"] + 0.8 * r["J"] for r in rows),
@@ -253,7 +219,7 @@ def coverage(role, source=SWEEP):
     offers = Counter()
     acts = Counter()
     menus = 0
-    for s in STARTS if source == SWEEP else range(96400000, 96400008):
+    for s in range(96400000, 96400008) if source == SOURCE else STARTS:
         natural, *branches = read(source / f"{role}-{s}.gz")
         roots = {b["fork"][0] for b in branches}
         for act, _, options, _, idx in natural["picks"]:
@@ -326,7 +292,7 @@ def consistency(role):
     return dict(results)
 
 
-def report():
+def report(*, root=ROOT, sweep=SWEEP):
     refs = json.loads(Path("results/vector-pilot.json").read_text())
     result = {
         "knots_sha256": digest(REFERENCE),
@@ -337,7 +303,7 @@ def report():
         "roles": {},
     }
     for name, alpha in ARMS.items():
-        path = ROOT / name
+        path = root / name
         m = json.loads((path / "summary.json").read_text())
         if (
             m["alpha"] != alpha
@@ -347,10 +313,25 @@ def report():
             or m["arm"] != name
         ):
             raise ValueError("wrong checkpoint")
-        result["training"][name] = m
+        # Keep the optimizer RNG seed in the local training summary only.
+        result["training"][name] = {
+            k: m[k]
+            for k in (
+                "arm",
+                "alpha",
+                "lr",
+                "reference",
+                "training",
+                "epochs",
+                "actors",
+                "seconds",
+                "smoke",
+            )
+        }
     if result["training"]["win"]["training"] != result["training"]["pulse"]["training"]:
         raise ValueError("unequal data")
-    folders = {k: ROOT / ("eval-" + k) for k in (*ARMS, "instinct")}
+    folders = {k: root / ("eval-" + k) for k in ARMS}
+    folders["instinct"] = ROOT / "eval-instinct"
     for name, path in folders.items():
         manifest = check_manifest(path, "eval", EVAL)
         if manifest[1:] != (
@@ -362,7 +343,10 @@ def report():
         result["eval"][name] = manifest
     if len({m[0] for m in result["eval"].values()}) != 1:
         raise ValueError("different simulators")
-    fixed = matched(policies=POLICIES, observe=strata)
+    fixed = matched(
+        policies=dict(POLICIES, binary=root / "win", rules=root / "pulse"),
+        observe=strata,
+    )
     for role in ROLES:
         data = {name: assess(role, path, EVAL) for name, path in folders.items()}
         result["roles"][role] = {
@@ -379,7 +363,7 @@ def report():
             },
             "repeat_diagnostic": consistency(role),
             "fixed": fixed[role],
-            "sweep": coverage(role),
+            "sweep": coverage(role, sweep),
             "coverage_audit": menu_budget(role),
             "initial": coverage(role, SOURCE),
         }

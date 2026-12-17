@@ -1,0 +1,54 @@
+{
+  "sampled_starts_per_role": 6,
+  "probe_manifest": [
+    "1af371fd739a01ca288ccfad519e97bf8bc116830ad8ba9b883dbea47223545f",
+    "bf0a7a322de9b1b48e5d379490c942a7ea20aa9be0ee5919e5e2053bcb50a2de",
+    "b0cee73dd64a532e78715a8f7ba30e9a24a6fe054140194151d2290cc6957f9b"
+  ],
+  "evaluation": {
+    "win": [
+      "a1a6a436b1116377b74f2380be725ecc5c6e5ca4917833e645dc99f6bbe4d390",
+      "8e5e4d3c7a139d444645764cc6d54dcad5c9b7a4b2fdf538b70f2c9396cc3b0b",
+      "f5331c15cf8efca84306b61b5147b220b1c56e8cd5f2043512ecdb0cdd867d55"
+    ],
+    "pulse": [
+      "a1a6a436b1116377b74f2380be725ecc5c6e5ca4917833e645dc99f6bbe4d390",
+      "bf0a7a322de9b1b48e5d379490c942a7ea20aa9be0ee5919e5e2053bcb50a2de",
+      "b0cee73dd64a532e78715a8f7ba30e9a24a6fe054140194151d2290cc6957f9b"
+    ]
+  },
+  "roles": {
+    "Ironclad": {
+      "build": {
+        "decisions": 429,
+        "mean_tv": 0.007472334958237777,
+        "changed": 3,
+        "replay_drift": 0,
+        "different_on_stable_rows": 3
+      },
+      "combat": {
+        "decisions": 768,
+        "mean_tv": 0.008468818134991321,
+        "changed": 6,
+        "replay_drift": 0,
+        "different_on_stable_rows": 6
+      }
+    },
+    "Silent": {
+      "build": {
+        "decisions": 489,
+        "mean_tv": 0.014204001909065882,
+        "changed": 9,
+        "replay_drift": 0,
+        "different_on_stable_rows": 9
+      },
+      "combat": {
+        "decisions": 768,
+        "mean_tv": 0.009864236888860478,
+        "changed": 8,
+        "replay_drift": 0,
+        "different_on_stable_rows": 8
+      }
+    }
+  }
+}

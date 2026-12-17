@@ -1,23 +1,23 @@
-# SpireJoy · Pulse
+# SpireJoy · Pulse Cover
 
-A 5.91M-parameter Transformer plays Ironclad and Silent on simulated solo A10. A fixed scoring function measures burst damage, recurring use of a card and combinations that convert resources into combat results. It pays once, at the end of the run. The two policy towers learn together from simulations using PPO and matched continuations.
+One 5.91M-parameter Transformer plays Ironclad and Silent on simulated solo A10. Its build and combat towers train jointly with PPO. A fixed reward measures burst damage, productive reuse and combinations that turn resources into combat results. Every run receives a single terminal reward.
 
-[Results and pick rates in Chinese](spirejoy/PULSE.md) · [Five timestamped human gameplay excerpts](spirejoy/PULSE_VIDEO.md) · [Scorer](spirejoy/pulse_reward.py) · [Training](spirejoy/pulse_fit.py) · [Evaluation](spirejoy/pulse_report.py) · [Aggregate data](spirejoy/results/pulse.json)
+[Results and pick rates in Chinese](spirejoy/COVER.md) · [Human play and delayed damage](spirejoy/COVER_TRACE.md) · [Five more gameplay excerpts](spirejoy/PULSE_VIDEO.md) · [Scorer](spirejoy/pulse_reward.py) · [Menu selection](spirejoy/pulse_schedule.py) · [Experiment](spirejoy/cover_trial.py) · [Aggregate results](spirejoy/results/cover.json)
 
 ## Evaluation
 
-Instinct is the original frozen policy. The binary control and Pulse both start at V8-B, use the same simulated decisions and take three optimizer steps on one batch. Each policy plays the same 48 fresh development seeds per character greedily. Each high score is a win reaching a frozen threshold, the 75th percentile among separate calibration wins from 160 sampled starts per character. This is an internal diagnostic. Human enjoyment and ease of learning remain unmeasured.
+Instinct is a frozen reference. Cover and its binary control start from the same V8-B weights and Adam state. Both take three steps on the same simulated batch. All three use greedy play on the same 48 development starts per character. These starts have been used for model comparison before. Each high score requires a win and a score at or above the frozen 75th percentile of calibration wins, estimated from 160 separate starts per character. The thresholds are 0.7694 for Ironclad and 0.7559 for Silent. They do not enter the loss. Human enjoyment and ease of learning remain unmeasured.
 
 | Character | Policy | Wins | High scores / wins | High scores / starts | Mean score on wins | Cards per win |
 |---|---|---:|---:|---:|---:|---:|
 | Ironclad | Instinct | 40/48 (83.3%) | 12/40 (30.0%) | 12/48 (25.0%) | 0.633 | 33.00 |
-| Ironclad | Binary control | 41/48 (85.4%) | 10/41 (24.4%) | 10/48 (20.8%) | 0.622 | 33.59 |
-| Ironclad | Pulse | 39/48 (81.2%) | 12/39 (30.8%) | 12/48 (25.0%) | 0.644 | 33.67 |
+| Ironclad | Binary control | 38/48 (79.2%) | 8/38 (21.1%) | 8/48 (16.7%) | 0.586 | 32.92 |
+| Ironclad | Cover | 39/48 (81.2%) | 12/39 (30.8%) | 12/48 (25.0%) | 0.640 | 33.31 |
 | Silent | Instinct | 29/48 (60.4%) | 5/29 (17.2%) | 5/48 (10.4%) | 0.511 | 35.97 |
-| Silent | Binary control | 35/48 (72.9%) | 3/35 (8.6%) | 3/48 (6.2%) | 0.502 | 36.89 |
-| Silent | Pulse | 35/48 (72.9%) | 4/35 (11.4%) | 4/48 (8.3%) | 0.509 | 36.57 |
+| Silent | Binary control | 30/48 (62.5%) | 6/30 (20.0%) | 6/48 (12.5%) | 0.534 | 36.50 |
+| Silent | Cover | 33/48 (68.8%) | 7/33 (21.2%) | 7/48 (14.6%) | 0.574 | 36.73 |
 
-Across 96 starts Pulse produced 16 high scores in 74 wins. The control produced 13 in 76 and Instinct produced 17 in 69. The paired 95% bootstrap intervals for changes in high scores per start include zero for both characters. Pulse and the control chose differently on 27 of 2,054 fixed draft menus. In Silent wins, 57.8% of enemy HP loss could be traced to individual plays on average. Delayed damage and sparse exploration remain important limitations. This experimental checkpoint has not met the 70% target.
+Across 96 starts Cover earned 19 high scores in 72 wins (26.4%). The binary control earned 14 in 68 wins and Instinct earned 17 in 69. Cover and its control chose differently on 29 of 2,054 fixed draft menus. Both characters’ paired 95% bootstrap intervals for the change in high scores per start include zero against both references. The model remains below the 70% high-score target. [Fixed-state checks](spirejoy/results/cover-moves.json) examine both policy towers. [Delayed damage checks](spirejoy/results/cover-trace.json) found recurring matches between status amounts and damage in 12 of 15 sampled Silent wins, with no explicit player attribution for those applications. These matches do not enter the reward.
 
 ## Terminal reward
 
@@ -35,6 +35,10 @@ R     = W × (0.20 + 0.80 S)         where W = 1 on a win, 0 on a loss
 ```
 
 Each style uses [frozen interpolation points](spirejoy/results/pulse-knots.json) mapping calibration quantiles 10%, 50% and 90% to 0.15, 0.50 and 0.85. The endpoints stay at 0 and 1. The binary control receives W. PPO uses undiscounted Monte Carlo targets, clipped ratios in [0.8, 1.2], a 0.5 coefficient for the weighted value loss and a 0.002 normalized entropy bonus. At each sampled reward menu every legal action class gets a continuation. An additional term increases action log probabilities in proportion to their centered terminal return with a discount for few repeats. Forced actions are excluded from PPO.
+
+## Selecting interventions
+
+For 64 training starts, each run contributes one complete draft menu. The scheduler preserves the number of legal action classes per run and prioritizes coverage of distinct option IDs across runs. It uses equality of IDs only. It has access to training trajectories offline. No future menus enter the policy. All 260 choices including skips are played through to the end. A separate set of 16 starts contributes 47 menus with four repetitions per option. This gives 1,024 correlated continuations. The comparison holds the sampled menus fixed across reward conditions. The optimizer uses 3,840 PPO rows plus within-menu return comparisons.
 
 ## Network
 
@@ -84,9 +88,10 @@ The policy scores each legal representative with a projection of the candidate, 
 
 ## Reproduction
 
-Follow [setup and parent checkpoint](spirejoy/README.md#local-setup) with simulator v0.111.0. From the spirejoy directory use fresh output folders. Reuse the committed scoring knots. The report also needs the calibration logs and [historical fork screens](spirejoy/README.md#run-the-four-update-diagnostic). Training needs 16 natural runs with four continuations per option and 64 natural runs with a single continuation per option. In total 80 natural runs generated 1,024 dependent continuations. The study reused cached initial and calibration logs with matching parent actor hashes. The three evaluation groups share one simulator binary.
+Follow [setup and parent checkpoint](spirejoy/README.md#local-setup) with simulator v0.111.0. Run the commands below from the spirejoy directory with fresh output folders and a single simulator build. Reuse the committed scoring knots. The report also needs the calibration logs and [historical fork screens](spirejoy/README.md#run-the-four-update-diagnostic). The full audit requires the random-menu control as well as both scheduled arms. The study reused cached initial and calibration logs with matching parent actor hashes. The three evaluation groups share one simulator binary.
 
 ```sh
+cargo +1.99.1 build --release --locked --example v9
 uv run --locked python v9_collect.py
 uv run --locked python vector_pilot.py collect --jobs 4
 uv run --locked python pulse_fit.py collect --jobs 5
@@ -95,7 +100,16 @@ uv run --locked python pulse_fit.py win --jobs 3
 uv run --locked python pulse_fit.py pulse --jobs 4
 uv run --locked python -c 'from pulse_fit import ROOT,EVAL; from v9_collect import collect; from v8_collect import BASE; collect(ROOT/"eval-instinct",[BASE,BASE],EVAL,"eval",2)'
 uv run --locked --with torch python pulse_report.py > runs/pulse/report.json
-uv run --locked --with torch python -m pytest -q test_pulse.py
+uv run --locked python pulse_schedule.py --jobs 5
+uv run --locked --with torch python cover_trial.py fit
+uv run --locked python cover_trial.py win --jobs 3
+uv run --locked python cover_trial.py pulse --jobs 4
+uv run --locked --with torch python cover_trial.py report > runs/cover/report.json
+uv run --locked python cover_moves.py probe --jobs 1
+uv run --locked --with torch python cover_moves.py audit > runs/cover/moves.json
+uv run --locked python pulse_trace.py probe --jobs 1
+uv run --locked python pulse_trace.py audit > runs/cover/trace.json
+uv run --locked --with torch python -m pytest -q test_pulse.py test_cover.py
 ```
 
 ### Run one game
@@ -103,7 +117,7 @@ uv run --locked --with torch python -m pytest -q test_pulse.py
 Keep the two policy files from the same checkpoint. The output includes the outcome, permanent deck, draft choices and the Act III boss logs. Checkpoints and raw trajectories stay local.
 
 ```sh
-target/release/examples/v9 runs/pulse/pulse/build.e2ew runs/pulse/pulse/combat.e2ew Silent 96720000 eval - > runs/pulse/game.json
+target/release/examples/v9 runs/cover/pulse/build.e2ew runs/cover/pulse/combat.e2ew Silent 96720000 eval - > runs/cover/game.json
 ```
 
 ## Provenance

@@ -31,6 +31,7 @@ fn draw(z: &[f32], rng: &mut u64) -> usize {
 }
 
 struct Actor {
+    replay_root: Option<usize>,
     build: E2eNet,
     combat: E2eNet,
 }
@@ -57,13 +58,35 @@ use std::{cell::RefCell, fs::File};
 use sts2_core::event_log::{self, EventLogEntry as E, LogCreature as L, Observed};
 thread_local! {static EVENTS: RefCell<Vec<Value>> = const {RefCell::new(Vec::new())};}
 
+// Optional post-game diagnostics. Receiver and instance identities are
+// local to a single combat. No observer data enters tokens or actions.
+thread_local! { static DETAIL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+
+fn owner(c: L) -> Value {
+    match c {
+        L::Player(_) => json!("self"),
+        L::Monster { uid, .. } => json!(uid),
+    }
+}
+
+fn status_at(s: &sts2_core::CombatState, uid: u32) -> Vec<Value> {
+    s.creatures
+        .iter()
+        .find(|c| c.id.get() == uid)
+        .into_iter()
+        .flat_map(|c| c.powers.iter())
+        .filter_map(|u| s.powers.get_by_id(u.0))
+        .map(|p| json!([format!("{:?}", p.kind), p.id.get(), p.amount]))
+        .collect()
+}
+
 fn sink(s: &sts2_core::CombatState, event: Observed) {
     let detail = match event {
         Observed::Begin => json!(["begin"]),
         Observed::EnergyGain(n) => json!(["gain", n]),
         Observed::Entry(e, id) => {
             let u = id.map_or(0, |x| x.0.get());
-            match e {
+            let mut row = match e {
                 E::CardPlayStarted {
                     card,
                     auto_played,
@@ -122,7 +145,26 @@ fn sink(s: &sts2_core::CombatState, event: Observed) {
                 E::MonsterMove { .. } => json!(["enemy"]),
                 E::PotionUsed { .. } => json!(["potion"]),
                 _ => return,
+            };
+            if DETAIL.get() {
+                let info = match e {
+                    E::DamageReceived {
+                        receiver: L::Monster { uid, .. },
+                        dealer,
+                        unblocked,
+                        ..
+                    } => Some(json!([dealer.map(owner), unblocked, status_at(s, uid)])),
+                    E::PowerReceived {
+                        receiver, applier, ..
+                    } => Some(json!([owner(receiver), applier.map(owner)])),
+                    E::PowerFlashed { creature, .. } => Some(owner(creature)),
+                    _ => None,
+                };
+                if let Some(info) = info {
+                    row.as_array_mut().unwrap().push(info);
+                }
             }
+            row
         }
     };
     EVENTS.with(|q| {
@@ -333,18 +375,19 @@ impl Actor {
                     if d.dtype == dt::CARD_REWARD {
                         let i = usize::from(d.act) - 1;
                         visits[i] += 1;
-                        // A sweep samples one whole menu per natural run. Never use
-                        // card IDs or policy scores to choose the intervention.
+                        // A sweep samples one menu or replays the supplied index.
+                        // A scheduled index is never passed to the policy.
                         seen += 1;
                         let period = match mode {
                             "train" => visits[i] as u64,
                             "sweep" => seen,
                             _ => 0,
                         };
-                        if path.first.is_none()
-                            && period > 0
-                            && next(&mut schedule).is_multiple_of(period)
-                        {
+                        let take = match self.replay_root {
+                            Some(index) => writer.count == index,
+                            None => period > 0 && next(&mut schedule).is_multiple_of(period),
+                        };
+                        if path.first.is_none() && take {
                             if mode == "sweep" {
                                 roots.clear();
                             }
@@ -378,17 +421,32 @@ impl Actor {
 
 fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
-    assert_eq!(
-        args.len(),
-        7,
-        "build combat role seed train|sweep|eval|cal|panel rows"
+    assert!(
+        args.len() == 7 || (args.len() == 8 && args[5] == "sweep"),
+        "build combat role seed train|sweep|eval|cal|panel|moves|trace-cal|trace-eval rows [sweep_index]"
     );
     let actor = Actor {
+        replay_root: args.get(7).map(|n| n.parse().expect("invalid menu index")),
         build: E2eNet::from_bytes(&std::fs::read(&args[1])?).unwrap(),
         combat: E2eNet::from_bytes(&std::fs::read(&args[2])?).unwrap(),
     };
     assert_eq!(actor.build.build(), actor.combat.build());
     let (role, seed, mode) = (&args[3], &args[4], args[5].as_str());
+    // Record the existing uniform sample of public decisions during greedy
+    // evaluation. The writer uses a separate RNG, never the policy stream.
+    let save_moves = mode == "moves";
+    let mode = match mode {
+        "moves" => "eval",
+        "trace-cal" => {
+            DETAIL.set(true);
+            "cal"
+        }
+        "trace-eval" => {
+            DETAIL.set(true);
+            "eval"
+        }
+        _ => mode,
+    };
     assert!(matches!(mode, "train" | "sweep" | "eval" | "cal" | "panel"));
     let character = parse_character_for(role, actor.build.build().unwrap()).unwrap();
     let env = E2eEnv::over_run(
@@ -403,7 +461,7 @@ fn main() -> io::Result<()> {
         };
     let mut streams = rng ^ 0x41ed7ac5;
     let mut writer = Writer {
-        rows: if matches!(mode, "train" | "sweep" | "panel") {
+        rows: if save_moves || matches!(mode, "train" | "sweep" | "panel") {
             Some(io::BufWriter::new(File::create(&args[6])?))
         } else {
             None
@@ -428,6 +486,9 @@ fn main() -> io::Result<()> {
     };
     let mut out = io::BufWriter::new(io::stdout().lock());
     let natural = actor.simulate(path, mode, &mut writer, &mut roots)?;
+    if actor.replay_root.is_some() && roots.len() != 1 {
+        return Err(io::Error::other("scheduled menu not found"));
+    }
     writeln!(out, "{natural}")?;
     for (act, r) in roots {
         let repeats = if mode == "sweep" { 1 } else { 4 };

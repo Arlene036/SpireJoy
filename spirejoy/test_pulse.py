@@ -172,7 +172,7 @@ def test_used_extra_draw_and_conditional_rate():
 
 
 def test_menu_coverage_uses_only_equality():
-    from pulse_report import schedule
+    from pulse_schedule import schedule
 
     cards = [[{1, 2}, {3, 4}], [{1, 2}, {1, 4}], [{3, 4}, {5, 6}]]
     choice = schedule(cards)

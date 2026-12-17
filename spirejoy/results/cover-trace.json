@@ -1,0 +1,112 @@
+{
+  "probe_manifest": [
+    "a25b5d9b2d60995ebb1eea96ce49f686313ec4c8374080bc17310f66a5fd9331",
+    "ba1a09c928893ca5ea9a8fb0b4238872e557d5704ec208b5b8ab865e6384653f",
+    "b17be9f37d47c7403d8a3d10f59f8f1ee417b1bc77104517f134fd65c00aba6b"
+  ],
+  "calibration": [
+    "63e54cad873c966bd59550839013760bc3778db82d434f0ba717b4bce1b503e7",
+    "ba1a09c928893ca5ea9a8fb0b4238872e557d5704ec208b5b8ab865e6384653f",
+    "b17be9f37d47c7403d8a3d10f59f8f1ee417b1bc77104517f134fd65c00aba6b"
+  ],
+  "probe_starts_per_role": 16,
+  "roles": {
+    "Ironclad": {
+      "calibration": {
+        "wins": 135,
+        "total": 161318,
+        "traced": 146948,
+        "outside": 14116,
+        "outside_after_flash": 6237,
+        "outside_after_play": 0,
+        "outside_after_incoming": 293,
+        "outside_after_draw": 1049,
+        "outside_after_hit": 1393,
+        "outside_after_block": 943,
+        "outside_after_finish": 3366,
+        "outside_after_burn": 230,
+        "outside_after_potion": 265,
+        "outside_after_power": 316,
+        "outside_after_gen": 24,
+        "outside_after_gain": 0,
+        "unmarked": 254
+      },
+      "probe": {
+        "matched": 16,
+        "wins": 11,
+        "total": 12863,
+        "traced": 12065,
+        "outside": 798,
+        "outside_after_flash": 352,
+        "outside_after_play": 0,
+        "outside_after_incoming": 34,
+        "eligible": 0,
+        "recurrent_explicit_player": 0,
+        "fights_with_matches": 0,
+        "wins_with_matches": 0,
+        "outside_after_draw": 72,
+        "outside_after_hit": 49,
+        "outside_after_block": 141,
+        "outside_after_finish": 102,
+        "outside_after_burn": 13,
+        "outside_after_potion": 29,
+        "outside_after_power": 6
+      },
+      "rotated_mean": {}
+    },
+    "Silent": {
+      "calibration": {
+        "wins": 117,
+        "total": 139480,
+        "outside": 31947,
+        "outside_after_burn": 966,
+        "traced": 84713,
+        "unmarked": 22820,
+        "outside_after_discard": 362,
+        "outside_after_finish": 17708,
+        "outside_after_play": 0,
+        "outside_after_flash": 7377,
+        "outside_after_hit": 2018,
+        "outside_after_draw": 1131,
+        "outside_after_gain": 28,
+        "outside_after_block": 1820,
+        "outside_after_potion": 126,
+        "outside_after_incoming": 131,
+        "outside_after_power": 172,
+        "outside_after_gen": 108
+      },
+      "probe": {
+        "matched": 16,
+        "wins": 15,
+        "total": 17624,
+        "outside": 3811,
+        "outside_after_burn": 170,
+        "traced": 11120,
+        "unmarked": 2693,
+        "outside_after_discard": 92,
+        "outside_after_finish": 2700,
+        "outside_after_play": 0,
+        "eligible": 2667,
+        "unique": 2565,
+        "prior": 2091,
+        "recurrent": 2062,
+        "recurrent_explicit_player": 0,
+        "fights_with_matches": 22,
+        "outside_after_flash": 368,
+        "wins_with_matches": 12,
+        "outside_after_hit": 161,
+        "outside_after_draw": 78,
+        "outside_after_gain": 4,
+        "outside_after_block": 153,
+        "outside_after_potion": 49,
+        "outside_after_incoming": 24,
+        "outside_after_power": 12
+      },
+      "rotated_mean": {
+        "unique": 181.29700577200592,
+        "prior": 41.13026695526697,
+        "recurrent": 8.272727272727273
+      }
+    }
+  }
+}

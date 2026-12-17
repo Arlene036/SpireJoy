@@ -31,12 +31,31 @@ def read(path):
         return [json.loads(line) for line in f]
 
 
-def collect(where, actors, starts, mode, jobs=8):
+def collect(where, actors, starts, mode, jobs=8, *, roots=None, actor=ACTOR):
     where.mkdir(exist_ok=True, parents=True)
-    meta = json.dumps([mode, *map(digest, [ACTOR, *actors]), list(starts)])
+    meta = json.dumps([mode, *map(digest, [actor, *actors]), list(starts)])
     info = where / "config.json"
     if info.exists() and info.read_text() != meta:
         raise ValueError(f"Split or policy changed in {where}")
+    plan = where / "roots.json"
+    if roots is not None:
+        keys = {f"{role}-{s}" for s in starts for role in ROLES}
+        if (
+            mode != "sweep"
+            or set(roots) != keys
+            or any(type(i) is not int or i < 0 for i in roots.values())
+        ):
+            raise ValueError("invalid replay schedule")
+        expected = json.dumps(roots, sort_keys=True)
+        if (
+            plan.exists()
+            and plan.read_text() != expected
+            or (info.exists() and not plan.exists())
+        ):
+            raise ValueError("changed schedule")
+        plan.write_text(expected)
+    elif plan.exists():
+        raise ValueError("missing replay schedule")
     info.write_text(meta)
     tasks = [(role, s, where / f"{role}-{s}.gz") for s in starts for role in ROLES]
 
@@ -45,14 +64,15 @@ def collect(where, actors, starts, mode, jobs=8):
         rows = path.with_suffix(".bin")
         if (
             path.exists()
-            and (mode not in ("train", "sweep", "panel") or rows.exists())
+            and (mode not in ("train", "sweep", "panel", "moves") or rows.exists())
             and (mode not in ("train", "sweep") or rows.with_suffix(".bin.h").exists())
         ):
             return 0, 0
         a = time.monotonic()
-        out = subprocess.run(
-            [ACTOR, *actors, role, str(s), mode, rows], check=False, capture_output=True
-        )
+        cmd = [actor, *actors, role, str(s), mode, rows]
+        if roots is not None:
+            cmd.append(str(roots[path.stem]))
+        out = subprocess.run(cmd, check=False, capture_output=True)
         if out.returncode:
             raise RuntimeError((task, out.stderr.decode()[-900:]))
         games = [json.loads(line) for line in out.stdout.splitlines()]
