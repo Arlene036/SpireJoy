@@ -31,6 +31,95 @@ def counts(row, k):
     return f"{a}/{b} ({int(a) / int(b):.1%})"
 
 
+def diagnostics(dest, stats, n):
+    stability = json.loads((dest / "v9-stability.json").read_text())
+    if stability["updates"] != n:
+        raise ValueError("rerun v9_stability.py at this endpoint")
+    exposure = {
+        (r["role"], r["card"]): r
+        for r in csv.DictReader((dest / "v9-exposure.csv").open())
+    }
+    margins = {
+        (r["role"], r["card"], r["policy"]): r
+        for r in csv.DictReader((dest / "v9-margins.csv").open())
+        if r["stratum"] == "all"
+    }
+    out = [
+        "### 牌组成型与收手",
+        "",
+        "|角色|策略|胜局中少于 30 张|商店删牌 / 总开局|首幕跳过|二幕跳过|三幕跳过|社区等权差 pp|",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for role, name in zip(ROLES, ["战士", "猎人"], strict=True):
+        for k, values in stats[role]["policies"].items():
+            skips = "|".join(f"{a}/{b}" for a, b in values["act_skips"])
+            equal = stats[role]["community_gap"][k]["equal_pp"]
+            out.append(
+                f"|{name}|{k}|{values['under30']}/{values['wins']}|{values['shop_removals']}/{values['runs']}|{skips}|{equal:.2f}|"
+            )
+    out += [
+        "",
+        "### 见到、分叉、形成偏好、改变首选是四件事",
+        "",
+        f"前 {n} 轮，母线计自然提供的菜单，分叉计实际抽中的菜单。正向与反向计通过门槛的选项对，同一张牌可能在一个菜单同时有正向和反向比较。打出统计强制试选后、第三幕 Boss 日志里出现过同名牌的续局数，分母含未到达的局。其他副本可能同名。最后两列取独立历史菜单，在同一个状态、同一组选项下比较 V8-B 和主组第 {n} 次更新。差距是首选 logit 减该牌最佳 logit 的中位数，0 表示并列或首选。",
+        "",
+        "|卡牌|母线见到|分叉|打出 / 续局|正向对|反向对|固定菜单抓取变化|首选差距变化|",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in ROLES:
+        for c in CARDS[r]:
+            e = exposure[r, c]
+            a, b = margins[r, c, "V8-B"], margins[r, c, f"V9-{n}"]
+            assert a["offers"] == b["offers"]
+            out.append(
+                f"|{NAMES[c]}|{e['natural_offers']}|{e['fork_menus']}|{e['same_name_played']}/{e['forced']}|{e['positive_pairs']}|{e['negative_pairs']}|{a['taken']}→{b['taken']} / {a['offers']}|{float(a['median_gap']):.2f}→{float(b['median_gap']):.2f}|".replace(
+                    "|0/0|", "|—|"
+                )
+            )
+    out += [
+        "",
+        "[全牌探索记录](results/v9-exposure.csv) · [同菜单差距与概率](results/v9-margins.csv)。这些都是训练完成后的观察。固定菜单中有 6 次谋划专家出现在至少两张指定弃牌示例牌的套牌，示例只统计生存者、早有准备、杂技和计算下注。样本少，也没有控制其余牌和遗物，不能用来推断因果。",
+        "",
+        "### 排序信号能否复现",
+        "",
+        "保留每次回报差的绝对值，枚举四次方向独立随机交换的全部 16 种组合，算出原门槛下期望通过的对数。这个参照只衡量门槛有多宽松，不能直接估算错标率。另做留一检验，轮换保留一次，只用另外三次同向且平均差至少 0.10 的比较预测留出的那次。下表的胜平负均指预测方向上的回报差，区间按母线成组重抽样 2,000 次。四个留出位置有重叠，不能当作独立开局。两边全赢条件用到了四次胜负，解释限于同胜子集。",
+        "",
+        "|角色|范围|通过 / 可比对|方向随机时期望通过|留出胜 / 平 / 负|三次平均差|留出平均差 [95% 区间]|",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for role, name in zip(ROLES, ["战士", "猎人"], strict=True):
+        for key, desc in [("all", "全部"), ("both_win", "两边均 4 胜")]:
+            s = stability[role][key]
+            lo, hi = s["heldout_ci"]
+            out.append(
+                f"|{name}|{desc}|{s['eligible']}/{s['comparisons']}|{s['random_sign_expected']:.1f}|{s['heldout_better']} / {s['heldout_ties']} / {s['heldout_worse']}|{s['fit_mean']:.3f}|{s['heldout_mean']:+.3f} [{lo:+.3f}, {hi:+.3f}]|"
+            )
+    out += [
+        "",
+        "### 对同一批训练菜单，更新一步能改变多少",
+        "",
+        "|阶段|分叉菜单|方向正确的对数，更新前→后|朝排序目标移动|原先反向时落后中位数|反向时改善中位数|后续局外步数中位数|终局直接系数中位数|",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for key, desc in [
+        ("act1", "一幕"),
+        ("act2", "二幕"),
+        ("act3", "三幕"),
+        ("all", "合计"),
+    ]:
+        t = stability["movement"][key]
+        if t["ranked_pairs"]:
+            out.append(
+                f"|{desc}|{t['menus']}|{t['before_correct']}→{t['after_correct']} / {t['ranked_pairs']}|{t['moved_toward']}|{t['wrong_median_deficit']:.2f}|{t['wrong_median_gain']:+.2f}|{t['median_later_build_steps']:g}|{t['median_terminal_coefficient']:.3f}|"
+            )
+    out += [
+        "",
+        "用当轮更新前后的策略分别在相同的入选菜单上算排序差。这里的正确只表示与这批分叉标签同向。末列是局外 GAE 展开式里终局奖励的直接系数 $0.97^m$，$m$ 为母线剩余局外步数。批次标准化、价值估计和未折扣的排序项都会影响实际梯度。[详细结果](results/v9-stability.json)。",
+        "",
+    ]
+    return out
+
+
 def endpoint(updates):
     dest = Path("results")
     locations = {
@@ -134,11 +223,12 @@ def endpoint(updates):
             "",
             f"第 {u} 次更新的[同菜单分层](results/v9-{u}-menus.json)和[分叉审计](results/v9-{u}-audit.json)。",
         ]
+    text += ["", *diagnostics(dest, stats, max(updates))]
     page = Path("V9_RESULTS.md")
     page.write_text(
         page.read_text().split("## 快速验证")[0].rstrip()
         + "\n\n"
-        + "\n".join(text)
+        + "\n".join(text).rstrip()
         + "\n"
     )
 

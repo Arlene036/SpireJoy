@@ -49,7 +49,7 @@ def done(path):
     return True
 
 
-def update(rep, num, arms, source, where, jobs):
+def update(rep, num, arms, source, where, jobs, *, keep_rows=False):
     needed = [key for key in arms if not done(where / key)]
     if not needed:
         return
@@ -69,7 +69,7 @@ def update(rep, num, arms, source, where, jobs):
         print(json.dumps({**progress, "seconds": elapsed}), file=f)
     # Preserve compressed terminals and first-update diagnostics. Later state
     # matrices can be regenerated from the previous checkpoint and manifest.
-    if num:
+    if num and not keep_rows:
         for _, _, p in tasks:
             for ext in (".bin", ".bin.h"):
                 p.with_suffix(ext).unlink(missing_ok=True)
@@ -103,7 +103,15 @@ def quick(args):
     for num in range(4):
         where = parent / f"{num:02d}"
         if num:
-            update(0, num, ["V9"], parent / f"{num - 1:02d}" / "V9", where, args.jobs)
+            update(
+                0,
+                num,
+                ["V9"],
+                parent / f"{num - 1:02d}" / "V9",
+                where,
+                args.jobs,
+                keep_rows=True,
+            )
         if num not in (0, 3):
             continue
         dest = ROOT / f"quick-{num + 1}"

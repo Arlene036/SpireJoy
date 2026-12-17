@@ -57,3 +57,18 @@ target/release/examples/v9 runs/v9/r0/00/V9/build.e2ew runs/v9/r0/00/V9/combat.e
 ```
 
 The `quick-1` and `quick-4` folders contain paired outcome summaries, per-card offer and pick counts, and matched-menu diagnostics. Follow `runs/v9/progress.md` for local updates. Public aggregates omit raw trajectories. Training stops on incomplete grids, missing winning boss logs, invalid replay or non-finite gradients. Inspect the offending run before resuming. Rerunning with changed input hashes requires a separate experiment directory.
+
+## Diagnose the fixed checkpoints
+
+After the quick run, regenerate the tables in this order from the same local simulation files. The first three commands also work at the first checkpoint.
+
+```sh
+uv run --locked --with torch python v9_diagnose.py
+uv run --locked --with torch python v9_stability.py
+uv run --locked --with torch python v9_compare.py
+uv run --locked --with torch python v9_blind.py
+```
+
+The quick run keeps sampled matrices from its four updates for before-and-after comparisons. The longer factorial run prunes later matrices. Stability checks compare matched continuations within each parent. Three unanimous repeats predict the held-out fourth, rotating the withheld index. The sign-swap comparison enumerates the 16 possible sign patterns per pair at fixed absolute differences. Its expectation is a noise diagnostic, not an estimated count of incorrect labels.
+
+The local audit page is `runs/v9/blind/review.html`. It samples six wins from each policy per character, with disjoint randomized starting pools. Greedy replay recovers public menu tokens. Cards, battle events, purchases of removals and outcomes must match their stored records. The reviewer can leave notes and export ratings. Keep the key and ratings local. For a complete export, run `uv run --locked python v9_blind.py --score /path/to/spirejoy-v9-audit.json`. The score command reports the fractions at the predefined 3/5 and 4/5 thresholds. It never reads free text into the model. A 6-win group gives only a preliminary estimate.

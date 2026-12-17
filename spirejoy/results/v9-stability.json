@@ -1,0 +1,227 @@
+{
+  "Ironclad": {
+    "all": {
+      "comparisons": 152,
+      "eligible": 37,
+      "random_sign_expected": 36.375,
+      "parent_count": 8,
+      "active_parents": 8,
+      "heldout_count": 63,
+      "fit_mean": 0.39822507411159913,
+      "heldout_mean": 0.07445682764831714,
+      "heldout_better": 28,
+      "heldout_ties": 12,
+      "heldout_worse": 23,
+      "heldout_ci": [
+        -0.00019353605325888497,
+        0.122151837524178
+      ]
+    },
+    "both_win": {
+      "comparisons": 93,
+      "eligible": 22,
+      "random_sign_expected": 21.875,
+      "parent_count": 7,
+      "active_parents": 6,
+      "heldout_count": 41,
+      "fit_mean": 0.34889580810701737,
+      "heldout_mean": 0.08131811105345116,
+      "heldout_better": 20,
+      "heldout_ties": 7,
+      "heldout_worse": 14,
+      "heldout_ci": [
+        -0.02399999999999999,
+        0.11667506185056935
+      ]
+    },
+    "act1": {
+      "comparisons": 48,
+      "eligible": 15,
+      "random_sign_expected": 15.625,
+      "parent_count": 8,
+      "active_parents": 7,
+      "heldout_count": 26,
+      "fit_mean": 0.4152300418257866,
+      "heldout_mean": 0.045935624659029,
+      "heldout_better": 12,
+      "heldout_ties": 3,
+      "heldout_worse": 11,
+      "heldout_ci": [
+        -0.1666893223010244,
+        0.14301787825059106
+      ]
+    },
+    "act2": {
+      "comparisons": 52,
+      "eligible": 13,
+      "random_sign_expected": 12.875,
+      "parent_count": 8,
+      "active_parents": 7,
+      "heldout_count": 19,
+      "fit_mean": 0.3078760731616274,
+      "heldout_mean": -0.08365061590145569,
+      "heldout_better": 4,
+      "heldout_ties": 8,
+      "heldout_worse": 7,
+      "heldout_ci": [
+        -0.2744813829787233,
+        0.0379386409736308
+      ]
+    },
+    "act3": {
+      "comparisons": 52,
+      "eligible": 9,
+      "random_sign_expected": 7.875,
+      "parent_count": 8,
+      "active_parents": 4,
+      "heldout_count": 18,
+      "fit_mean": 0.4690307328605204,
+      "heldout_mean": 0.28254531126871574,
+      "heldout_better": 12,
+      "heldout_ties": 1,
+      "heldout_worse": 5,
+      "heldout_ci": [
+        -0.06761229314420776,
+        0.327081691620699
+      ]
+    }
+  },
+  "Silent": {
+    "all": {
+      "comparisons": 142,
+      "eligible": 40,
+      "random_sign_expected": 38.0,
+      "parent_count": 8,
+      "active_parents": 7,
+      "heldout_count": 66,
+      "fit_mean": 0.40574839302112026,
+      "heldout_mean": -0.007272727272727273,
+      "heldout_better": 28,
+      "heldout_ties": 5,
+      "heldout_worse": 33,
+      "heldout_ci": [
+        -0.11540537084398977,
+        0.06436493506493507
+      ]
+    },
+    "both_win": {
+      "comparisons": 77,
+      "eligible": 25,
+      "random_sign_expected": 24.125,
+      "parent_count": 6,
+      "active_parents": 5,
+      "heldout_count": 47,
+      "fit_mean": 0.3925209542230819,
+      "heldout_mean": 0.073036750483559,
+      "heldout_better": 24,
+      "heldout_ties": 2,
+      "heldout_worse": 21,
+      "heldout_ci": [
+        -0.07929618768328445,
+        0.1810529227364922
+      ]
+    },
+    "act1": {
+      "comparisons": 48,
+      "eligible": 16,
+      "random_sign_expected": 14.25,
+      "parent_count": 8,
+      "active_parents": 7,
+      "heldout_count": 31,
+      "fit_mean": 0.3839687194525904,
+      "heldout_mean": 0.011730205278592355,
+      "heldout_better": 16,
+      "heldout_ties": 2,
+      "heldout_worse": 13,
+      "heldout_ci": [
+        -0.34320681818181825,
+        0.1569497076023391
+      ]
+    },
+    "act2": {
+      "comparisons": 52,
+      "eligible": 12,
+      "random_sign_expected": 11.375,
+      "parent_count": 8,
+      "active_parents": 5,
+      "heldout_count": 16,
+      "fit_mean": 0.43984848484848477,
+      "heldout_mean": -0.06363636363636362,
+      "heldout_better": 4,
+      "heldout_ties": 2,
+      "heldout_worse": 10,
+      "heldout_ci": [
+        -0.4145454545454545,
+        0.20124732620320757
+      ]
+    },
+    "act3": {
+      "comparisons": 42,
+      "eligible": 12,
+      "random_sign_expected": 12.375,
+      "parent_count": 7,
+      "active_parents": 5,
+      "heldout_count": 19,
+      "fit_mean": 0.4125677830940989,
+      "heldout_mean": 0.00918660287081341,
+      "heldout_better": 8,
+      "heldout_ties": 1,
+      "heldout_worse": 10,
+      "heldout_ci": [
+        -0.384,
+        0.13601558441558434
+      ]
+    }
+  },
+  "updates": 1,
+  "movement": {
+    "all": {
+      "menus": 47,
+      "ranked_pairs": 77,
+      "before_correct": 45,
+      "after_correct": 45,
+      "moved_toward": 37,
+      "mean_gain": 0.055523943591427496,
+      "wrong_median_deficit": 15.392919540405273,
+      "wrong_median_gain": 0.23493218421936035,
+      "median_later_build_steps": 28.0,
+      "median_terminal_coefficient": 0.42619520516862314
+    },
+    "act1": {
+      "menus": 16,
+      "ranked_pairs": 31,
+      "before_correct": 20,
+      "after_correct": 20,
+      "moved_toward": 15,
+      "mean_gain": 0.054385938952046055,
+      "wrong_median_deficit": 29.128692626953125,
+      "wrong_median_gain": 0.24830245971679688,
+      "median_later_build_steps": 64.0,
+      "median_terminal_coefficient": 0.14262522419162907
+    },
+    "act2": {
+      "menus": 16,
+      "ranked_pairs": 25,
+      "before_correct": 12,
+      "after_correct": 12,
+      "moved_toward": 13,
+      "mean_gain": 0.0696208667755127,
+      "wrong_median_deficit": 11.5626220703125,
+      "wrong_median_gain": 0.08699417114257812,
+      "median_later_build_steps": 29.0,
+      "median_terminal_coefficient": 0.4136011368558903
+    },
+    "act3": {
+      "menus": 15,
+      "ranked_pairs": 21,
+      "before_correct": 13,
+      "after_correct": 13,
+      "moved_toward": 9,
+      "mean_gain": 0.04042180379231771,
+      "wrong_median_deficit": 11.95722484588623,
+      "wrong_median_gain": 0.31655776500701904,
+      "median_later_build_steps": 14.0,
+      "median_terminal_coefficient": 0.6528362774606074
+    }
+  }
+}
