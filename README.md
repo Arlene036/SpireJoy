@@ -1,22 +1,22 @@
-# SpireJoy · Axis
+# SpireJoy · Flux
 
-Axis is an experimental Transformer policy for Ironclad and Silent, solo A10. Both towers use one terminal return. This checkpoint reuses the independently optimized combat block and refits the build block without auxiliary ranking. A hand-written rule rewards wins with burst damage, productive resource chains and reuse of physical cards. Human gameplay inspired the hypotheses. No player actions, ratings, comments or named-card preferences enter training.
+A dual-tower Transformer policy for Ironclad and Silent on solo A10. Both towers train jointly with one rule-based return at the end of a run. Public human gameplay informed the measurement design. The policy learns from simulator trajectories. Neither human choices nor ratings, comments or specific card preferences enter the objective.
 
-[中文报告](spirejoy/AXIS.md) · [Player video evidence](spirejoy/AXIS_VIDEO.md) · [Results](spirejoy/results/axis.json) · [Terminal return](spirejoy/loom_reward.py) · [Optimizer](spirejoy/axis_fit.py) · [Local usage](spirejoy/AXIS_USAGE.md)
+[中文报告](spirejoy/FLUX.md) · [Player video evidence](spirejoy/RELAY_VIDEO.md) · [Aggregate results](spirejoy/results/flux.json) · [Optimizer](spirejoy/flux_fit.py) · [Evaluation](spirejoy/flux_views.py)
 
 ## Results
 
-Axis won **105/128 (82.0%)**. High scores accounted for **18/105 (17.1%)** of wins and **18/128 (14.1%)** of starts. The 70% target was missed. Human enjoyment and learning after instruction remain unmeasured.
+Flux won **99/128 (77.3%)**. High scores accounted for **28/99 (28.3%)** of wins and **28/128 (21.9%)** of starts. This misses the 70% target. These measures overlap the training signal. Player satisfaction and learning after instruction remain unmeasured.
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
-| Instinct | 99/128 (77.3%) | 24/99 (24.2%) | 24/128 (18.8%) | 54 · 15 | 45 · 9 |
-| Win only | 95/128 (74.2%) | 16/95 (16.8%) | 16/128 (12.5%) | 49 · 10 | 46 · 6 |
-| Axis | 105/128 (82.0%) | 18/105 (17.1%) | 18/128 (14.1%) | 51 · 9 | 54 · 9 |
+| Instinct | 104/128 (81.2%) | 29/104 (27.9%) | 29/128 (22.7%) | 55 · 18 | 49 · 11 |
+| Win only | 99/128 (77.3%) | 26/99 (26.3%) | 26/128 (20.3%) | 54 · 14 | 45 · 12 |
+| Flux | 99/128 (77.3%) | 28/99 (28.3%) | 28/128 (21.9%) | 52 · 13 | 47 · 15 |
 
-W and H are wins and high-scoring wins. Both arms use the same data and initialization and select their highest-scoring legal option. The reference is Instinct. Each character has 64 matched A10 development openings in simulator v0.111.0. The panel was reused in development. The final 1,000 openings per character remain held out. The fixed thresholds are 0.7694 for Ironclad and 0.7559 for Silent, the 75th percentiles of independent calibration wins. These proxies overlap the training return.
+W and H denote wins and high-scoring wins in the table. All agents play the same 64 development openings per character greedily in simulator v0.111.0. The win-only baseline starts from the same checkpoint and uses the same training games and optimizer. The fixed thresholds are 0.7694 for Ironclad and 0.7559 for Silent, the 75th percentiles of independent calibration wins. The final 1,000 openings per character remain held out.
 
-Relative to Win only, the difference in win rate was +7.812 [+1.562, +14.082] percentage points. The difference in high scores per win was +0.301 [-5.401, +6.142] points and per start +1.562 [-2.344, +5.469] points. Relative to Instinct, high scores per start changed by -4.688 [-11.719, +1.562] points. Intervals use 5,000 paired bootstrap draws over openings, keeping characters together. Training variance is excluded.
+Compared with win-only training, win rate changed by +0.000 [-3.906, +3.906] percentage points, high scores per win by +2.020 [-4.630, +8.889] and high scores per start by +1.562 [-3.125, +7.031]. Intervals use 5,000 paired bootstrap draws by opening, keeping both characters together. Training variability is excluded.
 
 ## Architecture
 
@@ -62,7 +62,7 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Evaluation: highest legal logit
 
             ONE PAYOUT AFTER THE LAST DECISION OF THE RUN
-                   W (control)    or    R (Axis)
+                   W (control)    or    R (Flux)
                                 │
         Training only: subtract a state baseline fit on other openings
                                 │
@@ -89,12 +89,12 @@ S     = 0.70 max(s) + 0.10 sum(s)
 k   = number of qualifying play events linked to damage on the turn
 d   = actual enemy HP loss linked to those events
 b   = spent block linked to any qualifying event on the turn
-D   = all enemy HP loss in the fight
-u   = sqrt(min(1, (d + min(b, d)) / D) × k / (k + 2))
-F   = 0.75 × best turn u + 0.25 × second-best turn u  (missing values = 0)
-C   = calibrate(0.65 max(F₁, F₂) + 0.35 min(F₁, F₂))
+N   = all enemy HP loss in the fight
+u   = sqrt(min(1, (d + min(b, d)) / N) × k / (k + 2))
+F*  = 0.75 × best turn u + 0.25 × second-best turn u  (missing values = 0)
+C   = calibrate(0.65 max(F*₁, F*₂) + 0.35 min(F*₁, F*₂))
 M   = sum over instances of 2 sqrt(largest turn credit × runner-up credit)
-T   = sqrt((M_supply + M_output) / (2D))
+T   = sqrt((M_supply + M_output) / (2N))
 I   = calibrate(0.65 max(T₁, T₂) + 0.35 min(T₁, T₂))
 Eᵢ  = sqrt(effective damage on multi-resource paths / total enemy HP loss)
 E   = 0.65 max(E₁, E₂) + 0.35 min(E₁, E₂)
@@ -102,7 +102,7 @@ J   = W × (2 max(S, C) + I + E) / 4
 Q   = 0.5 W (S² + J)
 Vᵢ  = sqrt(effective damage on productive replay paths / total enemy HP loss)
 V   = 0.65 max(V₁, V₂) + 0.35 min(V₁, V₂)
-R   = W × (0.04 + 0.96 × (0.80 Q³ + 0.20 V))
+R   = W × (0.04 + 0.96 × (0.80 Q³ + 0.20 max(V, D_late)))
 ```
 
 V follows the same physical card on two damage paths within a turn. After the first path inflicts damage, the card must be drawn again through an extra draw and played again. It may supply resources or directly attack. Only damage downstream of the second play counts, once per hit, before the first enemy action. A fresh duplicate or one multi-hit play cannot qualify alone. This is deliberately narrow. The exponent and weights are design choices, without player calibration.
@@ -113,16 +113,15 @@ For I, take damage before the first enemy action each turn. Require a same-turn 
 
 [Within-turn calibration](spirejoy/results/cascade-knots.json) and [recurrence calibration](spirejoy/results/reprise-knots.json) each map the median and 90th percentile to 0.50 and 0.85 on 135 Ironclad and 117 Silent baseline wins, fixing zero and one. Both trained arms pay once at run end. Losing gives zero. There are no bonuses for a particular card, pick, skip, deck size, player HP or agreement with the community.
 
+The delayed component D_late in the return equation is the weighted combination of the square-root shares of recurrent delayed damage in both final encounters (65% stronger fight and 35% weaker fight). A status increase during one play must match a positive event on the same instance. Later damage must uniquely match that status on the same target across distinct turns with different amounts. This association can still include other effects. Both kinds of payout share a budget of 0.192.
+
+
 ## Training
 
-The [data builder](spirejoy/loom_data.py) uses 192 sampled complete episodes and 232 full continuations from 29 menus. Among the first 21 training opening indices, rotate the target act and use its first menu containing any option below 3% behavior probability. Try every legal option on two matched policy streams, including skip when legal. Recompute all later decisions. The repeated prefix and forced action never enter PPO. The original natural choice still contributes once. Conditional on the selected intervention, subsequent actions come from the same sampled behavior policy as the main trajectory.
-
-Card reward menus use temperature 2.5. An independent draw switches each combat decision to temperature 5 with probability 1/128. Otherwise the temperature is 1. The [training data](spirejoy/span_data.py) include every nontrivial reward menu, a 1/4 sample of other build decisions and every combat decision with multiple legal action classes. There are 6,128 draft, 4,088 other build and 218,173 combat decisions. Every selected state keeps the entire legal set. We reproduced all sampled decisions from the logged random streams. The maximum absolute logit reconstruction error over 228,389 training rows was below 0.00038.
-
-The following equation uses the actual sampling temperature. For each character and route, a four-fold ridge baseline is fit on other openings using the original state embedding. All siblings stay in the same fold. Divide residuals by their root mean square. Each route gives equal weight to both characters, then 70% to natural rows and 30% to continuations within each character.
+The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We record all legal scores and reconstruct the chosen actions and hidden states. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each character and decision type. Both characters contribute equal mass per type.
 
 ```text
-y    = W for Win only, R for Axis
+y    = W for Win only, R for Flux
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
@@ -132,57 +131,37 @@ m    = (0.55, 0.20, 0.25)  for draft, other build, combat
 b    = (0.025, 0.10, 0.20)
 ```
 
-The objective above contains no auxiliary ranking. Three full-batch Adam steps optimize each independent parameter group. With the shared trunk frozen, the last combat block receives no gradients from reward menus. The implementation restores the matching combat weights and replays the build update against a reference before refitting. The maximum replay discrepancy was zero in each arm. Exported combat files match their source hashes. The KL limits for draft, other build and combat are 0.045, 0.005 and 0.0015.
+Adam runs three full-batch updates. Learning rates are 0.003, 0.00016 and 0.00005 for the reward-menu readout, remaining build parameters and combat parameters. Per-route KL limits are 0.045, 0.005 and 0.0015 respectively.
 
-## Behavioral checks
+## Does the policy use the added signal?
 
-Axis and Win only disagree on 18 of 2,054 identical public menus. The difference from Instinct is 78. This limited movement gives little evidence for a new drafting strategy. In 10 Axis wins a physical card contributed twice to damage in a turn after a redraw. The [video observations](spirejoy/AXIS_VIDEO.md) motivated a separate test of repeated interactions.
+The delayed-credit term changed 51 of 128 Silent training returns and 1 of 128 Ironclad returns. On matched openings, the event appeared in 35 of 47 Silent wins and none of 52 Ironclad wins. It also appeared in 38 of 45 Silent wins with win-only training. This term identifies a common type of delayed damage but cannot establish deliberate resource cycling.
 
-| Policy | Eligible wins with repeat | Excluding generated | Same run | Across runs | Same excl. | Across excl. |
-| --- | --- | --- | --- | --- | --- | --- |
-| Ironclad · Instinct | 4/29 (13.8%) | 2/29 (6.9%) | 5/58 (8.6%) | 47/1624 (2.9%) | 3/58 (5.2%) | 29/1624 (1.8%) |
-| Ironclad · Win only | 3/26 (11.5%) | 2/26 (7.7%) | 3/52 (5.8%) | 13/1300 (1.0%) | 2/52 (3.8%) | 10/1300 (0.8%) |
-| Ironclad · Axis | 4/28 (14.3%) | 2/28 (7.1%) | 5/56 (8.9%) | 18/1512 (1.2%) | 3/56 (5.4%) | 13/1512 (0.9%) |
-| Silent · Instinct | 20/23 (87.0%) | 7/23 (30.4%) | 32/46 (69.6%) | 583/1012 (57.6%) | 7/46 (15.2%) | 44/1012 (4.3%) |
-| Silent · Win only | 18/23 (78.3%) | 2/23 (8.7%) | 29/46 (63.0%) | 543/1012 (53.7%) | 3/46 (6.5%) | 31/1012 (3.1%) |
-| Silent · Axis | 24/30 (80.0%) | 2/30 (6.7%) | 42/60 (70.0%) | 938/1740 (53.9%) | 2/60 (3.3%) | 50/1740 (2.9%) |
-
-The first two fractions are conditional on a win in which damage resumes on the same target after a recorded drop to zero. A repeated directed resource link must contribute to actual damage on both sides. The next columns compare adjacent segments within a run with all other-run matches on character, policy, encounter, segment count and position. The final two columns exclude links with either endpoint generated in combat. Cross-run pairs share observations. Generated cards may be central to a strategy, so both versions are diagnostics only. See [implementation](spirejoy/axis_probe.py). In Silent runs the within-run overlap was 70.0% against 53.9% across runs. Excluding generated endpoints reduced the rates to 3.3% and 2.9%. This metric alone cannot identify an intentional build.
+Winning decks averaged 32.3 cards on Ironclad and 36.4 on Silent. In the [inventory probe](spirejoy/RELAY_CONTEXT.md), Master Planner and Corrosive Wave ranked last among three cards in every tested high-supply context. Only four different runs contributed those contexts. These checks do not establish that the policy builds around a rare engine or knows when to stop drafting.
 
 ## Pick rates
 
-Counts are accepted offers divided by reward menus containing the card. Shop purchases are excluded. The [community reference](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent A10 solo runs. The populations and routes differ.
+The [community sample](spirejoy/V8_FORK_RESULTS.md) has 30,624 Ironclad and 25,772 Silent A10 solo games. Denominators count reward menus offering each card. Shops are excluded. The populations and routes differ. At 2,054 fixed reward menus, Flux and the win-only agent disagreed on 8 first choices.
 
-| Card | Community | Instinct | Win only | Axis |
+| Card | Community | Instinct | Win only | Flux |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 0/40 (0.0%) | 0/43 (0.0%) | 0/48 (0.0%) |
-| Thrash | 2213/5572 (39.7%) | 3/18 (16.7%) | 3/16 (18.8%) | 4/18 (22.2%) |
-| Stoke | 2782/5602 (49.7%) | 16/17 (94.1%) | 17/18 (94.4%) | 13/16 (81.2%) |
-| Bloodletting | 7557/13184 (57.3%) | 9/38 (23.7%) | 7/37 (18.9%) | 7/38 (18.4%) |
-| Master Planner | 736/4847 (15.2%) | 0/21 (0.0%) | 0/24 (0.0%) | 0/24 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/21 (0.0%) | 0/18 (0.0%) | 0/18 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/18 (0.0%) | 0/17 (0.0%) | 0/17 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 16/22 (72.7%) | 17/23 (73.9%) | 15/21 (71.4%) |
-| Acrobatics | 4977/11060 (45.0%) | 17/37 (45.9%) | 16/33 (48.5%) | 18/37 (48.6%) |
-| Prepared | 12205/32390 (37.7%) | 41/114 (36.0%) | 47/112 (42.0%) | 45/104 (43.3%) |
-| Envenom | 1372/4886 (28.1%) | 8/19 (42.1%) | 5/19 (26.3%) | 6/15 (40.0%) |
+| Juggling | 1571/14151 (11.1%) | 1/53 (1.9%) | 0/44 (0.0%) | 1/46 (2.2%) |
+| Thrash | 2213/5572 (39.7%) | 3/23 (13.0%) | 1/21 (4.8%) | 1/25 (4.0%) |
+| Stoke | 2782/5602 (49.7%) | 16/18 (88.9%) | 18/20 (90.0%) | 17/20 (85.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 12/50 (24.0%) | 10/48 (20.8%) | 11/47 (23.4%) |
+| Master Planner | 736/4847 (15.2%) | 0/23 (0.0%) | 0/26 (0.0%) | 0/23 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/18 (0.0%) | 0/18 (0.0%) | 0/18 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/15 (0.0%) | 0/16 (0.0%) | 0/16 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 18/22 (81.8%) | 18/22 (81.8%) | 19/23 (82.6%) |
+| Acrobatics | 4977/11060 (45.0%) | 15/38 (39.5%) | 14/39 (35.9%) | 13/38 (34.2%) |
+| Prepared | 12205/32390 (37.7%) | 39/99 (39.4%) | 42/99 (42.4%) | 42/100 (42.0%) |
+| Envenom | 1372/4886 (28.1%) | 2/15 (13.3%) | 4/14 (28.6%) | 5/15 (33.3%) |
 
-## Reproduction
+## Local evaluation
 
-Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. Run from `spirejoy`. This research checkout requires the [pinned reference environment, cached trajectories, checkpoints and evaluation controls](https://github.com/Arlene036/SpireJoy/blob/f59a639460f5d6ee83a0362094a22cd6f6f31c3d/README.md#reproduction). Use the same local simulator build. Input hashes depend on the environment. The raw archives, local review pages, game files and weights stay outside Git.
+Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. From `spirejoy`, use a matching simulator build and an unpacked research bundle. The package contains all three inference files. Use the [reproduction notes](spirejoy/RELAY_REPRO.md) to build the matching observer for the optional short summary. The training cache, weights, game content and interactive review stay local.
 
 ```sh
-uv run --locked --with torch python axis_fit.py
-for arm in axis binary; do
-    uv run --locked python axis_trial.py "$arm" --jobs 8
-done
-uv run --locked --with torch python axis_views.py choices
-uv run --locked python axis_views.py report
-uv run --locked python axis_views.py review
-uv run --locked --with torch python -m pytest -q test_axis.py test_span.py test_loom.py
-cp runs/axis/report.json results/axis.json
-uv run --locked python axis_views.py package
-uv run --locked python axis_views.py play Silent 97030000 --folder runs/axis/axis
+uv run --locked python flux_views.py play Silent 97070000 --folder runs/flux/unpacked/flux --full
+uv run --locked python flux_views.py play Ironclad 97070000 --folder runs/flux/unpacked/flux --full
 ```
-
-The local package contains three inference files per arm and two offline review pages. Packaging checks six weight hashes and replays four wins from extracted files.

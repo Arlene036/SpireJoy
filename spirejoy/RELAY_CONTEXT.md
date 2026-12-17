@@ -24,12 +24,14 @@
 
 Relay 在 28 组里有 23 组缩小了谋划专家与最强竞争牌的分差，在 31 组里有 22 组缩小了腐蚀波的分差。纯胜负模型这两项也是 23 和 22。即便去掉跳过，两者也都没有在这些菜单里把这两张牌排第一。上下文信号与真实执行之间还有明显距离。跨模型比较时，分数的尺度会影响概率，名次更容易核对。
 
+把相同诊断应用到另两组权重。Flux 在高供给侧给谋划专家 2.22%、腐蚀波 3.44%，两者在全部配对中仍排第三。由规则起点继续训练的模型对应为 3.06%、4.36%，高供给侧也都排第三。两组对华丽收场都没有一次首选。各组都没有通过这个测试。
+
 ## 3　复核
 
 从 `spirejoy` 目录使用已验证的本地权重和固定评测库存。
 
 ```sh
-uv run --locked --with torch python relay_context.py instinct parent binary relay
+uv run --locked --with torch python relay_context.py instinct parent binary relay flux continued
 ```
 
 单策略汇总位于 `runs/relay/context-<策略>.json`。这里没有战斗行动、玩家评分、训练更新或胜率推断。
