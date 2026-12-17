@@ -1,0 +1,3167 @@
+{
+  "training": {
+    "parameters": 5907460,
+    "data": {
+      "warm": {
+        "build": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+        "combat": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+        "actor": "b513d7c0001171eb8f0108146d2e331f5e6a8c33699047be7633f024c2b7cf04",
+        "mode": "sample",
+        "per_role": 4
+      },
+      "warm2": {
+        "build": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+        "combat": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+        "actor": "b513d7c0001171eb8f0108146d2e331f5e6a8c33699047be7633f024c2b7cf04",
+        "mode": "sample",
+        "per_role": 8
+      },
+      "train": {
+        "build": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+        "combat": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+        "actor": "b513d7c0001171eb8f0108146d2e331f5e6a8c33699047be7633f024c2b7cf04",
+        "mode": "sample",
+        "per_role": 8
+      },
+      "train2": {
+        "build": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+        "combat": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+        "actor": "b513d7c0001171eb8f0108146d2e331f5e6a8c33699047be7633f024c2b7cf04",
+        "mode": "sample",
+        "per_role": 8
+      }
+    },
+    "warm": {
+      "wins": {
+        "Ironclad": 10,
+        "Silent": 9
+      },
+      "build": {
+        "points": 561,
+        "mse": 0.12520594894886017
+      },
+      "combat": {
+        "points": 576,
+        "mse": 0.1258210688829422
+      }
+    },
+    "train_wins": {
+      "Ironclad": 15,
+      "Silent": 12
+    },
+    "replay": {
+      "Ironclad/build": {
+        "max_logit_error": 3.0517578125e-05,
+        "argmax_mismatch": 0,
+        "rows": 1317,
+        "actions": 1317,
+        "by_type": {
+          "8": 16,
+          "9": 261,
+          "10": 391,
+          "17": 142,
+          "14": 158,
+          "15": 142,
+          "16": 89,
+          "13": 32,
+          "19": 3,
+          "22": 11,
+          "20": 6,
+          "18": 53,
+          "21": 11,
+          "23": 2
+        }
+      },
+      "Ironclad/combat": {
+        "max_logit_error": 7.43865966796875e-05,
+        "argmax_mismatch": 0,
+        "rows": 9626,
+        "actions": 9626,
+        "by_type": {
+          "1": 9230,
+          "2": 396
+        }
+      },
+      "Silent/build": {
+        "max_logit_error": 3.62396240234375e-05,
+        "argmax_mismatch": 0,
+        "rows": 1122,
+        "actions": 1122,
+        "by_type": {
+          "8": 16,
+          "9": 226,
+          "10": 311,
+          "17": 120,
+          "14": 136,
+          "15": 124,
+          "16": 67,
+          "13": 26,
+          "19": 6,
+          "18": 61,
+          "22": 10,
+          "20": 8,
+          "21": 7,
+          "23": 4
+        }
+      },
+      "Silent/combat": {
+        "max_logit_error": 0.000152587890625,
+        "argmax_mismatch": 0,
+        "rows": 12679,
+        "actions": 12679,
+        "by_type": {
+          "1": 11413,
+          "2": 1266
+        }
+      }
+    },
+    "epochs": [
+      {
+        "gradient_norm": {
+          "shared": 0.1553010195493698,
+          "build": 0.029228519648313522,
+          "combat": 0.012198757380247116,
+          "build_policy": 0.04354415461421013,
+          "combat_policy": 0.01276287343353033
+        },
+        "total_before_clip": 0.22323982417583466,
+        "policy": 1.1132215149700642e-09,
+        "mse": 0.01382118184119463,
+        "entropy": 0.18792438507080078,
+        "kl_before_step": 8.726559058702676e-11
+      },
+      {
+        "gradient_norm": {
+          "shared": 0.11990245431661606,
+          "build": 0.021701330319046974,
+          "combat": 0.012250380590558052,
+          "build_policy": 0.03870517015457153,
+          "combat_policy": 0.012662721797823906
+        },
+        "total_before_clip": 0.16683857142925262,
+        "policy": -0.001286121318116784,
+        "mse": 0.013830514624714851,
+        "entropy": 0.18761327862739563,
+        "kl_before_step": 4.4220065319677815e-05
+      }
+    ],
+    "after": {
+      "Ironclad/build": {
+        "mean_kl": 0.00018866679014800005,
+        "top1_changes": 3
+      },
+      "Ironclad/combat": {
+        "mean_kl": 2.301221153929346e-05,
+        "top1_changes": 12
+      },
+      "Silent/build": {
+        "mean_kl": 0.00034996876222290657,
+        "top1_changes": 1
+      },
+      "Silent/combat": {
+        "mean_kl": 5.41128350649893e-05,
+        "top1_changes": 25
+      }
+    },
+    "seconds": 302.76
+  },
+  "evaluation": {
+    "baseline": {
+      "build": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+      "combat": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+      "actor": "b513d7c0001171eb8f0108146d2e331f5e6a8c33699047be7633f024c2b7cf04",
+      "mode": "greedy",
+      "per_role": 16
+    },
+    "joint": {
+      "build": "ba1a09c928893ca5ea9a8fb0b4238872e557d5704ec208b5b8ab865e6384653f",
+      "combat": "b17be9f37d47c7403d8a3d10f59f8f1ee417b1bc77104517f134fd65c00aba6b",
+      "actor": "b513d7c0001171eb8f0108146d2e331f5e6a8c33699047be7633f024c2b7cf04",
+      "mode": "greedy",
+      "per_role": 16
+    }
+  },
+  "Ironclad": {
+    "training_exposure": {
+      "JUGGLING": {
+        "offers": 10,
+        "mean_offer_probability": 2.61484579502084e-06,
+        "max_offer_probability": 2.614709044036115e-05,
+        "picks": 0,
+        "active_plays": 1
+      },
+      "THRASH": {
+        "offers": 8,
+        "mean_offer_probability": 0.07097966286378189,
+        "max_offer_probability": 0.33067197767239026,
+        "picks": 0,
+        "active_plays": 4
+      },
+      "STOKE": {
+        "offers": 3,
+        "mean_offer_probability": 0.666737004398114,
+        "max_offer_probability": 0.9999999840765312,
+        "picks": 2,
+        "active_plays": 13
+      },
+      "BLOODLETTING": {
+        "offers": 10,
+        "mean_offer_probability": 0.20715158832740507,
+        "max_offer_probability": 0.8904965518991206,
+        "picks": 2,
+        "active_plays": 7
+      }
+    },
+    "baseline": {
+      "runs": 16,
+      "wins": 14,
+      "highlights": 6,
+      "win_size": 33.857142857142854,
+      "under_30": 2,
+      "menus": 389,
+      "skips": 92,
+      "usage": {
+        "visible_name_turns": 12820,
+        "played_name_turns": 7324,
+        "cards": {
+          "AGGRESSION": {
+            "turns_in_hand": 62,
+            "turns_played": 36,
+            "plays": 36
+          },
+          "ANGER": {
+            "turns_in_hand": 347,
+            "turns_played": 278,
+            "plays": 333
+          },
+          "APOTHEOSIS": {
+            "turns_in_hand": 9,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "ARMAMENTS": {
+            "turns_in_hand": 37,
+            "turns_played": 14,
+            "plays": 14
+          },
+          "ASCENDERS_BANE": {
+            "turns_in_hand": 377,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ASHEN_STRIKE": {
+            "turns_in_hand": 125,
+            "turns_played": 93,
+            "plays": 93
+          },
+          "BARRAGE": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "BARRICADE": {
+            "turns_in_hand": 39,
+            "turns_played": 14,
+            "plays": 14
+          },
+          "BASH": {
+            "turns_in_hand": 626,
+            "turns_played": 257,
+            "plays": 257
+          },
+          "BATTLE_TRANCE": {
+            "turns_in_hand": 210,
+            "turns_played": 186,
+            "plays": 195
+          },
+          "BEAM_CELL": {
+            "turns_in_hand": 6,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "BECKON": {
+            "turns_in_hand": 7,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "BLOODLETTING": {
+            "turns_in_hand": 84,
+            "turns_played": 26,
+            "plays": 27
+          },
+          "BLOOD_WALL": {
+            "turns_in_hand": 32,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "BLUDGEON": {
+            "turns_in_hand": 146,
+            "turns_played": 67,
+            "plays": 67
+          },
+          "BODY_SLAM": {
+            "turns_in_hand": 71,
+            "turns_played": 54,
+            "plays": 57
+          },
+          "BOMBARDMENT": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "BOOT_SEQUENCE": {
+            "turns_in_hand": 7,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "BRAND": {
+            "turns_in_hand": 96,
+            "turns_played": 69,
+            "plays": 70
+          },
+          "BREAKTHROUGH": {
+            "turns_in_hand": 18,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "BULK_UP": {
+            "turns_in_hand": 13,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "BULLY": {
+            "turns_in_hand": 145,
+            "turns_played": 126,
+            "plays": 129
+          },
+          "BURN": {
+            "turns_in_hand": 31,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "BURNING_PACT": {
+            "turns_in_hand": 62,
+            "turns_played": 42,
+            "plays": 42
+          },
+          "CALAMITY": {
+            "turns_in_hand": 36,
+            "turns_played": 29,
+            "plays": 29
+          },
+          "CASCADE": {
+            "turns_in_hand": 83,
+            "turns_played": 67,
+            "plays": 67
+          },
+          "CINDER": {
+            "turns_in_hand": 48,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "CLUMSY": {
+            "turns_in_hand": 99,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "COLOSSUS": {
+            "turns_in_hand": 260,
+            "turns_played": 119,
+            "plays": 124
+          },
+          "CONFLAGRATION": {
+            "turns_in_hand": 28,
+            "turns_played": 21,
+            "plays": 21
+          },
+          "COOLHEADED": {
+            "turns_in_hand": 15,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "CRIMSON_MANTLE": {
+            "turns_in_hand": 40,
+            "turns_played": 26,
+            "plays": 26
+          },
+          "CRUELTY": {
+            "turns_in_hand": 8,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "DARK_EMBRACE": {
+            "turns_in_hand": 9,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "DARK_SHACKLES": {
+            "turns_in_hand": 26,
+            "turns_played": 15,
+            "plays": 15
+          },
+          "DAZED": {
+            "turns_in_hand": 73,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DEFEND_IRONCLAD": {
+            "turns_in_hand": 1380,
+            "turns_played": 568,
+            "plays": 730
+          },
+          "DEFRAGMENT": {
+            "turns_in_hand": 11,
+            "turns_played": 11,
+            "plays": 11
+          },
+          "DEMON_FORM": {
+            "turns_in_hand": 28,
+            "turns_played": 22,
+            "plays": 22
+          },
+          "DISMANTLE": {
+            "turns_in_hand": 126,
+            "turns_played": 79,
+            "plays": 82
+          },
+          "DOMINATE": {
+            "turns_in_hand": 9,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "DOUBT": {
+            "turns_in_hand": 6,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DRAMATIC_ENTRANCE": {
+            "turns_in_hand": 3,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "DRUM_OF_BATTLE": {
+            "turns_in_hand": 20,
+            "turns_played": 11,
+            "plays": 11
+          },
+          "DYING_STAR": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "ENTHRALLED": {
+            "turns_in_hand": 8,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "EQUILIBRIUM": {
+            "turns_in_hand": 1,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ETERNAL_ARMOR": {
+            "turns_in_hand": 13,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "EVIL_EYE": {
+            "turns_in_hand": 66,
+            "turns_played": 35,
+            "plays": 36
+          },
+          "EXPECT_A_FIGHT": {
+            "turns_in_hand": 119,
+            "turns_played": 20,
+            "plays": 20
+          },
+          "FEEL_NO_PAIN": {
+            "turns_in_hand": 81,
+            "turns_played": 70,
+            "plays": 71
+          },
+          "FIEND_FIRE": {
+            "turns_in_hand": 27,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "FIGHT_ME": {
+            "turns_in_hand": 141,
+            "turns_played": 89,
+            "plays": 89
+          },
+          "FISTICUFFS": {
+            "turns_in_hand": 8,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "FLAME_BARRIER": {
+            "turns_in_hand": 101,
+            "turns_played": 51,
+            "plays": 51
+          },
+          "FORGOTTEN_RITUAL": {
+            "turns_in_hand": 171,
+            "turns_played": 131,
+            "plays": 134
+          },
+          "FRANTIC_ESCAPE": {
+            "turns_in_hand": 28,
+            "turns_played": 15,
+            "plays": 19
+          },
+          "GIANT_ROCK": {
+            "turns_in_hand": 58,
+            "turns_played": 51,
+            "plays": 75
+          },
+          "GLACIER": {
+            "turns_in_hand": 9,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "GREED": {
+            "turns_in_hand": 69,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "GUILTY": {
+            "turns_in_hand": 10,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "HAVOC": {
+            "turns_in_hand": 275,
+            "turns_played": 212,
+            "plays": 226
+          },
+          "HEADBUTT": {
+            "turns_in_hand": 239,
+            "turns_played": 173,
+            "plays": 175
+          },
+          "HELIX_DRILL": {
+            "turns_in_hand": 18,
+            "turns_played": 13,
+            "plays": 13
+          },
+          "HELLRAISER": {
+            "turns_in_hand": 5,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "HEMOKINESIS": {
+            "turns_in_hand": 28,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "HOLOGRAM": {
+            "turns_in_hand": 24,
+            "turns_played": 14,
+            "plays": 14
+          },
+          "HOWL_FROM_BEYOND": {
+            "turns_in_hand": 32,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "ICE_LANCE": {
+            "turns_in_hand": 18,
+            "turns_played": 12,
+            "plays": 12
+          },
+          "IMPATIENCE": {
+            "turns_in_hand": 3,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "IMPERVIOUS": {
+            "turns_in_hand": 87,
+            "turns_played": 36,
+            "plays": 36
+          },
+          "INFECTION": {
+            "turns_in_hand": 30,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "INFERNAL_BLADE": {
+            "turns_in_hand": 64,
+            "turns_played": 58,
+            "plays": 58
+          },
+          "INFERNO": {
+            "turns_in_hand": 13,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "INFLAME": {
+            "turns_in_hand": 84,
+            "turns_played": 68,
+            "plays": 68
+          },
+          "IRON_WAVE": {
+            "turns_in_hand": 294,
+            "turns_played": 197,
+            "plays": 198
+          },
+          "JACKPOT": {
+            "turns_in_hand": 42,
+            "turns_played": 32,
+            "plays": 33
+          },
+          "JUGGERNAUT": {
+            "turns_in_hand": 34,
+            "turns_played": 17,
+            "plays": 17
+          },
+          "JUGGLING": {
+            "turns_in_hand": 11,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "KNOCKOUT_BLOW": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "LUMINESCE": {
+            "turns_in_hand": 38,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "MAD_SCIENCE": {
+            "turns_in_hand": 14,
+            "turns_played": 12,
+            "plays": 12
+          },
+          "MANGLE": {
+            "turns_in_hand": 81,
+            "turns_played": 34,
+            "plays": 34
+          },
+          "MASTER_OF_STRATEGY": {
+            "turns_in_hand": 7,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "MAYHEM": {
+            "turns_in_hand": 38,
+            "turns_played": 21,
+            "plays": 22
+          },
+          "MOLTEN_FIST": {
+            "turns_in_hand": 84,
+            "turns_played": 53,
+            "plays": 53
+          },
+          "NOSTALGIA": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "NOT_YET": {
+            "turns_in_hand": 20,
+            "turns_played": 12,
+            "plays": 12
+          },
+          "OFFERING": {
+            "turns_in_hand": 74,
+            "turns_played": 47,
+            "plays": 51
+          },
+          "OMNISLICE": {
+            "turns_in_hand": 40,
+            "turns_played": 37,
+            "plays": 37
+          },
+          "ONE_TWO_PUNCH": {
+            "turns_in_hand": 47,
+            "turns_played": 28,
+            "plays": 28
+          },
+          "PACTS_END": {
+            "turns_in_hand": 50,
+            "turns_played": 40,
+            "plays": 42
+          },
+          "PALE_BLUE_DOT": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "PERFECTED_STRIKE": {
+            "turns_in_hand": 94,
+            "turns_played": 34,
+            "plays": 34
+          },
+          "PIERCING_WAIL": {
+            "turns_in_hand": 14,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "PILLAGE": {
+            "turns_in_hand": 132,
+            "turns_played": 93,
+            "plays": 93
+          },
+          "PILLAR_OF_CREATION": {
+            "turns_in_hand": 3,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "POMMEL_STRIKE": {
+            "turns_in_hand": 339,
+            "turns_played": 287,
+            "plays": 306
+          },
+          "PRIMAL_FORCE": {
+            "turns_in_hand": 40,
+            "turns_played": 31,
+            "plays": 31
+          },
+          "PRODUCTION": {
+            "turns_in_hand": 28,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "PROWESS": {
+            "turns_in_hand": 38,
+            "turns_played": 28,
+            "plays": 28
+          },
+          "PYRE": {
+            "turns_in_hand": 33,
+            "turns_played": 21,
+            "plays": 21
+          },
+          "RAGE": {
+            "turns_in_hand": 128,
+            "turns_played": 104,
+            "plays": 118
+          },
+          "RAMPAGE": {
+            "turns_in_hand": 73,
+            "turns_played": 48,
+            "plays": 51
+          },
+          "REFRACT": {
+            "turns_in_hand": 2,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "RELAX": {
+            "turns_in_hand": 53,
+            "turns_played": 46,
+            "plays": 46
+          },
+          "ROLLING_BOULDER": {
+            "turns_in_hand": 1,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "RUPTURE": {
+            "turns_in_hand": 9,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "SECOND_WIND": {
+            "turns_in_hand": 20,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "SECRET_TECHNIQUE": {
+            "turns_in_hand": 2,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "SEEKER_STRIKE": {
+            "turns_in_hand": 5,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "SETUP_STRIKE": {
+            "turns_in_hand": 27,
+            "turns_played": 17,
+            "plays": 17
+          },
+          "SHAME": {
+            "turns_in_hand": 5,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "SHOCKWAVE": {
+            "turns_in_hand": 71,
+            "turns_played": 60,
+            "plays": 60
+          },
+          "SHRUG_IT_OFF": {
+            "turns_in_hand": 490,
+            "turns_played": 355,
+            "plays": 405
+          },
+          "SLIMED": {
+            "turns_in_hand": 48,
+            "turns_played": 14,
+            "plays": 20
+          },
+          "SPIRIT_OF_ASH": {
+            "turns_in_hand": 7,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "SPITE": {
+            "turns_in_hand": 111,
+            "turns_played": 90,
+            "plays": 95
+          },
+          "SPLASH": {
+            "turns_in_hand": 8,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "SPOILS_MAP": {
+            "turns_in_hand": 9,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "SPOILS_OF_BATTLE": {
+            "turns_in_hand": 3,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "STAMPEDE": {
+            "turns_in_hand": 52,
+            "turns_played": 42,
+            "plays": 47
+          },
+          "STOKE": {
+            "turns_in_hand": 129,
+            "turns_played": 83,
+            "plays": 85
+          },
+          "STOMP": {
+            "turns_in_hand": 58,
+            "turns_played": 41,
+            "plays": 42
+          },
+          "STONE_ARMOR": {
+            "turns_in_hand": 122,
+            "turns_played": 101,
+            "plays": 101
+          },
+          "STRIKE_IRONCLAD": {
+            "turns_in_hand": 1590,
+            "turns_played": 868,
+            "plays": 1205
+          },
+          "SUPERMASSIVE": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "SWORD_BOOMERANG": {
+            "turns_in_hand": 66,
+            "turns_played": 42,
+            "plays": 42
+          },
+          "TAUNT": {
+            "turns_in_hand": 437,
+            "turns_played": 308,
+            "plays": 317
+          },
+          "TEAR_ASUNDER": {
+            "turns_in_hand": 41,
+            "turns_played": 20,
+            "plays": 21
+          },
+          "TESLA_COIL": {
+            "turns_in_hand": 21,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "THINKING_AHEAD": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "THRASH": {
+            "turns_in_hand": 51,
+            "turns_played": 41,
+            "plays": 41
+          },
+          "THRUMMING_HATCHET": {
+            "turns_in_hand": 63,
+            "turns_played": 37,
+            "plays": 37
+          },
+          "THUNDERCLAP": {
+            "turns_in_hand": 53,
+            "turns_played": 34,
+            "plays": 34
+          },
+          "TOXIC": {
+            "turns_in_hand": 4,
+            "turns_played": 2,
+            "plays": 3
+          },
+          "TREMBLE": {
+            "turns_in_hand": 43,
+            "turns_played": 21,
+            "plays": 21
+          },
+          "TRUE_GRIT": {
+            "turns_in_hand": 15,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "TWIN_STRIKE": {
+            "turns_in_hand": 97,
+            "turns_played": 55,
+            "plays": 56
+          },
+          "ULTIMATE_DEFEND": {
+            "turns_in_hand": 54,
+            "turns_played": 22,
+            "plays": 22
+          },
+          "ULTIMATE_STRIKE": {
+            "turns_in_hand": 45,
+            "turns_played": 30,
+            "plays": 30
+          },
+          "UNMOVABLE": {
+            "turns_in_hand": 25,
+            "turns_played": 12,
+            "plays": 12
+          },
+          "UNRELENTING": {
+            "turns_in_hand": 69,
+            "turns_played": 55,
+            "plays": 60
+          },
+          "UPPERCUT": {
+            "turns_in_hand": 246,
+            "turns_played": 157,
+            "plays": 159
+          },
+          "VICIOUS": {
+            "turns_in_hand": 37,
+            "turns_played": 22,
+            "plays": 22
+          },
+          "VOLLEY": {
+            "turns_in_hand": 2,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "WHIRLWIND": {
+            "turns_in_hand": 32,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "WHITE_NOISE": {
+            "turns_in_hand": 12,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "WITHER": {
+            "turns_in_hand": 76,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "WOUND": {
+            "turns_in_hand": 11,
+            "turns_played": 0,
+            "plays": 0
+          }
+        }
+      },
+      "human_joy": null,
+      "human_transfer": null
+    },
+    "joint": {
+      "runs": 16,
+      "wins": 15,
+      "highlights": 8,
+      "win_size": 33.266666666666666,
+      "under_30": 3,
+      "menus": 389,
+      "skips": 98,
+      "usage": {
+        "visible_name_turns": 12837,
+        "played_name_turns": 7268,
+        "cards": {
+          "AGGRESSION": {
+            "turns_in_hand": 59,
+            "turns_played": 37,
+            "plays": 37
+          },
+          "ANGER": {
+            "turns_in_hand": 334,
+            "turns_played": 266,
+            "plays": 320
+          },
+          "APOTHEOSIS": {
+            "turns_in_hand": 9,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "ARMAMENTS": {
+            "turns_in_hand": 39,
+            "turns_played": 15,
+            "plays": 15
+          },
+          "ASCENDERS_BANE": {
+            "turns_in_hand": 378,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ASHEN_STRIKE": {
+            "turns_in_hand": 128,
+            "turns_played": 95,
+            "plays": 95
+          },
+          "BARRAGE": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "BARRICADE": {
+            "turns_in_hand": 43,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "BASH": {
+            "turns_in_hand": 626,
+            "turns_played": 248,
+            "plays": 248
+          },
+          "BATTLE_TRANCE": {
+            "turns_in_hand": 206,
+            "turns_played": 186,
+            "plays": 195
+          },
+          "BEAM_CELL": {
+            "turns_in_hand": 6,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "BECKON": {
+            "turns_in_hand": 7,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "BLOODLETTING": {
+            "turns_in_hand": 62,
+            "turns_played": 20,
+            "plays": 21
+          },
+          "BLOOD_WALL": {
+            "turns_in_hand": 20,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "BLUDGEON": {
+            "turns_in_hand": 144,
+            "turns_played": 63,
+            "plays": 63
+          },
+          "BODY_SLAM": {
+            "turns_in_hand": 58,
+            "turns_played": 44,
+            "plays": 47
+          },
+          "BOMBARDMENT": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "BOOT_SEQUENCE": {
+            "turns_in_hand": 7,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "BRAND": {
+            "turns_in_hand": 100,
+            "turns_played": 70,
+            "plays": 70
+          },
+          "BREAKTHROUGH": {
+            "turns_in_hand": 20,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "BULK_UP": {
+            "turns_in_hand": 13,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "BULLY": {
+            "turns_in_hand": 148,
+            "turns_played": 129,
+            "plays": 133
+          },
+          "BURN": {
+            "turns_in_hand": 28,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "BURNING_PACT": {
+            "turns_in_hand": 73,
+            "turns_played": 50,
+            "plays": 51
+          },
+          "CALAMITY": {
+            "turns_in_hand": 36,
+            "turns_played": 29,
+            "plays": 29
+          },
+          "CASCADE": {
+            "turns_in_hand": 93,
+            "turns_played": 72,
+            "plays": 72
+          },
+          "CINDER": {
+            "turns_in_hand": 50,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "CLUMSY": {
+            "turns_in_hand": 99,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "COLOSSUS": {
+            "turns_in_hand": 265,
+            "turns_played": 124,
+            "plays": 129
+          },
+          "CONFLAGRATION": {
+            "turns_in_hand": 28,
+            "turns_played": 21,
+            "plays": 21
+          },
+          "COOLHEADED": {
+            "turns_in_hand": 15,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "CRIMSON_MANTLE": {
+            "turns_in_hand": 40,
+            "turns_played": 26,
+            "plays": 26
+          },
+          "CRUELTY": {
+            "turns_in_hand": 10,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "DARK_EMBRACE": {
+            "turns_in_hand": 12,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "DARK_SHACKLES": {
+            "turns_in_hand": 25,
+            "turns_played": 14,
+            "plays": 14
+          },
+          "DAZED": {
+            "turns_in_hand": 75,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DECAY": {
+            "turns_in_hand": 1,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DEFEND_IRONCLAD": {
+            "turns_in_hand": 1358,
+            "turns_played": 558,
+            "plays": 719
+          },
+          "DEFRAGMENT": {
+            "turns_in_hand": 11,
+            "turns_played": 11,
+            "plays": 11
+          },
+          "DEMON_FORM": {
+            "turns_in_hand": 30,
+            "turns_played": 22,
+            "plays": 22
+          },
+          "DISMANTLE": {
+            "turns_in_hand": 129,
+            "turns_played": 79,
+            "plays": 82
+          },
+          "DOMINATE": {
+            "turns_in_hand": 12,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "DOUBT": {
+            "turns_in_hand": 6,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DRAMATIC_ENTRANCE": {
+            "turns_in_hand": 3,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "DRUM_OF_BATTLE": {
+            "turns_in_hand": 21,
+            "turns_played": 12,
+            "plays": 12
+          },
+          "DYING_STAR": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "ENTHRALLED": {
+            "turns_in_hand": 8,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "EQUILIBRIUM": {
+            "turns_in_hand": 1,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ETERNAL_ARMOR": {
+            "turns_in_hand": 7,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "EVIL_EYE": {
+            "turns_in_hand": 67,
+            "turns_played": 35,
+            "plays": 36
+          },
+          "EXPECT_A_FIGHT": {
+            "turns_in_hand": 120,
+            "turns_played": 21,
+            "plays": 21
+          },
+          "FEEL_NO_PAIN": {
+            "turns_in_hand": 87,
+            "turns_played": 72,
+            "plays": 73
+          },
+          "FIEND_FIRE": {
+            "turns_in_hand": 28,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "FIGHT_ME": {
+            "turns_in_hand": 136,
+            "turns_played": 81,
+            "plays": 81
+          },
+          "FLAME_BARRIER": {
+            "turns_in_hand": 100,
+            "turns_played": 49,
+            "plays": 49
+          },
+          "FORGOTTEN_RITUAL": {
+            "turns_in_hand": 163,
+            "turns_played": 128,
+            "plays": 131
+          },
+          "FRANTIC_ESCAPE": {
+            "turns_in_hand": 28,
+            "turns_played": 15,
+            "plays": 19
+          },
+          "GIANT_ROCK": {
+            "turns_in_hand": 58,
+            "turns_played": 51,
+            "plays": 75
+          },
+          "GLACIER": {
+            "turns_in_hand": 9,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "GREED": {
+            "turns_in_hand": 69,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "GUILTY": {
+            "turns_in_hand": 10,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "HAVOC": {
+            "turns_in_hand": 264,
+            "turns_played": 200,
+            "plays": 213
+          },
+          "HEADBUTT": {
+            "turns_in_hand": 256,
+            "turns_played": 184,
+            "plays": 186
+          },
+          "HELIX_DRILL": {
+            "turns_in_hand": 18,
+            "turns_played": 13,
+            "plays": 13
+          },
+          "HELLRAISER": {
+            "turns_in_hand": 6,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "HEMOKINESIS": {
+            "turns_in_hand": 33,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "HOLOGRAM": {
+            "turns_in_hand": 24,
+            "turns_played": 14,
+            "plays": 14
+          },
+          "HOWL_FROM_BEYOND": {
+            "turns_in_hand": 32,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "ICE_LANCE": {
+            "turns_in_hand": 25,
+            "turns_played": 11,
+            "plays": 11
+          },
+          "IMPATIENCE": {
+            "turns_in_hand": 3,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "IMPERVIOUS": {
+            "turns_in_hand": 77,
+            "turns_played": 32,
+            "plays": 32
+          },
+          "INFECTION": {
+            "turns_in_hand": 33,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "INFERNAL_BLADE": {
+            "turns_in_hand": 67,
+            "turns_played": 59,
+            "plays": 59
+          },
+          "INFERNO": {
+            "turns_in_hand": 14,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "INFLAME": {
+            "turns_in_hand": 92,
+            "turns_played": 71,
+            "plays": 71
+          },
+          "IRON_WAVE": {
+            "turns_in_hand": 301,
+            "turns_played": 193,
+            "plays": 194
+          },
+          "JACKPOT": {
+            "turns_in_hand": 40,
+            "turns_played": 32,
+            "plays": 33
+          },
+          "JUGGERNAUT": {
+            "turns_in_hand": 34,
+            "turns_played": 17,
+            "plays": 17
+          },
+          "JUGGLING": {
+            "turns_in_hand": 11,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "KNOCKOUT_BLOW": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "LUMINESCE": {
+            "turns_in_hand": 38,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "MAD_SCIENCE": {
+            "turns_in_hand": 19,
+            "turns_played": 15,
+            "plays": 15
+          },
+          "MANGLE": {
+            "turns_in_hand": 86,
+            "turns_played": 37,
+            "plays": 37
+          },
+          "MASTER_OF_STRATEGY": {
+            "turns_in_hand": 7,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "MAYHEM": {
+            "turns_in_hand": 38,
+            "turns_played": 21,
+            "plays": 22
+          },
+          "MOLTEN_FIST": {
+            "turns_in_hand": 86,
+            "turns_played": 54,
+            "plays": 54
+          },
+          "NOSTALGIA": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "OFFERING": {
+            "turns_in_hand": 81,
+            "turns_played": 52,
+            "plays": 56
+          },
+          "OMNISLICE": {
+            "turns_in_hand": 40,
+            "turns_played": 37,
+            "plays": 37
+          },
+          "ONE_TWO_PUNCH": {
+            "turns_in_hand": 61,
+            "turns_played": 35,
+            "plays": 35
+          },
+          "PACTS_END": {
+            "turns_in_hand": 52,
+            "turns_played": 43,
+            "plays": 45
+          },
+          "PALE_BLUE_DOT": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "PERFECTED_STRIKE": {
+            "turns_in_hand": 100,
+            "turns_played": 35,
+            "plays": 35
+          },
+          "PIERCING_WAIL": {
+            "turns_in_hand": 14,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "PILLAGE": {
+            "turns_in_hand": 133,
+            "turns_played": 90,
+            "plays": 90
+          },
+          "PILLAR_OF_CREATION": {
+            "turns_in_hand": 3,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "POMMEL_STRIKE": {
+            "turns_in_hand": 303,
+            "turns_played": 259,
+            "plays": 276
+          },
+          "PRIMAL_FORCE": {
+            "turns_in_hand": 40,
+            "turns_played": 31,
+            "plays": 31
+          },
+          "PRODUCTION": {
+            "turns_in_hand": 28,
+            "turns_played": 20,
+            "plays": 20
+          },
+          "PROWESS": {
+            "turns_in_hand": 36,
+            "turns_played": 28,
+            "plays": 28
+          },
+          "PYRE": {
+            "turns_in_hand": 43,
+            "turns_played": 25,
+            "plays": 25
+          },
+          "RAGE": {
+            "turns_in_hand": 129,
+            "turns_played": 107,
+            "plays": 122
+          },
+          "RAMPAGE": {
+            "turns_in_hand": 71,
+            "turns_played": 46,
+            "plays": 49
+          },
+          "REFRACT": {
+            "turns_in_hand": 2,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "RELAX": {
+            "turns_in_hand": 53,
+            "turns_played": 46,
+            "plays": 46
+          },
+          "ROLLING_BOULDER": {
+            "turns_in_hand": 1,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "RUPTURE": {
+            "turns_in_hand": 10,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "SCRAWL": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "SECOND_WIND": {
+            "turns_in_hand": 19,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "SEEKER_STRIKE": {
+            "turns_in_hand": 5,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "SETUP_STRIKE": {
+            "turns_in_hand": 31,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "SHAME": {
+            "turns_in_hand": 5,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "SHOCKWAVE": {
+            "turns_in_hand": 64,
+            "turns_played": 54,
+            "plays": 54
+          },
+          "SHRUG_IT_OFF": {
+            "turns_in_hand": 469,
+            "turns_played": 336,
+            "plays": 392
+          },
+          "SLIMED": {
+            "turns_in_hand": 48,
+            "turns_played": 14,
+            "plays": 20
+          },
+          "SPIRIT_OF_ASH": {
+            "turns_in_hand": 7,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "SPITE": {
+            "turns_in_hand": 111,
+            "turns_played": 90,
+            "plays": 96
+          },
+          "SPLASH": {
+            "turns_in_hand": 8,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "SPOILS_MAP": {
+            "turns_in_hand": 9,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "SPOILS_OF_BATTLE": {
+            "turns_in_hand": 3,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "STAMPEDE": {
+            "turns_in_hand": 79,
+            "turns_played": 54,
+            "plays": 59
+          },
+          "STOKE": {
+            "turns_in_hand": 158,
+            "turns_played": 106,
+            "plays": 108
+          },
+          "STOMP": {
+            "turns_in_hand": 62,
+            "turns_played": 41,
+            "plays": 42
+          },
+          "STONE_ARMOR": {
+            "turns_in_hand": 121,
+            "turns_played": 102,
+            "plays": 102
+          },
+          "STRIKE_IRONCLAD": {
+            "turns_in_hand": 1591,
+            "turns_played": 858,
+            "plays": 1190
+          },
+          "SUPERMASSIVE": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "SWORD_BOOMERANG": {
+            "turns_in_hand": 51,
+            "turns_played": 33,
+            "plays": 33
+          },
+          "TAUNT": {
+            "turns_in_hand": 449,
+            "turns_played": 313,
+            "plays": 322
+          },
+          "TEAR_ASUNDER": {
+            "turns_in_hand": 43,
+            "turns_played": 20,
+            "plays": 21
+          },
+          "TESLA_COIL": {
+            "turns_in_hand": 21,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "THINKING_AHEAD": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "THRASH": {
+            "turns_in_hand": 59,
+            "turns_played": 47,
+            "plays": 47
+          },
+          "THRUMMING_HATCHET": {
+            "turns_in_hand": 63,
+            "turns_played": 37,
+            "plays": 37
+          },
+          "THUNDERCLAP": {
+            "turns_in_hand": 55,
+            "turns_played": 35,
+            "plays": 35
+          },
+          "TOXIC": {
+            "turns_in_hand": 4,
+            "turns_played": 2,
+            "plays": 3
+          },
+          "TREMBLE": {
+            "turns_in_hand": 49,
+            "turns_played": 23,
+            "plays": 23
+          },
+          "TRUE_GRIT": {
+            "turns_in_hand": 15,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "TWIN_STRIKE": {
+            "turns_in_hand": 105,
+            "turns_played": 62,
+            "plays": 63
+          },
+          "ULTIMATE_DEFEND": {
+            "turns_in_hand": 60,
+            "turns_played": 23,
+            "plays": 23
+          },
+          "ULTIMATE_STRIKE": {
+            "turns_in_hand": 45,
+            "turns_played": 30,
+            "plays": 30
+          },
+          "UNMOVABLE": {
+            "turns_in_hand": 24,
+            "turns_played": 11,
+            "plays": 11
+          },
+          "UNRELENTING": {
+            "turns_in_hand": 57,
+            "turns_played": 48,
+            "plays": 53
+          },
+          "UPPERCUT": {
+            "turns_in_hand": 250,
+            "turns_played": 158,
+            "plays": 160
+          },
+          "VICIOUS": {
+            "turns_in_hand": 28,
+            "turns_played": 18,
+            "plays": 18
+          },
+          "VOLLEY": {
+            "turns_in_hand": 2,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "WHIRLWIND": {
+            "turns_in_hand": 32,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "WHITE_NOISE": {
+            "turns_in_hand": 12,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "WITHER": {
+            "turns_in_hand": 74,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "WOUND": {
+            "turns_in_hand": 12,
+            "turns_played": 0,
+            "plays": 0
+          }
+        }
+      },
+      "human_joy": null,
+      "human_transfer": null
+    },
+    "pairs": {
+      "gained": 1,
+      "lost": 0,
+      "both_won": 14
+    }
+  },
+  "Silent": {
+    "training_exposure": {
+      "MASTER_PLANNER": {
+        "offers": 4,
+        "mean_offer_probability": 5.153752794621071e-07,
+        "max_offer_probability": 2.0615011054398453e-06,
+        "picks": 0,
+        "active_plays": 0
+      },
+      "CORROSIVE_WAVE": {
+        "offers": 7,
+        "mean_offer_probability": 2.307903308750849e-13,
+        "max_offer_probability": 9.534598758889306e-13,
+        "picks": 0,
+        "active_plays": 0
+      },
+      "GRAND_FINALE": {
+        "offers": 3,
+        "mean_offer_probability": 1.357226916553971e-10,
+        "max_offer_probability": 3.9328689010512395e-10,
+        "picks": 0,
+        "active_plays": 0
+      },
+      "ADRENALINE": {
+        "offers": 4,
+        "mean_offer_probability": 0.9313380867369551,
+        "max_offer_probability": 1.0,
+        "picks": 4,
+        "active_plays": 57
+      },
+      "ACROBATICS": {
+        "offers": 10,
+        "mean_offer_probability": 0.4523077473581673,
+        "max_offer_probability": 0.9999999999996338,
+        "picks": 5,
+        "active_plays": 66
+      },
+      "PREPARED": {
+        "offers": 18,
+        "mean_offer_probability": 0.3038218684318649,
+        "max_offer_probability": 0.9999987385836246,
+        "picks": 6,
+        "active_plays": 104
+      },
+      "ENVENOM": {
+        "offers": 3,
+        "mean_offer_probability": 0.3587263466864577,
+        "max_offer_probability": 0.9846197251497283,
+        "picks": 0,
+        "active_plays": 2
+      }
+    },
+    "baseline": {
+      "runs": 16,
+      "wins": 15,
+      "highlights": 10,
+      "win_size": 37.13333333333333,
+      "under_30": 0,
+      "menus": 373,
+      "skips": 75,
+      "usage": {
+        "visible_name_turns": 16554,
+        "played_name_turns": 10091,
+        "cards": {
+          "ABRASIVE": {
+            "turns_in_hand": 27,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "ACCELERANT": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "ACCURACY": {
+            "turns_in_hand": 133,
+            "turns_played": 100,
+            "plays": 102
+          },
+          "ACROBATICS": {
+            "turns_in_hand": 130,
+            "turns_played": 86,
+            "plays": 86
+          },
+          "ADRENALINE": {
+            "turns_in_hand": 35,
+            "turns_played": 26,
+            "plays": 26
+          },
+          "AFTERIMAGE": {
+            "turns_in_hand": 60,
+            "turns_played": 56,
+            "plays": 56
+          },
+          "ANOINTED": {
+            "turns_in_hand": 5,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ANTICIPATE": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "APOTHEOSIS": {
+            "turns_in_hand": 17,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "ARMAMENTS": {
+            "turns_in_hand": 10,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "ARSENAL": {
+            "turns_in_hand": 23,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "ASCENDERS_BANE": {
+            "turns_in_hand": 393,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ASSASSINATE": {
+            "turns_in_hand": 56,
+            "turns_played": 51,
+            "plays": 61
+          },
+          "BACKFLIP": {
+            "turns_in_hand": 581,
+            "turns_played": 487,
+            "plays": 558
+          },
+          "BACKSTAB": {
+            "turns_in_hand": 117,
+            "turns_played": 110,
+            "plays": 116
+          },
+          "BECKON": {
+            "turns_in_hand": 11,
+            "turns_played": 9,
+            "plays": 13
+          },
+          "BEGONE": {
+            "turns_in_hand": 15,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "BIG_BANG": {
+            "turns_in_hand": 19,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "BLADE_DANCE": {
+            "turns_in_hand": 142,
+            "turns_played": 90,
+            "plays": 90
+          },
+          "BLADE_OF_INK": {
+            "turns_in_hand": 63,
+            "turns_played": 58,
+            "plays": 58
+          },
+          "BLUR": {
+            "turns_in_hand": 108,
+            "turns_played": 85,
+            "plays": 92
+          },
+          "BOUNCING_FLASK": {
+            "turns_in_hand": 71,
+            "turns_played": 36,
+            "plays": 36
+          },
+          "BUBBLE_BUBBLE": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "BULWARK": {
+            "turns_in_hand": 2,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "BURN": {
+            "turns_in_hand": 33,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "CALAMITY": {
+            "turns_in_hand": 91,
+            "turns_played": 42,
+            "plays": 42
+          },
+          "CALCULATED_GAMBLE": {
+            "turns_in_hand": 112,
+            "turns_played": 43,
+            "plays": 44
+          },
+          "CLOAK_AND_DAGGER": {
+            "turns_in_hand": 533,
+            "turns_played": 402,
+            "plays": 439
+          },
+          "CLUMSY": {
+            "turns_in_hand": 108,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "CRIMSON_MANTLE": {
+            "turns_in_hand": 17,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "DAGGER_SPRAY": {
+            "turns_in_hand": 36,
+            "turns_played": 12,
+            "plays": 12
+          },
+          "DAGGER_THROW": {
+            "turns_in_hand": 60,
+            "turns_played": 38,
+            "plays": 40
+          },
+          "DARK_SHACKLES": {
+            "turns_in_hand": 16,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "DASH": {
+            "turns_in_hand": 316,
+            "turns_played": 160,
+            "plays": 161
+          },
+          "DAZED": {
+            "turns_in_hand": 57,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DEADLY_POISON": {
+            "turns_in_hand": 145,
+            "turns_played": 81,
+            "plays": 84
+          },
+          "DEBRIS": {
+            "turns_in_hand": 2,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DECAY": {
+            "turns_in_hand": 1,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DEFEND_SILENT": {
+            "turns_in_hand": 1994,
+            "turns_played": 981,
+            "plays": 1317
+          },
+          "DEFLECT": {
+            "turns_in_hand": 553,
+            "turns_played": 444,
+            "plays": 521
+          },
+          "DODGE_AND_ROLL": {
+            "turns_in_hand": 195,
+            "turns_played": 152,
+            "plays": 176
+          },
+          "DOUBT": {
+            "turns_in_hand": 7,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DRAMATIC_ENTRANCE": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "ECHOING_SLASH": {
+            "turns_in_hand": 76,
+            "turns_played": 41,
+            "plays": 41
+          },
+          "ENTROPY": {
+            "turns_in_hand": 5,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "ENVENOM": {
+            "turns_in_hand": 7,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "ESCAPE_PLAN": {
+            "turns_in_hand": 200,
+            "turns_played": 184,
+            "plays": 199
+          },
+          "ETERNAL_ARMOR": {
+            "turns_in_hand": 16,
+            "turns_played": 15,
+            "plays": 15
+          },
+          "EXPERTISE": {
+            "turns_in_hand": 19,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "EXPOSE": {
+            "turns_in_hand": 83,
+            "turns_played": 72,
+            "plays": 72
+          },
+          "FAN_OF_KNIVES": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "FEEL_NO_PAIN": {
+            "turns_in_hand": 10,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "FINESSE": {
+            "turns_in_hand": 17,
+            "turns_played": 15,
+            "plays": 16
+          },
+          "FINISHER": {
+            "turns_in_hand": 60,
+            "turns_played": 36,
+            "plays": 37
+          },
+          "FLECHETTES": {
+            "turns_in_hand": 36,
+            "turns_played": 12,
+            "plays": 13
+          },
+          "FLICK_FLACK": {
+            "turns_in_hand": 52,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "FOOTWORK": {
+            "turns_in_hand": 221,
+            "turns_played": 174,
+            "plays": 182
+          },
+          "FRANTIC_ESCAPE": {
+            "turns_in_hand": 29,
+            "turns_played": 22,
+            "plays": 26
+          },
+          "GLITTERSTREAM": {
+            "turns_in_hand": 33,
+            "turns_played": 23,
+            "plays": 23
+          },
+          "GRAND_FINALE": {
+            "turns_in_hand": 38,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "GREED": {
+            "turns_in_hand": 92,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "GUILTY": {
+            "turns_in_hand": 40,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "HAND_TRICK": {
+            "turns_in_hand": 12,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "HAVOC": {
+            "turns_in_hand": 17,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "HAZE": {
+            "turns_in_hand": 24,
+            "turns_played": 13,
+            "plays": 13
+          },
+          "HIDDEN_DAGGERS": {
+            "turns_in_hand": 267,
+            "turns_played": 194,
+            "plays": 196
+          },
+          "IMPATIENCE": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "INFECTION": {
+            "turns_in_hand": 36,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "INFINITE_BLADES": {
+            "turns_in_hand": 110,
+            "turns_played": 75,
+            "plays": 76
+          },
+          "INJURY": {
+            "turns_in_hand": 13,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "IRON_WAVE": {
+            "turns_in_hand": 17,
+            "turns_played": 14,
+            "plays": 14
+          },
+          "LANTERN_KEY": {
+            "turns_in_hand": 8,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "LEADING_STRIKE": {
+            "turns_in_hand": 393,
+            "turns_played": 279,
+            "plays": 293
+          },
+          "LEG_SWEEP": {
+            "turns_in_hand": 135,
+            "turns_played": 50,
+            "plays": 50
+          },
+          "LUMINESCE": {
+            "turns_in_hand": 29,
+            "turns_played": 14,
+            "plays": 14
+          },
+          "MAD_SCIENCE": {
+            "turns_in_hand": 3,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "MALAISE": {
+            "turns_in_hand": 60,
+            "turns_played": 42,
+            "plays": 43
+          },
+          "MASTER_PLANNER": {
+            "turns_in_hand": 31,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "MAYHEM": {
+            "turns_in_hand": 36,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "MEMENTO_MORI": {
+            "turns_in_hand": 47,
+            "turns_played": 13,
+            "plays": 13
+          },
+          "MINION_STRIKE": {
+            "turns_in_hand": 10,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "MURDER": {
+            "turns_in_hand": 91,
+            "turns_played": 17,
+            "plays": 17
+          },
+          "NEUTRALIZE": {
+            "turns_in_hand": 741,
+            "turns_played": 684,
+            "plays": 686
+          },
+          "NIGHTMARE": {
+            "turns_in_hand": 5,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "NOSTALGIA": {
+            "turns_in_hand": 5,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "NOXIOUS_FUMES": {
+            "turns_in_hand": 263,
+            "turns_played": 153,
+            "plays": 158
+          },
+          "OMNISLICE": {
+            "turns_in_hand": 29,
+            "turns_played": 29,
+            "plays": 29
+          },
+          "PALE_BLUE_DOT": {
+            "turns_in_hand": 14,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "PANIC_BUTTON": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "PHANTOM_BLADES": {
+            "turns_in_hand": 68,
+            "turns_played": 45,
+            "plays": 46
+          },
+          "PIERCING_WAIL": {
+            "turns_in_hand": 181,
+            "turns_played": 59,
+            "plays": 60
+          },
+          "PINPOINT": {
+            "turns_in_hand": 21,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "POISONED_STAB": {
+            "turns_in_hand": 202,
+            "turns_played": 132,
+            "plays": 135
+          },
+          "POMMEL_STRIKE": {
+            "turns_in_hand": 29,
+            "turns_played": 22,
+            "plays": 22
+          },
+          "POUNCE": {
+            "turns_in_hand": 58,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "PRECISE_CUT": {
+            "turns_in_hand": 200,
+            "turns_played": 147,
+            "plays": 149
+          },
+          "PREDATOR": {
+            "turns_in_hand": 44,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "PREPARED": {
+            "turns_in_hand": 280,
+            "turns_played": 241,
+            "plays": 242
+          },
+          "PRODUCTION": {
+            "turns_in_hand": 18,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "PROLONG": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "PROWESS": {
+            "turns_in_hand": 31,
+            "turns_played": 18,
+            "plays": 18
+          },
+          "RELAX": {
+            "turns_in_hand": 67,
+            "turns_played": 57,
+            "plays": 59
+          },
+          "RICOCHET": {
+            "turns_in_hand": 35,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "ROLLING_BOULDER": {
+            "turns_in_hand": 48,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "SALVO": {
+            "turns_in_hand": 45,
+            "turns_played": 32,
+            "plays": 32
+          },
+          "SCRAWL": {
+            "turns_in_hand": 1,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "SEEKER_STRIKE": {
+            "turns_in_hand": 9,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "SERPENT_FORM": {
+            "turns_in_hand": 107,
+            "turns_played": 48,
+            "plays": 48
+          },
+          "SHADOW_STEP": {
+            "turns_in_hand": 7,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "SHIV": {
+            "turns_in_hand": 1149,
+            "turns_played": 1064,
+            "plays": 2293
+          },
+          "SHOCKWAVE": {
+            "turns_in_hand": 30,
+            "turns_played": 21,
+            "plays": 21
+          },
+          "SIDESTEP": {
+            "turns_in_hand": 104,
+            "turns_played": 93,
+            "plays": 93
+          },
+          "SKEWER": {
+            "turns_in_hand": 39,
+            "turns_played": 28,
+            "plays": 39
+          },
+          "SLICE": {
+            "turns_in_hand": 185,
+            "turns_played": 162,
+            "plays": 169
+          },
+          "SLIMED": {
+            "turns_in_hand": 49,
+            "turns_played": 29,
+            "plays": 39
+          },
+          "SNAKEBITE": {
+            "turns_in_hand": 396,
+            "turns_played": 120,
+            "plays": 120
+          },
+          "SOVEREIGN_BLADE": {
+            "turns_in_hand": 61,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "SPEEDSTER": {
+            "turns_in_hand": 5,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "SPOILS_MAP": {
+            "turns_in_hand": 8,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "STRANGLE": {
+            "turns_in_hand": 173,
+            "turns_played": 102,
+            "plays": 105
+          },
+          "STRIKE_SILENT": {
+            "turns_in_hand": 1856,
+            "turns_played": 989,
+            "plays": 1332
+          },
+          "SUCKER_PUNCH": {
+            "turns_in_hand": 226,
+            "turns_played": 156,
+            "plays": 159
+          },
+          "SURVIVOR": {
+            "turns_in_hand": 735,
+            "turns_played": 438,
+            "plays": 439
+          },
+          "THE_BOMB": {
+            "turns_in_hand": 2,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "THINKING_AHEAD": {
+            "turns_in_hand": 2,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "TOOLS_OF_THE_TRADE": {
+            "turns_in_hand": 35,
+            "turns_played": 33,
+            "plays": 37
+          },
+          "TOXIC": {
+            "turns_in_hand": 7,
+            "turns_played": 4,
+            "plays": 5
+          },
+          "TRACKING": {
+            "turns_in_hand": 16,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "ULTIMATE_DEFEND": {
+            "turns_in_hand": 72,
+            "turns_played": 37,
+            "plays": 37
+          },
+          "ULTIMATE_STRIKE": {
+            "turns_in_hand": 4,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "UP_MY_SLEEVE": {
+            "turns_in_hand": 9,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "WELL_LAID_PLANS": {
+            "turns_in_hand": 91,
+            "turns_played": 31,
+            "plays": 31
+          },
+          "WITHER": {
+            "turns_in_hand": 76,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "WOUND": {
+            "turns_in_hand": 32,
+            "turns_played": 0,
+            "plays": 0
+          }
+        }
+      },
+      "human_joy": null,
+      "human_transfer": null
+    },
+    "joint": {
+      "runs": 16,
+      "wins": 13,
+      "highlights": 9,
+      "win_size": 37.30769230769231,
+      "under_30": 0,
+      "menus": 367,
+      "skips": 73,
+      "usage": {
+        "visible_name_turns": 16211,
+        "played_name_turns": 9931,
+        "cards": {
+          "ABRASIVE": {
+            "turns_in_hand": 26,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "ACCURACY": {
+            "turns_in_hand": 132,
+            "turns_played": 99,
+            "plays": 102
+          },
+          "ACROBATICS": {
+            "turns_in_hand": 126,
+            "turns_played": 77,
+            "plays": 77
+          },
+          "ADRENALINE": {
+            "turns_in_hand": 27,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "AFTERIMAGE": {
+            "turns_in_hand": 69,
+            "turns_played": 65,
+            "plays": 65
+          },
+          "ANOINTED": {
+            "turns_in_hand": 4,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ANTICIPATE": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "APOTHEOSIS": {
+            "turns_in_hand": 17,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "ARMAMENTS": {
+            "turns_in_hand": 3,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "ARSENAL": {
+            "turns_in_hand": 19,
+            "turns_played": 15,
+            "plays": 15
+          },
+          "ASCENDERS_BANE": {
+            "turns_in_hand": 395,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ASSASSINATE": {
+            "turns_in_hand": 49,
+            "turns_played": 44,
+            "plays": 51
+          },
+          "BACKFLIP": {
+            "turns_in_hand": 607,
+            "turns_played": 516,
+            "plays": 585
+          },
+          "BACKSTAB": {
+            "turns_in_hand": 105,
+            "turns_played": 102,
+            "plays": 105
+          },
+          "BECKON": {
+            "turns_in_hand": 11,
+            "turns_played": 9,
+            "plays": 13
+          },
+          "BEGONE": {
+            "turns_in_hand": 16,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "BIG_BANG": {
+            "turns_in_hand": 17,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "BLADE_DANCE": {
+            "turns_in_hand": 138,
+            "turns_played": 83,
+            "plays": 83
+          },
+          "BLADE_OF_INK": {
+            "turns_in_hand": 63,
+            "turns_played": 56,
+            "plays": 56
+          },
+          "BLUR": {
+            "turns_in_hand": 103,
+            "turns_played": 85,
+            "plays": 88
+          },
+          "BOUNCING_FLASK": {
+            "turns_in_hand": 78,
+            "turns_played": 36,
+            "plays": 36
+          },
+          "BUBBLE_BUBBLE": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "BURN": {
+            "turns_in_hand": 34,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "CALAMITY": {
+            "turns_in_hand": 90,
+            "turns_played": 34,
+            "plays": 34
+          },
+          "CALCULATED_GAMBLE": {
+            "turns_in_hand": 107,
+            "turns_played": 50,
+            "plays": 52
+          },
+          "CLOAK_AND_DAGGER": {
+            "turns_in_hand": 532,
+            "turns_played": 397,
+            "plays": 434
+          },
+          "CLUMSY": {
+            "turns_in_hand": 105,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DAGGER_SPRAY": {
+            "turns_in_hand": 35,
+            "turns_played": 9,
+            "plays": 9
+          },
+          "DAGGER_THROW": {
+            "turns_in_hand": 62,
+            "turns_played": 41,
+            "plays": 43
+          },
+          "DARK_SHACKLES": {
+            "turns_in_hand": 15,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "DASH": {
+            "turns_in_hand": 318,
+            "turns_played": 156,
+            "plays": 157
+          },
+          "DAZED": {
+            "turns_in_hand": 57,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DEADLY_POISON": {
+            "turns_in_hand": 140,
+            "turns_played": 79,
+            "plays": 82
+          },
+          "DEBRIS": {
+            "turns_in_hand": 2,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DEBT": {
+            "turns_in_hand": 4,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DECAY": {
+            "turns_in_hand": 3,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "DEFEND_SILENT": {
+            "turns_in_hand": 1942,
+            "turns_played": 958,
+            "plays": 1297
+          },
+          "DEFLECT": {
+            "turns_in_hand": 532,
+            "turns_played": 440,
+            "plays": 508
+          },
+          "DISCOVERY": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "DODGE_AND_ROLL": {
+            "turns_in_hand": 200,
+            "turns_played": 160,
+            "plays": 187
+          },
+          "DOUBT": {
+            "turns_in_hand": 6,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "ECHOING_SLASH": {
+            "turns_in_hand": 72,
+            "turns_played": 41,
+            "plays": 41
+          },
+          "ENTHRALLED": {
+            "turns_in_hand": 16,
+            "turns_played": 16,
+            "plays": 16
+          },
+          "ENTROPY": {
+            "turns_in_hand": 5,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "ENVENOM": {
+            "turns_in_hand": 4,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "ESCAPE_PLAN": {
+            "turns_in_hand": 204,
+            "turns_played": 193,
+            "plays": 202
+          },
+          "ETERNAL_ARMOR": {
+            "turns_in_hand": 12,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "EXPERTISE": {
+            "turns_in_hand": 24,
+            "turns_played": 13,
+            "plays": 13
+          },
+          "EXPOSE": {
+            "turns_in_hand": 72,
+            "turns_played": 62,
+            "plays": 62
+          },
+          "FAN_OF_KNIVES": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "FINESSE": {
+            "turns_in_hand": 19,
+            "turns_played": 19,
+            "plays": 22
+          },
+          "FINISHER": {
+            "turns_in_hand": 45,
+            "turns_played": 24,
+            "plays": 24
+          },
+          "FLECHETTES": {
+            "turns_in_hand": 34,
+            "turns_played": 9,
+            "plays": 10
+          },
+          "FLICK_FLACK": {
+            "turns_in_hand": 46,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "FOOTWORK": {
+            "turns_in_hand": 225,
+            "turns_played": 172,
+            "plays": 181
+          },
+          "FRANTIC_ESCAPE": {
+            "turns_in_hand": 36,
+            "turns_played": 27,
+            "plays": 30
+          },
+          "GLITTERSTREAM": {
+            "turns_in_hand": 31,
+            "turns_played": 19,
+            "plays": 19
+          },
+          "GRAND_FINALE": {
+            "turns_in_hand": 42,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "GREED": {
+            "turns_in_hand": 90,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "GUILTY": {
+            "turns_in_hand": 42,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "HAVOC": {
+            "turns_in_hand": 8,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "HAZE": {
+            "turns_in_hand": 37,
+            "turns_played": 18,
+            "plays": 18
+          },
+          "HIDDEN_DAGGERS": {
+            "turns_in_hand": 246,
+            "turns_played": 186,
+            "plays": 187
+          },
+          "IMPATIENCE": {
+            "turns_in_hand": 4,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "INFECTION": {
+            "turns_in_hand": 37,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "INFINITE_BLADES": {
+            "turns_in_hand": 111,
+            "turns_played": 87,
+            "plays": 89
+          },
+          "INJURY": {
+            "turns_in_hand": 13,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "IRON_WAVE": {
+            "turns_in_hand": 11,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "LANTERN_KEY": {
+            "turns_in_hand": 8,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "LEADING_STRIKE": {
+            "turns_in_hand": 378,
+            "turns_played": 268,
+            "plays": 282
+          },
+          "LEG_SWEEP": {
+            "turns_in_hand": 126,
+            "turns_played": 52,
+            "plays": 52
+          },
+          "LUMINESCE": {
+            "turns_in_hand": 24,
+            "turns_played": 10,
+            "plays": 10
+          },
+          "MAD_SCIENCE": {
+            "turns_in_hand": 3,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "MALAISE": {
+            "turns_in_hand": 71,
+            "turns_played": 57,
+            "plays": 59
+          },
+          "MASTER_PLANNER": {
+            "turns_in_hand": 31,
+            "turns_played": 5,
+            "plays": 5
+          },
+          "MAYHEM": {
+            "turns_in_hand": 35,
+            "turns_played": 18,
+            "plays": 18
+          },
+          "MEMENTO_MORI": {
+            "turns_in_hand": 43,
+            "turns_played": 12,
+            "plays": 12
+          },
+          "MINION_STRIKE": {
+            "turns_in_hand": 9,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "MURDER": {
+            "turns_in_hand": 79,
+            "turns_played": 13,
+            "plays": 13
+          },
+          "NEUTRALIZE": {
+            "turns_in_hand": 735,
+            "turns_played": 668,
+            "plays": 671
+          },
+          "NIGHTMARE": {
+            "turns_in_hand": 3,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "NOSTALGIA": {
+            "turns_in_hand": 5,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "NOXIOUS_FUMES": {
+            "turns_in_hand": 263,
+            "turns_played": 158,
+            "plays": 161
+          },
+          "OMNISLICE": {
+            "turns_in_hand": 29,
+            "turns_played": 29,
+            "plays": 29
+          },
+          "PALE_BLUE_DOT": {
+            "turns_in_hand": 18,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "PANIC_BUTTON": {
+            "turns_in_hand": 1,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "PHANTOM_BLADES": {
+            "turns_in_hand": 81,
+            "turns_played": 53,
+            "plays": 54
+          },
+          "PIERCING_WAIL": {
+            "turns_in_hand": 174,
+            "turns_played": 61,
+            "plays": 62
+          },
+          "PINPOINT": {
+            "turns_in_hand": 23,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "POISONED_STAB": {
+            "turns_in_hand": 173,
+            "turns_played": 116,
+            "plays": 120
+          },
+          "POUNCE": {
+            "turns_in_hand": 47,
+            "turns_played": 20,
+            "plays": 20
+          },
+          "PRECISE_CUT": {
+            "turns_in_hand": 190,
+            "turns_played": 140,
+            "plays": 144
+          },
+          "PREDATOR": {
+            "turns_in_hand": 34,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "PREPARED": {
+            "turns_in_hand": 288,
+            "turns_played": 247,
+            "plays": 249
+          },
+          "PRODUCTION": {
+            "turns_in_hand": 21,
+            "turns_played": 12,
+            "plays": 12
+          },
+          "PROLONG": {
+            "turns_in_hand": 4,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "PROWESS": {
+            "turns_in_hand": 26,
+            "turns_played": 17,
+            "plays": 17
+          },
+          "RELAX": {
+            "turns_in_hand": 71,
+            "turns_played": 57,
+            "plays": 59
+          },
+          "RICOCHET": {
+            "turns_in_hand": 28,
+            "turns_played": 3,
+            "plays": 3
+          },
+          "ROLLING_BOULDER": {
+            "turns_in_hand": 59,
+            "turns_played": 7,
+            "plays": 7
+          },
+          "SALVO": {
+            "turns_in_hand": 45,
+            "turns_played": 28,
+            "plays": 28
+          },
+          "SCRAWL": {
+            "turns_in_hand": 1,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "SEEKER_STRIKE": {
+            "turns_in_hand": 9,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "SERPENT_FORM": {
+            "turns_in_hand": 85,
+            "turns_played": 48,
+            "plays": 48
+          },
+          "SHADOW_STEP": {
+            "turns_in_hand": 7,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "SHAME": {
+            "turns_in_hand": 10,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "SHIV": {
+            "turns_in_hand": 1154,
+            "turns_played": 1072,
+            "plays": 2274
+          },
+          "SHOCKWAVE": {
+            "turns_in_hand": 28,
+            "turns_played": 22,
+            "plays": 22
+          },
+          "SIDESTEP": {
+            "turns_in_hand": 109,
+            "turns_played": 98,
+            "plays": 98
+          },
+          "SKEWER": {
+            "turns_in_hand": 38,
+            "turns_played": 28,
+            "plays": 37
+          },
+          "SLICE": {
+            "turns_in_hand": 193,
+            "turns_played": 167,
+            "plays": 172
+          },
+          "SLIMED": {
+            "turns_in_hand": 45,
+            "turns_played": 25,
+            "plays": 36
+          },
+          "SNAKEBITE": {
+            "turns_in_hand": 422,
+            "turns_played": 116,
+            "plays": 116
+          },
+          "SOVEREIGN_BLADE": {
+            "turns_in_hand": 70,
+            "turns_played": 6,
+            "plays": 6
+          },
+          "SPEEDSTER": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "SPOILS_MAP": {
+            "turns_in_hand": 8,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "STRANGLE": {
+            "turns_in_hand": 157,
+            "turns_played": 99,
+            "plays": 100
+          },
+          "STRIKE_SILENT": {
+            "turns_in_hand": 1820,
+            "turns_played": 956,
+            "plays": 1300
+          },
+          "SUCKER_PUNCH": {
+            "turns_in_hand": 201,
+            "turns_played": 142,
+            "plays": 147
+          },
+          "SURVIVOR": {
+            "turns_in_hand": 721,
+            "turns_played": 437,
+            "plays": 438
+          },
+          "THE_BOMB": {
+            "turns_in_hand": 2,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "THINKING_AHEAD": {
+            "turns_in_hand": 2,
+            "turns_played": 2,
+            "plays": 2
+          },
+          "TOOLS_OF_THE_TRADE": {
+            "turns_in_hand": 35,
+            "turns_played": 33,
+            "plays": 37
+          },
+          "TOXIC": {
+            "turns_in_hand": 7,
+            "turns_played": 4,
+            "plays": 5
+          },
+          "TRACKING": {
+            "turns_in_hand": 14,
+            "turns_played": 8,
+            "plays": 8
+          },
+          "ULTIMATE_DEFEND": {
+            "turns_in_hand": 66,
+            "turns_played": 34,
+            "plays": 34
+          },
+          "ULTIMATE_STRIKE": {
+            "turns_in_hand": 4,
+            "turns_played": 1,
+            "plays": 1
+          },
+          "UP_MY_SLEEVE": {
+            "turns_in_hand": 10,
+            "turns_played": 4,
+            "plays": 4
+          },
+          "WELL_LAID_PLANS": {
+            "turns_in_hand": 70,
+            "turns_played": 25,
+            "plays": 25
+          },
+          "WITHER": {
+            "turns_in_hand": 83,
+            "turns_played": 0,
+            "plays": 0
+          },
+          "WOUND": {
+            "turns_in_hand": 26,
+            "turns_played": 0,
+            "plays": 0
+          }
+        }
+      },
+      "human_joy": null,
+      "human_transfer": null
+    },
+    "pairs": {
+      "gained": 0,
+      "lost": 2,
+      "both_won": 13
+    }
+  }
+}
