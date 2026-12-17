@@ -96,8 +96,8 @@ def verify_replay(original, actual, index):
         raise ValueError("same intervention, different outcome")
 
 
-def verify(source=SWEEP, dest=SELECTED):
-    roots = planned_roots(source)
+def verify(source=SWEEP, dest=SELECTED, *, match_act=False):
+    roots = planned_roots(source, match_act=match_act)
     if json.loads((dest / "roots.json").read_text()) != roots:
         raise ValueError("wrong replay plan")
     if check_manifest(dest, "sweep", STARTS)[1:] != [
@@ -105,7 +105,13 @@ def verify(source=SWEEP, dest=SELECTED):
     ]:
         raise ValueError("wrong replay checkpoint")
     for key, i in roots.items():
-        verify_replay(read(source / f"{key}.gz"), read(dest / f"{key}.gz"), i)
+        original, replay = read(source / f"{key}.gz"), read(dest / f"{key}.gz")
+        verify_replay(original, replay, i)
+        if match_act and (
+            i not in candidates(original, match_act=True)
+            or replay[1]["fork"][1] != original[1]["fork"][1]
+        ):
+            raise ValueError("changed intervention act")
 
 
 if __name__ == "__main__":

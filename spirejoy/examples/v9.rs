@@ -379,7 +379,7 @@ impl Actor {
                         // A scheduled index is never passed to the policy.
                         seen += 1;
                         let period = match mode {
-                            "train" => visits[i] as u64,
+                            "train" | "confirm" => visits[i] as u64,
                             "sweep" => seen,
                             _ => 0,
                         };
@@ -423,7 +423,7 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     assert!(
         args.len() == 7 || (args.len() == 8 && args[5] == "sweep"),
-        "build combat role seed train|sweep|eval|cal|panel|moves|trace-cal|trace-eval rows [sweep_index]"
+        "build combat role seed train|sweep|confirm|eval|cal|panel|moves|trace-cal|trace-eval rows [sweep_index]"
     );
     let actor = Actor {
         replay_root: args.get(7).map(|n| n.parse().expect("invalid menu index")),
@@ -447,7 +447,10 @@ fn main() -> io::Result<()> {
         }
         _ => mode,
     };
-    assert!(matches!(mode, "train" | "sweep" | "eval" | "cal" | "panel"));
+    assert!(matches!(
+        mode,
+        "train" | "sweep" | "confirm" | "eval" | "cal" | "panel"
+    ));
     let character = parse_character_for(role, actor.build.build().unwrap()).unwrap();
     let env = E2eEnv::over_run(
         new_run_from_game_seed_for(seed, character, 10).unwrap(),
@@ -490,9 +493,21 @@ fn main() -> io::Result<()> {
         return Err(io::Error::other("scheduled menu not found"));
     }
     writeln!(out, "{natural}")?;
+    // Replay the natural trajectory and its train menus exactly. Hold out
+    // two more policy streams per menu without changing the environment RNG.
+    // These runs never write any learner rows.
+    let repetitions = match mode {
+        "confirm" => {
+            for _ in 0..4 * roots.len() {
+                next(&mut streams);
+            }
+            4..6
+        }
+        "sweep" => 0..1,
+        _ => 0..4,
+    };
     for (act, r) in roots {
-        let repeats = if mode == "sweep" { 1 } else { 4 };
-        for rep in 0..repeats {
+        for rep in repetitions.clone() {
             let stream = next(&mut streams);
             for a in 0..r.n {
                 let path = PathState {
