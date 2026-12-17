@@ -44,12 +44,22 @@ def collect(where, actors, starts, mode, jobs=8, *, menus=None, executable=None)
     where.mkdir(exist_ok=True, parents=True)
     info = where / "config.json"
     exe = executable if executable is not None else recorded_actor(info)
-    if mode in ("explore4", "explore4_all", "tail4_all") and menus is None:
+    if (
+        mode in ("explore4", "explore4_all", "tail4_all", "tail4_confirm")
+        and menus is None
+    ):
         raise ValueError("exploration requires a locked menu grid")
     tasks = [(role, s, where / f"{role}-{s}.gz") for s in starts for role in ROLES]
     spec = [mode, *map(digest, [exe, *actors]), list(starts)]
     if menus is not None:
-        if mode not in ("train", "confirm", "explore4", "explore4_all", "tail4_all"):
+        if mode not in (
+            "train",
+            "confirm",
+            "explore4",
+            "explore4_all",
+            "tail4_all",
+            "tail4_confirm",
+        ):
             raise ValueError("explicit menus require training or confirmation")
         if mode == "confirm":
             tasks = [t for t in tasks if t[:2] in menus]

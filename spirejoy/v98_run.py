@@ -98,8 +98,19 @@ def train(
     reward_spread=False,
     build_block_scale=1.0,
     relative_rank=False,
+    confirmed_only=False,
     rollout_folder=None,
 ):
+    if confirmed_only and (
+        relative_rank
+        or not fixed_bias
+        or not fix_spread
+        or reward_spread
+        or build_block_scale != 1
+        or alternate is None
+        or alternate[1] is not None
+    ):
+        raise ValueError("confirmation trial requires the unchanged fixed-bias control")
     if relative_rank and (
         not fixed_bias
         or not fix_spread
@@ -186,6 +197,11 @@ def train(
         k: sum(len(stable_pairs(grid, 0.8)) for _, _, grid in data[1])
         for k, data in batches.items()
     }
+    masks, confirmation = {}, None
+    if confirmed_only:
+        from v918_confirm import prepare_confirmation
+
+        masks, confirmation = prepare_confirmation(batches, out, rollouts)
     for epoch in range(start_epoch, EPOCHS + 1):
         batch = batch_for_epoch(epoch, alternate is not None)
         groups, menus, dense, totals = batches[batch]
@@ -202,6 +218,7 @@ def train(
                 or info.get("fixed_bias", False) != fixed_bias
                 or info.get("reward_spread", False) != reward_spread
                 or info.get("relative_rank", False) != relative_rank
+                or info.get("confirmation_sha256") != confirmation
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
                 or info["parent"] != prev
@@ -227,6 +244,7 @@ def train(
             replay=epoch > 1,
             fix_spread=fix_spread,
             relative_rank=relative_rank,
+            pair_masks=masks.get(batch),
         )
         stats = ppo(
             model,
@@ -294,6 +312,8 @@ def train(
             info["tail"] = True
         if fixed_bias:
             info["fixed_bias"] = True
+        if confirmed_only:
+            info["confirmation_sha256"] = confirmation
         if relative_rank:
             info["relative_rank"] = True
         if build_block_scale != 1:

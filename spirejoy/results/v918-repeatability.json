@@ -1,0 +1,21 @@
+{
+  "seed_groups": 16,
+  "nonempty_groups": 16,
+  "pairs": 141,
+  "valid_resamples": 10000,
+  "original_delta_R": 0.3058788884773494,
+  "original_delta_R_95": [
+    0.2624894068136291,
+    0.35016201087471766
+  ],
+  "repeat_delta_R": 0.01922485378913626,
+  "repeat_delta_R_95": [
+    -0.034230134881914974,
+    0.08081248882905284
+  ],
+  "repeat_positive_fraction": 0.5177304964539007,
+  "repeat_positive_fraction_95": [
+    0.41249451754385963,
+    0.6258064516129033
+  ]
+}

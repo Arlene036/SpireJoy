@@ -1,0 +1,82 @@
+{
+  "coverage": {
+    "parents": 32,
+    "menus": 91,
+    "repeats": 364,
+    "options": 370,
+    "continuations": 1480
+  },
+  "batches": {
+    "A": {
+      "Ironclad": {
+        "pairs": 42,
+        "confirmed": 20,
+        "strictly_reselected": 4,
+        "original_all_win": 24,
+        "original_all_win_confirmed": 11,
+        "all_win_twice": 19,
+        "all_win_twice_confirmed": 8,
+        "menus": 23,
+        "labeled_menus": 17,
+        "retained_menus": 11,
+        "reversed": 20,
+        "original_all_win_reversed": 12,
+        "all_win_twice_reversed": 10,
+        "tied": 2,
+        "original_all_win_tied": 1,
+        "all_win_twice_tied": 1
+      },
+      "Silent": {
+        "pairs": 29,
+        "confirmed": 22,
+        "strictly_reselected": 8,
+        "original_all_win": 13,
+        "original_all_win_confirmed": 8,
+        "all_win_twice": 12,
+        "all_win_twice_confirmed": 7,
+        "reversed": 7,
+        "original_all_win_reversed": 5,
+        "all_win_twice_reversed": 5,
+        "menus": 22,
+        "labeled_menus": 11,
+        "retained_menus": 10
+      }
+    },
+    "B": {
+      "Ironclad": {
+        "pairs": 38,
+        "confirmed": 17,
+        "strictly_reselected": 5,
+        "menus": 24,
+        "labeled_menus": 16,
+        "retained_menus": 12,
+        "original_all_win": 15,
+        "original_all_win_confirmed": 8,
+        "all_win_twice": 11,
+        "all_win_twice_confirmed": 7,
+        "reversed": 21,
+        "original_all_win_reversed": 7,
+        "all_win_twice_reversed": 4
+      },
+      "Silent": {
+        "pairs": 32,
+        "reversed": 17,
+        "strictly_reselected": 7,
+        "confirmed": 14,
+        "menus": 22,
+        "labeled_menus": 15,
+        "retained_menus": 11,
+        "original_all_win": 11,
+        "original_all_win_reversed": 6,
+        "all_win_twice": 5,
+        "all_win_twice_reversed": 2,
+        "original_all_win_confirmed": 4,
+        "all_win_twice_confirmed": 2,
+        "tied": 1,
+        "original_all_win_tied": 1,
+        "all_win_twice_tied": 1
+      }
+    }
+  },
+  "mask_sha256": "cee939e8e72569c84bf80e8d97324f997f9ef44606b36a40ad91d8b4c753a630"
+}

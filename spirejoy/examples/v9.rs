@@ -344,7 +344,7 @@ impl Actor {
                 }
                 Step::Decision(d) => {
                     let (row, z, h) = self.policy(&d, &path.env, &mut path.cache);
-                    let c = if matches!(mode, "eval" | "panel" | "audit") {
+                    let c = if matches!(mode, "eval" | "observe" | "panel" | "audit") {
                         argmax(&z)
                     } else if self.explore_suffix
                         && path.first.is_some()
@@ -425,6 +425,31 @@ impl Actor {
                             .collect();
                         picks.push(json!([d.act, d.floor, offers, c, writer.count]));
                     }
+                    // A post-freeze replay. Keep public observations off the trajectory stream.
+                    if mode == "observe" {
+                        let deck: Vec<_> = path
+                            .env
+                            .rm()
+                            .run_state
+                            .master_deck
+                            .iter()
+                            .map(|x| x.card_id.to_python_name())
+                            .collect();
+                        let action = &d.actions[d.members[c][0]];
+                        let played = d.combat.as_ref().and_then(|v| {
+                            if action["action"] != "play" {
+                                return None;
+                            }
+                            let i =
+                                action["card_index"].as_u64().expect("manual play index") as usize;
+                            Some(&v.snap["hand"][i]["id"])
+                        });
+                        eprintln!(
+                            "{}",
+                            json!({"ix":writer.count,"floor":d.floor,"deck":deck,
+                             "action":action["action"],"played":played})
+                        );
+                    }
                     writer.put(row, z, &h, &d, c)?;
                     step = path.history.advance(&mut path.env, Some(c));
                 }
@@ -437,7 +462,7 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     assert!(
         matches!(args.len(), 7..=9),
-        "build combat role seed train|eval|cal|panel|confirm|audit|explore4|explore4_all|tail4_all rows [menu indices JSON] [audit root and option JSON]"
+        "build combat role seed train|eval|observe|cal|panel|confirm|audit|explore4|explore4_all|tail4_all|tail4_confirm rows [menu indices JSON] [audit root and option JSON]"
     );
     let menu_indices = args
         .get(7)
@@ -446,7 +471,7 @@ fn main() -> io::Result<()> {
         menu_indices.is_none()
             || matches!(
                 args[5].as_str(),
-                "train" | "confirm" | "explore4" | "explore4_all" | "tail4_all"
+                "train" | "confirm" | "explore4" | "explore4_all" | "tail4_all" | "tail4_confirm"
             )
     );
     assert!(args[5] != "confirm" || menu_indices.is_some());
@@ -461,7 +486,8 @@ fn main() -> io::Result<()> {
     } else {
         None
     };
-    let compress_tail = args[5] == "tail4_all";
+    let repeat_tail = args[5] == "tail4_confirm";
+    let compress_tail = repeat_tail || args[5] == "tail4_all";
     let all_rewards = compress_tail || args[5] == "explore4_all";
     let explore_suffix = all_rewards || args[5] == "explore4";
     assert!(!explore_suffix || (menu_indices.is_some() && trace.is_none()));
@@ -479,14 +505,16 @@ fn main() -> io::Result<()> {
         assert_eq!(actor.build.build(), net.build());
     }
     let (role, seed) = (&args[3], &args[4]);
-    let mode = if explore_suffix {
+    let mode = if repeat_tail {
+        "confirm"
+    } else if explore_suffix {
         "train"
     } else {
         args[5].as_str()
     };
     assert!(matches!(
         mode,
-        "train" | "eval" | "cal" | "panel" | "confirm" | "audit"
+        "train" | "eval" | "observe" | "cal" | "panel" | "confirm" | "audit"
     ));
     let character = parse_character_for(role, actor.build.build().unwrap()).unwrap();
     let env = E2eEnv::over_run(
@@ -502,7 +530,9 @@ fn main() -> io::Result<()> {
     // Independent action-sampling streams for a repeatability check. The run,
     // its prefix, model, environment RNG and public state remain identical.
     let mut streams = rng
-        ^ if mode == "confirm" {
+        ^ if repeat_tail {
+            0x73ee4b91c2df08a6
+        } else if mode == "confirm" {
             0x1b24f6c8f53aca45
         } else {
             0x41ed7ac5
@@ -559,6 +589,9 @@ fn main() -> io::Result<()> {
                 };
                 let mut end = actor.simulate(path, mode, &mut writer, &mut BTreeMap::new())?;
                 end["fork"] = json!([r.index, act, rep, a, r.n]);
+                if repeat_tail {
+                    end["action_stream"] = json!(stream);
+                }
                 writeln!(out, "{end}")?;
             }
         }

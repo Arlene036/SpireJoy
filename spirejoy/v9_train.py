@@ -360,21 +360,34 @@ def ranking(
     replay=False,
     fix_spread=False,
     relative_rank=False,
+    pair_masks=None,
 ):
+    if pair_masks is not None and (len(pair_masks) != len(menus) or relative_rank):
+        raise ValueError("expected one confirmation mask per original menu")
     if relative_rank and not fix_spread:
         raise ValueError("relative ranking requires matched spread")
     summary = Counter()
     losses = []
     for role in ROLES:
         valid = []
-        for who, r, grid in menus:
+        for index, (who, r, grid) in enumerate(menus):
             if role != who:
                 continue
             summary["menus"] += 1
             selected = select_pairs(grid, alpha)
+            mask = None if pair_masks is None else pair_masks[index]
+            if pair_masks is not None:
+                if (
+                    not isinstance(mask, list)
+                    or len(mask) != len(selected)
+                    or not all(type(x) is bool for x in mask)
+                ):
+                    raise ValueError("invalid confirmation mask")
+                summary["confirmed_pairs"] += sum(mask)
+                summary["confirmed_menus"] += int(any(mask))
             if not selected:
                 continue
-            valid.append(dict(r, preferred=selected))
+            valid.append(dict(r, preferred=selected, confirmed=mask))
             summary["ranked"] += 1
             for i, j in selected:
                 summary["pairs"] += 1
@@ -390,7 +403,13 @@ def ranking(
                 i, j = zip(*r["preferred"], strict=True)
                 gaps = scores[list(i)] - scores[list(j)]
                 anchor = ref[list(i)] - ref[list(j)] if relative_rank else None
-                losses.append(rank_penalty(gaps, anchor).mean() / (2 * len(valid)))
+                penalty = rank_penalty(gaps, anchor)
+                if r["confirmed"] is not None:
+                    # Veto only. Retain the original pair and menu denominators.
+                    active = penalty.new_tensor(r["confirmed"])
+                    penalty = penalty * active
+                    summary["confirmed_correct"] += int(((gaps > 0) * active).sum())
+                losses.append(penalty.mean() / (2 * len(valid)))
                 summary["correct_before"] += int((gaps > 0).sum())
                 summary["margin_sum"] += gaps.detach().sum().item()
     if not losses:
