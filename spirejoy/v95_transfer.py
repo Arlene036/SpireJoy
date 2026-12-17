@@ -36,11 +36,11 @@ def measure(margins):
     }
 
 
-def audit(folder, nets, fitted):
+def audit(folder, nets, fitted, *, expected_mode="train"):
     from v8_model import pack
 
     cfg = json.loads((folder / "config.json").read_text())
-    if cfg[0] != "train" or cfg[2:4] != list(map(digest, weights(SOURCE))):
+    if cfg[0] != expected_mode or cfg[2:4] != list(map(digest, weights(SOURCE))):
         raise ValueError("source mismatch")
     if (
         fitted

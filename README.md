@@ -1,15 +1,15 @@
-# SpireJoy V9.7
+# SpireJoy V9.8
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V97_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V98_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.7 ·  Public-state Transformer
+                         V9.8 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -52,7 +52,7 @@ The policy scores each legal representative with a projection of the candidate, 
 
 ## Objective
 
-For each Act III boss, V9.7 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
+For each Act III boss, V9.8 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the maximum across dimensions and encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
 
 $$
 J=WS,\quad R_\alpha=(1-\alpha)W+\alpha J,\qquad
@@ -73,24 +73,26 @@ After a fork, all autonomous card reward screens contribute to PPO. The total lo
 
 ## Results
 
-The shared model was updated once on 16 natural runs, 45 menus, 186 legal options, 744 continuations and 70 ordered comparisons. All 7,128 autonomous reward decisions in those continuations entered the loss. The update evaluated 10,930 rows with total weight 4,096. The primary panel uses 48 paired starts per character. A second validation panel contains 48 more paired starts per character. Both panels have been used before. The 1,000-start test split remains untouched. Human enjoyment and learning transfer have not been measured.
+Four joint PPO epochs use a single frozen batch. The original policies, advantages and critic targets remain fixed for importance weighting and regression. At the start of the fourth epoch, 3.08% of the sampling weight had a probability ratio outside [0.8, 1.2]. The weighted mean KL divergence from the behavior policy was 0.00390 nats.
+
+The training batch contains 16 natural runs, 45 fork menus, all 186 legal choices, 744 continuations and 70 ordered comparisons. Each pass uses 10,930 decisions at total weight 4,096, including 7,128 autonomous card reward decisions after the forks. Reusing the batch adds no independent starts.
+
+We pool two disjoint validation panels of 48 paired starts per character. Both have been used for diagnostics. The 1,000-start test split remains untouched. Mean S is a continuous combat proxy. Human enjoyment and learning transfer remain unmeasured.
 
 | Character | Policy | Community pick gap (pp) | Changed first choices vs V8-B | Wins | Cards per win | Skip rate | Mean S on wins | Mean WS per start |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Ironclad | V8-B | 14.15 | — | 37/48 | 33.86 | 22.0% | 0.536 | 0.413 |
-| Ironclad | V9.7 | 13.95 | 15/1,044 | 38/48 | 33.39 | 21.5% | 0.615 | 0.487 |
-| Silent | V8-B | 14.71 | — | 35/48 | 36.71 | 18.4% | 0.548 | 0.399 |
-| Silent | V9.7 | 14.95 | 16/1,010 | 36/48 | 36.47 | 16.7% | 0.628 | 0.471 |
+| Ironclad | V8-B | 13.85 | — | 78/96 | 33.96 | 21.4% | 0.522 | 0.424 |
+| Ironclad | V9.8 | 13.75 | 42/1,044 | 82/96 | 33.13 | 23.3% | 0.562 | 0.480 |
+| Silent | V8-B | 14.17 | — | 67/96 | 36.18 | 18.6% | 0.579 | 0.404 |
+| Silent | V9.8 | 13.72 | 37/1,010 | 70/96 | 35.73 | 19.1% | 0.556 | 0.405 |
 
-Across both panels Ironclad won 80/96 and Silent won 69/96. The matched subsampling control won 80/96 and 68/96. The two policies differed on only one of 2,054 fixed menus. One additional win does not establish a reliable improvement.
+### What changed on identical menus
 
-### What the model learned
+Relative to the one-epoch control, the model changed 50 of 2,054 first choices. A single scale factor per character explained 88.5% and 89.6% of the squared changes in menu-centered logits. The model agreed with 46 of 70 training comparisons and 39 of 65 historical comparisons on disjoint starts. The latter count was unchanged from the control. These comparisons use simulated continuation outcomes and can be noisy. We found no reliable improvement in identifying when a rare option helps a particular deck.
 
-Of the 319 choices with rollout-source probability below 0.1%, 192 had positive standardized advantages. Relative to the source, probability rose for 191 of these and for all 127 choices with negative advantages. The shift is consistent with a broad reduction in confidence. Against the matched subsampling control, none of these rare choices became the top action. These are in-sample diagnostics on correlated branches.
+[All card counts](spirejoy/results/v98-pooled.csv) · [Pooled results and paired intervals](spirejoy/results/v98-pooled.json) · [First panel](spirejoy/results/v98-paired.json) · [Second panel](spirejoy/results/v98-repeat.json) · [Fixed menus](spirejoy/results/v98-menus-v8.json) · [One-epoch comparison](spirejoy/results/v98-menus.json) · [Training](spirejoy/results/v98-training.json) · [Logit scale](spirejoy/results/v98-scale.json) · [Ranking transfer](spirejoy/results/v98-transfer.json) · [Advantage audit](spirejoy/results/v98-audit.json) · [Coverage by card](spirejoy/results/v98-coverage.csv)
 
-[Card counts](spirejoy/results/v97-paired.csv) · [Matched starts](spirejoy/results/v97-paired.json) · [Second panel](spirejoy/results/v97-repeat.json) · [Second panel counts](spirejoy/results/v97-repeat.csv) · [Fixed menus](spirejoy/results/v97-menus-v8.json) · [Sampling comparison](spirejoy/results/v97-menus.json) · [Training](spirejoy/results/v97-training.json) · [Replay](spirejoy/results/v97-replay.json) · [Optimizer](spirejoy/results/v97-optimizer.json) · [Advantage audit](spirejoy/results/v97-audit.json) · [Coverage by card](spirejoy/results/v97-coverage.csv)
-
-The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 96.9% of Ironclad and 97.1% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
+The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 98.1% of Ironclad and 98.3% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
 
 ## Provenance
 

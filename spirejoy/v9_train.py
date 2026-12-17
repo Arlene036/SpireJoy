@@ -158,9 +158,13 @@ def prepare(
     return groups, menus, dict(log)
 
 
-def checked_forward(model, batch, t, summary):
+def checked_forward(model, batch, t, summary, *, replay=False):
     z, v, h = model(pack(batch), t)
     old = behavior(batch, z)
+    if replay:
+        # A later PPO epoch has new parameters. The original network and action
+        # support are checked separately, while the saved behavior stays fixed.
+        return z, v, old
     legal = torch.isfinite(old)
     with torch.no_grad():
         error = (old[legal] - z[legal]).abs().max().item()
@@ -185,7 +189,17 @@ def behavior_logits(batch, z, old, temperature):
     return z / scale, old / scale, sum(heated)
 
 
-def ppo(model, groups, alpha, *, suffix_temperature=1.0, all_rewards=None):
+@torch.no_grad()
+def drift(ref, lp, ratio, mass):
+    diff = (ref - lp).masked_fill(~torch.isfinite(ref), 0.0)
+    kl = (ref.exp() * diff).sum(1)
+    outside = (ratio < 0.8) | (ratio > 1.2)
+    return (kl * mass).sum().item(), (outside * mass).sum().item()
+
+
+def ppo(
+    model, groups, alpha, *, suffix_temperature=1.0, all_rewards=None, replay=False
+):
     model.zero_grad(set_to_none=True)
     summary = Counter()
     w = np.array([1 - alpha, alpha])
@@ -211,7 +225,7 @@ def ppo(model, groups, alpha, *, suffix_temperature=1.0, all_rewards=None):
                     )
                 b = expand(b, all_rewards[role])
             for batch in chunks(b, 24):
-                z, v, old = checked_forward(model, batch, t, summary)
+                z, v, old = checked_forward(model, batch, t, summary, replay=replay)
                 if suffix_temperature != 1:
                     z, old, count = behavior_logits(batch, z, old, suffix_temperature)
                     summary["heated_draws"] += count
@@ -234,6 +248,10 @@ def ppo(model, groups, alpha, *, suffix_temperature=1.0, all_rewards=None):
                 mass = policy.new_tensor([r.get("weight", 1.0) for r in batch])
                 if all_rewards is not None:
                     summary["weight"] += mass.sum().item()
+                if replay:
+                    kl, outside = drift(ref, lp, ratio, mass)
+                    summary["old_kl"] += kl / size
+                    summary["outside_clip"] += outside / size
                 loss = ((policy + 0.5 * value - 0.002 * h) * mass).sum() / size
                 loss.backward()
                 for k, x in [
@@ -247,7 +265,7 @@ def ppo(model, groups, alpha, *, suffix_temperature=1.0, all_rewards=None):
     return dict(summary)
 
 
-def ranking(model, menus, alpha, *, select_pairs=pairs):
+def ranking(model, menus, alpha, *, select_pairs=pairs, replay=False):
     summary = Counter()
     losses = []
     for role in ROLES:
@@ -266,7 +284,7 @@ def ranking(model, menus, alpha, *, select_pairs=pairs):
                 summary["double_win_4x"] += int(grid[:, [i, j], 0].all())
                 summary["double_win_repeats"] += int(grid[:, [i, j], 0].all(1).sum())
         for chunk in chunks(valid):
-            z, _, _ = checked_forward(model, chunk, False, summary)
+            z, _, _ = checked_forward(model, chunk, False, summary, replay=replay)
             for r, scores in zip(chunk, z, strict=True):
                 i, j = zip(*r["preferred"], strict=True)
                 gaps = scores[list(i)] - scores[list(j)]

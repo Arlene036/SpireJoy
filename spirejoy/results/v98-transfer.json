@@ -1,0 +1,62 @@
+{
+  "training": {
+    "Ironclad": {
+      "pairs": 39,
+      "menus": 17,
+      "before_correct": 21,
+      "after_correct": 23,
+      "flips_to_right": 2,
+      "flips_to_wrong": 0,
+      "margin_increased": 20,
+      "median_delta": 0.14667415618896484,
+      "loss_before_after": [
+        4.537827330434061,
+        3.7587496403005347
+      ]
+    },
+    "Silent": {
+      "pairs": 31,
+      "menus": 11,
+      "before_correct": 23,
+      "after_correct": 23,
+      "flips_to_right": 0,
+      "flips_to_wrong": 0,
+      "margin_increased": 10,
+      "median_delta": -0.6946223974227905,
+      "loss_before_after": [
+        2.0789529558700726,
+        1.7239738788381471
+      ]
+    }
+  },
+  "historical_disjoint": {
+    "Ironclad": {
+      "pairs": 28,
+      "menus": 11,
+      "before_correct": 12,
+      "after_correct": 11,
+      "flips_to_right": 0,
+      "flips_to_wrong": 1,
+      "margin_increased": 15,
+      "median_delta": 0.1397114396095276,
+      "loss_before_after": [
+        8.503961810507725,
+        7.658947961023835
+      ]
+    },
+    "Silent": {
+      "pairs": 37,
+      "menus": 15,
+      "before_correct": 27,
+      "after_correct": 28,
+      "flips_to_right": 1,
+      "flips_to_wrong": 0,
+      "margin_increased": 10,
+      "median_delta": -2.4067782163619995,
+      "loss_before_after": [
+        5.014232683376185,
+        4.338477077673671
+      ]
+    }
+  }
+}

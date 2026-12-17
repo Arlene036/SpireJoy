@@ -1,0 +1,214 @@
+"""Four paired PPO epochs on one immutable V9.7 sample. No additional rollouts."""
+
+import fcntl
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+from time import monotonic
+
+import torch
+
+from v8_train import chunks
+from v9_collect import PANEL, PARENT, ROLES, ROOT, collect, digest, weights
+from v9_run import done
+from v9_train import checked_forward, merge, post_menu, ppo, prepare, ranking, restore
+from v91_run import local_panel
+from v92_rank import stable_pairs
+from v97_run import BLOCK, REFERENCE, SCALE, SOURCE
+from v97_run import MODEL as CONTROL
+from v97_run import OUT as PREV
+from v97_sampling import expand
+
+OUT = Path("runs/v98")
+MODEL = OUT / "V9"
+EPOCHS = 4
+
+
+@torch.no_grad()
+def sample(control):
+    """Always use rollout-time hidden states, critics and action distributions."""
+    initial, _ = restore(SOURCE)
+    dense = defaultdict(list)
+    tasks = [(r, s, PREV / "train" / f"{r}-{s}.gz") for s in BLOCK for r in ROLES]
+    cfg = json.loads((PREV / "train/config.json").read_text())
+    if (
+        cfg[0] != "explore4_all"
+        or cfg[2:5] != [*control["source"], list(BLOCK)]
+        or control["source"] != list(map(digest, weights(SOURCE)))
+    ):
+        raise ValueError("wrong PPO source")
+    groups, menus, totals = prepare(
+        tasks,
+        initial,
+        json.loads((ROOT / "calibration.json").read_text()),
+        BLOCK.start,
+        build_lam=1.0,
+        all_rewards=dense,
+    )
+    if (
+        totals != control["training"]
+        or control["alpha"] != 0.8
+        or control["build_lam"] != 1
+        or control["suffix_temperature"] != 4
+        or not control["all_suffix_rewards"]
+        or control["build_head_lr_multiplier"] != SCALE
+        or control["rank_alpha"] != 0.8
+    ):
+        raise ValueError("treatment mismatch")
+    # Recheck parity only with the frozen source. Later models must be free to move.
+    summary = Counter()
+    for r in ROLES:
+        for t in [False, True]:
+            rows = groups[r, t, False] + groups[r, t, True]
+            if not t:
+                rows = expand(rows, dense[r])
+            for batch in chunks(rows):
+                checked_forward(initial, batch, t, summary)
+    for batch in chunks([row for _, row, _ in menus]):
+        checked_forward(initial, batch, False, summary)
+    print("verified source", summary, flush=True)
+    return groups, menus, dense
+
+
+def train():
+    if not done(CONTROL) or not (PREV / "repeat/evaluated").exists():
+        raise ValueError("missing control")
+    control = json.loads((CONTROL / "summary.json").read_text())
+    groups, menus, dense = sample(control)
+    parent = CONTROL
+    for epoch in range(2, EPOCHS + 1):
+        dest = MODEL if epoch == EPOCHS else OUT / f"epoch{epoch}"
+        prev = list(map(digest, weights(parent)))
+        if done(dest):
+            info = json.loads((dest / "summary.json").read_text())
+            if (
+                info["epoch"] != epoch
+                or info["parent"] != prev
+                or info["source"] != control["source"]
+            ):
+                raise ValueError("checkpoint mismatch")
+            parent = dest
+            continue
+        start = monotonic()
+        model, opt = restore(parent)
+        grad, rank = ranking(model, menus, 0.8, select_pairs=stable_pairs, replay=True)
+        stats = ppo(
+            model, groups, 0.8, suffix_temperature=4.0, all_rewards=dense, replay=True
+        )
+        if (
+            any(
+                stats[k] != control["ppo"][k]
+                for k in ["draws", "heated_draws", "weight"]
+            )
+            or rank["pairs"] != control["ranking"]["pairs"]
+        ):
+            raise ValueError("PPO sample or ranks changed")
+        info = {
+            key: control[key]
+            for key in (
+                "source",
+                "alpha",
+                "build_lam",
+                "suffix_temperature",
+                "all_suffix_rewards",
+                "training",
+                "rank_alpha",
+                "build_head_lr_multiplier",
+                "pair_selector",
+                "calibration",
+            )
+        }
+        info.update(
+            epoch=epoch,
+            parent=prev,
+            ppo=stats,
+            ranking=rank,
+            gradient=merge(model, opt, grad, head_scale=SCALE),
+            menu_after=post_menu(model, menus),
+        )
+        dest.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            {"model": model.state_dict(), "optimizer": opt.state_dict()},
+            dest / "joint.pt",
+        )
+        for t, path in enumerate(weights(dest)):
+            model.export(path, bool(t), f"v98-epoch{epoch}")
+        info.update(
+            actors=list(map(digest, weights(dest))), elapsed=monotonic() - start
+        )
+        tmp = dest / "summary.tmp"
+        tmp.write_text(json.dumps(info, indent=2, allow_nan=False))
+        tmp.replace(dest / "summary.json")
+        print(
+            "epoch",
+            epoch,
+            "rank",
+            rank["loss"],
+            "ppo",
+            stats,
+            "after",
+            info["menu_after"],
+            "seconds",
+            info["elapsed"],
+            flush=True,
+        )
+        parent = dest
+    if not done(MODEL):
+        raise ValueError("checkpoint missing")
+
+
+def assess():
+    from v9_eval import matched, report
+    from v94_switches import inspect
+    from v95_repeat import DEST
+    from v96_repeat import run
+    from v97_audit import run as audit
+
+    actors = {
+        k: weights(m)
+        for k, m in {"V8-B": PARENT, "V9.7": CONTROL, "V9.8": MODEL}.items()
+    }
+    if not (OUT / "evaluated").exists():
+        paths = {
+            "V8-B": local_panel(PARENT, REFERENCE / "reference/V8-B"),
+            "V9.7": local_panel(CONTROL, PREV / "eval"),
+            "V9.8": collect(OUT / "eval", actors["V9.8"], PANEL, "eval", 4),
+        }
+        if (
+            len(
+                {
+                    json.loads((x[0][2].parent / "config.json").read_text())[1]
+                    for x in paths.values()
+                }
+            )
+            != 1
+        ):
+            raise ValueError("different simulators")
+        report(paths, OUT / "paired", anchor="V9.7")
+        matched(actors, OUT / "menus.json", anchor="V9.7")
+        matched(actors, OUT / "menus-v8.json")
+        inspect(CONTROL, MODEL, OUT, "V9.8")
+        (OUT / "evaluated").write_text("ok\n")
+    run(
+        OUT,
+        "V9.8",
+        MODEL,
+        {"V8-B": (DEST / "V8-B", PARENT), "V9.7": (PREV / "repeat/V9.7", CONTROL)},
+        "V9.7",
+    )
+    audit(MODEL, CONTROL, OUT)
+
+
+if __name__ == "__main__":
+    torch.set_num_threads(4)
+    OUT.mkdir(exist_ok=True, parents=True)
+    with (OUT / "fit.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if not (OUT / "audit.json").exists():
+            start = monotonic()
+            if not done(MODEL):
+                train()
+            print("training seconds", monotonic() - start, flush=True)
+            start = monotonic()
+            assess()
+            print("assessment seconds", monotonic() - start, flush=True)

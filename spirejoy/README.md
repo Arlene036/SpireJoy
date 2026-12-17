@@ -1,6 +1,6 @@
-# SpireJoy V9.7 · Reproduction
+# SpireJoy V9.8 · Reproduction
 
-[Model card](../README.md) · [Report](V97_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V98_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,21 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py
 ```
+
+## Four joint epochs
+
+Prepare the one-epoch checkpoint, frozen source and paired panels described below. The archived disjoint rollout grid is needed for the transfer audit. These commands resume from validated intermediate checkpoints.
+
+```bash
+uv run --locked --with torch python -u v98_run.py
+uv run --locked --with torch python v98_transfer.py
+uv run --locked --with torch python v98_scale.py
+uv run --locked --with torch python v98_pooled.py
+```
+
+The trainer reconstitutes the original batch, checks its source against the saved logits and hidden states, then restores the first epoch's optimizer. It keeps the same action support, advantages and rollout distributions in all four passes. Local exports and optimizer state are in `runs/v98/V9/`. The scale audit removes the per-menu mean before projecting the new logits onto the control. The pooled evaluation checks simulator and policy hashes on both panels before scoring.
 
 ## All autonomous continuation rewards
 

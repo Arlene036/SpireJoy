@@ -1,0 +1,78 @@
+{
+  "Ironclad": {
+    "all": {
+      "negative": 1621,
+      "negative_above_source": 439,
+      "negative_above_control": 434,
+      "median_gap": 0.0,
+      "median_source_gap": 0.0,
+      "draws": 3974,
+      "weight": 148.99999999999997,
+      "winning_draws": 3490,
+      "positive": 2353,
+      "positive_in_wins": 2353,
+      "positive_with_higher_probability": 618,
+      "positive_above_source": 625,
+      "median_gain_vs_source": -1.0439674112104309e-05,
+      "policy_term": 3.9541062982351196,
+      "median_log_p_gain": -1.0511007075723259e-05,
+      "became_first_choice": 38
+    },
+    "rare": {
+      "negative": 67,
+      "negative_above_source": 67,
+      "negative_above_control": 67,
+      "median_gap": 8.032903671264648,
+      "median_source_gap": 10.53550410270691,
+      "draws": 179,
+      "weight": 6.242774775863908,
+      "winning_draws": 162,
+      "positive": 112,
+      "positive_in_wins": 112,
+      "positive_with_higher_probability": 110,
+      "positive_above_source": 111,
+      "median_gain_vs_source": 2.354256644638335,
+      "policy_term": 0.5519037036366073,
+      "median_log_p_gain": 1.702853077836032,
+      "became_first_choice": 0
+    }
+  },
+  "Silent": {
+    "all": {
+      "negative": 1442,
+      "negative_above_source": 357,
+      "negative_above_control": 357,
+      "median_gap": 0.0,
+      "median_source_gap": 0.0,
+      "draws": 3154,
+      "weight": 145.00000000000034,
+      "winning_draws": 2502,
+      "positive": 1712,
+      "positive_in_wins": 1712,
+      "positive_with_higher_probability": 428,
+      "positive_above_source": 425,
+      "median_gain_vs_source": -7.247324747108682e-06,
+      "policy_term": 1.779000542924039,
+      "median_log_p_gain": -6.636092824778185e-06,
+      "became_first_choice": 22
+    },
+    "rare": {
+      "negative": 60,
+      "negative_above_source": 59,
+      "negative_above_control": 59,
+      "median_gap": 6.951308697462082,
+      "median_source_gap": 9.164017498493195,
+      "draws": 140,
+      "weight": 6.671177153186801,
+      "winning_draws": 113,
+      "positive": 80,
+      "positive_in_wins": 80,
+      "positive_with_higher_probability": 79,
+      "positive_above_source": 79,
+      "median_gain_vs_source": 2.5796165454711746,
+      "policy_term": 0.3251730180837288,
+      "median_log_p_gain": 1.8163005190180694,
+      "became_first_choice": 0
+    }
+  }
+}
