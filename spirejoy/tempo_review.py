@@ -13,11 +13,14 @@ from v9_collect import ROLES, read
 from v9_data import decode
 
 
-def all_menus(report, rules, *, sources=None, arm="tempo"):
+def all_menus(report, rules, *, sources=None, arm="tempo", extra=None):
     from v8_model import N
 
     data = {k: [] for k in ROLES}
     count = 0
+    names = ["纯胜负", "Pulse 回报", "Tempo 回报", "固定高分胜率"]
+    if extra:
+        names.insert(3, extra[0])
     for _, role, seed, path in paths() if sources is None else sources:
         g, *rest = read(path)
         groups = defaultdict(list)
@@ -41,9 +44,10 @@ def all_menus(report, rules, *, sources=None, arm="tempo"):
                 e = normalize(observe(h)[0], rules[role].q)
                 w = int(h["won"])
                 high = int(w and s >= rules[role].base.reference["cut"])
-                by_option[h["fork"][3]].append(
-                    [w, 0.2 * w + 0.8 * s, 0.2 * w + 0.8 * max(e, s), high]
-                )
+                scores = [w, 0.2 * w + 0.8 * s, 0.2 * w + 0.8 * max(e, s), high]
+                if extra:
+                    scores.insert(3, 0.2 * w + 0.8 * extra[1][role].target(h))
+                by_option[h["fork"][3]].append(scores)
             if len(set(map(len, by_option))) != 1 or not by_option[0]:
                 raise ValueError("missing continuation")
             streams = [
@@ -55,7 +59,7 @@ def all_menus(report, rules, *, sources=None, arm="tempo"):
                     ]
                     for opt in by_option
                 ]
-                for j in range(4)
+                for j in range(len(names))
             ]
             data[role].append(
                 {
@@ -67,7 +71,7 @@ def all_menus(report, rules, *, sources=None, arm="tempo"):
                     "cards": list(deck.items()),
                     "size": deck.total(),
                     "streams": streams,
-                    "names": ["纯胜负", "Pulse 回报", "Tempo 回报", "固定高分胜率"],
+                    "names": names,
                 }
             )
         if groups:

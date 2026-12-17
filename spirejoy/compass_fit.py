@@ -36,16 +36,16 @@ def manifest():
     }
 
 
-def validated(label):
-    folder = ROOT / label
+def validated(label, *, root=ROOT, arms=ARMS, config=manifest):
+    folder = root / label
     d = json.loads((folder / "summary.json").read_text())
-    objective, beta = ARMS[label]
+    objective, beta = arms[label]
     if (
         d["label"] != label
         or d["objective"] != objective
         or d["retention"] != beta
         or d["alpha"] != (0 if objective == "win" else 0.8)
-        or d["config"] != manifest()
+        or d["config"] != config()
         or d["reference"] != digest(REFERENCE)
         or d["actors"] != [digest(p) for p in actor_files(folder)]
         or d["rank"]["last"]["step"] != STEPS
@@ -150,15 +150,21 @@ def train(model, opt, sample, objective):
     return updates
 
 
-def fit(data, objective):
+def fit(data, objective, *, root=ROOT, arms=ARMS, config=manifest, project="compass"):
+    def validate(k):
+        return validated(k, root=root, arms=arms, config=config)
+
     import torch
 
     from match_rank import cache
 
-    labels = [k for k, v in ARMS.items() if v[0] == objective]
+    labels = [k for k, v in arms.items() if v[0] == objective]
+    if not labels:
+        raise ValueError("unknown PPO objective")
+    root.mkdir(exist_ok=True, parents=True)
     sample, menus, guards, info = data
-    if all((ROOT / k / "summary.json").exists() for k in labels):
-        if any(validated(k)["training"] != info for k in labels):
+    if all((root / k / "summary.json").exists() for k in labels):
+        if any(validate(k)["training"] != info for k in labels):
             raise ValueError("different sample")
         return
     torch.manual_seed(SEED)
@@ -174,13 +180,13 @@ def fit(data, objective):
     pairs, profile = preferences(menus, objective)
     delta, rank = residual(forward, head, mask, n, pairs)
     dw = head.out.weight.detach().clone()
-    common = ROOT / ("joint-" + objective + ".pt")
+    common = root / ("joint-" + objective + ".pt")
     torch.save(
         {"model": model.state_dict(), "optimizer": opt.state_dict(), "correction": dw},
         common,
     )
     for label in labels:
-        beta = ARMS[label][1]
+        beta = arms[label][1]
         with torch.no_grad():
             head.out.weight.copy_(beta * start["weight"] + dw)
             head.out.bias.copy_(beta * start["bias"])
@@ -190,18 +196,18 @@ def fit(data, objective):
             ):
                 raise ValueError("exported readout does not match prior plus residual")
             checks = {"forks": measure(z[:n], z0[:n]), "guards": measure(z[n:], z0[n:])}
-        folder = ROOT / label
+        folder = root / label
         folder.mkdir(parents=True, exist_ok=True)
         files = actor_files(folder)
         for j, combat in enumerate((False, True)):
-            model.export(files[j], combat, "compass-" + objective)
-        draft.export(files[2], False, "compass-" + label + "-draft")
+            model.export(files[j], combat, project + "-" + objective)
+        draft.export(files[2], False, project + "-" + label + "-draft")
         result = {
             "label": label,
             "objective": objective,
             "retention": beta,
             "alpha": 0.0 if objective == "win" else 0.8,
-            "config": manifest(),
+            "config": config(),
             "reference": digest(REFERENCE),
             "training": info,
             "updates": updates,
@@ -213,7 +219,7 @@ def fit(data, objective):
         tmp.write_text(json.dumps(result, indent=2, allow_nan=False))
         tmp.replace(folder / "summary.json")
         print(label, rank, checks, flush=True)
-        validated(label)
+        validate(label)
 
 
 def check_pairs():

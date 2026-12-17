@@ -6,6 +6,7 @@ from pathlib import Path
 
 from compass_trial import validate_split
 from tempo_data import collect_sample
+from tempo_reward import Tempo
 from tempo_trial import NATURAL, ROOT, actors
 from v9_collect import ACTOR, ROLES, digest, read
 
@@ -53,10 +54,11 @@ def extension():
     return extra
 
 
-def dataset():
+def dataset(*, scorer=Tempo):
     validate_split()
     extra = extension()
     sample, menus, guards, info = collect_sample(
+        scorer=scorer,
         additional=[("extension", k, s, path) for k, s, _, path in extra],
         exclude={(k, s, i) for k, s, i, _ in extra},
     )

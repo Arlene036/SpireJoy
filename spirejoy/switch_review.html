@@ -14,8 +14,8 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,4vw,34px);line-height:1.38}
 h2{font-size:21px}h3{font-size:15px;margin:20px 0 7px}small,.caption,label{font-size:13px;color:var(--muted)}
 .eyebrow{color:var(--main);font-size:12px;font-weight:700;letter-spacing:.16em}
 .controls{align-items:end;margin:22px 0 10px;gap:10px 14px}
-select,button{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:44px;max-width:100%}
-select{display:block;margin-top:4px;font-size:16px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+select,input,button{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:44px;max-width:100%}
+select,input{display:block;margin-top:4px;font-size:16px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
 .pair{align-items:start;gap:18px;margin:12px 0}
 article{background:var(--surface);border:1px solid var(--rule);border-radius:16px;flex:1 1 415px;min-width:0;padding:clamp(14px,2vw,24px)}
 .nums{margin:18px 0;gap:12px 26px}.nums b{font-size:23px;display:block;font-weight:600;line-height:1.25}
@@ -43,6 +43,7 @@ meter{width:100%;accent-color:var(--main);height:10px}footer{margin-top:24px}
 <label>角色<select id="hero"><option value="Silent">猎人</option><option value="Ironclad">战士</option></select></label>
 <label>左侧策略<select id="primary">__OPTIONS__</select></label>
 <label>右侧策略<select id="base">__OPTIONS__</select></label>
+<label>左侧牌组或候选牌<input id="search" type="search" size="16" placeholder="输入卡名筛选"></label>
 <label>开局与结果<select id="run"></select></label>
 <button id="back" type="button">上一局</button><button id="next" type="button">下一局</button>
 </div>
@@ -72,14 +73,14 @@ function sources(rows){
  if(!rows.length)return '<p class="caption">未观察到跨场复现</p>'
  return rows.map(([s,x])=>'<div class="entry"><span>'+esc(s)+'</span><meter min="0" max="1" value="'+x+'" aria-label="'+esc(s)+'"></meter><b>'+fmt(x)+'</b></div>').join('')
 }
-function battle([title,rows]){
+function battle([title,rows,links]){
  return '<details><summary>'+esc(title)+' · '+rows.length+' 回合</summary>'+
-  rows.map(([t,draw,discard,gain,hits,plays])=>'<div class="turn"><small>第 '+t+' 回合　额外抽 '+draw+'　弃 '+discard+'　获费 '+gain+'　敌方损血 '+hits+'</small>'+plays.map(esc).join(' → ')+'</div>').join('')+'</details>'
+  rows.map(([t,draw,discard,gain,hits,plays])=>'<div class="turn"><small>第 '+t+' 回合　额外抽 '+draw+'　弃 '+discard+'　获费 '+gain+'　敌方损血 '+hits+(links?'　补牌后连到伤害 '+(links[t]?.length||0)+' 次':'')+'</small>'+(links?.[t]?.length?'<div class="ok">'+links[t].map(esc).join('　')+'</div>':'')+plays.map(esc).join(' → ')+'</div>').join('')+'</details>'
 }
 function render(g,title,idx){
  const metric=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
  return '<article><div class="bar"><h2>'+esc(title)+'</h2><span class="pill '+(g.high?'flag':'')+'">'+state(g)+' · '+g.floor+' 层</span></div>'+
- '<div class="nums">'+metric('牌组',g.size+' 张')+metric('固定分 S',g.won?g.score.toFixed(3):'—')+(g.engine==null?'':metric('运转分 E',g.won?g.engine.toFixed(3):'—'))+metric('复现比例',g.won?fmt(g.overlap):'—')+'</div>'+
+ '<div class="nums">'+metric('牌组',g.size+' 张')+metric('固定分 S',g.won?g.score.toFixed(3):'—')+(g.engine==null?'':metric(g.chain?'连锁分 C':'运转分 E',g.won?g.engine.toFixed(3):'—'))+metric('复现比例',g.won?fmt(g.overlap):'—')+'</div>'+
  '<h3>最终记录的永久牌组</h3><div class="cards">'+g.cards.map(([s,n])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(n>1?' ×'+n:'')+'</span>').join('')+'</div>'+
  (g.won?'<h3>两战都有贡献的资源来源</h3>'+sources(g.repeat[0])+'<h3>两战都有贡献的输出端</h3>'+sources(g.repeat[1])+
  '<h3>末幕 Boss 出牌顺序</h3><p class="caption">“自”表示自动打出。获费按日志累计，含回合开始时的记录。</p>'+g.battles.map(battle).join(''):'<h3>未通关</h3><p class="caption">训练回报为零。缺少完整双 Boss 胜局，未计复现比例。</p>')+
@@ -95,9 +96,20 @@ function show(){
 }
 function list(){
  const saved=run.value
- const entries=Object.entries(data[hero.value])
+ const query=(el('search').value||'').trim()
+ const entries=Object.entries(data[hero.value]).filter(([k,r])=>{
+  const g=r[primary.value]
+  return !query||g.cards.some(([c])=>c.includes(query))||g.offers.some(([,opts])=>opts.some(c=>c.includes(query)))
+ })
  run.replaceChildren(...entries.map(([k,r])=>new Option(k+'　'+state(r[primary.value])+' / '+state(r[base.value]),k)))
- run.value=saved||entries.find(([k,r])=>r[primary.value].high&&r[base.value].won&&!r[base.value].high)?.[0]||entries[0][0]
+ run.disabled=!entries.length
+ if(!entries.length){
+  el('back').disabled=el('next').disabled=true
+  el('content').innerHTML=''
+  el('note').textContent='没有匹配的开局。可以换一个卡名或切换角色。'
+  return
+ }
+ run.value=entries.some(([k])=>k===saved)?saved:entries.find(([k,r])=>r[primary.value].high&&r[base.value].won&&!r[base.value].high)?.[0]||entries[0][0]
  show()
 }
 function fork(){
@@ -106,7 +118,7 @@ function fork(){
  text+='<h3>当时的遗物</h3><p>'+r.relics.map(esc).join('、')+'</p>'
  const name=r.names||['前四次 · 原策略','前四次 · 更换后','复核 · 原策略','复核 · 更换后']
  text+='<div class="pair">'+r.streams.map((m,i)=>'<article><h3>'+name[i]+'</h3>'+m.map(([w,n,v],j)=>'<div class="entry"><span>'+esc(r.offers[j])+'</span><small>'+w+'/'+n+' 胜</small><b>'+v.toFixed(3)+'</b></div>').join('')+'</article>').join('')+'</div>'
- if(r.names){el('fork').innerHTML=text+'<p class="caption">末列均含失败局，依次为平均胜负、Pulse 与 Tempo 终局回报，以及固定高分胜占尝试数。每个局面用相同的续局策略比较全部合法选项。下方自主评测另用新开局。</p>';return}
+ if(r.names){el('fork').innerHTML=text+'<p class="caption">末列均含失败局，依次为平均胜负、__LABELS__ 终局回报，以及固定高分胜占尝试数。每个局面用相同的续局策略比较全部合法选项。下方自主评测另用新开局。</p>';return}
  el('fork').innerHTML=text+'<p class="caption">末列为各次续局的平均终局回报。失败为 0，胜利为 0.2 + 0.8 × Pulse 规则分。这两套续局策略均在本轮训练前固定，和下方最终策略的自主选牌分开看。</p>'
 }
 function examples(){
@@ -122,6 +134,7 @@ function compare(changed,other){
 }
 primary.onchange=()=>compare(primary,base)
 base.onchange=()=>compare(base,primary)
+el('search').oninput=list
 run.onchange=show
 el('back').onclick=()=>{run.selectedIndex--;show()}
 el('next').onclick=()=>{run.selectedIndex++;show()}

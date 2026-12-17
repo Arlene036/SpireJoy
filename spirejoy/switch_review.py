@@ -154,7 +154,9 @@ def example_menus():
     return results
 
 
-def comparison(root, labels, starts, files, report, *, engine=None, detailed=False):
+def comparison(
+    root, labels, starts, files, report, *, engine=None, detailed=False, annotate=None
+):
     paths = {k: root / ("eval-" + k) for k in labels}
     for k, path in paths.items():
         check(path, files(k), starts, "eval")
@@ -173,6 +175,8 @@ def comparison(root, labels, starts, files, report, *, engine=None, detailed=Fal
                 tally[label].update(wins=int(g["won"]), proxy_high=int(r["high"]))
                 if engine:
                     r["engine"] = round(engine(g, role), 5)
+                if annotate:
+                    annotate(r, g, role)
                 row[label] = r
             data[role][s] = row
         for label, counts in tally.items():
@@ -200,6 +204,8 @@ def write_review(data, root, variant):
             "tempo": "Tempo",
             "instinct": "原版 Instinct",
         }
+    if variant == "cascade":
+        options = {"win": "纯胜负", "compass": "Compass", "instinct": "原版 Instinct"}
     active = "rules" if variant == "compass" else variant
     for role in ROLES:
         if any(set(item) != {active, *options} for item in data[role].values()):
@@ -214,23 +220,28 @@ def write_review(data, root, variant):
             "".join(f'<option value="{k}">{v}</option>' for k, v in options.items()),
         )
     )
-    page = page.replace(
-        "__HINT__",
-        "查看训练用的所有分叉。每个选项均从相同的状态继续，分别比较通关和两套规则对同一批结果的评分。按开局顺序排列。单次尝试只能说明一种可能。"
-        if variant in ("tempo", "compass")
-        else "同状态分叉后由两套策略接手，按前四次续局中首选互换的幅度排序。复核另跑两次，仅更换策略抽样，不更换游戏开局。",
-    )
-    page = page.replace(
-        "__ENGINE__",
-        "运转分 E 观察补充手牌后实际打出并造成有效伤害的回合，未计入高分胜判定。"
-        if variant in ("tempo", "compass")
-        else "",
-    )
-    page = page.replace(
-        "__DETAIL__",
+    hint = "同状态分叉后由两套策略接手，按前四次续局中首选互换的幅度排序。复核另跑两次，仅更换策略抽样，不更换游戏开局。"
+    engine = ""
+    labels = "Pulse 与 Tempo"
+    if variant in ("tempo", "compass"):
+        hint = "查看训练用的所有分叉。每个选项均从相同的状态继续，分别比较通关和两套规则对同一批结果的评分。按开局顺序排列。单次尝试只能说明一种可能。"
+        engine = (
+            "运转分 E 观察补充手牌后实际打出并造成有效伤害的回合，未计入高分胜判定。"
+        )
+    if variant == "cascade":
+        hint = "训练时同一局面下的所有合法选项都尝试过。下方显示同一批模拟续局用不同规则计分的结果。Tempo 是 Compass 所用的规则。"
+        engine = "连锁分 C 单独显示，不改变高分门槛。逐回合标注只统计补牌后能追到同回合实际扣血的出牌次数。相同出牌的多段命中合并。"
+        labels = "Pulse、Tempo 和 Cascade"
+    detail = (
         "战斗中 # 后是场内实体编号，·自 表示自动打出。箭头表示事件顺序，可能包含其他伤害来源。"
-        if variant == "compass"
-        else "",
+        if variant in ("compass", "cascade")
+        else ""
+    )
+    page = (
+        page.replace("__HINT__", hint)
+        .replace("__ENGINE__", engine)
+        .replace("__DETAIL__", detail)
+        .replace("__LABELS__", labels)
     )
     content = json.dumps(
         data, ensure_ascii=False, separators=(",", ":"), allow_nan=False

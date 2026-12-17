@@ -79,7 +79,7 @@ def choose(groups, n, rng):
     return [rows[i] for i in sel]
 
 
-def collect_sample(*, additional=(), exclude=frozenset()):
+def collect_sample(*, additional=(), exclude=frozenset(), scorer=Tempo):
     rng = np.random.default_rng(SEED)
     bins = defaultdict(list)
     menus = []
@@ -87,7 +87,7 @@ def collect_sample(*, additional=(), exclude=frozenset()):
     seen = set()
     counts = defaultdict(Counter)
     file_digest = sha256()
-    rules = {k: Tempo(k) for k in ROLES}
+    rules = {k: scorer(k) for k in ROLES}
     strata = STRATA + (("extension",) if additional else ())
     for group, role, seed, path in (*paths(), *additional):
         # Always score all three columns before the choice of training arm.
@@ -204,7 +204,7 @@ def ppo_targets(model, sample, label):
                 ]
             )
         for r, v in zip(xs, values, strict=True):
-            y = r["outcome"][[0, 2 if label == "tempo" else 1]]
+            y = r["outcome"][[0, 2 if label in ("tempo", "cascade") else 1]]
             if label == "win":
                 # Even the zero-weight logging channel sees no play-style label.
                 y[1] = 0

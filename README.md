@@ -1,31 +1,29 @@
-# SpireJoy · Compass
+# SpireJoy · Cascade
 
-Compass trains a shared Transformer for Ironclad and Silent on solo A10. A terminal rule rewards victories with burst damage, cycling, linked card effects or productive hand refreshes. A separate experiment tests how strongly inherited draft scores limit new choices. Human play motivates the measurements. All policy gradients and action comparisons come from simulator runs.
+A solo A10 policy for Ironclad and Silent. The two characters share one Transformer with separate build and combat towers. A terminal score measures whether replenishing the hand led to damage in the same turn. Human play informs the design. All action labels, terminal measurements and gradients come from simulator trajectories. This is rule-guided RL with no learned preference model.
 
-[Chinese study](spirejoy/COMPASS.md) · [Results](spirejoy/results/compass.json) · [Human play audit](spirejoy/COMPASS_VIDEO.md) · [Terminal rules](spirejoy/tempo_reward.py) · [Trainer](spirejoy/compass_fit.py) · [Evaluation](spirejoy/compass_report.py)
+[Chinese report](spirejoy/CASCADE.md) · [Aggregate results](spirejoy/results/cascade.json) · [Human gameplay audit](spirejoy/CASCADE_VIDEO.md) · [Reward](spirejoy/cascade_reward.py) · [Training](spirejoy/cascade_fit.py) · [Evaluation](spirejoy/cascade_report.py)
 
 ## Results
 
-**Rules 1 won 93 of 128 starts, including 27 high-scoring wins.** That is 29.0% of wins, below the 70% target. The matched win-only policy had 29 high-scoring wins. The difference per start was −1.6 percentage points (paired 95% interval −9.4 to +6.2). The difference from Instinct was +3.1 points (−4.7 to +10.9). Neither comparison establishes a gain.
-
-Reducing the inherited draft score changed 868 of 2,054 fixed menu choices for the rules policy. It also reduced high-scoring wins from 27 to 11. The reduced policy beat its similarly reduced win-only control by 3 high-scoring wins. We retain the full-weight rules policy for research and keep the baseline in place.
+**Cascade won 146/192 (76.0%). Its high-score rate was 32/146 (21.9%) among wins and 32/192 (16.7%) among starts.** The target is above 70% of wins. The difference in high-scoring wins per start against the matched win-only control was -2.6 [-8.3, +3.6] percentage points with a paired 95% interval.
 
 | Policy | Wins | High / wins | High / starts | Ironclad wins · high | Silent wins · high |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Instinct | 97/128 (75.8%) | 23/97 (23.7%) | 23/128 (18.0%) | 57 · 12 | 40 · 11 |
-| Tempo | 97/128 (75.8%) | 26/97 (26.8%) | 26/128 (20.3%) | 56 · 17 | 41 · 9 |
-| Win 1 | 93/128 (72.7%) | 29/93 (31.2%) | 29/128 (22.7%) | 54 · 16 | 39 · 13 |
-| Rules 1 | 93/128 (72.7%) | 27/93 (29.0%) | 27/128 (21.1%) | 57 · 16 | 36 · 11 |
-| Win 1/8 | 44/128 (34.4%) | 8/44 (18.2%) | 8/128 (6.2%) | 25 · 6 | 19 · 2 |
-| Rules 1/8 | 56/128 (43.8%) | 11/56 (19.6%) | 11/128 (8.6%) | 31 · 6 | 25 · 5 |
+| Instinct | 149/192 (77.6%) | 39/149 (26.2%) | 39/192 (20.3%) | 80 · 24 | 69 · 15 |
+| Win only | 142/192 (74.0%) | 37/142 (26.1%) | 37/192 (19.3%) | 76 · 21 | 66 · 16 |
+| Compass | 142/192 (74.0%) | 36/142 (25.4%) | 36/192 (18.8%) | 78 · 24 | 64 · 12 |
+| Cascade | 146/192 (76.0%) | 32/146 (21.9%) | 32/192 (16.7%) | 78 · 19 | 68 · 13 |
 
-The six policies played the same 64 opening indices for both characters on simulator v0.111.0. Each policy selected the highest-scoring legal action throughout the run. Instinct is the upstream model. Tempo is a reference policy. Each of the two training objectives has two settings for the draft projection.
+All four policies played the same 96 new opening indices per character on v0.111.0. Instinct is the upstream policy. The three trained arms share a win-only warm start, training sample, optimization settings and draft score scale. Compass uses a temporal refresh score. Each evaluation policy chooses the legal argmax throughout play. The interval resamples opening indices 5,000 times, keeping both characters and all policies together. It excludes retraining variance. The final 1,000 openings per character remain unused.
 
-A high score requires a win with S at or above the 75th percentile of independent calibration wins. The cutoffs are 0.7694 for Ironclad and 0.7559 for Silent. The engine axis E cannot move the cutoffs. This proxy overlaps with the training objective. Human enjoyment and ease of learning remain unmeasured. Intervals resample opening indices 5,000 times, keeping all policies and both characters together. They omit retraining variance. The final 1,000 openings per character remain unused.
+The high-score threshold is the 75th percentile of independent Pulse calibration wins, 0.7694 for Ironclad and 0.7559 for Silent. This fixed proxy overlaps with training. The new chain score cannot move the threshold. A high score does not establish that a player would enjoy the run or learn the strategy.
 
-## Network
+**Decision.** Keep Cascade as an experimental checkpoint. It gained four wins but lost five high-scoring wins relative to win only. Its own mean chain score among wins also fell, from 0.554 to 0.506 for Ironclad and 0.522 to 0.516 for Silent. The data do not justify replacing the reference policy. Neither of the two statistical goals was met.
 
-One bracket denotes an example token. The observation includes visible numeric values, individual cards, duplicates, upgrades, enchantments, relics, potions and legal actions. The 48 prior slots encode partial static properties. Self-attention takes Q, K and V from the current tokens. Each decision uses a single tower, and both characters share all weights. Critics are training-only.
+## Architecture
+
+One bracket is an example token. Matching deck copies may share a token with a count. Inputs include public numbers, card identity, upgrade and enchantment, relics, potions, boss and legal options. The 48 prior slots encode partial static properties. There is no lookahead into hidden draws. All attention is self-attention. Both characters use the same tower for a given decision type. Value projections are training-only.
 
 ```text
               Public observations · one bracket per example token
@@ -75,60 +73,64 @@ COMBAT   [Run] [Player] [Enemy 1] [Power] [Hand A] [Hand B] [Pile C] ...
              zₐ = wᵀ hₐ + b₀                     δₐ = Δwᵀ hₐ
               frozen scalar                     learned on forks
                     │                                    │
-               multiply by β                             │
                     └──────────────── + ─────────────────┘
                                       │
-                          β zₐ + δₐ → legal argmax
+                            zₐ + δₐ → legal argmax
                   (folded into a single linear layer at export)
 ```
 
-## Training
+## Terminal score
 
-1. Sample 7,680 positions, including 6,461 distinct positions, from 64 autonomous main runs and 1,326 continuations. The sampler balances character, tower and five sources. The collector tried all 753 legal options across 187 selected menus. Forced picks and repeated main prefixes stay out of PPO.
-2. Update 5,908,231 parameters in three joint PPO steps from the same win-only warm start. Use the clipped surrogate with ratios clipped to [0.8, 1.2], add 0.5 times weighted terminal value error and subtract 0.002 times normalized entropy. Win and quality weights match the return. Only terminal rewards are paid.
-3. Freeze the PPO model and learn one 256-dimensional draft correction vector from zero. At each legal option compute δ by taking its dot product with the hidden vector of that option. Minimize weighted softplus of δ(loser) − δ(winner) plus 0.06 times the mean within-menu variance of δ on 492 other training menus. The win-only objective uses matched differences in wins. The rules objective puts 35% on win comparisons and 65% on differences in quality where both actions win. Both fits use 120 Adam updates.
-4. Export each fit twice. Keep the learned correction identical and multiply only the post-PPO draft logits by 1 or 1/8 before adding δ. Combat and other build weights are identical within each pair. The warm start had already softened the upstream draft readout. This experiment isolates the last projection's influence, leaving the pretrained representation in place.
-
-## Terminal reward
-
-Each Act III boss fight yields seven signals on [0,1]. B is peak damage, C is linked damage, U is productive reuse of a redrawn card instance, A is early linked damage, F is consecutive linked damage, P is the strongest two-turn conversion of resources into damage and spent block, and D requires a second non-overlapping conversion window. The scorer combines 65% of the higher fight and 35% of the lower fight on each axis.
+Each Act III boss fight yields seven signals on [0,1]. B is peak damage, L is linked damage, U is productive reuse of a redrawn card instance, A is early linked damage, F is consecutive linked damage, P is the strongest two-turn conversion of resources into damage and spent block, and D requires a second non-overlapping conversion window. The scorer combines 65% of the higher fight and 35% of the lower fight on each axis.
 
 ```text
 burst = 0.80 B + 0.20 P
 cycle = 0.45 U + 0.35 P + 0.20 D
-combo = 0.50 P + 0.25 C + 0.15 F + 0.10 A
+combo = 0.50 P + 0.25 L + 0.15 F + 0.10 A
 s     = calibrate(character, [burst, cycle, combo])
 S     = 0.70 max(s) + 0.10 sum(s)
 ```
 
-The [Pulse calibration](spirejoy/results/pulse-knots.json) scales each style separately. The engine score additionally counts an extra draw that leads to playing the same card instance or an active discard followed by automatic play of that instance. Each event can count once before the enemy acts. With k qualifying plays so far this turn, weight each subsequent unit of actual enemy HP loss and spent block by k/(k+2). For each turn divide weighted damage plus weighted spent block capped at that damage by all opponent HP lost in the fight. Cap at one. Let x and y be the two largest shares on different turns, with zeros for missing turns.
+[Pulse](spirejoy/pulse_reward.py) maps independent calibration percentiles 10, 50 and 90 to 0.15, 0.50 and 0.85 separately for each style. Cascade adds a fourth measure C. An extra draw that gets played or an active discard that triggers automatic play qualifies once per replenishment. Follow logged links to same-turn effective hits, including linked draw, discard, generation and energy transfers. A multi-hit play counts once toward k. A hit with multiple suppliers contributes its damage once.
 
 ```text
-fight   = 0.35 sqrt(x) + 0.65 sqrt(min(1, 2y))
-E       = calibrate(0.65 max(fight₁, fight₂) + 0.35 min(fight₁, fight₂))
-R_win   = W
-R_rules = W × (0.20 + 0.80 max(S, E))
+k   = number of qualifying play events linked to damage on the turn
+d   = actual enemy HP loss linked to those events
+b   = spent block linked to any qualifying event on the turn
+D   = all enemy HP loss in the fight
+u   = sqrt(min(1, (d + min(b, d)) / D) × k / (k + 2))
+F   = 0.75 × best turn u + 0.25 × second-best turn u  (missing values = 0)
+C   = calibrate(0.65 max(F₁, F₂) + 0.35 min(F₁, F₂))
+R   = W × (0.20 + 0.80 max(S, C))
 ```
 
-The [engine calibration](spirejoy/results/tempo-knots.json) maps the median and 90th percentile to 0.50 and 0.85 using independent wins from 160 starts per character, with endpoints fixed. The rule captures timing and can include unrelated delayed damage. Pay once at termination with no action discount. W is one on victory and zero on defeat. Neither scoring nor sampling favors named cards, small decks, skips or player HP. No human moves, ratings, community frequencies or video metadata enter the loss.
+[Calibration](spirejoy/results/cascade-knots.json) maps the median and 90th percentile to 0.50 and 0.85 on 135 Ironclad and 117 Silent baseline wins, fixing zero and one. All arms pay once at run end. Losing gives zero. There are no bonuses for a particular card, pick, skip, deck size, player HP or agreement with the community.
 
-## Draft distribution
+## Training
 
-Picks per reward menu containing that card. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 runs on v0.111.0, excluding shops. Different routes lead to different offers. The comparison is descriptive.
+1. Try every legal option at 187 selected reward menus. The 753 options yielded 1,326 continuations. Sample 7,680 positions, 6,461 distinct, across character, tower and five sources including 64 natural training runs. Forced actions and duplicated prefixes are excluded from PPO.
+2. Update 5,908,231 parameters in three joint PPO steps. Use the clipped surrogate with ratios clipped to [0.8, 1.2], plus 0.5 times weighted squared terminal value error and minus 0.002 times normalized entropy. Weight the win and quality terms by 0.20 and 0.80. Win only uses weights 1 and 0.
+3. Freeze both towers. Train a zero-initialized 256-weight correction on simulated alternatives. Compare outcomes for 35% of pair weight and quality when both win for 65%. The control uses outcomes alone. Minimize weighted softplus of the worse minus better correction plus 0.06 times the mean within-menu variance of corrections on 492 guard menus. Fold the result into the draft projection after 120 steps.
 
-| Card | Community | Instinct | Tempo | Win 1 | Rules 1 | Win 1/8 | Rules 1/8 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| JUGGLING | 1571/14151 (11.1%) | 0/43 (0.0%) | 0/43 (0.0%) | 0/38 (0.0%) | 1/40 (2.5%) | 1/33 (3.0%) | 1/36 (2.8%) |
-| THRASH | 2213/5572 (39.7%) | 0/21 (0.0%) | 0/19 (0.0%) | 0/21 (0.0%) | 1/19 (5.3%) | 3/19 (15.8%) | 5/20 (25.0%) |
-| STOKE | 2782/5602 (49.7%) | 20/26 (76.9%) | 25/29 (86.2%) | 23/24 (95.8%) | 18/21 (85.7%) | 7/12 (58.3%) | 8/12 (66.7%) |
-| BLOODLETTING | 7557/13184 (57.3%) | 10/42 (23.8%) | 10/51 (19.6%) | 8/49 (16.3%) | 9/52 (17.3%) | 3/33 (9.1%) | 7/41 (17.1%) |
-| MASTER_PLANNER | 736/4847 (15.2%) | 0/31 (0.0%) | 0/21 (0.0%) | 0/27 (0.0%) | 0/24 (0.0%) | 0/23 (0.0%) | 0/23 (0.0%) |
-| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/18 (0.0%) | 0/16 (0.0%) | 0/20 (0.0%) | 0/16 (0.0%) | 0/12 (0.0%) | 0/16 (0.0%) |
-| GRAND_FINALE | 183/4907 (3.7%) | 0/15 (0.0%) | 0/22 (0.0%) | 0/24 (0.0%) | 0/19 (0.0%) | 3/16 (18.8%) | 2/14 (14.3%) |
-| ADRENALINE | 3707/4877 (76.0%) | 12/14 (85.7%) | 14/16 (87.5%) | 8/10 (80.0%) | 8/11 (72.7%) | 0/9 (0.0%) | 8/10 (80.0%) |
-| ACROBATICS | 4977/11060 (45.0%) | 20/36 (55.6%) | 23/43 (53.5%) | 20/42 (47.6%) | 16/39 (41.0%) | 14/34 (41.2%) | 12/38 (31.6%) |
-| PREPARED | 12205/32390 (37.7%) | 44/120 (36.7%) | 47/116 (40.5%) | 30/113 (26.5%) | 34/111 (30.6%) | 25/98 (25.5%) | 10/98 (10.2%) |
-| ENVENOM | 1372/4886 (28.1%) | 9/14 (64.3%) | 10/18 (55.6%) | 12/20 (60.0%) | 12/19 (63.2%) | 7/15 (46.7%) | 6/16 (37.5%) |
+The [audit](spirejoy/cascade_audit.py) recomputes labels and checks ranking stability across four continuations at 87 archived evaluation menus. In pairs where both options always won and three draws agreed, the fourth agreed 68/146 times for Ironclad and 124/175 times for Silent, excluding ties. Comparisons share openings. This limits what can be inferred from single continuations. [Crossed continuation tests](spirejoy/cascade_transfer.py) also isolate changes after the same initial pick. Across 12 archived states, the two models had the same first choice in all 12. Switching the continuation policy changed the win outcome for 7 of 48 forced options. Among pairs that always won, 12 of 29 quality orderings flipped. Each cell has just one continuation. The [status audit](spirejoy/cascade_report.py) records enemy effects that lack a direct damage path. Linking delayed damage remains unresolved.
+
+## Reward choices
+
+Picks per reward menu containing the card. The [Spire Codex reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 runs on v0.111.0, excluding shops. These are descriptive comparisons. The policies encounter different offers.
+
+| Card | Community | Instinct | Win only | Compass | Cascade |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| JUGGLING | 1571/14151 (11.1%) | 1/67 (1.5%) | 4/67 (6.0%) | 3/66 (4.5%) | 3/70 (4.3%) |
+| THRASH | 2213/5572 (39.7%) | 4/39 (10.3%) | 3/34 (8.8%) | 4/39 (10.3%) | 4/40 (10.0%) |
+| STOKE | 2782/5602 (49.7%) | 24/32 (75.0%) | 26/29 (89.7%) | 24/31 (77.4%) | 26/32 (81.2%) |
+| BLOODLETTING | 7557/13184 (57.3%) | 17/63 (27.0%) | 13/55 (23.6%) | 11/53 (20.8%) | 10/58 (17.2%) |
+| MASTER_PLANNER | 736/4847 (15.2%) | 0/39 (0.0%) | 0/36 (0.0%) | 0/34 (0.0%) | 0/35 (0.0%) |
+| CORROSIVE_WAVE | 617/4748 (13.0%) | 0/31 (0.0%) | 0/38 (0.0%) | 0/39 (0.0%) | 0/36 (0.0%) |
+| GRAND_FINALE | 183/4907 (3.7%) | 0/32 (0.0%) | 0/31 (0.0%) | 0/28 (0.0%) | 0/27 (0.0%) |
+| ADRENALINE | 3707/4877 (76.0%) | 22/26 (84.6%) | 20/28 (71.4%) | 24/26 (92.3%) | 25/26 (96.2%) |
+| ACROBATICS | 4977/11060 (45.0%) | 21/55 (38.2%) | 23/57 (40.4%) | 22/56 (39.3%) | 22/57 (38.6%) |
+| PREPARED | 12205/32390 (37.7%) | 66/166 (39.8%) | 53/173 (30.6%) | 49/164 (29.9%) | 55/164 (33.5%) |
+| ENVENOM | 1372/4886 (28.1%) | 12/26 (46.2%) | 6/17 (35.3%) | 9/21 (42.9%) | 9/22 (40.9%) |
 
 ## Reproduction
 
@@ -151,26 +153,26 @@ uv run --locked python tempo_depth.py --revisit --jobs 4
 uv run --locked python tempo_depth.py --audit
 uv run --locked python replica_probe.py collect --jobs 4
 uv run --locked --with torch python compass_fit.py --threads 2
-uv run --locked python compass_trial.py instinct tempo win rules weak_win weak_rules --jobs 6
-uv run --locked --with torch python compass_probe.py
-uv run --locked --with torch python compass_audit.py
-uv run --locked python compass_report.py > runs/compass/report.json
-uv run --locked --with torch python compass_review.py --report runs/compass/report.json
-uv run --locked python compass_depth.py --jobs 3
-uv run --locked --with torch python -m pytest -q test_compass.py
+uv run --locked python cascade_reward.py > runs/tempo/check-calibration.json
+diff -u results/cascade-knots.json runs/tempo/check-calibration.json
+uv run --locked --with torch python cascade_fit.py
+uv run --locked --with torch python cascade_trial.py instinct win compass cascade --jobs 6
+uv run --locked --with torch python cascade_probe.py
+uv run --locked --with torch python cascade_audit.py
+uv run --locked --with torch python cascade_transfer.py --jobs 3
+uv run --locked --with torch python cascade_cases.py
+uv run --locked --with torch python cascade_report.py > runs/cascade/report.json
+uv run --locked --with torch python cascade_review.py --report runs/cascade/report.json
+uv run --locked --with torch python -m pytest -q test_cascade.py
 ```
 
-The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/compass/review.html`.
+The data loader checks the collector and branch schedule against [recorded hashes](spirejoy/results/tempo-coverage.json). The reference build is platform dependent. To run a local replication with different binary hashes, set `SPIREJOY_COVERAGE=runs/tempo/coverage.json` in the environment after the coverage audit. Exact sample counts and the starting checkpoint still matter. The review generator checks counts against the specified report before writing `runs/cascade/review.html`.
 
 ### Run one game
 
 The launcher checks the simulator, calibration and hashes of all three model views. Keep the views together. The default output includes the training return and the fixed Pulse outcome. Use `--full` for events.
 
 ```sh
-uv run --locked python compass_play.py Silent 96870000 --folder runs/compass/weak_rules
-uv run --locked python compass_play.py Ironclad 96870000 --folder runs/compass/rules --full
+uv run --locked python cascade_play.py Silent 96880000 --folder runs/cascade/cascade
+uv run --locked python cascade_play.py Ironclad 96880000 --folder runs/cascade/cascade --full
 ```
-
-## Provenance
-
-Built on [Spire Mentor](https://github.com/tfriedel/spire-mentor) by Thomas Friedel. See the [upstream project](UPSTREAM.md), [license](LICENSE), [notices](NOTICE) and [weight documentation](weights/README.md). This independent project is unaffiliated with Mega Crit.

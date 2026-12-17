@@ -92,10 +92,10 @@ def margins(role, rows, nets, full, weak):
     return dict(groups)
 
 
-def diagnostic(role, rows, nets):
+def diagnostic(role, rows, nets, *, pairs=PAIRS, decompose_pairs=PAIRS[2:4]):
     data = observe(role, rows, nets)
     data["pairwise"] = {}
-    for a, b in PAIRS:
+    for a, b in pairs:
         s = Counter()
         for r in rows:
             i, j = r[a], r[b]
@@ -110,24 +110,28 @@ def diagnostic(role, rows, nets):
             )
         s["tv"] /= len(rows)
         data["pairwise"][a + "_vs_" + b] = dict(s)
-    data["margins"] = {w: margins(role, rows, nets, f, w) for w, f in PAIRS[2:4]}
+    data["margins"] = {w: margins(role, rows, nets, f, w) for w, f in decompose_pairs}
     return data
 
 
 def run():
     check_pairs()
     files = policies()
+    collect_probes(ROOT, files, NAMES, PAIRS, diagnostic)
+
+
+def collect_probes(root, files, names, pairs, audit):
     out = {
-        "names": NAMES,
+        "names": names,
         "actors": {k: digest(v) for k, v in files.items()},
         "inputs": [],
     }
     for j in range(len(BLOCKS)):
-        path = ROOT / f"answers{j}.json"
+        path = root / f"answers{j}.json"
         if not path.is_file():
-            predict(j, files, answer_root=ROOT)
+            predict(j, files, answer_root=root)
         out["inputs"].append(digest(path))
-    data = [r for j in range(len(BLOCKS)) for r in records(j, files, answer_root=ROOT)]
+    data = [r for j in range(len(BLOCKS)) for r in records(j, files, answer_root=root)]
     out["test"] = {}
     for k in (*ROLES, "pooled"):
         sub = [t for t in data if k == "pooled" or t[0] == k]
@@ -138,10 +142,10 @@ def run():
         out["test"][k] = {
             "n": len(sub),
             "totals": totals,
-            "contrast": {a + "_vs_" + b: contrast(sub, a, b, 0.8) for a, b in PAIRS},
+            "contrast": {a + "_vs_" + b: contrast(sub, a, b, 0.8) for a, b in pairs},
         }
-    out["same"] = matched(policies=files, projection=lambda p: p, observe=diagnostic)
-    (ROOT / "probe.json").write_text(json.dumps(out, indent=2, allow_nan=False))
+    out["same"] = matched(policies=files, projection=lambda p: p, observe=audit)
+    (root / "probe.json").write_text(json.dumps(out, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

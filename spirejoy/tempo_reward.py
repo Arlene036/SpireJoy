@@ -115,7 +115,7 @@ def observe(game):
     return 0.65 * y + 0.35 * x, dict(stats)
 
 
-def calibrate():
+def calibrate(*, measure=observe):
     from v9_collect import CAL, PARENT, ROLES, ROOT, read, weights
     from video_rules_audit import check_manifest
 
@@ -130,7 +130,7 @@ def calibrate():
         for seed in CAL:
             (g,) = read(folder / f"{role}-{seed}.gz")
             if g["won"]:
-                seen.append(observe(g)[0])
+                seen.append(measure(g)[0])
         if len(seen) != ref["roles"][role]["wins"]:
             raise ValueError("calibration wins changed")
         report["roles"][role] = {
