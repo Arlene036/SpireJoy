@@ -25,6 +25,7 @@ uv run --locked --with torch python -u v98_run.py
 uv run --locked --with torch python v98_transfer.py
 uv run --locked --with torch python v98_scale.py
 uv run --locked --with torch python v98_pooled.py
+uv run --locked --with torch python v98_support.py
 ```
 
 The trainer reconstitutes the original batch, checks its source against the saved logits and hidden states, then restores the first epoch's optimizer. It keeps the same action support, advantages and rollout distributions in all four passes. Local exports and optimizer state are in `runs/v98/V9/`. The scale audit removes the per-menu mean before projecting the new logits onto the control. The pooled evaluation checks simulator and policy hashes on both panels before scoring.

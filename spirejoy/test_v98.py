@@ -48,3 +48,29 @@ def test_scale_ignores_offsets_and_measures_only_logit_change():
     assert b["scale"] == pytest.approx(1.0)
     assert b["scale_share_of_squared_change"] == pytest.approx(0.0)
     assert b["lead_changes"] == 1
+
+
+def test_repeated_branches_do_not_count_as_independent_parents():
+    pytest.importorskip("torch")
+    from v98_support import describe
+
+    example = {
+        "parent": 1,
+        "floor": 20,
+        "menu": (1, 2),
+        "chosen": True,
+        "act": 2,
+        "discard": 2,
+    }
+    rows = [
+        example,
+        dict(example, discard=4),
+        dict(example, parent=2, chosen=False),
+        dict(example, menu=(2, 3), chosen=False),
+    ]
+    metrics = describe(rows, silent=True)
+    assert metrics["offered_parents"] == 2
+    assert metrics["offered_menu_groups"] == 3
+    assert metrics["picked"] == 2
+    assert metrics["picked_parents"] == metrics["picked_menu_groups"] == 1
+    assert metrics["picked_discard_2"] == metrics["picked_discard_3plus"] == 1
