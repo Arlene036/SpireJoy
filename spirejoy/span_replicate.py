@@ -66,7 +66,7 @@ def replay_votes(grid):
     return counts
 
 
-def evaluate(shards):
+def evaluate(shards, *, observe=None):
     counts = Counter()
     fingerprint = sha256()
     policy = [digest(p) for p in actors()]
@@ -102,11 +102,10 @@ def evaluate(shards):
             ]:
                 raise ValueError("stream leakage or incomplete menu")
             rule = Loom(role)
-            counts.update(
-                replay_votes(
-                    np.array([rule.terms(g)[:2] for g in games]).reshape(4, n, 2)
-                )
-            )
+            grid = np.array([rule.terms(g)[:2] for g in games]).reshape(4, n, 2)
+            counts.update(replay_votes(grid))
+            if observe is not None:
+                observe(key, i, rule, games, grid)
     if tuple(shards) == SHARDS and (counts["rule_pairs"], counts["win_pairs"]) != (
         45,
         5,

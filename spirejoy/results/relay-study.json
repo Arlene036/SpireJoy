@@ -1,0 +1,627 @@
+{
+  "calibration": {
+    "Ironclad": {
+      "wins": 135,
+      "mean": {
+        "repeated": 0.06572651499694958,
+        "embedded": 0.03695604778844746,
+        "supported": 0.14215236457834765
+      },
+      "any": 92,
+      "retained": 76
+    },
+    "Silent": {
+      "wins": 117,
+      "mean": {
+        "repeated": 0.10556682148349024,
+        "embedded": 0.01467625863586242,
+        "supported": 0.055699306974532785
+      },
+      "any": 107,
+      "retained": 44
+    }
+  },
+  "instinct": {
+    "actors": [
+      "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+      "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29"
+    ],
+    "observer": "4e6abd26ea8762df73149c848fb663aa34b2d3b428ce173776bc35fc903df5ea",
+    "roles": {
+      "Ironclad": {
+        "wins": 54,
+        "supply": {
+          "wins": 54,
+          "mean": {
+            "repeated": 0.09229885438473415,
+            "embedded": 0.05748755589519554,
+            "supported": 0.17421946946416758
+          },
+          "any": 43,
+          "retained": 36
+        }
+      },
+      "Silent": {
+        "wins": 45,
+        "eligible": 2421,
+        "recurrent": 2333,
+        "explicit": 0,
+        "rotated": 1.5294117647058825,
+        "bound": 2294,
+        "bound_rotated": 1.5294117647058825,
+        "bound_runs": 7,
+        "runs": 7,
+        "high": 3,
+        "bound_high": 3,
+        "supply": {
+          "wins": 45,
+          "mean": {
+            "repeated": 0.0898366859779079,
+            "embedded": 0.015726543525566888,
+            "supported": 0.05676683257361758
+          },
+          "any": 41,
+          "retained": 22
+        }
+      }
+    }
+  },
+  "binary": {
+    "actors": [
+      "0135f8760d5ed8a4e6201dcac0e2eb3dce3b8168735ac066117c0324e5d2a8ec",
+      "ee6b4c694c4b4627dc56c16f57fc1129b8fbc19be92559e54978cc704df1077c",
+      "aacc6544d98fbb85b034cde97affa78bace1679f40c05be475e569ef8bc0b614"
+    ],
+    "observer": "4e6abd26ea8762df73149c848fb663aa34b2d3b428ce173776bc35fc903df5ea",
+    "roles": {
+      "Ironclad": {
+        "wins": 50,
+        "supply": {
+          "wins": 50,
+          "mean": {
+            "repeated": 0.07152041962847987,
+            "embedded": 0.04656815156399029,
+            "supported": 0.16028736008598468
+          },
+          "any": 33,
+          "retained": 32
+        }
+      },
+      "Silent": {
+        "wins": 42,
+        "eligible": 2622,
+        "recurrent": 2250,
+        "explicit": 0,
+        "rotated": 6.1477272727272725,
+        "bound": 2217,
+        "bound_rotated": 5.2727272727272725,
+        "bound_runs": 5,
+        "runs": 6,
+        "high": 0,
+        "bound_high": 0,
+        "supply": {
+          "wins": 42,
+          "mean": {
+            "repeated": 0.09490774542320324,
+            "embedded": 0.01591522341940385,
+            "supported": 0.06142153882458566
+          },
+          "any": 41,
+          "retained": 23
+        }
+      }
+    }
+  },
+  "span": {
+    "actors": [
+      "5f27fd3d6dfa0d0efd8771619a561ecbf927e73c6ff4957d38caed4c98a413cf",
+      "5b274776cd64b8fc14e1c9b623fee39e726992c2e82699af9537eb19ad88e0fd",
+      "428b01c6d46779643d371f4c42a7879e980e5ab847ea7ce5d3fcf93bf9954a7a"
+    ],
+    "observer": "4e6abd26ea8762df73149c848fb663aa34b2d3b428ce173776bc35fc903df5ea",
+    "roles": {
+      "Ironclad": {
+        "wins": 52,
+        "eligible": 0,
+        "recurrent": 0,
+        "explicit": 0,
+        "rotated": 0.0,
+        "bound": 0,
+        "bound_rotated": 0.0,
+        "bound_runs": 0,
+        "runs": 4,
+        "high": 0,
+        "bound_high": 0,
+        "supply": {
+          "wins": 52,
+          "mean": {
+            "repeated": 0.09057355933756177,
+            "embedded": 0.05704518964169006,
+            "supported": 0.17963903088329997
+          },
+          "any": 39,
+          "retained": 35
+        }
+      },
+      "Silent": {
+        "wins": 47,
+        "eligible": 3394,
+        "recurrent": 2980,
+        "explicit": 0,
+        "rotated": 6.82905982905983,
+        "bound": 2968,
+        "bound_rotated": 6.444444444444445,
+        "bound_runs": 7,
+        "runs": 7,
+        "high": 0,
+        "bound_high": 0,
+        "supply": {
+          "wins": 47,
+          "mean": {
+            "repeated": 0.0947350947421584,
+            "embedded": 0.013810970710037198,
+            "supported": 0.058615989376024566
+          },
+          "any": 46,
+          "retained": 25
+        }
+      }
+    }
+  },
+  "menus": {
+    "fit": {
+      "replication": {
+        "counts": {
+          "menus": 29,
+          "options": 116,
+          "win_pairs": 5,
+          "win_menus": 4,
+          "win_both_right": 0,
+          "win_both_wrong": 1,
+          "win_higher": 0,
+          "win_lower": 3,
+          "rule_pairs": 45,
+          "rule_menus": 18,
+          "rule_both_right": 15,
+          "rule_both_wrong": 8,
+          "rule_higher": 20,
+          "rule_lower": 23,
+          "both_won_pairs": 22,
+          "both_won_menus": 12,
+          "both_won_both_right": 9,
+          "both_won_both_wrong": 5,
+          "both_won_higher": 10,
+          "both_won_lower": 12
+        },
+        "mean_per_informative_menu": {
+          "win": {
+            "initial": 1.0,
+            "new": -0.375,
+            "new_win": -0.375
+          },
+          "rule": {
+            "initial": 0.10458499905046449,
+            "new": 0.020917239402479318,
+            "new_win": -0.004629629629629632
+          },
+          "both_won": {
+            "initial": 0.06714209157537139,
+            "new": 0.011910317569195458,
+            "new_win": -0.11805555555555557
+          }
+        },
+        "inputs": "2657a3d44d5b256cb5f61fa982bc9c37aa5578f8a843e5be106d886170c22e78",
+        "actors": [
+          "54da95bf8aa48d5b84b53ba471ceba3fa2bf9511571ee55a99ad3d3463190848",
+          "5411ba7daf4bf8191ab4ce107ced50256cbeb70876a298396096804def2a745b",
+          "234bb0ac5957a50ea59fe20b88230f3630432bfd99ba7e3e774b8b16155534be"
+        ],
+        "programs": [
+          "78b890ddc2ec2d5ae9dbe862024de71d4dddfaea96fb0f84b67f5ca19e62348c",
+          "7a81d757c5fbbb97a5fb713fb1985b0d63abad10a7c88cdd54c0ba667a991b1a"
+        ]
+      },
+      "selection": {
+        "one": {
+          "openings": 20,
+          "counts": {
+            "menus": 29,
+            "changed": 16,
+            "changed_sparse": 4,
+            "higher": 5,
+            "lower": 9,
+            "tied_switch": 2
+          },
+          "deltas": {
+            "initial_win": [
+              0.13793103448275862,
+              0.0,
+              0.2903225806451613
+            ],
+            "initial_rule": [
+              0.061225895864795946,
+              0.02745341496366378,
+              0.09688692059439534
+            ],
+            "initial_high": [
+              0.20689655172413793,
+              0.07692307692307693,
+              0.3333333333333333
+            ],
+            "held_win": [
+              -0.1206896551724138,
+              -0.20689655172413793,
+              -0.04
+            ],
+            "held_rule": [
+              -0.0067659635449793705,
+              -0.0321148857480744,
+              0.019355532342998968
+            ],
+            "held_high": [
+              -0.017241379310344827,
+              -0.12001724137931033,
+              0.08
+            ]
+          }
+        },
+        "two": {
+          "openings": 20,
+          "counts": {
+            "menus": 29,
+            "changed": 13,
+            "changed_sparse": 2,
+            "higher": 4,
+            "lower": 8,
+            "tied_switch": 1
+          },
+          "deltas": {
+            "initial_win": [
+              0.06896551724137931,
+              0.017241379310344827,
+              0.12962962962962962
+            ],
+            "initial_rule": [
+              0.04001641721167999,
+              0.019069477318959235,
+              0.06415362585289276
+            ],
+            "initial_high": [
+              0.1206896551724138,
+              0.04838709677419355,
+              0.203125
+            ],
+            "held_win": [
+              -0.05172413793103448,
+              -0.13793103448275862,
+              0.03571428571428571
+            ],
+            "held_rule": [
+              -0.007420548320630526,
+              -0.030522938614952623,
+              0.015021626815539138
+            ],
+            "held_high": [
+              -0.034482758620689655,
+              -0.13333333333333333,
+              0.05357142857142857
+            ]
+          }
+        },
+        "strict": {
+          "openings": 20,
+          "counts": {
+            "menus": 29,
+            "changed": 8,
+            "changed_sparse": 1,
+            "higher": 2,
+            "lower": 5,
+            "tied_switch": 1
+          },
+          "deltas": {
+            "initial_win": [
+              0.05172413793103448,
+              0.0,
+              0.10714285714285714
+            ],
+            "initial_rule": [
+              0.03016535595014864,
+              0.009825265269164293,
+              0.05584542100611035
+            ],
+            "initial_high": [
+              0.08620689655172414,
+              0.017857142857142856,
+              0.16666666666666666
+            ],
+            "held_win": [
+              -0.05172413793103448,
+              -0.10714285714285714,
+              0.0
+            ],
+            "held_rule": [
+              0.0017120518033178537,
+              -0.013277709550357411,
+              0.018943054272496405
+            ],
+            "held_high": [
+              0.017241379310344827,
+              -0.03571428571428571,
+              0.07692307692307693
+            ]
+          }
+        },
+        "win": {
+          "openings": 20,
+          "counts": {
+            "menus": 29,
+            "changed": 4,
+            "changed_sparse": 0,
+            "higher": 0,
+            "lower": 3,
+            "tied_switch": 1
+          },
+          "deltas": {
+            "initial_win": [
+              0.06896551724137931,
+              0.017241379310344827,
+              0.12962962962962962
+            ],
+            "initial_rule": [
+              0.021804011357940547,
+              0.0013029078684097587,
+              0.047733224001573385
+            ],
+            "initial_high": [
+              0.06896551724137931,
+              0.0,
+              0.14814814814814814
+            ],
+            "held_win": [
+              -0.034482758620689655,
+              -0.08620689655172414,
+              0.0
+            ],
+            "held_rule": [
+              -0.008284589159135766,
+              -0.024450287767713897,
+              0.0
+            ],
+            "held_high": [
+              -0.034482758620689655,
+              -0.10714285714285714,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "other": {
+      "replication": {
+        "counts": {
+          "menus": 79,
+          "options": 320,
+          "win_pairs": 40,
+          "win_menus": 19,
+          "win_both_right": 5,
+          "win_both_wrong": 1,
+          "win_higher": 18,
+          "win_lower": 9,
+          "rule_pairs": 129,
+          "rule_menus": 44,
+          "rule_both_right": 48,
+          "rule_both_wrong": 13,
+          "rule_higher": 79,
+          "rule_lower": 43,
+          "both_won_pairs": 51,
+          "both_won_menus": 22,
+          "both_won_both_right": 19,
+          "both_won_both_wrong": 9,
+          "both_won_higher": 34,
+          "both_won_lower": 17
+        },
+        "mean_per_informative_menu": {
+          "win": {
+            "initial": 1.0,
+            "new": 0.17982456140350878,
+            "new_win": 0.17982456140350878
+          },
+          "rule": {
+            "initial": 0.07540222136473565,
+            "new": 0.008349204808168443,
+            "new_win": 0.11079545454545457
+          },
+          "both_won": {
+            "initial": 0.04195073073876292,
+            "new": 0.005352053456271246,
+            "new_win": -0.01969696969696969
+          }
+        },
+        "inputs": "60b24321d46fb130ecfaceec760723d32faafb8c6b95cd242a832e6e489a1ccc",
+        "actors": [
+          "54da95bf8aa48d5b84b53ba471ceba3fa2bf9511571ee55a99ad3d3463190848",
+          "5411ba7daf4bf8191ab4ce107ced50256cbeb70876a298396096804def2a745b",
+          "234bb0ac5957a50ea59fe20b88230f3630432bfd99ba7e3e774b8b16155534be"
+        ],
+        "programs": [
+          "78b890ddc2ec2d5ae9dbe862024de71d4dddfaea96fb0f84b67f5ca19e62348c",
+          "7a81d757c5fbbb97a5fb713fb1985b0d63abad10a7c88cdd54c0ba667a991b1a"
+        ]
+      },
+      "selection": {
+        "one": {
+          "openings": 54,
+          "counts": {
+            "menus": 79,
+            "changed": 40,
+            "changed_sparse": 17,
+            "higher": 18,
+            "lower": 19,
+            "tied_switch": 3
+          },
+          "deltas": {
+            "initial_win": [
+              0.20253164556962025,
+              0.11904761904761904,
+              0.29269918699186964
+            ],
+            "initial_rule": [
+              0.04514145193351119,
+              0.0291549694832872,
+              0.06254035967349209
+            ],
+            "initial_high": [
+              0.11392405063291139,
+              0.04878048780487805,
+              0.19480519480519481
+            ],
+            "held_win": [
+              -0.03164556962025317,
+              -0.10493827160493827,
+              0.04216867469879518
+            ],
+            "held_rule": [
+              -0.003245343697897908,
+              -0.01467728466336503,
+              0.006475663849015039
+            ],
+            "held_high": [
+              -0.006329113924050633,
+              -0.039473684210526314,
+              0.02631578947368421
+            ]
+          }
+        },
+        "two": {
+          "openings": 54,
+          "counts": {
+            "menus": 79,
+            "changed": 36,
+            "changed_sparse": 14,
+            "higher": 15,
+            "lower": 17,
+            "tied_switch": 4
+          },
+          "deltas": {
+            "initial_win": [
+              0.08860759493670886,
+              0.0379746835443038,
+              0.14285714285714285
+            ],
+            "initial_rule": [
+              0.025726164408691608,
+              0.01542059667413569,
+              0.03722102523960974
+            ],
+            "initial_high": [
+              0.06329113924050633,
+              0.02702702702702703,
+              0.10126582278481013
+            ],
+            "held_win": [
+              -0.03164556962025317,
+              -0.09211744639376217,
+              0.03049721469436903
+            ],
+            "held_rule": [
+              -0.0032756148483446116,
+              -0.01379955995632587,
+              0.006060776902946629
+            ],
+            "held_high": [
+              0.006329113924050633,
+              -0.02564102564102564,
+              0.039473684210526314
+            ]
+          }
+        },
+        "strict": {
+          "openings": 54,
+          "counts": {
+            "menus": 79,
+            "changed": 14,
+            "changed_sparse": 5,
+            "higher": 7,
+            "lower": 6,
+            "tied_switch": 1
+          },
+          "deltas": {
+            "initial_win": [
+              0.06962025316455696,
+              0.02631578947368421,
+              0.12179487179487179
+            ],
+            "initial_rule": [
+              0.016107772855998945,
+              0.007286742849341372,
+              0.026492462562122995
+            ],
+            "initial_high": [
+              0.02531645569620253,
+              0.006172839506172839,
+              0.05
+            ],
+            "held_win": [
+              -0.012658227848101266,
+              -0.056962025316455694,
+              0.02702702702702703
+            ],
+            "held_rule": [
+              0.0019719977104255848,
+              -0.0020239318764844953,
+              0.00647944555510311
+            ],
+            "held_high": [
+              0.02531645569620253,
+              0.0,
+              0.057692307692307696
+            ]
+          }
+        },
+        "win": {
+          "openings": 54,
+          "counts": {
+            "menus": 79,
+            "changed": 17,
+            "changed_sparse": 4,
+            "higher": 8,
+            "lower": 8,
+            "tied_switch": 1
+          },
+          "deltas": {
+            "initial_win": [
+              0.12025316455696203,
+              0.06790123456790123,
+              0.17763157894736842
+            ],
+            "initial_rule": [
+              0.011258921561726297,
+              0.004756815514126542,
+              0.018597218321797542
+            ],
+            "initial_high": [
+              0.006329113924050633,
+              -0.013157894736842105,
+              0.027399141953936446
+            ],
+            "held_win": [
+              0.0189873417721519,
+              -0.02027027027027027,
+              0.06
+            ],
+            "held_rule": [
+              0.0018539091913056449,
+              -0.0017193880969291417,
+              0.006419878209314617
+            ],
+            "held_high": [
+              0.0,
+              -0.01875,
+              0.01875
+            ]
+          }
+        }
+      }
+    }
+  }
+}

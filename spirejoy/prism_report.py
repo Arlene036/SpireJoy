@@ -59,8 +59,10 @@ def report(
     observe=None,
     fields=(),
     extra_comparisons=(),
+    source_panel=TRAIN,
 ):
-    training_split()
+    if source_panel is TRAIN:
+        training_split()
     training = {k: validated(k) for k in labels}
     if training[tag]["training"] != training["binary"]["training"]:
         raise ValueError("unmatched sampling")
@@ -133,13 +135,17 @@ def report(
         comparisons[f"{target}_vs_{other}"] = stats
     return {
         "dev": [dev.start, dev.stop - 1],
-        "fit_per_role": len(TRAIN),
+        "fit_per_role": len(source_panel),
         "training": training,
         "actors": policies,
         "roles": roles,
         "paired": comparisons,
         "fixed": fixed,
-        "coverage": {k: coverage(k) for k in ROLES},
+        **(
+            {"coverage": {k: coverage(k) for k in ROLES}}
+            if source_panel is TRAIN
+            else {}
+        ),
     }
 
 

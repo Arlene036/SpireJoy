@@ -49,7 +49,16 @@ def verify(folder, tag, role, root=ROOT, dev=DEV, runner=run):
     raise ValueError("no wins to replay")
 
 
-def bundle(*, root=ROOT, dev=DEV, labels=LABELS, runner=run, name="Prism", files=FILES):
+def bundle(
+    *,
+    root=ROOT,
+    dev=DEV,
+    labels=LABELS,
+    runner=run,
+    name="Prism",
+    files=FILES,
+    model_root=None,
+):
     out = root / f"SpireJoy-{name}.zip"
     with TemporaryDirectory(dir=root) as temp:
         folder = Path(temp)
@@ -72,7 +81,7 @@ def bundle(*, root=ROOT, dev=DEV, labels=LABELS, runner=run, name="Prism", files
                     "combat.e2ew",
                     "draft.e2ew",
                 ):
-                    z.write(root / tag / filename, tag + "/" + filename)
+                    z.write((model_root or root) / tag / filename, tag + "/" + filename)
         with ZipFile(archive) as z:
             if z.testzip() is not None:
                 raise ValueError("archive verification failed")

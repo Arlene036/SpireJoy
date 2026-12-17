@@ -78,7 +78,17 @@ def describe(g, role):
     return row
 
 
-def review():
+def review(
+    *,
+    root=ROOT,
+    dev=DEV,
+    policies=POLICIES,
+    check=verify,
+    names=NAMES,
+    tag="axis",
+    describe_game=describe,
+    extra=(),
+):
     additions = [
         (
             "won:a.won,",
@@ -102,14 +112,14 @@ def review():
         ),
     ]
     render(
-        root=ROOT,
-        dev=DEV,
-        policies=POLICIES,
-        check=verify,
-        names=NAMES,
-        tag="axis",
-        describe_game=describe,
-        additions=additions,
+        root=root,
+        dev=dev,
+        policies=policies,
+        check=check,
+        names=names,
+        tag=tag,
+        describe_game=describe_game,
+        additions=[*additions, *extra],
     )
 
 

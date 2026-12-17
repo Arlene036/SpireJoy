@@ -72,7 +72,9 @@ def review(
     extra_edits=(),
 ):
     labels = {
-        (tag if k == "rules" else k): v for k, v in names.items() if k != "parent"
+        (tag if k == "rules" else k): v
+        for k, v in names.items()
+        if k != "parent" or k in policies
     }
     if set(labels) != set(policies):
         raise ValueError("unexpected policies")
