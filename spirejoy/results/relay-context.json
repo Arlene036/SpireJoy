@@ -1,0 +1,690 @@
+{
+  "instinct": {
+    "actor": "7a120410a90221e0889a787ece486af4aff3b87907b2fb5b7eade9ad14779a29",
+    "order": [
+      "sparse",
+      "dense"
+    ],
+    "panel": {
+      "eligible": {
+        "dense": 22,
+        "sparse": 731
+      },
+      "pairs": 16,
+      "distinct_dense_runs": 4,
+      "distinct_sparse_runs": 7,
+      "mean_size_gap": 0.0625,
+      "mean_floor_gap": 1.5625,
+      "act": {
+        "3": 13,
+        "2": 3
+      }
+    },
+    "observed": {
+      "MASTER_PLANNER": {
+        "contexts": 16,
+        "menus": 6,
+        "crosses": 28,
+        "margin_vs_best_other_card": [
+          -37.18267754997526,
+          -22.641047797032765
+        ],
+        "margin_vs_skip": [
+          -25.566691813724383,
+          -15.361495879611798
+        ],
+        "higher_vs_best_other_card": 23,
+        "leader_excluding_skip": [
+          0,
+          0
+        ],
+        "mean_card_rank": [
+          3.0,
+          3.0
+        ],
+        "rank_improved": 0,
+        "rank_worse": 0,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          4.3000713514407843e-10,
+          0.000516993440986854
+        ],
+        "peak": [
+          5.355891827412299e-09,
+          0.009072402250910666
+        ],
+        "higher": 22
+      },
+      "CORROSIVE_WAVE": {
+        "contexts": 16,
+        "menus": 7,
+        "crosses": 31,
+        "margin_vs_best_other_card": [
+          -28.024478712389545,
+          -15.329647339159443
+        ],
+        "margin_vs_skip": [
+          -22.051866948604584,
+          -12.723623824215704
+        ],
+        "higher_vs_best_other_card": 22,
+        "leader_excluding_skip": [
+          0,
+          0
+        ],
+        "mean_card_rank": [
+          2.967741935483871,
+          3.0
+        ],
+        "rank_improved": 0,
+        "rank_worse": 1,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          9.447235986044437e-09,
+          0.0009611563233493316
+        ],
+        "peak": [
+          1.1059788973625907e-07,
+          0.01784332161334125
+        ],
+        "higher": 28
+      },
+      "GRAND_FINALE": {
+        "contexts": 16,
+        "menus": 12,
+        "crosses": 66,
+        "margin_vs_best_other_card": [
+          -14.923429812445786,
+          -8.536892820939872
+        ],
+        "margin_vs_skip": [
+          -18.460097950516325,
+          -10.441050201654434
+        ],
+        "higher_vs_best_other_card": 48,
+        "leader_excluding_skip": [
+          2,
+          0
+        ],
+        "mean_card_rank": [
+          2.6818181818181817,
+          2.621212121212121
+        ],
+        "rank_improved": 7,
+        "rank_worse": 3,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          6.221221467933394e-07,
+          0.011828057347137318
+        ],
+        "peak": [
+          2.7560023936125906e-05,
+          0.1252180076644184
+        ],
+        "higher": 58
+      },
+      "ADRENALINE": {
+        "contexts": 16,
+        "menus": 11,
+        "crosses": 43,
+        "margin_vs_best_other_card": [
+          26.400807976722717,
+          10.786785495835682
+        ],
+        "margin_vs_skip": [
+          38.45966755512149,
+          18.153413601392923
+        ],
+        "higher_vs_best_other_card": 4,
+        "leader_excluding_skip": [
+          43,
+          40
+        ],
+        "mean_card_rank": [
+          1.0,
+          1.069767441860465
+        ],
+        "rank_improved": 0,
+        "rank_worse": 3,
+        "top": [
+          43,
+          40
+        ],
+        "probability": [
+          0.9997902776758659,
+          0.9117593973629528
+        ],
+        "peak": [
+          1.0,
+          0.9999999999996436
+        ],
+        "higher": 4
+      }
+    }
+  },
+  "parent": {
+    "actor": "aacc6544d98fbb85b034cde97affa78bace1679f40c05be475e569ef8bc0b614",
+    "order": [
+      "sparse",
+      "dense"
+    ],
+    "panel": {
+      "eligible": {
+        "dense": 22,
+        "sparse": 731
+      },
+      "pairs": 16,
+      "distinct_dense_runs": 4,
+      "distinct_sparse_runs": 7,
+      "mean_size_gap": 0.0625,
+      "mean_floor_gap": 1.5625,
+      "act": {
+        "3": 13,
+        "2": 3
+      }
+    },
+    "observed": {
+      "MASTER_PLANNER": {
+        "contexts": 16,
+        "menus": 6,
+        "crosses": 28,
+        "margin_vs_best_other_card": [
+          -6.672306664288044,
+          -4.175385826932533
+        ],
+        "margin_vs_skip": [
+          -4.419090178662112,
+          -2.737214553569044
+        ],
+        "higher_vs_best_other_card": 23,
+        "leader_excluding_skip": [
+          0,
+          0
+        ],
+        "mean_card_rank": [
+          3.0,
+          3.0
+        ],
+        "rank_improved": 0,
+        "rank_worse": 0,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.0037034315816175346,
+          0.03436009276072025
+        ],
+        "peak": [
+          0.025657158442499932,
+          0.12711173028595266
+        ],
+        "higher": 23
+      },
+      "CORROSIVE_WAVE": {
+        "contexts": 16,
+        "menus": 7,
+        "crosses": 31,
+        "margin_vs_best_other_card": [
+          -4.936055385297345,
+          -2.7662656572196753
+        ],
+        "margin_vs_skip": [
+          -3.796570022981013,
+          -2.28548798926415
+        ],
+        "higher_vs_best_other_card": 23,
+        "leader_excluding_skip": [
+          0,
+          0
+        ],
+        "mean_card_rank": [
+          3.0,
+          3.0
+        ],
+        "rank_improved": 0,
+        "rank_worse": 0,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.009125656352032687,
+          0.050183879581806645
+        ],
+        "peak": [
+          0.042938442030069815,
+          0.1372643206440446
+        ],
+        "higher": 29
+      },
+      "GRAND_FINALE": {
+        "contexts": 16,
+        "menus": 12,
+        "crosses": 66,
+        "margin_vs_best_other_card": [
+          -2.537321148045135,
+          -1.571807350173141
+        ],
+        "margin_vs_skip": [
+          -3.080125965629563,
+          -1.8952213541576357
+        ],
+        "higher_vs_best_other_card": 48,
+        "leader_excluding_skip": [
+          2,
+          0
+        ],
+        "mean_card_rank": [
+          2.6515151515151514,
+          2.590909090909091
+        ],
+        "rank_improved": 8,
+        "rank_worse": 4,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.02951450739804567,
+          0.09038151045204032
+        ],
+        "peak": [
+          0.0863221484493258,
+          0.21038705726722565
+        ],
+        "higher": 57
+      },
+      "ADRENALINE": {
+        "contexts": 16,
+        "menus": 11,
+        "crosses": 43,
+        "margin_vs_best_other_card": [
+          5.201737382730772,
+          2.514632489965406
+        ],
+        "margin_vs_skip": [
+          7.515417602692926,
+          4.092373586671297
+        ],
+        "higher_vs_best_other_card": 5,
+        "leader_excluding_skip": [
+          43,
+          41
+        ],
+        "mean_card_rank": [
+          1.0,
+          1.0465116279069768
+        ],
+        "rank_improved": 0,
+        "rank_worse": 2,
+        "top": [
+          43,
+          41
+        ],
+        "probability": [
+          0.9724184044187637,
+          0.816812799577939
+        ],
+        "peak": [
+          0.9999127501747926,
+          0.995853331884598
+        ],
+        "higher": 4
+      }
+    }
+  },
+  "binary": {
+    "actor": "04fd4331729ce995494c418ca3a136f8eb9a6f12572676af7991f03010133ca9",
+    "order": [
+      "sparse",
+      "dense"
+    ],
+    "panel": {
+      "eligible": {
+        "dense": 22,
+        "sparse": 731
+      },
+      "pairs": 16,
+      "distinct_dense_runs": 4,
+      "distinct_sparse_runs": 7,
+      "mean_size_gap": 0.0625,
+      "mean_floor_gap": 1.5625,
+      "act": {
+        "3": 13,
+        "2": 3
+      }
+    },
+    "observed": {
+      "MASTER_PLANNER": {
+        "contexts": 16,
+        "menus": 6,
+        "crosses": 28,
+        "margin_vs_best_other_card": [
+          -7.59851362662656,
+          -5.00324234738946
+        ],
+        "margin_vs_skip": [
+          -4.841185419421111,
+          -3.254860116967133
+        ],
+        "higher_vs_best_other_card": 23,
+        "leader_excluding_skip": [
+          0,
+          0
+        ],
+        "mean_card_rank": [
+          3.0,
+          3.0
+        ],
+        "rank_improved": 0,
+        "rank_worse": 0,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.0020822829424363303,
+          0.022438641326769447
+        ],
+        "peak": [
+          0.014453817808262605,
+          0.09899597422903626
+        ],
+        "higher": 23
+      },
+      "CORROSIVE_WAVE": {
+        "contexts": 16,
+        "menus": 7,
+        "crosses": 31,
+        "margin_vs_best_other_card": [
+          -5.6115179513731315,
+          -3.2956005492277685
+        ],
+        "margin_vs_skip": [
+          -4.177275645877084,
+          -2.7406639894170146
+        ],
+        "higher_vs_best_other_card": 22,
+        "leader_excluding_skip": [
+          0,
+          0
+        ],
+        "mean_card_rank": [
+          2.967741935483871,
+          3.0
+        ],
+        "rank_improved": 0,
+        "rank_worse": 1,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.0057230357452210615,
+          0.03490900617058951
+        ],
+        "peak": [
+          0.025906495364909483,
+          0.11051903529235277
+        ],
+        "higher": 28
+      },
+      "GRAND_FINALE": {
+        "contexts": 16,
+        "menus": 12,
+        "crosses": 66,
+        "margin_vs_best_other_card": [
+          -2.900506650182334,
+          -1.915691174792521
+        ],
+        "margin_vs_skip": [
+          -3.436764012909297,
+          -2.3048025216681487
+        ],
+        "higher_vs_best_other_card": 45,
+        "leader_excluding_skip": [
+          2,
+          0
+        ],
+        "mean_card_rank": [
+          2.6515151515151514,
+          2.621212121212121
+        ],
+        "rank_improved": 7,
+        "rank_worse": 5,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.020895630155569903,
+          0.0707049641836279
+        ],
+        "peak": [
+          0.06604500058385157,
+          0.19306915404890698
+        ],
+        "higher": 53
+      },
+      "ADRENALINE": {
+        "contexts": 16,
+        "menus": 11,
+        "crosses": 43,
+        "margin_vs_best_other_card": [
+          6.041238963950512,
+          3.086430040383062
+        ],
+        "margin_vs_skip": [
+          8.88117447356845,
+          5.091456765005755
+        ],
+        "higher_vs_best_other_card": 5,
+        "leader_excluding_skip": [
+          43,
+          41
+        ],
+        "mean_card_rank": [
+          1.0,
+          1.0465116279069768
+        ],
+        "rank_improved": 0,
+        "rank_worse": 2,
+        "top": [
+          43,
+          41
+        ],
+        "probability": [
+          0.9815088633557127,
+          0.857029685906931
+        ],
+        "peak": [
+          0.9999822844045125,
+          0.9982338407285996
+        ],
+        "higher": 4
+      }
+    }
+  },
+  "relay": {
+    "actor": "7f3fbb450735bdcf1dff6acabe809254013d20a6313018d2bab7cc0376a323ab",
+    "order": [
+      "sparse",
+      "dense"
+    ],
+    "panel": {
+      "eligible": {
+        "dense": 22,
+        "sparse": 731
+      },
+      "pairs": 16,
+      "distinct_dense_runs": 4,
+      "distinct_sparse_runs": 7,
+      "mean_size_gap": 0.0625,
+      "mean_floor_gap": 1.5625,
+      "act": {
+        "3": 13,
+        "2": 3
+      }
+    },
+    "observed": {
+      "MASTER_PLANNER": {
+        "contexts": 16,
+        "menus": 6,
+        "crosses": 28,
+        "margin_vs_best_other_card": [
+          -7.494429085935865,
+          -4.875486894111548
+        ],
+        "margin_vs_skip": [
+          -4.996855013604675,
+          -3.2893954809488997
+        ],
+        "higher_vs_best_other_card": 23,
+        "leader_excluding_skip": [
+          0,
+          0
+        ],
+        "mean_card_rank": [
+          3.0,
+          3.0
+        ],
+        "rank_improved": 0,
+        "rank_worse": 0,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.001924073105932373,
+          0.022906055958050477
+        ],
+        "peak": [
+          0.01373389361556576,
+          0.1020771643561705
+        ],
+        "higher": 23
+      },
+      "CORROSIVE_WAVE": {
+        "contexts": 16,
+        "menus": 7,
+        "crosses": 31,
+        "margin_vs_best_other_card": [
+          -5.546816112533692,
+          -3.260431743557415
+        ],
+        "margin_vs_skip": [
+          -4.313649106650583,
+          -2.766763486929478
+        ],
+        "higher_vs_best_other_card": 22,
+        "leader_excluding_skip": [
+          0,
+          0
+        ],
+        "mean_card_rank": [
+          3.0,
+          3.0
+        ],
+        "rank_improved": 0,
+        "rank_worse": 0,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.005287838094474944,
+          0.03526171692052257
+        ],
+        "peak": [
+          0.024992099451542793,
+          0.11339896448750317
+        ],
+        "higher": 28
+      },
+      "GRAND_FINALE": {
+        "contexts": 16,
+        "menus": 12,
+        "crosses": 66,
+        "margin_vs_best_other_card": [
+          -2.8727258582684128,
+          -1.8787193966634346
+        ],
+        "margin_vs_skip": [
+          -3.5143960103618377,
+          -2.3059707359890593
+        ],
+        "higher_vs_best_other_card": 45,
+        "leader_excluding_skip": [
+          2,
+          0
+        ],
+        "mean_card_rank": [
+          2.6515151515151514,
+          2.590909090909091
+        ],
+        "rank_improved": 8,
+        "rank_worse": 4,
+        "top": [
+          0,
+          0
+        ],
+        "probability": [
+          0.019741651699061225,
+          0.07168318717629753
+        ],
+        "peak": [
+          0.0628808485232483,
+          0.19598753778035008
+        ],
+        "higher": 55
+      },
+      "ADRENALINE": {
+        "contexts": 16,
+        "menus": 11,
+        "crosses": 43,
+        "margin_vs_best_other_card": [
+          5.620035623395165,
+          2.813831519941951
+        ],
+        "margin_vs_skip": [
+          8.201475704478662,
+          4.655592118584832
+        ],
+        "higher_vs_best_other_card": 5,
+        "leader_excluding_skip": [
+          43,
+          41
+        ],
+        "mean_card_rank": [
+          1.0,
+          1.0465116279069768
+        ],
+        "rank_improved": 0,
+        "rank_worse": 2,
+        "top": [
+          43,
+          41
+        ],
+        "probability": [
+          0.9771926813592188,
+          0.8390570675415064
+        ],
+        "peak": [
+          0.9999586822246339,
+          0.9971795542767751
+        ],
+        "higher": 4
+      }
+    }
+  }
+}

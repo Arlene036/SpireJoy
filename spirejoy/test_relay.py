@@ -191,3 +191,40 @@ def test_delayed_summary_includes_missed_wins_and_losses():
     assert counts["matched_high"] == 0
     assert counts["per_start"]["adjusted"] == 0.06
     assert counts["per_start"]["delayed"] == 0.3
+
+
+def test_menu_swap_preserves_real_context_and_excludes_chosen_action():
+    from relay_context import transplant
+
+    a = {
+        "act": 2,
+        "cls_kind": np.array([17, 18]),
+        "cls_tok": np.array([2, 3]),
+        "sec": np.array([22, 29, 32, 38]),
+        "pool_tok": np.array([0]),
+        "cat": np.array([10, 20, 30, 40]),
+        "cont": np.arange(4),
+        "tok_flags": np.arange(4),
+        "opts": [[17, 30], [18, 0]],
+        "choice": 1,
+    }
+    b = dict(a, cat=np.array([50, 60, 70, 40]), opts=[[17, 70], [18, 0]])
+    t = transplant(a, b)
+    assert t["cat"].tolist() == [10, 20, 70, 40]
+    assert "choice" not in t and a["cat"][2] == 30 and t["opts"] == b["opts"]
+    with pytest.raises(ValueError):
+        transplant(a, dict(b, act=3))
+    with pytest.raises(ValueError):
+        transplant(a, dict(b, pool_tok=np.array([2])))
+
+
+def test_skip_probability_cannot_mask_decreasing_card_margin():
+    from relay_context import compare
+
+    out = compare([[0, 1, 1, 6], [0, 2, 2, 0]], [("MASTER_PLANNER", 0, 0, 0)])[
+        "MASTER_PLANNER"
+    ]
+    assert out["higher"] == 1
+    assert out["higher_vs_best_other_card"] == 0
+    assert out["margin_vs_best_other_card"] == [-1, -2]
+    assert out["top"] == [0, 0]
