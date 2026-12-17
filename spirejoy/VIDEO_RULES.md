@@ -1,5 +1,7 @@
 # 从真人复盘到可验证的规则奖励
 
+> 本文记录初版的离线检查。最新的[双塔训练对照](VECTOR_PILOT.md)给出了实际终局奖励和评测结果。
+
 **先保留三个体验分量，再决定怎样合成奖励。** 旧模型的两局猎人胜局都拿了旧规则满分。其中一局更大比例的输出来自短时间内复用同一张实体牌，另一局有更大比例的输出来自多张牌串联。喜欢哪一局，取决于玩家想体验什么。
 
 [评分器](video_rules.py) · [重算脚本](video_rules_audit.py) · [结果](results/video-rules.json) · [测试](test_video_rules.py) · [真人复盘证据](https://github.com/Arlene036/SpireJoy/blob/6f287a5/spirejoy/preferences/INDEX.md)
@@ -67,6 +69,7 @@ $$
 
 ```python
 from video_rules import terminal
+
 out = terminal(game, alpha=0.8)  # Optional fixed focus="return"
 win_target, joy_target = out["W"], out["J"]
 ```

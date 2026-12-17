@@ -99,14 +99,14 @@ def targets(model, states, episodes, lam=0.97):
     return y, adv
 
 
-def prepare(tasks, model, table, seed, budget=BUDGET):
+def prepare(tasks, model, table, seed, budget=BUDGET, *, taste=None):
     rng = np.random.default_rng(seed)
     groups = defaultdict(list)
     menus = []
     log = Counter()
     for task in tasks:
         role = task[0]
-        states, rows, eps, roots = load_parent(task, table)
+        states, rows, eps, roots = load_parent(task, table, taste=taste)
         log[role + "_starts"] += 1
         log[role + "_natural_wins"] += int(eps[0][2])
         log[role + "_J"] += eps[0][3]
@@ -287,11 +287,13 @@ def post_menu(model, menus):
     return dict(out)
 
 
-def step(tasks, source, where, arms, seed, budget=BUDGET):
+def step(tasks, source, where, arms, seed, budget=BUDGET, *, taste=None):
     started = time.monotonic()
-    table = json.loads((ROOT / "calibration.json").read_text())
+    table = (
+        json.loads((ROOT / "calibration.json").read_text()) if taste is None else None
+    )
     base, _ = restore(source)
-    groups, menus, totals = prepare(tasks, base, table, seed, budget)
+    groups, menus, totals = prepare(tasks, base, table, seed, budget, taste=taste)
     print("data", totals, flush=True)
     ranks = {a: ranking(base, menus, a) for a in sorted({ARMS[k][1] for k in arms})}
     for alpha in sorted({ARMS[k][0] for k in arms}):
@@ -314,10 +316,14 @@ def step(tasks, source, where, arms, seed, budget=BUDGET):
                 "ranking": info,
                 "gradient": merge(m, opt, grad),
                 "menu_after": post_menu(m, menus),
-                "calibration": digest(ROOT / "calibration.json"),
+                "calibration": digest(ROOT / "calibration.json")
+                if taste is None
+                else None,
                 "source": [digest(f) for f in weights(source)],
                 "elapsed": time.monotonic() - started,
             }
+            if taste is not None:
+                report["rule_weights"] = vars(taste)
             path = where / key
             path.mkdir(parents=True, exist_ok=True)
             torch.save(
@@ -325,7 +331,11 @@ def step(tasks, source, where, arms, seed, budget=BUDGET):
                 path / "joint.pt",
             )
             for t, file in enumerate(weights(path)):
-                m.export(file, bool(t), "v9-3-" + key.lower())
+                m.export(
+                    file,
+                    bool(t),
+                    ("v9-3-" if taste is None else "rules-1-") + key.lower(),
+                )
             report["actors"] = [digest(f) for f in weights(path)]
             tmp = path / "summary.tmp"
             tmp.write_text(json.dumps(report, indent=2, allow_nan=False))

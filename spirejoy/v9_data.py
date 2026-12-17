@@ -60,7 +60,7 @@ def pairs(grid, alpha):
     ]
 
 
-def validate(games, rows, states, role, table):
+def validate(games, rows, states, role, table, *, taste=None):
     roots = {}
     by_act = {}
     episodes = []
@@ -76,9 +76,11 @@ def validate(games, rows, states, role, table):
         ):
             raise ValueError("trajectory offsets or forced moves inconsistent")
         cursor = end
-        rows_raw = fights(g)
-        s = score(rows_raw, table, role)["S"]
         w = float(g["won"])
+        # Both GAE and the fork grid consume the same terminal J, before alpha.
+        j = w * score(fights(g), table, role)["S"] if taste is None else taste.target(g)
+        if not 0 <= j <= w:
+            raise ValueError("invalid terminal joy target")
         root = None
         if seq:
             root, act, rep, a, n = g["fork"]
@@ -101,8 +103,8 @@ def validate(games, rows, states, role, table):
                 roots[root] = np.full((4, n, 2), np.nan)
             if np.isfinite(roots[root][rep, a, 0]):
                 raise ValueError("duplicate intervention")
-            roots[root][rep, a] = w, w * s
-        episodes.append((start, end, w, w * s, root))
+            roots[root][rep, a] = w, j
+        episodes.append((start, end, w, j, root))
     if set(by_act) != {a for a, _, _, _, _ in natural["picks"]} or cursor != len(
         states
     ):
@@ -112,7 +114,7 @@ def validate(games, rows, states, role, table):
     return episodes, roots
 
 
-def load_parent(task, table):
+def load_parent(task, table, *, taste=None):
     role, _, path = task
     games = read(path)
     data = list(decode(path.with_suffix(".bin")))
@@ -127,7 +129,7 @@ def load_parent(task, table):
     for i, r in rows.items():
         if r["is_combat"] != states["tower"][i]:
             raise ValueError("wrong route")
-    episodes, roots = validate(games, rows, states, role, table)
+    episodes, roots = validate(games, rows, states, role, table, taste=taste)
     return states, rows, episodes, roots
 
 

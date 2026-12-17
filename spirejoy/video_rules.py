@@ -65,7 +65,8 @@ def encounter(boss):
     total = damage.total() + unknown.total()
     if total <= 0:
         raise ValueError("no effective monster HP loss")
-    linked = traced = linked_block = 0
+    linked_by_turn = Counter()
+    traced = linked_block = 0
     by_play = defaultdict(list)
     for event, node, amount in trace["ledger"]:
         # Group by *instance*, retaining its latest occurrence in this path.
@@ -83,7 +84,8 @@ def encounter(boss):
             linked_block += amount * (len(latest) > 1)
             continue
         traced += amount
-        linked += amount * (len(latest) > 1)
+        if len(latest) > 1:
+            linked_by_turn[events[event][1][0]] += amount
         for play in latest.values():
             by_play[play].append((event, amount))
 
@@ -98,6 +100,12 @@ def encounter(boss):
                 sum(n for _, n in hits),
             )
         )
+    linked = linked_by_turn.total()
+    early = linked_by_turn[1] + linked_by_turn[2]
+    sustained = 2 * max(
+        (min(amount, linked_by_turn[t + 1]) for t, amount in linked_by_turn.items()),
+        default=0,
+    )
     repeated = recurrence(uses)
     if not 0 <= max(linked, repeated) <= traced <= damage.total():
         raise ValueError("duplicate or misattributed damage")
@@ -111,6 +119,8 @@ def encounter(boss):
     return {
         "burst": burst(damage, largest),
         "chain": sqrt(linked / total),
+        "opening": sqrt(early / total),
+        "sustain": sqrt(sustained / total),
         "return": sqrt(repeated / total),
         # Sensitivity only. No extra credit for unattributed events by default.
         "inclusive_burst": burst(damage + unknown, all_largest),
