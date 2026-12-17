@@ -69,6 +69,8 @@ def summarize(games, role, table):
     samples = []
     battles = []
     sensitivity = []
+    last = []
+    auto_wins = 0
     for g in games:
         for act, _, opts, c, _ in g["picks"]:
             names = {
@@ -85,9 +87,12 @@ def summarize(games, role, table):
                 take[names[c]] += 1
         w = int(g["won"])
         raw = fights(g, detail=True)
-        s = score(raw, table, role)["S"]
+        result = score(raw, table, role)
+        s = result["S"]
         if w:
             battles.extend(raw)
+            last.append(result["last"])
+            auto_wins += any(b["stats"].get("discard_auto", 0) for b in raw)
             sensitivity.append(score(fights(g, 12), table, role)["S"])
         samples.append([w, w * s, len(g["deck"]), g["removals"]])
     a = np.array(samples)
@@ -122,6 +127,10 @@ def summarize(games, role, table):
         summary["discard_auto_full"] = sum(
             b["stats"].get("discard_auto", 0) for b in battles
         )
+        summary["discard_auto_wins"] = auto_wins
+        summary["saturated_wins"] = int((a[wins, 1] == 1).sum())
+        summary["zero_score_wins"] = int((a[wins, 1] == 0).sum())
+        summary["S_last_win"] = float(np.mean(last))
         summary["S12_win"] = float(np.mean(sensitivity))
     return summary, (take, offer), a
 

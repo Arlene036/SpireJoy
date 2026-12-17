@@ -63,13 +63,28 @@ The main arm uses $\alpha=0.8$ for both PPO and fork ranking. A factorial contro
 
 All training signals come from simulated play. Card names carry no preference weights. Deck size, skips, remaining HP, community rates, personal ratings and audience reactions have no direct reward or selection role. A high automatic score does not establish that a person would enjoy or learn the strategy.
 
-## Experimental status
+## Results
 
-The frozen calibration panel contains 320 independent starts and 504 boss encounters on winning runs. Single-boss strata held 70–98 observations each, so the preregistered character-level fallback applies throughout. The reference policy scored 0.529 on Ironclad wins and 0.577 on Silent wins. Extending the window to twelve turns raised these means to 0.553 and 0.649 respectively.
+This is a single training replicate of V9-3 at the fixed fourth update. Each character uses the same 48 held-out A10 starts for both policies. Evaluation uses greedy actions. All 2,900 forced continuations are excluded. The reference is the frozen V8-B initialization. The larger factorial study remains paused.
 
-See the [current results](spirejoy/V9_RESULTS.md) for measured runs, exclusions and open validation work. The current diagnostic run uses one replicate with paired checks at updates 1 and 4. Only the main policy continues past the first common update. The larger factorial study is paused. Human enjoyment and transfer remain unmeasured.
+| Character | Policy | Community pick gap (pp) | Changed first choices | Wins | Cards per win | Skip rate | Mean S on wins | Mean WS per start |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Ironclad | V8-B | 14.14 | — | 37/48 | 33.86 | 22.0% | 0.536 | 0.413 |
+| Ironclad | V9-3 | 13.91 | 8/1,044 | 40/48 | 33.48 | 21.2% | 0.602 | 0.501 |
+| Silent | V8-B | 14.75 | — | 35/48 | 36.71 | 18.4% | 0.548 | 0.399 |
+| Silent | V9-3 | 15.00 | 11/1,010 | 37/48 | 37.11 | 16.8% | 0.697 | 0.537 |
 
-Simulated offers count a card once per reward menu. The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Survival, route changes and upload selection affect these comparisons. Only evaluation consumes these aggregates.
+The change in first choices uses a separate panel of frozen public menus. Only 19 of 2,054 decisions changed. Median winning deck sizes stayed at 34 and 36. Effective extra draws per observed boss turn went from 0.813 to 0.941 for Ironclad and from 0.673 to 0.774 for Silent. On the 35 Ironclad and 33 Silent starts where both policies won, mean S increased by 0.059 and 0.120. Both paired 95% intervals for the change in win rate include zero. Human enjoyment and learning transfer remain unmeasured.
+
+### Training coverage and limitations
+
+Each update starts from eight natural runs per character. The four updates cover 180 sampled menus and 725 legal choices with four continuations each. The learner used 1,358,695 autonomous decisions for value chains and drew 16,384 rows for gradient updates. The frozen calibration panel had 320 independent starts and 504 boss encounters on wins. Each boss stratum had fewer than 100 observations, so normalization uses character-level percentiles.
+
+Only 110 menus yielded any ranking signal. In a leave-one-repeat-out check restricted to pairs where both actions won every time, the preferred action's mean advantage on the withheld repeat was 0.051 for Ironclad and 0.019 for Silent. Both parent-clustered intervals include zero. Silent reached the score ceiling in 20 of 37 wins. These results leave open how much of the improved automatic score comes from combat, route changes or deck construction.
+
+[Card counts](spirejoy/results/v9-paired.csv) · [Paired intervals](spirejoy/results/v9-paired.json) · [Action margins](spirejoy/results/v9-margins.csv) · [Intervention coverage](spirejoy/results/v9-exposure.csv) · [Repeatability](spirejoy/results/v9-stability.json)
+
+Simulated offers count a card once per reward menu. The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. The reported gap weights the absolute difference in conditional pick rates by community offers, covering 97.3% of Ironclad and 96.7% of Silent offers. Survival, routes and upload selection affect these comparisons. Only evaluation consumes these aggregates.
 
 ## Provenance
 
