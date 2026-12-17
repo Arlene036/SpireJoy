@@ -26,48 +26,58 @@ FILES = [
 ]
 
 
-def resolve(match):
+def resolve(match, files=FILES):
     url = match[1]
     if url.startswith(("https://", "#")):
         return match[0]
     name = Path(url.split("#")[0]).name
-    if name in {p.name for p in FILES}:
+    if name in {p.name for p in files}:
         return "](" + name + ")"
     path = url[3:] if url.startswith("../") else "spirejoy/" + url
     return "](" + PUBLIC + path + ")"
 
 
-def verify(folder, tag, role):
-    for s in DEV:
-        (g,) = read(ROOT / ("eval-" + tag) / f"{role}-{s}.gz")
+def verify(folder, tag, role, root=ROOT, dev=DEV, runner=run):
+    for s in dev:
+        (g,) = read(root / ("eval-" + tag) / f"{role}-{s}.gz")
         if g["won"]:
             del g["suffix"]
-            if run(folder / tag, role, s, full=True) != g:
+            if runner(folder / tag, role, s, full=True) != g:
                 raise ValueError(f"replay mismatch {tag} {role} {s}")
             print("Replay OK", tag, role, s, flush=True)
             return
     raise ValueError("no wins to replay")
 
 
-def bundle():
-    out = ROOT / "SpireJoy-Prism.zip"
-    with TemporaryDirectory(dir=ROOT) as temp:
+def bundle(*, root=ROOT, dev=DEV, labels=LABELS, runner=run, name="Prism", files=FILES):
+    out = root / f"SpireJoy-{name}.zip"
+    with TemporaryDirectory(dir=root) as temp:
         folder = Path(temp)
         archive = folder / out.name
         with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=2) as z:
-            for f in FILES:
+            for f in files:
                 if f.suffix == ".md":
-                    z.writestr(f.name, re.sub(r"\]\(([^)]+)\)", resolve, f.read_text()))
+                    z.writestr(
+                        f.name,
+                        re.sub(
+                            r"\]\(([^)]+)\)", lambda m: resolve(m, files), f.read_text()
+                        ),
+                    )
                 else:
                     z.write(f, f.name)
-            for tag in LABELS:
-                for name in ("summary.json", "build.e2ew", "combat.e2ew", "draft.e2ew"):
-                    z.write(ROOT / tag / name, tag + "/" + name)
+            for tag in labels:
+                for filename in (
+                    "summary.json",
+                    "build.e2ew",
+                    "combat.e2ew",
+                    "draft.e2ew",
+                ):
+                    z.write(root / tag / filename, tag + "/" + filename)
         with ZipFile(archive) as z:
             if z.testzip() is not None:
                 raise ValueError("archive verification failed")
-            published = json.loads(z.read("prism.json"))["actors"]
-            for tag in LABELS:
+            published = json.loads(z.read(name.lower() + ".json"))["actors"]
+            for tag in labels:
                 actual = [
                     sha256(z.read(tag + "/" + s + ".e2ew")).hexdigest()
                     for s in ("build", "combat", "draft")
@@ -81,7 +91,9 @@ def bundle():
             z.extractall(folder)
         with ThreadPoolExecutor(4) as pool:
             jobs = [
-                pool.submit(verify, folder, tag, k) for tag in LABELS for k in ROLES
+                pool.submit(verify, folder, tag, k, root, dev, runner)
+                for tag in labels
+                for k in ROLES
             ]
             for job in jobs:
                 job.result()

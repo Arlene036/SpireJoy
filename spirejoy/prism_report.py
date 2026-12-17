@@ -36,30 +36,42 @@ def overlap(a, b):
     return out
 
 
-def matched_paths(role, other):
+def matched_paths(role, other, target="prism", root=ROOT, dev=DEV):
     counts = Counter()
-    for s in DEV:
+    for s in dev:
         (a,), (b,) = [
-            read(ROOT / ("eval-" + k) / f"{role}-{s}.gz") for k in ("prism", other)
+            read(root / ("eval-" + k) / f"{role}-{s}.gz") for k in (target, other)
         ]
         counts.update(overlap(a, b))
     return counts
 
 
-def report():
+def report(
+    *,
+    root=ROOT,
+    dev=DEV,
+    tag="prism",
+    labels=LABELS,
+    policies_to_run=POLICIES,
+    validated=validate,
+    check=verify,
+    menu_files=files,
+    observe=None,
+    fields=(),
+):
     training_split()
-    training = {k: validate(k) for k in LABELS}
-    if training["prism"]["training"] != training["binary"]["training"]:
+    training = {k: validated(k) for k in labels}
+    if training[tag]["training"] != training["binary"]["training"]:
         raise ValueError("unmatched sampling")
-    fixed = json.loads((ROOT / "choices.json").read_text())
-    if fixed["weights"] != {k: digest(p) for k, p in files().items()}:
+    fixed = json.loads((root / "choices.json").read_text())
+    if fixed["weights"] != {k: digest(p) for k, p in menu_files().items()}:
         raise ValueError("different choices actor")
     ref = json.loads(Path("results/delta.json").read_text())
     roles = {}
     policies = {}
     rows = {}
-    for k in POLICIES:
-        folder, params = verify(k)
+    for k in policies_to_run:
+        folder, params = check(k)
         policies[k] = list(map(digest, params))
         rows[k] = {}
         for role in ROLES:
@@ -71,10 +83,10 @@ def report():
                     "community": ref["roles"][role]["community"],
                 },
             )
-            start, values = measure_policy(folder, role, DEV)
+            start, values = measure_policy(folder, role, dev)
             flags = Counter()
             first_repeat = Counter()
-            for row, g in zip(start, games(folder, role, DEV), strict=True):
+            for row, g in zip(start, games(folder, role, dev), strict=True):
                 examples = {}
                 seen = outside_score(g, examples)
                 if "steady" in examples:
@@ -90,23 +102,23 @@ def report():
                 flags["steady_only"] += int("steady" in seen and "rise" not in seen)
             values["ascent"] = flags
             values["first_steady"] = first_repeat
+            if observe is not None:
+                observe(start, values, role, games(folder, role, dev))
             cohort["policies"][k] = values
             rows[k][role] = start
     if policies["instinct"] != ref["actors"]["instinct"]:
         raise ValueError("changed original actor")
     comparisons = {}
     for target, other in (
-        ("prism", "binary"),
-        ("prism", "instinct"),
+        (tag, "binary"),
+        (tag, "instinct"),
     ):
         a, b = rows[other], rows[target]
         stats = paired(a, b)
-        for field in ("rule_return", "resupplied", "rise", "steady", "redraw"):
+        for field in ("rule_return", "resupplied", "rise", "steady", "redraw", *fields):
             stats[field] = paired_mean(a, b, field)
         for role in ROLES:
-            stats[role] = (
-                {"overlap": matched_paths(role, other)} if target == "prism" else {}
-            )
+            stats[role] = {"overlap": matched_paths(role, other, target, root, dev)}
             for key in ("win", "high"):
                 table = [[0, 0], [0, 0]]
                 for x, y in zip(a[role], b[role], strict=True):
@@ -114,7 +126,7 @@ def report():
                 stats[role][key] = table
         comparisons[f"{target}_vs_{other}"] = stats
     return {
-        "dev": [DEV.start, DEV.stop - 1],
+        "dev": [dev.start, dev.stop - 1],
         "fit_per_role": len(TRAIN),
         "training": training,
         "actors": policies,

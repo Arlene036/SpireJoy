@@ -60,18 +60,28 @@ def describe(g, role):
     return row
 
 
-def review():
+def review(
+    *,
+    root=ROOT,
+    dev=DEV,
+    policies=POLICIES,
+    check=verify,
+    names=NAMES,
+    tag="prism",
+    describe_game=describe,
+    extra_edits=(),
+):
     labels = {
-        ("prism" if k == "rules" else k): v for k, v in NAMES.items() if k != "parent"
+        (tag if k == "rules" else k): v for k, v in names.items() if k != "parent"
     }
-    if set(labels) != set(POLICIES):
+    if set(labels) != set(policies):
         raise ValueError("unexpected policies")
     template = Path("horizon_review.html").read_text()
     old = next(s for s in template.splitlines() if s.startswith("const labels="))
     edits = [
         (old, "const labels=" + json.dumps(labels, ensure_ascii=False)),
-        ("HORIZON", "PRISM"),
-        ("'horizon'", "'prism'"),
+        ("HORIZON", tag.upper()),
+        ("'horizon'", repr(tag)),
         ("旧版对照没有逐战数据。", ""),
         (
             "左侧通关</option>",
@@ -92,16 +102,16 @@ def review():
  if(g.prior){""",
         ),
     ]
-    for a, b in edits:
+    for a, b in [*edits, *extra_edits]:
         if template.count(a) != 1:
             raise ValueError("unexpected review template")
         template = template.replace(a, b)
     horizon_review.generate(
-        root=ROOT,
-        seeds=DEV,
-        policies=POLICIES,
-        verify=verify,
-        describe_game=describe,
+        root=root,
+        seeds=dev,
+        policies=policies,
+        verify=check,
+        describe_game=describe_game,
         template=template,
     )
 
