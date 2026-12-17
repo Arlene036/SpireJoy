@@ -1,4 +1,4 @@
-"""Four paired PPO epochs on one immutable V9.7 sample. No additional rollouts."""
+"""Four joint PPO passes over verified, immutable source batches."""
 
 import fcntl
 import json
@@ -25,15 +25,15 @@ EPOCHS = 4
 
 
 @torch.no_grad()
-def sample(control):
+def sample(control, *, folder=PREV, block=BLOCK):
     """Always use rollout-time hidden states, critics and action distributions."""
     initial, _ = restore(SOURCE)
     dense = defaultdict(list)
-    tasks = [(r, s, PREV / "train" / f"{r}-{s}.gz") for s in BLOCK for r in ROLES]
-    cfg = json.loads((PREV / "train/config.json").read_text())
+    tasks = [(r, s, folder / "train" / f"{r}-{s}.gz") for s in block for r in ROLES]
+    cfg = json.loads((folder / "train/config.json").read_text())
     if (
         cfg[0] != "explore4_all"
-        or cfg[2:5] != [*control["source"], list(BLOCK)]
+        or cfg[2:5] != [*control["source"], list(block)]
         or control["source"] != list(map(digest, weights(SOURCE)))
     ):
         raise ValueError("wrong PPO source")
@@ -41,12 +41,12 @@ def sample(control):
         tasks,
         initial,
         json.loads((ROOT / "calibration.json").read_text()),
-        BLOCK.start,
+        block.start,
         build_lam=1.0,
         all_rewards=dense,
     )
     if (
-        totals != control["training"]
+        (folder == PREV and totals != control["training"])
         or control["alpha"] != 0.8
         or control["build_lam"] != 1
         or control["suffix_temperature"] != 4
@@ -67,25 +67,50 @@ def sample(control):
     for batch in chunks([row for _, row, _ in menus]):
         checked_forward(initial, batch, False, summary)
     print("verified source", summary, flush=True)
-    return groups, menus, dense
+    return groups, menus, dense, totals
 
 
-def train(*, out=OUT, fix_spread=False):
+def batch_for_epoch(epoch, alternate):
+    if not 1 <= epoch <= EPOCHS:
+        raise ValueError("invalid epoch")
+    return "B" if alternate and epoch % 2 == 0 else "A"
+
+
+def train(*, out=OUT, fix_spread=False, alternate=None):
     model_dir = out / "V9"
     if (out == OUT) == fix_spread:
         raise ValueError("refusing to mix ranking treatments")
     if not done(CONTROL) or not (PREV / "repeat/evaluated").exists():
         raise ValueError("missing control")
     control = json.loads((CONTROL / "summary.json").read_text())
-    groups, menus, dense = sample(control)
+    batches = {"A": sample(control)}
     parent = SOURCE if fix_spread else CONTROL
-    for epoch in range(1 if fix_spread else 2, EPOCHS + 1):
+    start_epoch = 1 if fix_spread else 2
+    if alternate is not None:
+        block, parent = alternate
+        if not fix_spread or set(BLOCK).intersection(block) or not done(parent):
+            raise ValueError("invalid alternation control")
+        shared = json.loads((parent / "summary.json").read_text())
+        if (
+            shared["epoch"] != 1
+            or not shared["fix_spread"]
+            or shared["parent"] != control["source"]
+            or shared["training"] != control["training"]
+        ):
+            raise ValueError("epoch one does not match")
+        batches["B"] = sample(control, folder=out, block=block)
+        start_epoch = 2
+    for epoch in range(start_epoch, EPOCHS + 1):
+        batch = batch_for_epoch(epoch, alternate is not None)
+        groups, menus, dense, totals = batches[batch]
         dest = model_dir if epoch == EPOCHS else out / f"epoch{epoch}"
         prev = list(map(digest, weights(parent)))
         if done(dest):
             info = json.loads((dest / "summary.json").read_text())
             if (
                 info["epoch"] != epoch
+                or info.get("batch", "A") != batch
+                or info["training"] != totals
                 or info["parent"] != prev
                 or info.get("fix_spread", False) != fix_spread
                 or info["source"] != control["source"]
@@ -111,14 +136,22 @@ def train(*, out=OUT, fix_spread=False):
             all_rewards=dense,
             replay=epoch > 1,
         )
-        if (
-            any(
-                stats[k] != control["ppo"][k]
-                for k in ["draws", "heated_draws", "weight"]
-            )
-            or rank["pairs"] != control["ranking"]["pairs"]
+        if batch == "A":
+            if (
+                any(
+                    stats[k] != control["ppo"][k]
+                    for k in ("draws", "heated_draws", "weight")
+                )
+                or rank["pairs"] != control["ranking"]["pairs"]
+            ):
+                raise ValueError("PPO sample or ranks changed")
+        elif (
+            abs(stats["weight"] - control["ppo"]["weight"]) > 1e-3
+            or stats["heated_draws"] != sum(len(items) for items in dense.values())
+            or rank["pairs"]
+            != sum(len(stable_pairs(grid, 0.8)) for _, _, grid in menus)
         ):
-            raise ValueError("PPO sample or ranks changed")
+            raise ValueError("second batch mass or comparisons changed")
         info = {
             key: control[key]
             for key in (
@@ -142,6 +175,13 @@ def train(*, out=OUT, fix_spread=False):
             gradient=merge(model, opt, grad, head_scale=SCALE),
             menu_after=post_menu(model, menus),
         )
+        if alternate is not None:
+            info.update(
+                batch=batch,
+                training=totals,
+                training_A=control["training"],
+                pairs_A=control["ranking"]["pairs"],
+            )
         if fix_spread:
             info["fix_spread"] = True
         dest.mkdir(parents=True, exist_ok=True)

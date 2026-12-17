@@ -35,16 +35,16 @@ def describe(items, *, silent=False):
     return result
 
 
-def run():
+def run(*, out=OUT, source=PREV, block=BLOCK):
     vocab = load_vocab()
-    with (OUT / "coverage.csv").open() as f:
+    with (out / "coverage.csv").open() as f:
         counts = {(r["role"], r["choice"]): int(r["draws"]) for r in csv.DictReader(f)}
     records = []
     for role in ROLES:
         data = defaultdict(list)
         natural, roots = Counter(), Counter()
-        for seed in BLOCK:
-            file = PREV / "train" / f"{role}-{seed}.gz"
+        for seed in block:
+            file = source / "train" / f"{role}-{seed}.gz"
             games = read(file)
             rows = {
                 r["index"]: r
@@ -113,7 +113,7 @@ def run():
         n for (_, k), n in counts.items() if k not in ("SKIP", "OTHER")
     ):
         raise ValueError("incomplete card ledger")
-    with (OUT / "support.csv").open("w") as f:
+    with (out / "support.csv").open("w") as f:
         writer = csv.DictWriter(
             f,
             fieldnames=list(dict.fromkeys(k for r in records for k in r)),
@@ -133,7 +133,7 @@ def run():
                 r["picked"] > 1 and r["picked_menu_groups"] == 1 for r in rows
             ),
         }
-    (OUT / "support.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (out / "support.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(summary)
 
 

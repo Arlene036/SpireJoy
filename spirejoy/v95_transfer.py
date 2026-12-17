@@ -36,7 +36,7 @@ def measure(margins):
     }
 
 
-def audit(folder, nets, fitted, *, expected_mode="train", record=None):
+def audit(folder, nets, fitted, *, expected_mode="train", record=None, block=BLOCK):
     from v8_model import pack
 
     cfg = json.loads((folder / "config.json").read_text())
@@ -44,9 +44,9 @@ def audit(folder, nets, fitted, *, expected_mode="train", record=None):
         raise ValueError("source mismatch")
     if (
         fitted
-        and cfg[4] != list(BLOCK)
+        and cfg[4] != list(block)
         or not fitted
-        and set(cfg[4]).intersection(BLOCK)
+        and set(cfg[4]).intersection(block)
     ):
         raise ValueError("parent contamination")
     table = json.loads((ROOT / "calibration.json").read_text())

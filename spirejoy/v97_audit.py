@@ -98,22 +98,29 @@ def inspect(batch, dense, nets, vocab, source):
 
 
 @torch.no_grad()
-def run(model=MODEL, control=CONTROL, dest=OUT):
+def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
     if not (OUT / "replay.json").exists() or not all(done(p) for p in (model, control)):
         raise ValueError("missing comparison")
-    tasks = [(r, s, OUT / "train" / f"{r}-{s}.gz") for s in BLOCK for r in ROLES]
+    tasks = [(r, s, folder / "train" / f"{r}-{s}.gz") for s in block for r in ROLES]
     dense = defaultdict(list)
     groups, _, totals = prepare(
         tasks,
         restore(SOURCE)[0],
         json.loads((ROOT / "calibration.json").read_text()),
-        BLOCK.start,
+        block.start,
         build_lam=1.0,
         all_rewards=dense,
     )
-    if totals != json.loads((model / "summary.json").read_text())["training"]:
+    checkpoint = json.loads((model / "summary.json").read_text())
+    first = folder == OUT
+    expected = (
+        checkpoint.get("training_A", checkpoint["training"])
+        if first
+        else checkpoint["training"]
+    )
+    if totals != expected:
         raise ValueError("replay mismatch")
-    exposure = json.loads((PREV / "exposure.json").read_text())
+    exposure = json.loads((PREV / "exposure.json").read_text()) if first else None
     nets = [read_policy(weights(p)[0])[0].eval() for p in (control, model)]
     source = read_policy(weights(SOURCE)[0])[0].eval()
     vocab = load_vocab()
@@ -123,8 +130,14 @@ def run(model=MODEL, control=CONTROL, dest=OUT):
         b = groups[role, False, False] + groups[role, False, True]
         report[role], cards = inspect(b, dense[role], nets, vocab, source)
         if (
-            report[role]["all"]["draws"] != exposure[role]["decisions"]
-            or report[role]["rare"]["draws"] != exposure[role]["rare_actions"]
+            report[role]["all"]["draws"] != len(dense[role])
+            or (
+                first
+                and (
+                    report[role]["all"]["draws"] != exposure[role]["decisions"]
+                    or report[role]["rare"]["draws"] != exposure[role]["rare_actions"]
+                )
+            )
             or not np.isclose(
                 report[role]["all"]["weight"],
                 sum(r["dtype"] == 10 and r["suffix"] for r in b),

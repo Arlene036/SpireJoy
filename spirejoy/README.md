@@ -1,6 +1,6 @@
-# SpireJoy V9.9 · Reproduction
+# SpireJoy V9.10 · Reproduction
 
-[Model card](../README.md) · [Report](V99_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V910_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,20 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py
 ```
+
+## Alternating joint updates
+
+Prepare the complete four-update single-batch control below. Keep the collector binary built under `runs/v97/build/` and the frozen menu schedule. Run from `spirejoy/`.
+
+```bash
+uv run --locked --with torch python -u v910_collect.py
+uv run --locked --with torch python -u v910_run.py
+uv run --locked --with torch python v910_boss.py
+```
+
+Batch B uses the second prespecified group of eight training starts per character. The collector checks the natural trajectories and every legal branch. The runner reuses the control's identical first update and optimizer state, then takes three steps using B, A and B. It checks the complete checkpoint chain before paired evaluation. Batch A diagnostics go in `runs/v910/`, batch B diagnostics in `runs/v910/blockB/`, and the combined support table in `runs/v910/support.csv`. The two-encounter diagnostic leaves the training target unchanged. Local exports and optimizer state are in `runs/v910/V9/`.
 
 ## Ranking with a reference spread
 

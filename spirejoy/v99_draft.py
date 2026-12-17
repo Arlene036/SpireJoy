@@ -9,7 +9,7 @@ from v8_model import read_policy
 from v9_collect import weights
 from v9_run import done
 from v95_transfer import ARCHIVE, audit
-from v98_run import PREV
+from v98_run import BLOCK, PREV
 
 
 def classify(kinds, i, j):
@@ -35,29 +35,47 @@ def breakdown(entries, kinds, pairs, scores, grid):
 
 
 @torch.no_grad()
-def run(control, model, dest):
+def run(control, model, dest, *, second=None):
     if not all(done(m) for m in (control, model)):
         raise ValueError("missing actors")
     nets = [read_policy(weights(m)[0])[0].eval() for m in (control, model)]
     summary, details = {}, {}
-    for label, folder, fitted, mode in [
-        ("training", PREV / "train", True, "explore4_all"),
-        ("historical_disjoint", ARCHIVE / "train", False, "train"),
-    ]:
+    panels = [
+        ("training", PREV / "train", True, "explore4_all", BLOCK),
+        (
+            "historical_disjoint",
+            ARCHIVE / "train",
+            False,
+            "train",
+            list(BLOCK) + list(second or []),
+        ),
+    ]
+    if second is not None:
+        panels.append(("training_B", dest / "train", True, "explore4_all", second))
+    for label, folder, fitted, mode, block in panels:
         stats = defaultdict(lambda: defaultdict(Counter))
 
         def record(role, kinds, pairs, z, grid, stats=stats):
             breakdown(stats[role], kinds, pairs, z, grid)
 
-        summary[label] = audit(folder, nets, fitted, expected_mode=mode, record=record)
+        summary[label] = audit(
+            folder, nets, fitted, expected_mode=mode, record=record, block=block
+        )
         for role, results in summary[label].items():
             if sum(c["pairs"] for c in stats[role].values()) != results["pairs"]:
                 raise ValueError("inconsistent label counts")
         details[label] = stats
     count = sum(x["pairs"] for x in summary["training"].values())
     for m in (control, model):
-        if count != json.loads((m / "summary.json").read_text())["ranking"]["pairs"]:
+        saved = json.loads((m / "summary.json").read_text())
+        if count != saved.get("pairs_A", saved["ranking"]["pairs"]):
             raise ValueError("unexpected comparison count")
+    if (
+        second is not None
+        and sum(x["pairs"] for x in summary["training_B"].values())
+        != saved["ranking"]["pairs"]
+    ):
+        raise ValueError("unexpected second comparison count")
     for path, data in [("transfer", summary), ("draft", details)]:
         (dest / (path + ".json")).write_text(
             json.dumps(data, indent=2, allow_nan=False) + "\n"
