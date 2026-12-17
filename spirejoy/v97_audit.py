@@ -39,7 +39,8 @@ def stats(items):
         if items
         else None,
         "policy_term": sum(
-            i["weight"] * i["adv"] * (1 - i["behavior_p"]) / 4 for i in items
+            i["weight"] * i["adv"] * i.get("local", (1 - i["behavior_p"]) / 4)
+            for i in items
         ),
         "median_log_p_gain": float(np.median([i["delta"] for i in items]))
         if items
@@ -48,7 +49,7 @@ def stats(items):
     }
 
 
-def inspect(batch, dense, nets, vocab, source):
+def inspect(batch, dense, nets, vocab, source, *, tail=False):
     weights_ = np.array([0.2, 0.8])
     reference = np.array([r["adv"] @ weights_ for r in batch if r["n_classes"] > 1])
     center, scale = reference.mean(), max(1e-8, reference.std())
@@ -62,7 +63,14 @@ def inspect(batch, dense, nets, vocab, source):
         delta = z1.log_softmax(-1) - z0.log_softmax(-1)
         source_z = source.policy(b).double()
         vs_source = z1.log_softmax(-1) - source_z.log_softmax(-1)
-        p = (old / 4).softmax(-1)
+        if tail:
+            from v913_sampling import local_derivative, tail_logits
+
+            p = tail_logits(old).softmax(-1)
+            local = local_derivative(old)
+        else:
+            p = (old / 4).softmax(-1)
+            local = (1 - p) / 4
         cold = old.softmax(-1)
         for i, r in enumerate(rows):
             a = r["a"]
@@ -84,6 +92,7 @@ def inspect(batch, dense, nets, vocab, source):
                 else 0.0,
                 "won": int(r["target"][0]),
                 "behavior_p": float(p[i, a]),
+                "local": float(local[i, a]),
                 "delta": float(delta[i, a]),
                 "source_gain": float(vs_source[i, a]),
                 "gap": float(z1[i].max() - z1[i, a]),
@@ -113,7 +122,12 @@ def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
         all_rewards=dense,
         boss_pool=checkpoint.get("boss_pool", "peak"),
     )
-    first = folder == OUT
+    tail = checkpoint.get("tail", False)
+    if tail != (
+        json.loads((folder / "train/config.json").read_text())[0] == "tail4_all"
+    ):
+        raise ValueError("mismatched suffix law")
+    first = block == BLOCK
     expected = (
         checkpoint.get("training_A", checkpoint["training"])
         if first
@@ -121,7 +135,10 @@ def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
     )
     if totals != expected:
         raise ValueError("replay mismatch")
-    exposure = json.loads((PREV / "exposure.json").read_text()) if first else None
+    if tail:
+        exposure = json.loads((folder / "collected.json").read_text())["coverage"]
+    else:
+        exposure = json.loads((PREV / "exposure.json").read_text()) if first else None
     nets = [read_policy(weights(p)[0])[0].eval() for p in (control, model)]
     source = read_policy(weights(SOURCE)[0])[0].eval()
     vocab = load_vocab()
@@ -129,11 +146,11 @@ def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
     records = []
     for role in ROLES:
         b = groups[role, False, False] + groups[role, False, True]
-        report[role], cards = inspect(b, dense[role], nets, vocab, source)
+        report[role], cards = inspect(b, dense[role], nets, vocab, source, tail=tail)
         if (
             report[role]["all"]["draws"] != len(dense[role])
             or (
-                first
+                exposure is not None
                 and (
                     report[role]["all"]["draws"] != exposure[role]["decisions"]
                     or report[role]["rare"]["draws"] != exposure[role]["rare_actions"]

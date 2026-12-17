@@ -1,0 +1,16 @@
+{
+  "Ironclad": {
+    "offered_identities": 190,
+    "never_taken": 45,
+    "taken_in_only_one_parent": 70,
+    "taken_in_multiple_parents": 75,
+    "multiple_picks_but_one_menu_group": 24
+  },
+  "Silent": {
+    "offered_identities": 188,
+    "never_taken": 57,
+    "taken_in_only_one_parent": 73,
+    "taken_in_multiple_parents": 58,
+    "multiple_picks_but_one_menu_group": 22
+  }
+}

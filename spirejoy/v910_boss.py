@@ -27,12 +27,12 @@ def count(summary, values):
     summary["mean_sum"] += mean
 
 
-def training(table):
+def training(table, first=FIRST, second=OUT):
     report = {}
     for role in ROLES:
         stats = Counter()
         spread = {}
-        for label, folder in [("A", FIRST), ("B", OUT)]:
+        for label, folder in [("A", first), ("B", second)]:
             identities = []
             for path in sorted((folder / "train").glob(f"{role}-*.gz")):
                 roots = {}
@@ -127,10 +127,19 @@ def evaluate(table, out, model, control, name, anchor):
     return result
 
 
-def run(out=OUT, model=MODEL, control=CONTROL, name="V9.10", anchor="V9.9"):
+def run(
+    out=OUT,
+    model=MODEL,
+    control=CONTROL,
+    name="V9.10",
+    anchor="V9.9",
+    *,
+    first=FIRST,
+    second=OUT,
+):
     table = json.loads((ROOT / "calibration.json").read_text())
     result = {
-        "training": training(table),
+        "training": training(table, first, second),
         "evaluation": evaluate(table, out, model, control, name, anchor),
     }
     (out / "boss.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")

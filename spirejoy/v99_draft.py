@@ -35,13 +35,23 @@ def breakdown(entries, kinds, pairs, scores, grid):
 
 
 @torch.no_grad()
-def run(control, model, dest, *, second=None, second_folder=None, boss_pool="peak"):
+def run(
+    control,
+    model,
+    dest,
+    *,
+    second=None,
+    second_folder=None,
+    boss_pool="peak",
+    tail=False,
+):
     if not all(done(m) for m in (control, model)):
         raise ValueError("missing actors")
     nets = [read_policy(weights(m)[0])[0].eval() for m in (control, model)]
     summary, details = {}, {}
+    law = "tail4_all" if tail else "explore4_all"
     panels = [
-        ("training", PREV / "train", True, "explore4_all", BLOCK),
+        ("training", (dest / "A" if tail else PREV) / "train", True, law, BLOCK),
         (
             "historical_disjoint",
             ARCHIVE / "train",
@@ -56,7 +66,7 @@ def run(control, model, dest, *, second=None, second_folder=None, boss_pool="pea
                 "training_B",
                 (second_folder or dest) / "train",
                 True,
-                "explore4_all",
+                law,
                 second,
             )
         )
@@ -83,7 +93,10 @@ def run(control, model, dest, *, second=None, second_folder=None, boss_pool="pea
     validated = False
     for m in (control, model):
         saved = json.loads((m / "summary.json").read_text())
-        if saved.get("boss_pool", "peak") != boss_pool:
+        if (
+            saved.get("boss_pool", "peak") != boss_pool
+            or saved.get("tail", False) != tail
+        ):
             continue
         validated = True
         if count != saved.get("pairs_A", saved["ranking"]["pairs"]):

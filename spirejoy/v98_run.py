@@ -25,14 +25,14 @@ EPOCHS = 4
 
 
 @torch.no_grad()
-def sample(control, *, folder=PREV, block=BLOCK, boss_pool="peak"):
+def sample(control, *, folder=PREV, block=BLOCK, boss_pool="peak", tail=False):
     """Always use rollout-time hidden states, critics and action distributions."""
     initial, _ = restore(SOURCE)
     dense = defaultdict(list)
     tasks = [(r, s, folder / "train" / f"{r}-{s}.gz") for s in block for r in ROLES]
     cfg = json.loads((folder / "train/config.json").read_text())
     if (
-        cfg[0] != "explore4_all"
+        cfg[0] != ("tail4_all" if tail else "explore4_all")
         or cfg[2:5] != [*control["source"], list(block)]
         or control["source"] != list(map(digest, weights(SOURCE)))
     ):
@@ -92,6 +92,7 @@ def train(
     second_folder=None,
     boss_pool="peak",
     reset_build_momentum=False,
+    tail=False,
 ):
     model_dir = out / "V9"
     if (out == OUT) == fix_spread:
@@ -110,7 +111,15 @@ def train(
         )
     if reset_build_momentum and boss_pool != "mean":
         raise ValueError("requires the mean-score experiment from the rollout source")
-    batches = {"A": sample(control, boss_pool=boss_pool)}
+    if tail and (
+        reset_build_momentum or boss_pool != "mean" or second_folder != out / "B"
+    ):
+        raise ValueError("tail behavior requires matching data and inherited momentum")
+    batches = {
+        "A": sample(
+            control, folder=out / "A" if tail else PREV, boss_pool=boss_pool, tail=tail
+        )
+    }
     parent = SOURCE if fix_spread else CONTROL
     start_epoch = 1 if fix_spread else 2
     if alternate is not None:
@@ -132,7 +141,11 @@ def train(
             parent = shared_parent
             start_epoch = 2
         batches["B"] = sample(
-            control, folder=second_folder or out, block=block, boss_pool=boss_pool
+            control,
+            folder=second_folder or out,
+            block=block,
+            boss_pool=boss_pool,
+            tail=tail,
         )
     counts = {
         k: sum(len(stable_pairs(grid, 0.8)) for _, _, grid in data[1])
@@ -150,6 +163,7 @@ def train(
                 or info.get("batch", "A") != batch
                 or info.get("boss_pool", "peak") != boss_pool
                 or info.get("reset_build_momentum", False) != reset_build_momentum
+                or info.get("tail", False) != tail
                 or info["training"] != totals
                 or info["parent"] != prev
                 or info.get("fix_spread", False) != fix_spread
@@ -179,10 +193,11 @@ def train(
             groups,
             0.8,
             suffix_temperature=4.0,
+            tail=tail,
             all_rewards=dense,
             replay=epoch > 1,
         )
-        if batch == "A":
+        if batch == "A" and not tail:
             if (
                 any(
                     stats[k] != control["ppo"][k]
@@ -200,7 +215,7 @@ def train(
             or rank["pairs"]
             != sum(len(stable_pairs(grid, 0.8)) for _, _, grid in menus)
         ):
-            raise ValueError("second batch mass or comparisons changed")
+            raise ValueError("batch mass or comparisons changed")
         info = {
             key: control[key]
             for key in (
@@ -231,6 +246,8 @@ def train(
                 training_A=batches["A"][3],
                 pairs_A=counts["A"],
             )
+        if tail:
+            info["tail"] = True
         if reset_build_momentum:
             info["reset_build_momentum"] = True
             if epoch == 1:
@@ -311,7 +328,14 @@ def assess(*, out=OUT, prev=PREV, name="V9.8", anchor="V9.7"):
         {"V8-B": (DEST / "V8-B", PARENT), anchor: (prev / "repeat" / anchor, control)},
         anchor,
     )
-    audit(model, control, out)
+    audit(
+        model,
+        control,
+        out,
+        folder=out / "A"
+        if json.loads((model / "summary.json").read_text()).get("tail")
+        else PREV,
+    )
 
 
 if __name__ == "__main__":

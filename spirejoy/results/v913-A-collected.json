@@ -1,0 +1,33 @@
+{
+  "reference": "881ecd4c40132b78cdcc716c0c701405787d598f3e35392db1edb742ee0eec03",
+  "config": "221a8d677179146b45f38c06cabaab23b9b0e8c56c1af05f392cdcfe7ee8241d",
+  "coverage": {
+    "Ironclad": {
+      "suffixes": 384,
+      "with_reward": 367,
+      "first_changed": 16,
+      "rare_actions": 288,
+      "decisions": 3999,
+      "old_wins": 329,
+      "new_wins": 320,
+      "old_decisions": 3974,
+      "old_rare": 179,
+      "checked": 3999,
+      "law_sensitive": 156
+    },
+    "Silent": {
+      "suffixes": 360,
+      "with_reward": 328,
+      "first_changed": 7,
+      "rare_actions": 243,
+      "decisions": 3180,
+      "old_wins": 272,
+      "new_wins": 268,
+      "old_decisions": 3154,
+      "old_rare": 140,
+      "checked": 3180,
+      "law_sensitive": 130
+    }
+  },
+  "seconds": 1909.2534880829044
+}

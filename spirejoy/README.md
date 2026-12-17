@@ -1,10 +1,10 @@
-# SpireJoy V9.12 · Reproduction
+# SpireJoy V9.13 · Reproduction
 
-[Model card](../README.md) · [Report](V912_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V913_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
-Use the v0.111.0 Instinct all-character policy with the default simulator build. Leave `STS2_E2E_GAME_VERSION` unset. The commands run on CPU. Keep simulator files, checkpoints and raw trajectories local. Start at the repository root.
+Use the v0.111.0 Instinct all-character policy with the default simulator build. Leave `STS2_E2E_GAME_VERSION` unset. The commands run on CPU. Keep simulator files, checkpoints and raw trajectories local. Start at the repository root for a fresh build. If an evaluation binary is already frozen for paired comparisons, keep it intact and skip the initial build. Use separate target directories for new collectors.
 
 ```bash
 rustup toolchain install 1.99.1 --profile minimal
@@ -13,20 +13,23 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py
 ```
 
-## Controlled Build actor momentum reset
+## Exploration on autonomous card rewards
 
-Prepare the two-boss mean control and the frozen training panels below. Run from `spirejoy/`.
+Prepare the two-boss mean control and the two frozen training panels below. The setup sections list dependencies in reverse execution order. The collector needs the original reference executable under `runs/v97/build/` and the reference menu schedules. Keep all frozen binaries in place. Run from `spirejoy/`.
 
 ```bash
-uv run --locked --with torch python -u v912_run.py
+cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v913/build
+uv run --locked --with torch python -u v913_collect.py
+uv run --locked --with torch python -u v913_run.py
+uv run --locked --with torch python v913_sensitivity.py
 ```
 
-The runner restores the original behavior policy and Adam state, clears the inherited first moment on the six Build policy tensors once and checks the lineage of every joint update. It verifies the identical first-step gradients and sampling budgets against the control. Completed checkpoints can be resumed with the same command. The final local bundle is in `runs/v912/V9/`. Keep this bundle, optimizer and all simulator records local.
+The collector replays both matched schedules and verifies each autonomous reward action against the simulator random stream. Only post-fork autonomous reward menus use the compressed score gaps. The runner validates both panels, restores the original policy and optimizer, then performs four joint updates in A, B, A, B order. Rerun the commands to resume validated checkpoints. Evaluation keeps the original untempered greedy decisions.
 
-Find two-boss mean results in `runs/v912/boss.json`, legacy peak results and card counts in `pooled.json` and `pooled.csv`, simulated comparisons in `mean-transfer.json`, the decomposition of the policy change in `motion.json` and `scale.json`, and the low-probability diagnostics in `audit.json` and `blockB/audit.json`.
+The checkpoint and optimizer stay local in `runs/v913/V9/`. The marker `runs/v913/complete` covers training and evaluation. In that run directory, see `boss.json` for the two-encounter mean, `pooled.csv` for card counts, `combined.csv` for training coverage by parent, `mean-transfer.json` for ranking and `sensitivity.json` for local derivatives at equal odds. The last file comes from the separate sensitivity command. The detailed support tables include repeated menu visits within each parent run.
 
 ## Two-boss mean reward
 

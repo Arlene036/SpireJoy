@@ -1,0 +1,30 @@
+{
+  "V9.11": {
+    "Ironclad": {
+      "offered": 190,
+      "picked": 136,
+      "picked_multiple_parents": 78,
+      "picked_multiple_menus": 97
+    },
+    "Silent": {
+      "offered": 191,
+      "picked": 128,
+      "picked_multiple_parents": 70,
+      "picked_multiple_menus": 88
+    }
+  },
+  "V9.13": {
+    "Ironclad": {
+      "offered": 190,
+      "picked": 145,
+      "picked_multiple_parents": 79,
+      "picked_multiple_menus": 101
+    },
+    "Silent": {
+      "offered": 199,
+      "picked": 142,
+      "picked_multiple_parents": 73,
+      "picked_multiple_menus": 90
+    }
+  }
+}

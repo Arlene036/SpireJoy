@@ -1,0 +1,20 @@
+{
+  "Ironclad": {
+    "rows": 568,
+    "attenuated": 487,
+    "below_half": 300,
+    "median_ratio": 0.446052566519333
+  },
+  "Silent": {
+    "rows": 480,
+    "attenuated": 410,
+    "below_half": 272,
+    "median_ratio": 0.426533985604089
+  },
+  "total": {
+    "rows": 1048,
+    "attenuated": 897,
+    "below_half": 572,
+    "median_ratio": 0.4393466089267936
+  }
+}

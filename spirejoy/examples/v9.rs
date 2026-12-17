@@ -1,4 +1,6 @@
 //! On-policy trajectories and reservoir-sampled menu interventions, A10.
+#[path = "v9/exploration.rs"]
+mod exploration;
 use serde_json::{json, Value};
 use std::{
     collections::BTreeMap,
@@ -35,6 +37,7 @@ struct Actor {
     combat: E2eNet,
     reward_audit: Option<E2eNet>,
     explore_suffix: bool,
+    compress_tail: bool,
     menu_indices: Option<Vec<usize>>,
     trace: Option<(usize, usize)>,
 }
@@ -333,6 +336,9 @@ impl Actor {
                     }
                     if self.explore_suffix && path.first.is_some() {
                         result["explore"] = json!([4, exposure]);
+                        if self.compress_tail {
+                            result["suffix_law"] = json!("tail4");
+                        }
                     }
                     return Ok(result);
                 }
@@ -345,7 +351,11 @@ impl Actor {
                         && d.dtype == dt::CARD_REWARD
                     {
                         // Keep the unscaled network output in the PPO file for parity checks.
-                        let warm: Vec<_> = z.iter().map(|x| x * 0.25).collect();
+                        let warm: Vec<_> = if self.compress_tail {
+                            exploration::tail_logits(&z)
+                        } else {
+                            z.iter().map(|x| x * 0.25).collect()
+                        };
                         let picked = draw(&warm, &mut path.rng);
                         exposure[0] += 1;
                         exposure[1] += usize::from(softmax(&z)[picked] < 0.001);
@@ -427,7 +437,7 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     assert!(
         matches!(args.len(), 7..=9),
-        "build combat role seed train|eval|cal|panel|confirm|audit|explore4|explore4_all rows [menu indices JSON] [audit root and option JSON]"
+        "build combat role seed train|eval|cal|panel|confirm|audit|explore4|explore4_all|tail4_all rows [menu indices JSON] [audit root and option JSON]"
     );
     let menu_indices = args
         .get(7)
@@ -436,7 +446,7 @@ fn main() -> io::Result<()> {
         menu_indices.is_none()
             || matches!(
                 args[5].as_str(),
-                "train" | "confirm" | "explore4" | "explore4_all"
+                "train" | "confirm" | "explore4" | "explore4_all" | "tail4_all"
             )
     );
     assert!(args[5] != "confirm" || menu_indices.is_some());
@@ -451,11 +461,13 @@ fn main() -> io::Result<()> {
     } else {
         None
     };
-    let all_rewards = args[5] == "explore4_all";
+    let compress_tail = args[5] == "tail4_all";
+    let all_rewards = compress_tail || args[5] == "explore4_all";
     let explore_suffix = all_rewards || args[5] == "explore4";
     assert!(!explore_suffix || (menu_indices.is_some() && trace.is_none()));
     let actor = Actor {
         explore_suffix,
+        compress_tail,
         reward_audit,
         trace,
         menu_indices,
