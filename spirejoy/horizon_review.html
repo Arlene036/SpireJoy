@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>SpireJoy · 一套牌打了几次漂亮配合</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd48f;--green:#b4e7ae;--muted:#b4ccc9;--line:#405e5a}
+*{box-sizing:border-box}body{margin:auto;max-width:1290px;background:#0e2424;color:#fcf5e3;font:16px/1.65 system-ui,"PingFang SC",sans-serif;padding:26px}
+a,header,b,summary{color:var(--gold)}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(24px,4vw,43px);margin:20px 0 4px;line-height:1.3}
+h2{font-size:22px;margin:0 0 12px}small,p,label{color:var(--muted);font-size:14px}p{margin:8px 0 18px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+article{padding:22px;background:#183632;border:1px solid var(--line);border-radius:16px;min-width:0}
+select,button{border-radius:9px;font:inherit;font-size:16px;background:#23423f;border:1px solid #58746e;color:#fef4df;cursor:pointer;padding:9px 12px;min-height:44px;max-width:100%}
+label select{display:block;margin-top:3px}nav{margin:22px 0}.line{justify-content:flex-start}
+button:disabled{opacity:.45;cursor:default}button:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#count{font-variant-numeric:tabular-nums;color:var(--gold)}.chip{background:#254a45;padding:4px 8px;display:inline-block;margin:3px;border-radius:6px}
+.up{color:var(--green)}summary{cursor:pointer;padding:12px 0;font-weight:600}
+details{border-top:1px solid var(--line);margin-top:10px}
+.bar{background:#355752;display:flex;align-items:flex-end;gap:2px;padding:6px;height:74px;margin:12px 0;border-radius:8px}
+.bar i{background:var(--green);min-height:2px;flex:1;border-radius:2px}
+.r{display:grid;grid-template-columns:4em 1fr;gap:8px;padding:8px 0;font-size:14px;border-top:1px solid #2f514c}
+.r b{font-variant-numeric:tabular-nums}small{display:block}footer{border-top:1px solid var(--line);margin-top:24px}
+@media(max-width:800px){main{grid-template-columns:1fr}body{padding:15px}article{padding:14px}}
+</style>
+<header><strong>SPIREJOY　/　HORIZON　·　A10</strong><a href="choices.html">同一局面选牌 ↗</a></header>
+<h1>一套牌打了几次漂亮配合？</h1>
+<p>比较同一开局的两种打法。分岔后路线和备选会变化。展开首领战，可以逐回合核对出牌、补牌、弃牌和敌方损血。</p>
+<div class="line">
+<label>角色<select id="hero"><option value="Silent">猎人</option><option value="Ironclad">战士</option></select></label>
+<label>左侧策略<select id="left"></select></label>
+<label>右侧策略<select id="right"></select></label>
+<label>筛选<select id="filt"><option value="all">全部开局</option><option value="both">两边都赢</option><option value="one">只有左侧高分胜</option><option value="two">只有右侧高分胜</option><option value="won">左侧通关</option></select></label>
+</div>
+<nav><span id="count" aria-live="polite"></span><div class="line"><button id="prev">上一局</button><button id="next">下一局</button></div></nav>
+<main id="board"></main>
+<footer><p>固定分来自末幕两场首领战。高分门槛为战士 0.7694、猎人 0.7559，按未舍入数值判断。跨战分只看双首领之前的实战，取不同两战中较低分的平均值。两者都是规则代理，未做真人评分。旧版对照没有逐战数据。落败局的终局奖励为零。</p></footer>
+<script id="data" type="application/json">__GAMES__</script>
+<script>
+const $=id=>document.getElementById(id)
+const {games,seeds}=JSON.parse($('data').textContent)
+const labels={horizon:'Horizon',binary:'纯胜负',finale:'只看末幕',instinct:'原版 Instinct',duet:'Duet',pivot:'Pivot'}
+function add(p,tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;p.append(el);return el}
+function section(p,title){const d=add(p,'details');add(d,'summary',title);return d}
+function line(p,a,b,c){const row=add(p,'div',undefined,'r');add(row,'b',a);const item=add(row,'div',b);if(c)add(item,'small',c)}
+function show(tag,g){
+ const p=add($('board'),'article')
+ add(p,'h2',labels[tag]+'　'+(g.high?'高分胜':g.won?'通关':'落败')+' · '+g.size+' 张',g.high?'up':'')
+ add(p,'small','第 '+g.floor+' 层　·　商店删牌 '+g.remove+' 次　·　固定分 '+g.score.toFixed(3))
+ if(g.prior){
+  const bars=add(p,'div',undefined,'bar')
+  g.prior.forEach(([name,v],i)=>{const bar=add(bars,'i');bar.style.height=(100*v)+'%';bar.title=(i+1)+' · '+name+' '+v.toFixed(3)})
+  const d=section(p,'双首领前 '+g.prior.length+' 战 · 跨战分 '+g.repeat_score.toFixed(3))
+  add(d,'p','从左到右按战斗排列。每一柱表示单战的有效补牌、重复利用和互补资源兑现的合成分。')
+  g.prior.forEach(([name,v],i)=>line(d,'#'+(i+1),name+' · '+v.toFixed(3)))
+ }
+ add(p,'p','终局永久牌组')
+ for(const [s,n] of g.cards)add(p,'span',s+(n>1?' ×'+n:''),'chip'+(s.includes('+')?' up':''))
+ const d=section(p,'逐层选牌 · '+g.offers.length+' 次')
+ for(const [floor,opts,j] of g.offers)line(d,floor+' 层',opts[j],opts.join(' / '))
+ for(const [boss,turns] of g.battles){
+  const view=section(p,boss+' · '+turns.length+' 回合')
+  add(view,'p','编号只在本场内有效。自表示自动打出，额外抽牌不含常规发牌。以下为事件摘要。')
+  for(const [n,draw,discard,energy,hit,events] of turns)line(view,'回合 '+n,'额外抽 '+draw+'　弃 '+discard+'　得费 '+energy+'　敌损 '+hit,events.join(' → '))
+ }
+}
+let indices=[],at=0
+const game=(side,i)=>games[$(side).value][$('hero').value][i]
+function render(){
+ $('board').replaceChildren()
+ $('prev').disabled=at===0
+ $('next').disabled=at>=indices.length-1
+ const i=indices[at]
+ $('count').textContent=indices.length?'第 '+(at+1)+' / '+indices.length+' 局　·　开局 '+seeds[i]:'没有匹配的开局'
+ if(indices.length)for(const side of ['left','right'])show($(side).value,game(side,i))
+}
+function reset(){
+ at=0;indices=seeds.map((_,i)=>i).filter(i=>{const a=game('left',i),b=game('right',i);return {all:true,both:a.won&&b.won,one:a.high&&!b.high,two:!a.high&&b.high,won:a.won}[$('filt').value]})
+ render()
+}
+for(const side of ['left','right'])for(const [key,s] of Object.entries(labels))add($(side),'option',s).value=key
+$('left').value='horizon';$('right').value='binary'
+for(const id of ['left','right','hero','filt'])$(id).onchange=reset
+$('next').onclick=()=>{if(at+1<indices.length){at++;render()}}
+$('prev').onclick=()=>{if(at>0){at--;render()}}
+reset()
+</script>
+</html>
