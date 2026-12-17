@@ -100,7 +100,15 @@ def targets(model, states, episodes, lam=0.97):
 
 
 def prepare(
-    tasks, model, table, seed, budget=BUDGET, *, build_lam=0.97, all_rewards=None
+    tasks,
+    model,
+    table,
+    seed,
+    budget=BUDGET,
+    *,
+    build_lam=0.97,
+    all_rewards=None,
+    boss_pool="peak",
 ):
     rng = np.random.default_rng(seed)
     groups = defaultdict(list)
@@ -108,7 +116,7 @@ def prepare(
     log = Counter()
     for task in tasks:
         role = task[0]
-        states, rows, eps, roots = load_parent(task, table)
+        states, rows, eps, roots = load_parent(task, table, boss_pool=boss_pool)
         log[role + "_starts"] += 1
         log[role + "_natural_wins"] += int(eps[0][2])
         log[role + "_J"] += eps[0][3]

@@ -238,6 +238,17 @@ def score(rows, table, role):
     }
 
 
+def two_scores(result, won):
+    if not won:
+        return 0.0, 0.0
+    if len(result["per"]) != 2:
+        raise ValueError("both boss scores required")
+    a, b = (max(row.values()) for row in result["per"])
+    if not 0 <= min(a, b) <= max(a, b) <= 1 or max(a, b) != result["S"]:
+        raise ValueError("invalid encounter score")
+    return max(a, b), (a + b) / 2
+
+
 def reward(won, s, alpha):
     return float(won) * ((1 - alpha) + alpha * s)
 

@@ -7,7 +7,7 @@ import numpy as np
 
 from v9_collect import PARENT, ROLES, ROOT, read
 from v9_eval import paired
-from v9_score import fights, score
+from v9_score import fights, score, two_scores
 from v91_run import local_panel
 from v92_rank import stable_pairs
 from v95_repeat import DEST
@@ -15,17 +15,6 @@ from v96_repeat import existing
 from v98_run import REFERENCE
 from v910_collect import FIRST, OUT
 from v910_run import CONTROL, MODEL
-
-
-def two_scores(result, won):
-    if not won:
-        return 0.0, 0.0
-    if len(result["per"]) != 2:
-        raise ValueError("both boss scores required")
-    a, b = (max(row.values()) for row in result["per"])
-    if not 0 <= min(a, b) <= max(a, b) <= 1 or max(a, b) != result["S"]:
-        raise ValueError("invalid encounter score")
-    return max(a, b), (a + b) / 2
 
 
 def count(summary, values):

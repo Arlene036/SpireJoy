@@ -1,6 +1,6 @@
-# SpireJoy V9.10 · Reproduction
+# SpireJoy V9.11 · Reproduction
 
-[Model card](../README.md) · [Report](V910_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V911_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,21 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py
 ```
+
+## Two-boss mean reward
+
+Prepare the matched peak control and its frozen rollouts with the commands below. Run the following from `spirejoy/`.
+
+```bash
+uv run --locked --with torch python -u v911_run.py
+uv run --locked --with torch python v911_audit.py
+```
+
+The runner verifies the control checkpoints and both training batches, then rebuilds all four joint updates from the original rollout checkpoint. It averages the two boss scores in the win-weighted target and the simulated pair comparisons. The terminal win indicator, calibration and sampled rows stay fixed. Rerunning resumes completed steps. The local checkpoint, optimizer and exports are in `runs/v911/V9/`. The marker `runs/v911/complete` covers training and evaluation. The separate audit writes `motion.json` and checks the decomposition of the Build head update against all four saved checkpoints.
+
+In `runs/v911/`, use `boss.json` for the two-encounter mean, `pooled.json` for the historical peak metric and deck statistics, and `mean-transfer.json` for pair comparisons under the training reward. The unprefixed `transfer.json` evaluates both policies against the peak labels. Both actor exports and all trajectories stay local.
 
 ## Alternating joint updates
 

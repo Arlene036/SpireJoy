@@ -7,7 +7,7 @@ from itertools import permutations
 import numpy as np
 
 from v9_collect import read
-from v9_score import fights, score
+from v9_score import fights, score, two_scores
 
 
 def decode(path):
@@ -60,7 +60,9 @@ def pairs(grid, alpha):
     ]
 
 
-def validate(games, rows, states, role, table):
+def validate(games, rows, states, role, table, *, boss_pool="peak"):
+    if boss_pool not in ("peak", "mean"):
+        raise ValueError("unknown boss aggregation")
     roots = {}
     by_act = {}
     episodes = []
@@ -77,7 +79,8 @@ def validate(games, rows, states, role, table):
             raise ValueError("trajectory offsets or forced moves inconsistent")
         cursor = end
         rows_raw = fights(g)
-        s = score(rows_raw, table, role)["S"]
+        result = score(rows_raw, table, role)
+        s = result["S"] if boss_pool == "peak" else two_scores(result, g["won"])[1]
         w = float(g["won"])
         root = None
         if seq:
@@ -112,7 +115,7 @@ def validate(games, rows, states, role, table):
     return episodes, roots
 
 
-def load_parent(task, table):
+def load_parent(task, table, *, boss_pool="peak"):
     role, _, path = task
     games = read(path)
     data = list(decode(path.with_suffix(".bin")))
@@ -127,7 +130,7 @@ def load_parent(task, table):
     for i, r in rows.items():
         if r["is_combat"] != states["tower"][i]:
             raise ValueError("wrong route")
-    episodes, roots = validate(games, rows, states, role, table)
+    episodes, roots = validate(games, rows, states, role, table, boss_pool=boss_pool)
     return states, rows, episodes, roots
 
 

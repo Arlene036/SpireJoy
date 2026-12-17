@@ -36,7 +36,16 @@ def measure(margins):
     }
 
 
-def audit(folder, nets, fitted, *, expected_mode="train", record=None, block=BLOCK):
+def audit(
+    folder,
+    nets,
+    fitted,
+    *,
+    expected_mode="train",
+    record=None,
+    block=BLOCK,
+    boss_pool="peak",
+):
     from v8_model import pack
 
     cfg = json.loads((folder / "config.json").read_text())
@@ -52,7 +61,9 @@ def audit(folder, nets, fitted, *, expected_mode="train", record=None, block=BLO
     table = json.loads((ROOT / "calibration.json").read_text())
     stats = defaultdict(list)
     for role, s, indices in cfg[-1]:
-        _, rows, _, grids = load_parent((role, s, folder / f"{role}-{s}.gz"), table)
+        _, rows, _, grids = load_parent(
+            (role, s, folder / f"{role}-{s}.gz"), table, boss_pool=boss_pool
+        )
         if set(indices) != set(grids) or s not in cfg[4]:
             raise ValueError("changed grid")
         for i, grid in grids.items():

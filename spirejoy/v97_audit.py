@@ -102,6 +102,7 @@ def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
     if not (OUT / "replay.json").exists() or not all(done(p) for p in (model, control)):
         raise ValueError("missing comparison")
     tasks = [(r, s, folder / "train" / f"{r}-{s}.gz") for s in block for r in ROLES]
+    checkpoint = json.loads((model / "summary.json").read_text())
     dense = defaultdict(list)
     groups, _, totals = prepare(
         tasks,
@@ -110,8 +111,8 @@ def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
         block.start,
         build_lam=1.0,
         all_rewards=dense,
+        boss_pool=checkpoint.get("boss_pool", "peak"),
     )
-    checkpoint = json.loads((model / "summary.json").read_text())
     first = folder == OUT
     expected = (
         checkpoint.get("training_A", checkpoint["training"])

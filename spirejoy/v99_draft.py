@@ -35,7 +35,7 @@ def breakdown(entries, kinds, pairs, scores, grid):
 
 
 @torch.no_grad()
-def run(control, model, dest, *, second=None):
+def run(control, model, dest, *, second=None, second_folder=None, boss_pool="peak"):
     if not all(done(m) for m in (control, model)):
         raise ValueError("missing actors")
     nets = [read_policy(weights(m)[0])[0].eval() for m in (control, model)]
@@ -51,7 +51,15 @@ def run(control, model, dest, *, second=None):
         ),
     ]
     if second is not None:
-        panels.append(("training_B", dest / "train", True, "explore4_all", second))
+        panels.append(
+            (
+                "training_B",
+                (second_folder or dest) / "train",
+                True,
+                "explore4_all",
+                second,
+            )
+        )
     for label, folder, fitted, mode, block in panels:
         stats = defaultdict(lambda: defaultdict(Counter))
 
@@ -59,24 +67,38 @@ def run(control, model, dest, *, second=None):
             breakdown(stats[role], kinds, pairs, z, grid)
 
         summary[label] = audit(
-            folder, nets, fitted, expected_mode=mode, record=record, block=block
+            folder,
+            nets,
+            fitted,
+            expected_mode=mode,
+            record=record,
+            block=block,
+            boss_pool=boss_pool,
         )
         for role, results in summary[label].items():
             if sum(c["pairs"] for c in stats[role].values()) != results["pairs"]:
                 raise ValueError("inconsistent label counts")
         details[label] = stats
     count = sum(x["pairs"] for x in summary["training"].values())
+    validated = False
     for m in (control, model):
         saved = json.loads((m / "summary.json").read_text())
+        if saved.get("boss_pool", "peak") != boss_pool:
+            continue
+        validated = True
         if count != saved.get("pairs_A", saved["ranking"]["pairs"]):
             raise ValueError("unexpected comparison count")
-    if (
-        second is not None
-        and sum(x["pairs"] for x in summary["training_B"].values())
-        != saved["ranking"]["pairs"]
-    ):
-        raise ValueError("unexpected second comparison count")
+        if (
+            second is not None
+            and "pairs_A" in saved
+            and sum(x["pairs"] for x in summary["training_B"].values())
+            != saved["ranking"]["pairs"]
+        ):
+            raise ValueError("unexpected second comparison count")
+    if not validated:
+        raise ValueError("no checkpoint backing this score")
+    prefix = "" if boss_pool == "peak" else boss_pool + "-"
     for path, data in [("transfer", summary), ("draft", details)]:
-        (dest / (path + ".json")).write_text(
+        (dest / (prefix + path + ".json")).write_text(
             json.dumps(data, indent=2, allow_nan=False) + "\n"
         )
