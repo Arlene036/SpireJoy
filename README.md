@@ -2,7 +2,7 @@
 
 When two builds both win, which one would players rather play? This branch explores that question for Ironclad and Silent at A10. The [rule-based reward experiment](https://github.com/Arlene036/SpireJoy/tree/codex/spirejoy) remains the control.
 
-**Status** · The offline pairwise scorer and event diagnostics are available. No reward model has been fitted to verified player preferences yet. PPO still uses the baseline objective.
+**Status** · A small Transformer has completed self-supervised pretraining on simulated boss fights. Verified player comparisons are still missing. The offline pairwise scorer remains separate and no learned reward has entered PPO.
 
 [Research design](spirejoy/V9_SOCIAL_REWARD.md) · [Pairwise scorer](spirejoy/v9_social_rm.py) · [Event audit](spirejoy/v9_social_events.py) · [Tests](spirejoy/test_v9_social.py)
 
@@ -14,12 +14,41 @@ When two builds both win, which one would players rather play? This branch explo
 
 Human draft and combat decisions are never action targets. Specific cards, deck size, skips and remaining HP receive no direct reward.
 
-## Check the offline prototype
+## Turn encoder
+
+The [pretraining experiment](spirejoy/firejoy_pretrain.py) asks how much of the next turn can be predicted from earlier combat effects. It uses only a copy of the simulator calibration split from the [V9 collector](https://github.com/Arlene036/SpireJoy/blob/251e233/spirejoy/v9_collect.py). No viewer reactions, human actions, card names, player HP, terminal labels or rule scores enter this experiment.
+
+```text
+[Turn 1] [Turn 2] ... [Turn t]        11 outcome counts and amounts per turn
+    │                                  log1p, standardized on training data
+    └─ Linear 11 → 48 + position
+          │
+          ├─ 2 causal Transformer blocks
+          │    Q, K, V from turn states · 4 heads · 96-wide feedforward
+          └─ LayerNorm → Linear 48 → 11 predicted effects for turn t+1
+```
+
+The 11 measurements cover extra draws, discards, exhausts, generated cards, energy gains and spending, automatic plays, same-turn automatic plays following discard, repeated plays of a card instance, effective player damage and damage blocked. Instance tracking is local to an encounter. The model minimizes mean squared error (MSE) over valid next-turn targets. This loss measures prediction quality only.
+
+**Coverage** · 320 runs contained 585 recorded Act 3 boss fights. Both characters sharing a start stayed in the same split. The 192 training, 64 validation and 64 test runs yielded 2,897, 1,001 and 1,035 next-turn targets. Single-turn fights contribute no targets. Fifteen fights logged effects after the last decision round. We used the event round for these effects.
+
+| Held-out split | Targets | Train mean MSE | Ridge MSE | Transformer MSE |
+|---|---:|---:|---:|---:|
+| Ironclad | 476 | 0.8418 | 0.6907 | 0.6454 |
+| Silent | 559 | 0.9414 | 0.8204 | 0.8049 |
+| Pooled | 1,035 | 0.8956 | 0.7607 | 0.7315 |
+
+Ridge uses the current turn, running mean and log turn number. Across these starts the Transformer reduced MSE by 3.8% relative to ridge. On Silent, extra draws and repeated plays still had 2.9% and 4.8% higher MSE. This is one split of a calibration panel. It provides no estimate of player enjoyment, win rate improvement or transfer to video. [Full per-field results](spirejoy/results/firejoy2-pretrain.json)
+
+**Reproduction** · The 42,203-parameter model ran for 25 epochs on one CPU thread. Epoch 18 had the lowest validation error. The run took about 2.8 seconds after simulator data collection. To reproduce, supply a local V9 calibration folder with its manifest and both characters’ compressed logs. Keep raw data and checkpoints local.
 
 ```sh
 cd spirejoy
-uv run --locked python -m pytest -q test_v9_social.py
+uv run --with torch python -m pytest -q test_v9_social.py test_firejoy_pretrain.py
+uv run --with torch python firejoy_pretrain.py --data runs/firejoy2/cal
 ```
+
+The resulting `runs/firejoy2/pretrain/turn_encoder.pt` contains the encoder and a forecasting head. Training a preference head requires independently verified paired outcomes, alignment between recorded and simulated effects, and evaluation on held-out players before any PPO use.
 
 <details>
 <summary>Shared V8-Fork baseline · architecture and results before RLHF</summary>
