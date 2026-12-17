@@ -202,6 +202,7 @@ struct Writer {
     rows: Option<io::BufWriter<File>>,
     count: usize,
     menu_only: bool,
+    all_rewards: bool,
     states: Option<io::BufWriter<File>>,
     pending: Vec<(usize, PolicyRow, Vec<f32>, u8, usize, usize)>,
     rng: u64,
@@ -233,7 +234,8 @@ impl Writer {
     }
     // Preserve the complete state-value chain, but bound the disk cost of PPO
     // by uniformly sampling public rows per trajectory and tower. Keep every
-    // natural reward menu for ranking, without increasing its PPO weight.
+    // natural reward menu for ranking. The dense audit also stores each
+    // suffix reward without changing the sampler flags or its random stream.
     fn finish(&mut self, natural: bool) -> io::Result<()> {
         let mut remain = [0usize; 2];
         for (_, r, ..) in &self.pending {
@@ -246,7 +248,7 @@ impl Writer {
             remain[t] -= 1;
             if take {
                 budget[t] -= 1;
-            } else if !natural || dtype != dt::CARD_REWARD {
+            } else if !(natural || self.all_rewards) || dtype != dt::CARD_REWARD {
                 continue;
             }
             if let Some(w) = &mut self.rows {
@@ -425,12 +427,18 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     assert!(
         matches!(args.len(), 7..=9),
-        "build combat role seed train|eval|cal|panel|confirm|audit|explore4 rows [menu indices JSON] [audit root and option JSON]"
+        "build combat role seed train|eval|cal|panel|confirm|audit|explore4|explore4_all rows [menu indices JSON] [audit root and option JSON]"
     );
     let menu_indices = args
         .get(7)
         .map(|v| serde_json::from_str::<Vec<usize>>(v).unwrap());
-    assert!(menu_indices.is_none() || matches!(args[5].as_str(), "train" | "confirm" | "explore4"));
+    assert!(
+        menu_indices.is_none()
+            || matches!(
+                args[5].as_str(),
+                "train" | "confirm" | "explore4" | "explore4_all"
+            )
+    );
     assert!(args[5] != "confirm" || menu_indices.is_some());
     // Optional replay for diagnostics only. Never write policy rows.
     let trace = args
@@ -443,7 +451,8 @@ fn main() -> io::Result<()> {
     } else {
         None
     };
-    let explore_suffix = args[5] == "explore4";
+    let all_rewards = args[5] == "explore4_all";
+    let explore_suffix = all_rewards || args[5] == "explore4";
     assert!(!explore_suffix || (menu_indices.is_some() && trace.is_none()));
     let actor = Actor {
         explore_suffix,
@@ -494,6 +503,7 @@ fn main() -> io::Result<()> {
         },
         count: 0,
         menu_only: mode == "panel",
+        all_rewards,
         states: if trace.is_none() && mode == "train" {
             Some(io::BufWriter::new(File::create(format!("{}.h", args[6]))?))
         } else {

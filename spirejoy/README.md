@@ -1,6 +1,6 @@
-# SpireJoy V9.6 · Reproduction
+# SpireJoy V9.7 · Reproduction
 
-[Model card](../README.md) · [Report](V96_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V97_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,22 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py
 ```
+
+## All autonomous continuation rewards
+
+First prepare the continuation exploration control and its paired evaluations below. Run these commands from `spirejoy/`. The collector requires the same simulator version, source policies and training grid as the control.
+
+```bash
+cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v97/build
+uv run --locked --with torch python -u v97_collect.py
+uv run --locked --with torch python -u v97_run.py
+uv run --locked --with torch python v97_audit.py
+uv run --locked --with torch python v97_optimizer.py
+```
+
+The replay checks the complete records, critic inputs and originally retained policy rows before training. The extra rows are used only to replace sampled continuation rewards at fixed total weight per parent. The audit compares untempered action probabilities on the same public states with both the rollout source and the subsampling control. Positive and negative groups use the sign of the normalized PPO advantage. Local policy exports and optimizer state are in `runs/v97/V9/`.
 
 ## Continuation exploration
 

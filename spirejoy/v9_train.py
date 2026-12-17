@@ -99,7 +99,9 @@ def targets(model, states, episodes, lam=0.97):
     return y, adv
 
 
-def prepare(tasks, model, table, seed, budget=BUDGET, *, build_lam=0.97):
+def prepare(
+    tasks, model, table, seed, budget=BUDGET, *, build_lam=0.97, all_rewards=None
+):
     rng = np.random.default_rng(seed)
     groups = defaultdict(list)
     menus = []
@@ -118,6 +120,7 @@ def prepare(tasks, model, table, seed, budget=BUDGET, *, build_lam=0.97):
         for i, grid in roots.items():
             menus.append((role, rows[i], grid))
         bins = strata(eps, rows)
+        start_rows = len(groups[role, False, True])
         for t in (False, True):
             for branch in (False, True):
                 if not bins[t, branch]:
@@ -133,6 +136,11 @@ def prepare(tasks, model, table, seed, budget=BUDGET, *, build_lam=0.97):
                             suffix=branch,
                         )
                     )
+        if all_rewards is not None:
+            from v97_sampling import dense_rows
+
+            mass = sum(r["dtype"] == 10 for r in groups[role, False, True][start_rows:])
+            all_rewards[role].extend(dense_rows(rows, states, eps, y, adv, mass))
     # Early deaths can produce no reward screen or no battle after a late menu.
     # Fill the affected source from other parents of that role only.
     for role in ROLES:
@@ -177,7 +185,7 @@ def behavior_logits(batch, z, old, temperature):
     return z / scale, old / scale, sum(heated)
 
 
-def ppo(model, groups, alpha, *, suffix_temperature=1.0):
+def ppo(model, groups, alpha, *, suffix_temperature=1.0, all_rewards=None):
     model.zero_grad(set_to_none=True)
     summary = Counter()
     w = np.array([1 - alpha, alpha])
@@ -187,11 +195,21 @@ def ppo(model, groups, alpha, *, suffix_temperature=1.0):
             b = groups[role, t, False] + groups[role, t, True]
             values = np.stack([r["adv"] for r in b]) @ w
             multi = np.array([r["n_classes"] > 1 for r in b])
-            normalized = (values - values[multi].mean()) / max(
-                1.0e-8, values[multi].std()
-            )
+            center, scale = values[multi].mean(), max(1.0e-8, values[multi].std())
+            normalized = (values - center) / scale
             for r, x, ok in zip(b, normalized, multi, strict=True):
                 r["standard"] = float(x) if ok else 0.0
+            if not t and all_rewards is not None:
+                from v97_sampling import expand
+
+                # Keep the old advantage center and scale to isolate the sampler.
+                for r in all_rewards[role]:
+                    r["standard"] = (
+                        float((r["adv"] @ w - center) / scale)
+                        if r["n_classes"] > 1
+                        else 0.0
+                    )
+                b = expand(b, all_rewards[role])
             for batch in chunks(b, 24):
                 z, v, old = checked_forward(model, batch, t, summary)
                 if suffix_temperature != 1:
@@ -213,7 +231,10 @@ def ppo(model, groups, alpha, *, suffix_temperature=1.0):
                     -(lp.exp() * safe).sum(1)
                     / torch.isfinite(old).sum(1).clamp_min(2).log()
                 )
-                loss = (policy + 0.5 * value - 0.002 * h).sum() / size
+                mass = policy.new_tensor([r.get("weight", 1.0) for r in batch])
+                if all_rewards is not None:
+                    summary["weight"] += mass.sum().item()
+                loss = ((policy + 0.5 * value - 0.002 * h) * mass).sum() / size
                 loss.backward()
                 for k, x in [
                     ("entropy", h),
@@ -221,7 +242,7 @@ def ppo(model, groups, alpha, *, suffix_temperature=1.0):
                     ("mse_W", mse[:, 0]),
                     ("mse_J", mse[:, 1]),
                 ]:
-                    summary[k] += x.detach().sum().item() / size
+                    summary[k] += (x.detach() * mass).sum().item() / size
                 summary["draws"] += len(batch)
     return dict(summary)
 
@@ -340,6 +361,7 @@ def step(
     build_lam=0.97,
     head_scale=1.0,
     suffix_temperature=1.0,
+    dense=False,
 ):
     started = time.monotonic()
     table = json.loads((ROOT / "calibration.json").read_text())
@@ -348,13 +370,17 @@ def step(
         raise ValueError("unrecognized temperature")
     for folder in {p.parent for _, _, p in tasks}:
         cfg = folder / "config.json"
-        warm = cfg.exists() and json.loads(cfg.read_text())[0] == "explore4"
+        mode = json.loads(cfg.read_text())[0] if cfg.exists() else None
+        warm = mode in ("explore4", "explore4_all")
+        if dense != (mode == "explore4_all"):
+            raise ValueError("wrong storage mode for dense rewards")
         if warm != (suffix_temperature == 4.0):
             raise ValueError("wrong rollout temperature")
     if not 0 <= build_lam <= 1:
         raise ValueError("bad Build GAE lambda")
+    all_rewards = defaultdict(list) if dense else None
     groups, menus, totals = prepare(
-        tasks, base, table, seed, budget, build_lam=build_lam
+        tasks, base, table, seed, budget, build_lam=build_lam, all_rewards=all_rewards
     )
     print("data", totals, flush=True)
     ranks = {
@@ -363,7 +389,13 @@ def step(
     }
     for alpha in sorted({ARMS[k][0] for k in arms}):
         print("PPO", alpha, flush=True)
-        summary = ppo(base, groups, alpha, suffix_temperature=suffix_temperature)
+        summary = ppo(
+            base,
+            groups,
+            alpha,
+            suffix_temperature=suffix_temperature,
+            all_rewards=all_rewards,
+        )
         for key in arms:
             beta, rank = ARMS[key]
             if alpha != beta:
@@ -388,6 +420,8 @@ def step(
                 "source": [digest(f) for f in weights(source)],
                 "elapsed": time.monotonic() - started,
             }
+            if dense:
+                report["all_suffix_rewards"] = True
             path = where / key
             if select_pairs is not pairs:
                 report["pair_selector"] = select_pairs.__name__

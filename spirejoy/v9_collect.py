@@ -44,12 +44,12 @@ def collect(where, actors, starts, mode, jobs=8, *, menus=None, executable=None)
     where.mkdir(exist_ok=True, parents=True)
     info = where / "config.json"
     exe = executable if executable is not None else recorded_actor(info)
-    if mode == "explore4" and menus is None:
+    if mode in ("explore4", "explore4_all") and menus is None:
         raise ValueError("exploration requires a locked menu grid")
     tasks = [(role, s, where / f"{role}-{s}.gz") for s in starts for role in ROLES]
     spec = [mode, *map(digest, [exe, *actors]), list(starts)]
     if menus is not None:
-        if mode not in ("train", "confirm", "explore4"):
+        if mode not in ("train", "confirm", "explore4", "explore4_all"):
             raise ValueError("explicit menus require training or confirmation")
         if mode == "confirm":
             tasks = [t for t in tasks if t[:2] in menus]
@@ -66,9 +66,13 @@ def collect(where, actors, starts, mode, jobs=8, *, menus=None, executable=None)
         rows = path.with_suffix(".bin")
         if (
             path.exists()
-            and (mode not in ("train", "panel", "explore4") or rows.exists())
             and (
-                mode not in ("train", "explore4") or path.with_suffix(".bin.h").exists()
+                mode not in ("train", "panel", "explore4", "explore4_all")
+                or rows.exists()
+            )
+            and (
+                mode not in ("train", "explore4", "explore4_all")
+                or path.with_suffix(".bin.h").exists()
             )
         ):
             return 0, 0

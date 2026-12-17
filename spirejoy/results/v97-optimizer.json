@@ -1,0 +1,10 @@
+{
+  "head_tensors": 6,
+  "prior_moment_norm": 0.11939558632166807,
+  "current_gradient_norm": 0.05630447517573093,
+  "cosine": 0.2734868498438126,
+  "update_norm": 0.14526711000022352,
+  "change_from_control": 0.004508276786694027,
+  "relative_change": 0.031034394411006663,
+  "max_reconstruction_error": 3.079773209607898e-08
+}
