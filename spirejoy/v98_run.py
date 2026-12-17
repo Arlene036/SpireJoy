@@ -85,7 +85,13 @@ def batch_for_epoch(epoch, alternate):
 
 
 def train(
-    *, out=OUT, fix_spread=False, alternate=None, second_folder=None, boss_pool="peak"
+    *,
+    out=OUT,
+    fix_spread=False,
+    alternate=None,
+    second_folder=None,
+    boss_pool="peak",
+    reset_build_momentum=False,
 ):
     model_dir = out / "V9"
     if (out == OUT) == fix_spread:
@@ -102,6 +108,8 @@ def train(
         raise ValueError(
             "mean training needs the unchanged rollout source and both frozen batches"
         )
+    if reset_build_momentum and boss_pool != "mean":
+        raise ValueError("requires the mean-score experiment from the rollout source")
     batches = {"A": sample(control, boss_pool=boss_pool)}
     parent = SOURCE if fix_spread else CONTROL
     start_epoch = 1 if fix_spread else 2
@@ -141,6 +149,7 @@ def train(
                 info["epoch"] != epoch
                 or info.get("batch", "A") != batch
                 or info.get("boss_pool", "peak") != boss_pool
+                or info.get("reset_build_momentum", False) != reset_build_momentum
                 or info["training"] != totals
                 or info["parent"] != prev
                 or info.get("fix_spread", False) != fix_spread
@@ -151,6 +160,12 @@ def train(
             continue
         start = monotonic()
         model, opt = restore(parent)
+        if reset_build_momentum and epoch == 1:
+            from v912_momentum import clear_first_moment
+
+            if parent != SOURCE:
+                raise ValueError("expected original rollout weights")
+            removed = clear_first_moment(model.base.head_ooc, opt)
         grad, rank = ranking(
             model,
             menus,
@@ -216,6 +231,10 @@ def train(
                 training_A=batches["A"][3],
                 pairs_A=counts["A"],
             )
+        if reset_build_momentum:
+            info["reset_build_momentum"] = True
+            if epoch == 1:
+                info["removed"] = removed
         if boss_pool != "peak":
             info["boss_pool"] = boss_pool
         if fix_spread:

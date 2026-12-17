@@ -1,6 +1,6 @@
-# SpireJoy V9.11 · Reproduction
+# SpireJoy V9.12 · Reproduction
 
-[Model card](../README.md) · [Report](V911_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V912_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,20 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py
 ```
+
+## Controlled Build actor momentum reset
+
+Prepare the two-boss mean control and the frozen training panels below. Run from `spirejoy/`.
+
+```bash
+uv run --locked --with torch python -u v912_run.py
+```
+
+The runner restores the original behavior policy and Adam state, clears the inherited first moment on the six Build policy tensors once and checks the lineage of every joint update. It verifies the identical first-step gradients and sampling budgets against the control. Completed checkpoints can be resumed with the same command. The final local bundle is in `runs/v912/V9/`. Keep this bundle, optimizer and all simulator records local.
+
+Find two-boss mean results in `runs/v912/boss.json`, legacy peak results and card counts in `pooled.json` and `pooled.csv`, simulated comparisons in `mean-transfer.json`, the decomposition of the policy change in `motion.json` and `scale.json`, and the low-probability diagnostics in `audit.json` and `blockB/audit.json`.
 
 ## Two-boss mean reward
 
