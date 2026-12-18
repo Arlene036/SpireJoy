@@ -66,3 +66,14 @@ def test_routing_only_redistributes_covered_mass():
     assert t.isfinite(raw.grad).all()
     with pytest.raises(ValueError):
         rerank(raw, raw, mask, x, temp, -1.0)
+
+
+def test_prior_envelope_can_be_empty_or_bounded():
+    from g15_margin import threshold
+
+    # A weak slope never catches the leader. An intermediate slope can
+    # become best at 2 before being overtaken at 3.
+    assert threshold([2, 1, 0], [1, 0, 1], 1) is None
+    assert threshold([2, 0, -3], [0, 1, 2], 1) == 2
+    assert threshold([2, 0, -1], [0, 1, 2], 1) is None
+    assert threshold([2, 0, -1], [0, 1, 2], 2) == 1.5

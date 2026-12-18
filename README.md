@@ -2,7 +2,7 @@
 
 SpireJoy jointly trains a deck-building and combat policy for Ironclad and Silent at A10. A directed knowledge graph adjusts card offers from the current deck. An independent rule-based reward model scores the completed run.
 
-**The policy uses the graph at decision time. Transfer into the base policy is small.** Removing the graph changes 22 of 941 choices at weight 3.5 and 37 at weight 5. With graph inputs removed from both trained actors, each differs from the no-graph update on just two choices. Full-run evaluation is in progress.
+**The policy uses the graph at decision time. Transfer into the base policy is small.** Removing the graph changes 22 of 941 choices at weight 3.5 and 37 at weight 5. With graph inputs removed from both trained actors, each differs from the no-graph update on just two choices. A stronger direct prior increases sensitivity, but the matched runs give no clear evidence that it improves outcomes.
 
 ## Architecture
 
@@ -83,4 +83,17 @@ The shared starting checkpoint has prior graph and reward training. The graph ad
 
 The matched arms use the same 1,000 fresh openings per hero. Additional weight and reward controls share a 128-opening subset per hero. Pulse measures a fixed proxy for a highlight win and has no training role. Neither the proxy nor graph alignment establishes human enjoyment.
 
-[Report and formulas](spirejoy/GRAPH15.md) · [Training](spirejoy/g15_fit.py) · [Knowledge graph](spirejoy/knowledge/README.md) · [Training audit](spirejoy/results/graph15-training.json) · [Fixed menus](spirejoy/results/graph15-probe.json) · [Fork reliability](spirejoy/results/graph15-streams.json)
+| Hero | Current update | Wins / 1,000 | Highlights / wins | Highlights / starts | Mean winning deck |
+|---|---|---:|---:|---:|---:|
+| Ironclad | Win only | 829 | 251 / 829 (30.3%) | 25.1% | 33.99 |
+| Ironclad | Joy, graph disabled at evaluation | 821 | 255 / 821 (31.1%) | 25.5% | 33.64 |
+| Ironclad | Joy, graph weight 3.5 | 826 | 254 / 826 (30.8%) | 25.4% | 33.81 |
+| Silent | Win only | 666 | 136 / 666 (20.4%) | 13.6% | 36.39 |
+| Silent | Joy, graph disabled at evaluation | 655 | 141 / 655 (21.5%) | 14.1% | 36.24 |
+| Silent | Joy, graph weight 3.5 | 663 | 153 / 663 (23.1%) | 15.3% | 36.20 |
+
+The main policy had 407 highlight wins in 2,000 starts, or 27.3% of its 1,489 wins. The win-only update had 387 highlight wins. Both used graph weight 3.5. The difference in highlights per start was +1.00 percentage point (paired 95% interval −0.25 to +2.25). Silent accounted for 17 of the 20 additional highlights.
+
+Switching the graph on changed at least one choice in 873 starts. At the first divergence, the new pick had a graph connection in 750 cases versus 651 with the graph off. Only 39 versus 37 had a directly observed transfer between the relevant original cards followed by effective damage or absorbed block in a final boss fight. This conservative audit misses some generated or indirect effects. The graph-on difference in highlights per start was +0.55 points (−0.85 to +1.95). The graph remains an offline experiment.
+
+[Report and formulas](spirejoy/GRAPH15.md) · [Training](spirejoy/g15_fit.py) · [Knowledge graph](spirejoy/knowledge/README.md) · [Training audit](spirejoy/results/graph15-training.json) · [Fixed menus](spirejoy/results/graph15-probe.json) · [Matched outcomes](spirejoy/results/graph15.json) · [Weight study](spirejoy/results/graph15-subset.json)
