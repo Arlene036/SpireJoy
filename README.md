@@ -1,15 +1,15 @@
-# SpireJoy V9.29
+# SpireJoy V9.30
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V929_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v927_blend.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V930_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v927_blend.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.29 ·  Public-state Transformer
+                         V9.30 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -71,7 +71,15 @@ Build estimates advantages with $\gamma=1$ and $\lambda_B=1$. Its value targets 
 
 The policy uses $\alpha=0.8$. The value loss is $0.2\,\mathrm{MSE}(V_W,W)+0.8\,\mathrm{MSE}(V_J,J)$ on Build states, with the corresponding bootstrapped targets in Combat. The clipped PPO term uses the same weights to combine advantages, then standardizes within character and tower. The ratio clip is [0.8, 1.2]. Entropy is normalized by the log of the legal action count, floored at two actions.
 
-The Build policy also learns from [weighted comparisons of simulated continuations](spirejoy/V929_RANKING.md). Each option on a menu has eight paired returns. For each pair orient the comparison toward the higher mean, let $g$ be the mean paired gap and let $e^2$ be the sample variance of the differences divided by eight. For a menu of $K$ actions the weight uses the size of the gap and attenuates noisy comparisons. Ties receive zero weight. The loss normalizes weights within each character and averages the two characters equally.
+The Build policy also learns from [comparisons of shared wins](spirejoy/V930_JOINT.md). Each legal option has eight matched continuations. In the ranking loss only, a draw contributes evidence about the quality of play when both options win. Other draws contribute a zero difference. Both policy towers and their critics still learn from wins and losses through PPO.
+
+$$
+d_k=W_{ik}W_{jk}(R_{ik}-R_{jk}),\qquad
+g=\left|\frac{1}{8}\sum_{k=1}^8d_k\right|,\qquad
+e^2=\frac{\operatorname{Var}_{\mathrm{sample}}(d)}{8}.
+$$
+
+Orient each pair toward the positive mean difference. Keep the denominator of eight so a single shared win carries less evidence than eight equal shared wins. For a menu of $K$ actions, attenuate noisy gaps and divide by the number of possible pairs. Ties have zero weight. Normalize weights within each character and give the characters equal weight.
 
 $$
 w_{ij}=\frac{g}{\binom K2}\frac{g^2}{g^2+e^2},\qquad
@@ -122,28 +130,28 @@ After a fork, all autonomous card reward screens contribute to PPO. The total lo
 
 ## Results
 
-The [training archive](spirejoy/results/v929-repeats.json) covers 32 parent runs and 91 intervention menus. Each of the 370 legal options received eight matched continuations. The control filters pairs by a vote and a minimum margin. Both fits use the same 1,480 PPO continuations, 32 natural parents, actor and optimizer initialization, and terminal reward. Four updates use batches A, B, A, B with a PPO weight of 4,096 each.
+The [training archive](spirejoy/results/v930-repeats.json) covers 32 parent runs and 91 intervention menus. Each of the 370 legal options received eight matched continuations. The control ranks by all paired outcomes. Both fits use the same 1,480 PPO continuations, 32 natural parents, actor and optimizer initialization, and terminal reward. Four updates use batches A, B, A, B with a PPO weight of 4,096 each.
 
-[Continuous weights](spirejoy/results/v929-weights.json) cover 569 of 570 possible comparisons across all 91 menus. On the [replayed training states](spirejoy/results/v929-rank-audit.json), the control agrees with 319 of 569 preferences and the fitted policy agrees with 320. Only three orderings changed. For 248 pairs the two halves of the simulation streams favor opposite actions. The streams share environment randomness.
+[Shared-win comparisons](spirejoy/results/v930-joint-wins.json) cover 362 of 370 options across all 91 menus. Of the 569 previously weighted pairs, 38 have no shared win, 397 keep their direction and 134 reverse. In 154 of 531 pairs the preferred action has fewer wins. This accounts for 25.7% of the new ranking weight.
 
-The [paired evaluation](spirejoy/results/v929-blend.json) uses the common maximum-based score in the table, replacing the blended base with the strongest dimension and preserving the interaction term. Each character has 96 natural starts across two reused diagnostic panels of 48. Only one training seed was used. The independent 1,000-start split remains untouched. Community gaps are offer-weighted absolute differences in pick rates on eligible shared cards.
+The [paired evaluation](spirejoy/results/v930-blend.json) uses the common maximum-based score in the table, replacing the blended base with the strongest dimension and preserving the interaction term. Each character has 96 natural starts across two reused diagnostic panels of 48. Only one training seed was used. The independent 1,000-start split remains untouched. Community gaps are offer-weighted absolute differences in pick rates on eligible shared cards.
 
 | Character | Policy | Community gap (pp) | Wins | Cards per win | Skip rate | M per win | WM per start |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Ironclad | V8-B | 13.85 | 78/96 | 33.96 | 21.4% | 0.469 | 0.381 |
-| Ironclad | Matched control | 13.42 | 78/96 | 33.36 | 22.5% | 0.459 | 0.373 |
-| Ironclad | V9.29 | 13.41 | 81/96 | 33.69 | 22.0% | 0.481 | 0.406 |
-| Silent | V8-B | 14.17 | 67/96 | 36.18 | 18.6% | 0.558 | 0.389 |
-| Silent | Matched control | 14.09 | 66/96 | 36.73 | 18.7% | 0.623 | 0.429 |
-| Silent | V9.29 | 13.99 | 63/96 | 36.52 | 18.6% | 0.618 | 0.406 |
+| Ironclad | V8-B | 13.85 | 78/96 | 33.96 | 21.44% | 0.469 | 0.381 |
+| Ironclad | Matched control | 13.41 | 81/96 | 33.69 | 22.05% | 0.481 | 0.406 |
+| Ironclad | V9.30 | 13.51 | 77/96 | 33.43 | 21.82% | 0.442 | 0.354 |
+| Silent | V8-B | 14.17 | 67/96 | 36.18 | 18.65% | 0.558 | 0.389 |
+| Silent | Matched control | 13.99 | 63/96 | 36.52 | 18.56% | 0.618 | 0.406 |
+| Silent | V9.30 | 14.14 | 64/96 | 36.63 | 18.69% | 0.591 | 0.394 |
 
-Against the matched control, WM per start changed by +0.0326 for Ironclad and −0.0228 for Silent. The paired 95% bootstrap intervals were [+0.0052, +0.0633] and [−0.0635, +0.0140]. The corresponding changes on the blended training scale were +0.0295 and −0.0208. For the [starts both policies won](spirejoy/results/v929-panels.json), mean M rose by 0.0240 across 77 Ironclad runs and by 0.0085 across 63 Silent runs. Silent lost three previous wins.
+Against the matched control, WM per start changed by −0.0514 for Ironclad and −0.0119 for Silent. The paired 95% bootstrap intervals were [−0.0936, −0.0121] and [−0.0752, +0.0541]. On the blended training scale, the changes were −0.0473 and −0.0058. For the [starts both policies won](spirejoy/results/v930-panels.json), mean M fell by 0.0302 across 74 Ironclad runs and by 0.0171 across 58 Silent runs. This trial provides no evidence of better deck construction from restricting rank comparisons to shared wins.
 
-First choices changed on 16 of 2,054 [identical menus](spirejoy/results/v929-menus.json). On 1,573 of 2,053 eligible menus the [score of skipping relative to the best card](spirejoy/results/v929-margins.json) fell. Ten changed from skipping to taking a card. Six changed between cards. This provides little evidence of recognizing a complete deck.
+First choices changed on 26 of 2,054 [identical menus](spirejoy/results/v930-menus.json). Ten changed from taking a card to skipping. Five changed from skipping to taking a card. Eleven changed between cards. [Relative skip scores](spirejoy/results/v930-margins.json) are measured separately from changes in the preferred action. The number of Silent wins with fewer than 30 cards fell from three to one.
 
-The [post-freeze audit](spirejoy/results/v929-Silent-decks.json) covers all 96 natural Silent starts. Corrosive Wave was selected on zero of 34 reward menus. It entered one permanent deck through transformation, with 18 manual plays on that run. The [late-boss event audit](spirejoy/results/v929-after.csv) found no later draw in the same turn after either of its two resolved plays. Scores measure observed behavior. Enjoyment and learning by human players have yet to be tested.
+The [post-freeze audit](spirejoy/results/v930-Silent-decks.json) covers 96 natural Silent starts. Corrosive Wave was selected on zero of 34 reward menus. It entered one permanent deck through transformation. The [late-boss event audit](spirejoy/results/v930-after.csv) records one resolved manual play with no later draw that turn. The earlier fights lack detailed draw events. Human enjoyment and transfer after instruction remain unmeasured. The working baseline is unchanged.
 
-[All card counts](spirejoy/results/v929-pooled.csv) · [Boss usage](spirejoy/results/v929-usage.csv) · [Paired rates](spirejoy/results/v929-pooled.json) · [Training summary](spirejoy/results/v929-training.json)
+[All card counts](spirejoy/results/v930-pooled.csv) · [Boss usage](spirejoy/results/v930-usage.csv) · [Paired rates](spirejoy/results/v930-pooled.json) · [Training summary](spirejoy/results/v930-training.json)
 
 ## Provenance
 

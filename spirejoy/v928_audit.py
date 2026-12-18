@@ -69,6 +69,12 @@ def weighted_count(stats, kinds, logits, grid, *, shared):
 @torch.no_grad()
 def audit(control, trial):
     menus, sig = prepare_eight()
+    trial_pool = json.loads((trial / "V9/summary.json").read_text())["boss_pool"]
+    actual, actual_sig = (
+        prepare_eight(output=trial, boss_pool=trial_pool)
+        if trial_pool == "mean_chain"
+        else (menus, sig)
+    )
     models = []
     for p in (control, trial):
         meta = json.loads((p / "V9/summary.json").read_text())
@@ -76,7 +82,7 @@ def audit(control, trial):
         if (
             not (p / "blend.complete").is_file()
             or meta["actors"] != [digest(f) for f in actors]
-            or meta.get("rank_grid_sha256", sig) != sig
+            or meta.get("rank_grid_sha256", sig) != (actual_sig if p == trial else sig)
         ):
             raise ValueError("incomplete or mismatched actors")
         models.append(read_policy(actors[0])[0].eval())
@@ -87,11 +93,12 @@ def audit(control, trial):
     if weighted:
         file = "joint-wins.json" if shared else "weights.json"
         data = json.loads((trial / file).read_text())
-        if data["rank_grid_sha256"] != sig:
+        if data["rank_grid_sha256"] != actual_sig:
             raise ValueError("changed weighted evidence")
     for key, panel in menus.items():
         _, schedule = spec(key)
         remaining = iter(panel)
+        observed = iter(actual[key])
         by_role = report[key] = {
             role: defaultdict(lambda: defaultdict(Counter)) for role in ROLES
         }
@@ -105,6 +112,11 @@ def audit(control, trial):
             }
             for index in indices:
                 who, _, grid = next(remaining)
+                who_actual, _, treated = next(observed)
+                if who_actual != who or not np.array_equal(
+                    grid[:, :, 0], treated[:, :, 0]
+                ):
+                    raise ValueError("changed actual ranking outcomes")
                 r = rows[index]
                 if who != role or r["dtype"] != 10 or grid.shape[1] != r["n_classes"]:
                     raise ValueError("mismatched menu")
@@ -125,10 +137,10 @@ def audit(control, trial):
                             by_role[role]["actual"][group],
                             r["cls_kind"],
                             z,
-                            grid,
+                            treated,
                             shared=shared,
                         )
-        if next(remaining, None) is not None:
+        if next(remaining, None) is not None or next(observed, None) is not None:
             raise ValueError("surplus menus")
         for role, regimes in by_role.items():
             for label, groups in regimes.items():
@@ -162,9 +174,9 @@ def audit(control, trial):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("28", "29", "30"), default="28")
+    parser.add_argument("--trial", choices=("28", "29", "30", "31"), default="28")
     version = parser.parse_args().trial
-    before = Path("runs/v9" + str(int(version) - 1))
+    before = Path("runs/v9" + ("29" if version == "31" else str(int(version) - 1)))
     after = Path("runs/v9" + version)
     torch.set_num_threads(1)
     write(after / "rank-audit.json", audit(before, after))

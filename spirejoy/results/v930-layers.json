@@ -1,0 +1,48 @@
+{
+  "Ironclad": {
+    "shared": {
+      "projection": 0.5881683672679765,
+      "scale_increment": -0.0012425253403184164,
+      "rms": 0.10780891379408768,
+      "residual_rms": 0.10712870490373609,
+      "isolated_lead_changes": 5
+    },
+    "build_block": {
+      "projection": 0.04087341325044643,
+      "scale_increment": 7.794572946719226e-05,
+      "rms": 0.007481191222103079,
+      "residual_rms": 0.007442639074378021,
+      "isolated_lead_changes": 0
+    },
+    "policy_head": {
+      "projection": 0.37095821948157726,
+      "scale_increment": 0.003994721147880737,
+      "rms": 0.07906573980066542,
+      "residual_rms": 0.06884916733098351,
+      "isolated_lead_changes": 2
+    }
+  },
+  "Silent": {
+    "shared": {
+      "projection": 0.7498609639866661,
+      "scale_increment": -0.0034612425391717166,
+      "rms": 0.21391134940089412,
+      "residual_rms": 0.20918748197394824,
+      "isolated_lead_changes": 8
+    },
+    "build_block": {
+      "projection": 0.03908099544410985,
+      "scale_increment": -0.00014882169151319227,
+      "rms": 0.012482018384118033,
+      "residual_rms": 0.012333119569490408,
+      "isolated_lead_changes": 0
+    },
+    "policy_head": {
+      "projection": 0.21105804056922414,
+      "scale_increment": 0.0021562973425163006,
+      "rms": 0.08985917630454218,
+      "residual_rms": 0.08543402960336736,
+      "isolated_lead_changes": 6
+    }
+  }
+}

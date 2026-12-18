@@ -1,0 +1,93 @@
+{
+  "source": [
+    "5c95f6ef689fac545b177602f37bac183c2eb9dfbf8ea8ab873470696f9611d8",
+    "8e74d895849199bbe9456fea8bbb87204efe6111ada124e36dcea74e1034b4c9"
+  ],
+  "alpha": 0.8,
+  "build_lam": 1.0,
+  "suffix_temperature": 4.0,
+  "all_suffix_rewards": true,
+  "training": {
+    "Ironclad_starts": 8,
+    "Ironclad_natural_wins": 7,
+    "Ironclad_J": 3.896042266917851,
+    "available": 370207,
+    "suffixes": 736,
+    "menus": 46,
+    "options": 184,
+    "Silent_starts": 8,
+    "Silent_natural_wins": 5,
+    "Silent_J": 1.474810606060606
+  },
+  "rank_alpha": 0.8,
+  "build_head_lr_multiplier": 32.0,
+  "pair_selector": "joint_win_pairs",
+  "calibration": "2abab824f8c81e464068ba46236cb16763bde159396db97fcb44919bafdf9315",
+  "epoch": 2,
+  "parent": [
+    "cc7588975794fac421bbe377c135c6cc7960b1c1c4d7a4199ab190a64fefcecb",
+    "7284e357c523d3ee822a2df235ad50ce38a5ce9682c2c381ecd449ffb8c37de1"
+  ],
+  "ppo": {
+    "heated_draws": 6548,
+    "weight": 4096.000008910894,
+    "old_kl": 0.0004615535446070851,
+    "outside_clip": 0.00551163935074328,
+    "entropy": 0.18667916073263768,
+    "policy": 0.0004982776481483597,
+    "mse_W": 0.08645462169465645,
+    "mse_J": 0.05504250221164986,
+    "draws": 10433
+  },
+  "ranking": {
+    "menus": 46,
+    "ranked": 46,
+    "pairs": 262,
+    "double_win_8x": 92,
+    "double_win_repeats": 1458,
+    "Ironclad_rank_mass": 0.934844866478132,
+    "correct_before": 125,
+    "margin_sum": -296.75007915496826,
+    "Silent_rank_mass": 0.6714239622601942,
+    "loss": 6.919971466064453
+  },
+  "gradient": {
+    "coef": 0.04561585611502583,
+    "joint_norm": 0.30741839526710857,
+    "fork_norm": 6.73928807763403,
+    "cosine": -0.16306247564780893,
+    "pre_clip": 0.44113677740097046
+  },
+  "menu_after": {
+    "kl": 0.004987915734881941,
+    "tv": 0.02090669714886209,
+    "changed": 0
+  },
+  "batch": "B",
+  "training_A": {
+    "Ironclad_starts": 8,
+    "Ironclad_natural_wins": 6,
+    "Ironclad_J": 1.6065815233451537,
+    "available": 368585,
+    "suffixes": 744,
+    "menus": 45,
+    "options": 186,
+    "Silent_starts": 8,
+    "Silent_natural_wins": 5,
+    "Silent_J": 2.199195075757576
+  },
+  "pairs_A": 269,
+  "ranking_repeats": 8,
+  "rank_grid_sha256": "272aa8cc84010b76613db97c69f6c5bceb4d7b546fad996ab0daa1098cd507d5",
+  "weighted_rank": true,
+  "joint_win_rank": true,
+  "tail": true,
+  "fixed_bias": true,
+  "boss_pool": "mean_blend",
+  "fix_spread": true,
+  "actors": [
+    "ca2ac8b8623b9e85f338a6a44f72ba22aa94d91e52d1c57fcceaa88fe8b5f3b1",
+    "1cde94782ede3841ddf12db99b8edaa09abbdc6c3692d5136690131cf6199093"
+  ],
+  "elapsed": 42.67818999988958
+}

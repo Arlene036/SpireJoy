@@ -83,8 +83,8 @@ if __name__ == "__main__":
     from v921_run import write
 
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("28", "29", "30"), default="28")
+    parser.add_argument("--trial", choices=("28", "29", "30", "31"), default="28")
     version = parser.parse_args().trial
-    before = Path("runs/v9" + str(int(version) - 1))
+    before = Path("runs/v9" + ("29" if version == "31" else str(int(version) - 1)))
     after = Path("runs/v9" + version)
     write(after / "margins.json", run(before, after, "V9." + version))

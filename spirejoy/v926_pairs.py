@@ -107,7 +107,7 @@ if __name__ == "__main__":
     from v921_run import write
 
     parser = ArgumentParser()
-    controls = {"26": "24", "27": "24", "28": "27", "29": "28", "30": "29"}
+    controls = {"26": "24", "27": "24", "28": "27", "29": "28", "30": "29", "31": "29"}
     parser.add_argument("--trial", choices=tuple(controls), default="26")
     target = parser.parse_args().trial
     data = run(controls[target], target, "curve" if target == "26" else "blend")

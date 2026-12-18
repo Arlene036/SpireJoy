@@ -1,0 +1,172 @@
+{
+  "training": {
+    "Ironclad": {
+      "stats": {
+        "wins": 633,
+        "zero": 55,
+        "peak_full": 171,
+        "both_full": 30,
+        "peak_sum": 371.0496453900719,
+        "mean_sum": 269.78590425531985,
+        "branches": 768,
+        "peak_pairs": 80,
+        "peak_all_win": 35,
+        "mean_pairs": 80,
+        "mean_all_win": 39,
+        "retained": 62,
+        "reversed": 0
+      },
+      "identities_per_parent": {
+        "A": [
+          40,
+          52,
+          56,
+          61,
+          63,
+          63,
+          69,
+          71
+        ],
+        "B": [
+          46,
+          63,
+          63,
+          70,
+          75,
+          77,
+          79,
+          134
+        ]
+      }
+    },
+    "Silent": {
+      "stats": {
+        "wins": 540,
+        "zero": 106,
+        "peak_full": 172,
+        "both_full": 42,
+        "peak_sum": 282.14545454545447,
+        "mean_sum": 203.472727272727,
+        "branches": 712,
+        "peak_pairs": 57,
+        "peak_all_win": 21,
+        "mean_pairs": 61,
+        "mean_all_win": 24,
+        "retained": 45,
+        "reversed": 0
+      },
+      "identities_per_parent": {
+        "A": [
+          38,
+          45,
+          48,
+          53,
+          55,
+          55,
+          67,
+          96
+        ],
+        "B": [
+          47,
+          48,
+          53,
+          56,
+          61,
+          64,
+          65,
+          141
+        ]
+      }
+    }
+  },
+  "evaluation": {
+    "Ironclad": {
+      "policies": {
+        "V8-B": {
+          "wins": 78,
+          "zero": 14,
+          "peak_full": 22,
+          "both_full": 9,
+          "peak_sum": 40.71365248226952,
+          "mean_sum": 33.252659574468105,
+          "mean_win": 0.4263161483906167,
+          "mean_per_start": 0.34638187056737607
+        },
+        "V9.29": {
+          "wins": 81,
+          "zero": 10,
+          "peak_full": 25,
+          "both_full": 5,
+          "peak_sum": 47.629432624113484,
+          "mean_sum": 34.894503546099315,
+          "mean_win": 0.4307963400753002,
+          "mean_per_start": 0.36348441193853454
+        },
+        "V9.30": {
+          "wins": 77,
+          "zero": 6,
+          "peak_full": 22,
+          "both_full": 5,
+          "peak_sum": 42.207446808510646,
+          "mean_sum": 30.450797872340438,
+          "mean_win": 0.3954649074329927,
+          "mean_per_start": 0.3171958111702129
+        }
+      },
+      "common_wins": 74,
+      "common_delta_mean": -0.025038336208549002,
+      "delta_mean_win_95": [
+        -0.08568791949832277,
+        0.01740212506169938
+      ],
+      "delta_mean_per_start_95": [
+        -0.09327868738918442,
+        -0.0005648132757093268
+      ]
+    },
+    "Silent": {
+      "policies": {
+        "V8-B": {
+          "wins": 67,
+          "zero": 13,
+          "peak_full": 28,
+          "both_full": 10,
+          "peak_sum": 38.81818181818183,
+          "mean_sum": 30.645454545454545,
+          "mean_win": 0.45739484396200814,
+          "mean_per_start": 0.31922348484848484
+        },
+        "V9.29": {
+          "wins": 63,
+          "zero": 12,
+          "peak_full": 34,
+          "both_full": 12,
+          "peak_sum": 41.18181818181819,
+          "mean_sum": 31.83636363636364,
+          "mean_win": 0.5053391053391054,
+          "mean_per_start": 0.3316287878787879
+        },
+        "V9.30": {
+          "wins": 64,
+          "zero": 12,
+          "peak_full": 32,
+          "both_full": 12,
+          "peak_sum": 39.72727272727273,
+          "mean_sum": 30.072727272727274,
+          "mean_win": 0.46988636363636366,
+          "mean_per_start": 0.3132575757575758
+        }
+      },
+      "common_wins": 58,
+      "common_delta_mean": -0.035109717868338566,
+      "delta_mean_win_95": [
+        -0.10491001715781773,
+        0.033805504373792185
+      ],
+      "delta_mean_per_start_95": [
+        -0.07813920454545455,
+        0.044791666666666646
+      ]
+    }
+  }
+}

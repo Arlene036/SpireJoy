@@ -9,7 +9,7 @@ import numpy as np
 from v9_collect import read
 from v9_score import fights, score, two_scores
 
-FULL_POOLS = ("mean_full", "mean_effect", "mean_curve", "mean_blend")
+FULL_POOLS = ("mean_full", "mean_effect", "mean_curve", "mean_blend", "mean_chain")
 
 
 def decode(path):
@@ -81,7 +81,11 @@ def validate(games, rows, states, role, table, *, boss_pool="peak"):
             raise ValueError("trajectory offsets or forced moves inconsistent")
         cursor = end
         # Relabel both the PPO targets and every option in the paired ranking grid.
-        if boss_pool == "mean_blend":
+        if boss_pool == "mean_chain":
+            from v931_chain import measure
+
+            _, s = measure(g, table, role)
+        elif boss_pool == "mean_blend":
             from v927_blend import measure
 
             _, s = measure(g, table, role)

@@ -80,6 +80,7 @@ def run(
         ("mean_curve", "mean_curve"),
         ("mean_curve", "mean_blend"),
         ("mean_blend", "mean_blend"),
+        ("mean_blend", "mean_chain"),
     }:
         raise ValueError("expected a matched two-boss control")
     control = CONTROL if prev == PREV else prev / "V9"

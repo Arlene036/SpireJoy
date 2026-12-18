@@ -74,10 +74,17 @@ def combine(first, second, stats):
     return grid
 
 
-def prepare_eight(batches=None, output=OUT, rollouts=ROLLS):
+def prepare_eight(batches=None, output=OUT, rollouts=ROLLS, *, boss_pool="mean_blend"):
     """Check menu order, actions, actor hashes, draws and original PPO targets."""
+    if boss_pool not in ("mean_blend", "mean_chain") or (boss_pool == "mean_chain") != (
+        output == Path("runs/v931")
+    ):
+        raise ValueError("mismatched treatment and ranking archive")
+    observe = measure
+    if boss_pool == "mean_chain":
+        from v931_chain import measure as observe
     if (
-        output not in (OUT, Path("runs/v929"), Path("runs/v930"))
+        output not in (OUT, Path("runs/v929"), Path("runs/v930"), Path("runs/v931"))
         or rollouts != ROLLS
         or (batches is not None and set(batches) != {"A", "B"})
     ):
@@ -99,7 +106,7 @@ def prepare_eight(batches=None, output=OUT, rollouts=ROLLS):
         for (role, seed), roots in schedule.items():
             name = f"{role}-{seed}.gz"
             left, right = [
-                grids(read(path / name), table, role, measure=measure)
+                grids(read(path / name), table, role, measure=observe)
                 for path in (ROLLS / key / "train", EXTRA / key)
             ]
             if list(left) != roots or list(right) != roots:

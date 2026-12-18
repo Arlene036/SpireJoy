@@ -1,6 +1,6 @@
-# SpireJoy V9.29 · Reproduction
+# SpireJoy V9.30 · Reproduction
 
-[Model card](../README.md) · [Report](V929_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V930_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,23 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py test_v929.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py test_v929.py test_v930.py
 ```
+
+## Joint training with shared-win comparisons
+
+Prepare the continuous-weight control below. Both fits use the same frozen continuations and the same PPO objective. The [ranking treatment](V930_JOINT.md) changes the reward difference on paired draws with different survival outcomes.
+
+~~~bash
+uv run --locked python v930_joint.py
+uv run --locked --with torch python -u v930_run.py
+uv run --locked --with torch python v926_pairs.py --trial 30
+uv run --locked --with torch python v928_audit.py --trial 30
+uv run --locked --with torch python v928_margins.py --trial 30
+uv run --locked --with torch python v928_after.py --trial 30
+~~~
+
+Use [paired outcomes](results/v930-blend.json) and [community and policy counts](results/v930-pooled.csv) for evaluation. The [ranking audit](results/v930-rank-audit.json) reports ordering changes on the treatment's actual labels and two fixed reference sets. [Whole-run additions and manual plays](results/v930-Silent-decks.json) come from a separate local observer. Detailed [late-boss events](results/v930-usage.csv) cover a shorter window.
 
 ## Joint training with continuous ranking weights
 

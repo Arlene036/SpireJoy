@@ -80,6 +80,6 @@ def run(folder, label):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("28", "29", "30"), default="28")
+    parser.add_argument("--trial", choices=("28", "29", "30", "31"), default="28")
     version = parser.parse_args().trial
     run(Path("runs/v9" + version), "V9." + version)

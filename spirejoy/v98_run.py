@@ -120,8 +120,16 @@ def train(
         raise ValueError("joint-win ranking requires weighted pairs")
     if weighted_rank and not eight_repeats:
         raise ValueError("weighted rank requires the eight-draw control")
+    if boss_pool == "mean_chain" and (
+        out != Path("runs/v931") or not weighted_rank or joint_win_rank
+    ):
+        raise ValueError("connected reward needs the weighted all-outcome control")
+    if out == Path("runs/v931") and boss_pool != "mean_chain":
+        raise ValueError("expected connected reward")
     if eight_repeats and (
-        boss_pool != "mean_blend" or alternate is None or alternate[1] is not None
+        boss_pool not in ("mean_blend", "mean_chain")
+        or alternate is None
+        or alternate[1] is not None
     ):
         raise ValueError("eight repeats require the matched blend control")
     if combat_lam != 0.95 and (combat_lam != 1.0 or boss_pool != "mean_curve"):
@@ -263,7 +271,9 @@ def train(
     if eight_repeats:
         from v928_eight import prepare_eight, stable_eight
 
-        pooled_menus, rank_hash = prepare_eight(batches, out, rollouts)
+        pooled_menus, rank_hash = prepare_eight(
+            batches, out, rollouts, boss_pool=boss_pool
+        )
         selector = stable_eight
         if joint_win_rank:
             from v930_joint import joint_win_pairs, preflight
@@ -271,7 +281,12 @@ def train(
             preflight(pooled_menus, rank_hash)
             selector = joint_win_pairs
         elif weighted_rank:
-            from v929_weight import preflight, weighted_pairs
+            from v929_weight import weighted_pairs
+
+            if boss_pool == "mean_chain":
+                from v931_profile import preflight
+            else:
+                from v929_weight import preflight
 
             preflight(pooled_menus, rank_hash)
             selector = weighted_pairs
