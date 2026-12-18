@@ -18,7 +18,9 @@ def main():
     cli.add_argument("role", choices=["Ironclad", "Silent"])
     cli.add_argument("opening", type=int)
     cli.add_argument(
-        "--policy", choices=policies, default="early" if "early" in policies else "deep"
+        "--policy",
+        choices=policies,
+        default=next(key for key in ("joint", "early", "deep") if key in policies),
     )
     cli.add_argument(
         "--scale",

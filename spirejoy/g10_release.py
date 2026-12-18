@@ -64,7 +64,7 @@ def package():
     archive(BUNDLE, 10, OUT, PANEL, paths, models)
 
 
-def archive(bundle, edition, folder, panel, paths, models):
+def archive(bundle, edition, folder, panel, paths, models, *, executable=BIN):
     tmp = bundle.with_suffix(".partial")
     with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=2) as z:
         for p in (
@@ -75,7 +75,7 @@ def archive(bundle, edition, folder, panel, paths, models):
             "sts2-wiki/LICENSE",
         ):
             z.write(Path("..", p), p)
-        z.write(BIN, "message10")
+        z.write(executable, executable.name)
         z.write(PACKAGE, PACKAGE.name)
         z.write("g10_play.py", "play.py")
         z.write("mesh_loop.py")
@@ -92,7 +92,7 @@ def archive(bundle, edition, folder, panel, paths, models):
         root = Path(tempdir)
         with ZipFile(tmp) as z:
             z.extractall(root)
-        (root / "message10").chmod(0o755)
+        (root / executable.name).chmod(0o755)
         with ThreadPoolExecutor(10) as pool:
             jobs = [
                 pool.submit(verify, root, k, h, src, panel=panel)
