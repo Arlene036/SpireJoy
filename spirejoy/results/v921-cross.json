@@ -1,0 +1,402 @@
+{
+  "Ironclad": {
+    "starts": 96,
+    "arms": {
+      "B14C14": {
+        "wins": 83,
+        "WM": 0.3689051418439719,
+        "M_on_wins": 0.42668546526531687
+      },
+      "B21C14": {
+        "wins": 81,
+        "WM": 0.35949043291962196,
+        "M_on_wins": 0.4260627353121445
+      },
+      "B14C21": {
+        "wins": 82,
+        "WM": 0.3817689864066196,
+        "M_on_wins": 0.4469490572565303
+      },
+      "B21C21": {
+        "wins": 80,
+        "WM": 0.37801972517730514,
+        "M_on_wins": 0.4536236702127662
+      }
+    },
+    "paired": {
+      "build_given_C14": {
+        "W": {
+          "delta": -0.020833333333333332,
+          "ci95": [
+            -0.052083333333333336,
+            0.0
+          ]
+        },
+        "WM": {
+          "delta": -0.009414708924349873,
+          "ci95": [
+            -0.04359347296099289,
+            0.02067657542848699
+          ]
+        }
+      },
+      "build_given_C21": {
+        "W": {
+          "delta": -0.020833333333333332,
+          "ci95": [
+            -0.052083333333333336,
+            0.0
+          ]
+        },
+        "WM": {
+          "delta": -0.0037492612293144115,
+          "ci95": [
+            -0.034984254949763594,
+            0.02634294658687942
+          ]
+        }
+      },
+      "combat_given_B14": {
+        "W": {
+          "delta": -0.010416666666666666,
+          "ci95": [
+            -0.0625,
+            0.03125
+          ]
+        },
+        "WM": {
+          "delta": 0.012863844562647747,
+          "ci95": [
+            -0.028175097887115835,
+            0.05082973182624105
+          ]
+        }
+      },
+      "combat_given_B21": {
+        "W": {
+          "delta": -0.010416666666666666,
+          "ci95": [
+            -0.0625,
+            0.03125
+          ]
+        },
+        "WM": {
+          "delta": 0.018529292257683207,
+          "ci95": [
+            -0.020340203900709227,
+            0.05332504524970443
+          ]
+        }
+      },
+      "interaction": {
+        "W": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "WM": {
+          "delta": 0.005665447695035464,
+          "ci95": [
+            -0.008694753804669017,
+            0.025603021572104007
+          ]
+        }
+      },
+      "joint": {
+        "W": {
+          "delta": -0.03125,
+          "ci95": [
+            -0.08333333333333333,
+            0.020833333333333332
+          ]
+        },
+        "WM": {
+          "delta": 0.009114583333333337,
+          "ci95": [
+            -0.039785340942671395,
+            0.05435713098404253
+          ]
+        }
+      }
+    },
+    "details": {
+      "build_given_C14": {
+        "first_WM_delta": -0.0051436908983451156,
+        "repeat_WM_delta": -0.013685726950354632,
+        "higher": 8,
+        "lower": 7,
+        "ties": 81,
+        "leave_one_out_range": [
+          -0.015434863755132503,
+          -0.00014464352370285695
+        ],
+        "same_rewards_and_end_deck": 79,
+        "wm_changed_with_same_rewards_and_end_deck": 1,
+        "same_reward_history": 81,
+        "same_final_deck": 79
+      },
+      "build_given_C21": {
+        "first_WM_delta": 0.0064365395981087715,
+        "repeat_WM_delta": -0.013935062056737592,
+        "higher": 9,
+        "lower": 9,
+        "ties": 78,
+        "leave_one_out_range": [
+          -0.011025569242254563,
+          0.006737588652482279
+        ],
+        "same_rewards_and_end_deck": 78,
+        "wm_changed_with_same_rewards_and_end_deck": 2,
+        "same_reward_history": 80,
+        "same_final_deck": 78
+      },
+      "combat_given_B14": {
+        "first_WM_delta": -0.003555333924349873,
+        "repeat_WM_delta": 0.029283023049645366,
+        "higher": 15,
+        "lower": 8,
+        "ties": 73,
+        "leave_one_out_range": [
+          0.0066162747293766234,
+          0.023525569242254567
+        ],
+        "same_rewards_and_end_deck": 84,
+        "wm_changed_with_same_rewards_and_end_deck": 13,
+        "same_reward_history": 89,
+        "same_final_deck": 84
+      },
+      "combat_given_B21": {
+        "first_WM_delta": 0.008024896572104012,
+        "repeat_WM_delta": 0.029033687943262405,
+        "higher": 17,
+        "lower": 7,
+        "ties": 72,
+        "leave_one_out_range": [
+          0.012803284807764085,
+          0.029250653228816717
+        ],
+        "same_rewards_and_end_deck": 81,
+        "wm_changed_with_same_rewards_and_end_deck": 11,
+        "same_reward_history": 87,
+        "same_final_deck": 81
+      },
+      "joint": {
+        "first_WM_delta": 0.0028812056737588985,
+        "repeat_WM_delta": 0.015347960992907772,
+        "higher": 21,
+        "lower": 13,
+        "ties": 62,
+        "leave_one_out_range": [
+          0.0019736842105263206,
+          0.019736842105263164
+        ],
+        "same_rewards_and_end_deck": 69,
+        "wm_changed_with_same_rewards_and_end_deck": 10,
+        "same_reward_history": 74,
+        "same_final_deck": 69
+      }
+    }
+  },
+  "Silent": {
+    "starts": 96,
+    "arms": {
+      "B14C14": {
+        "wins": 65,
+        "WM": 0.36543560606060616,
+        "M_on_wins": 0.5397202797202799
+      },
+      "B21C14": {
+        "wins": 69,
+        "WM": 0.3561553030303031,
+        "M_on_wins": 0.4955204216073783
+      },
+      "B14C21": {
+        "wins": 64,
+        "WM": 0.3490530303030303,
+        "M_on_wins": 0.5235795454545454
+      },
+      "B21C21": {
+        "wins": 67,
+        "WM": 0.3366477272727273,
+        "M_on_wins": 0.48236092265943015
+      }
+    },
+    "paired": {
+      "build_given_C14": {
+        "W": {
+          "delta": 0.041666666666666664,
+          "ci95": [
+            0.010416666666666666,
+            0.08333333333333333
+          ]
+        },
+        "WM": {
+          "delta": -0.009280303030303031,
+          "ci95": [
+            -0.04119554924242424,
+            0.01723484848484848
+          ]
+        }
+      },
+      "build_given_C21": {
+        "W": {
+          "delta": 0.03125,
+          "ci95": [
+            0.0,
+            0.07291666666666667
+          ]
+        },
+        "WM": {
+          "delta": -0.01240530303030303,
+          "ci95": [
+            -0.04583570075757574,
+            0.01686079545454543
+          ]
+        }
+      },
+      "combat_given_B14": {
+        "W": {
+          "delta": -0.010416666666666666,
+          "ci95": [
+            -0.041666666666666664,
+            0.020833333333333332
+          ]
+        },
+        "WM": {
+          "delta": -0.016382575757575756,
+          "ci95": [
+            -0.05018939393939392,
+            0.01771070075757575
+          ]
+        }
+      },
+      "combat_given_B21": {
+        "W": {
+          "delta": -0.020833333333333332,
+          "ci95": [
+            -0.052083333333333336,
+            0.0
+          ]
+        },
+        "WM": {
+          "delta": -0.019507575757575755,
+          "ci95": [
+            -0.05047585227272727,
+            0.012594696969696971
+          ]
+        }
+      },
+      "interaction": {
+        "W": {
+          "delta": -0.010416666666666666,
+          "ci95": [
+            -0.03125,
+            0.0
+          ]
+        },
+        "WM": {
+          "delta": -0.0031249999999999993,
+          "ci95": [
+            -0.01772964015151515,
+            0.010321969696969696
+          ]
+        }
+      },
+      "joint": {
+        "W": {
+          "delta": 0.020833333333333332,
+          "ci95": [
+            -0.03125,
+            0.07291666666666667
+          ]
+        },
+        "WM": {
+          "delta": -0.02878787878787879,
+          "ci95": [
+            -0.07386600378787879,
+            0.013259943181818171
+          ]
+        }
+      }
+    },
+    "details": {
+      "build_given_C14": {
+        "first_WM_delta": -0.0034090909090909102,
+        "repeat_WM_delta": -0.015151515151515152,
+        "higher": 9,
+        "lower": 7,
+        "ties": 80,
+        "leave_one_out_range": [
+          -0.013971291866028709,
+          -0.0007655502392344512
+        ],
+        "same_rewards_and_end_deck": 78,
+        "wm_changed_with_same_rewards_and_end_deck": 1,
+        "same_reward_history": 81,
+        "same_final_deck": 78
+      },
+      "build_given_C21": {
+        "first_WM_delta": -0.005681818181818184,
+        "repeat_WM_delta": -0.01912878787878788,
+        "higher": 9,
+        "lower": 7,
+        "ties": 80,
+        "leave_one_out_range": [
+          -0.017129186602870813,
+          -0.003923444976076555
+        ],
+        "same_rewards_and_end_deck": 78,
+        "wm_changed_with_same_rewards_and_end_deck": 1,
+        "same_reward_history": 81,
+        "same_final_deck": 78
+      },
+      "combat_given_B14": {
+        "first_WM_delta": -0.048863636363636366,
+        "repeat_WM_delta": 0.016098484848484848,
+        "higher": 7,
+        "lower": 10,
+        "ties": 79,
+        "leave_one_out_range": [
+          -0.026124401913875595,
+          -0.010239234449760763
+        ],
+        "same_rewards_and_end_deck": 84,
+        "wm_changed_with_same_rewards_and_end_deck": 8,
+        "same_reward_history": 89,
+        "same_final_deck": 84
+      },
+      "combat_given_B21": {
+        "first_WM_delta": -0.05113636363636364,
+        "repeat_WM_delta": 0.012121212121212121,
+        "higher": 7,
+        "lower": 11,
+        "ties": 78,
+        "leave_one_out_range": [
+          -0.02727272727272727,
+          -0.013397129186602868
+        ],
+        "same_rewards_and_end_deck": 83,
+        "wm_changed_with_same_rewards_and_end_deck": 9,
+        "same_reward_history": 88,
+        "same_final_deck": 83
+      },
+      "joint": {
+        "first_WM_delta": -0.05454545454545454,
+        "repeat_WM_delta": -0.003030303030303027,
+        "higher": 14,
+        "lower": 17,
+        "ties": 65,
+        "leave_one_out_range": [
+          -0.038660287081339714,
+          -0.020478468899521533
+        ],
+        "same_rewards_and_end_deck": 67,
+        "wm_changed_with_same_rewards_and_end_deck": 8,
+        "same_reward_history": 74,
+        "same_final_deck": 67
+      }
+    }
+  }
+}

@@ -136,6 +136,19 @@ The usage audit runs after training. Its reward counts come from natural runs wi
 
 The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 98.1% of Ironclad and 98.3% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
 
+### Frozen policy crossover
+
+The [paired crossover](spirejoy/results/v921-cross.json) reuses the two intact policies and runs 384 extra games on the same 96 starts per character. Each swapped export includes the shared encoder used by that policy. The table shows wins and mean win-weighted score per start (WM).
+
+| Build | Combat | Ironclad wins | Ironclad WM | Silent wins | Silent WM |
+|---|---|---:|---:|---:|---:|
+| Control | Control | 83 | 0.369 | 65 | 0.365 |
+| Trial | Control | 81 | 0.359 | 69 | 0.356 |
+| Control | Trial | 82 | 0.382 | 64 | 0.349 |
+| Trial | Trial | 80 | 0.378 | 67 | 0.337 |
+
+For Silent, swapping in the trial Build policy added three or four wins depending on the Combat policy. Swapping in the trial Combat policy cost one or two wins. Both swaps reduced mean WM for Silent. For Ironclad, the Combat swap increased WM while the Build swap decreased it. Every individual swap’s paired 95% interval for WM included zero. The Silent Combat effect reversed sign between the two validation panels. The crossover measures the effect of deploying each decision policy, including interactions with later game states.
+
 ## Provenance
 
 Built on [Spire Mentor](https://github.com/tfriedel/spire-mentor) by Thomas Friedel. See the [upstream project](UPSTREAM.md), [license](LICENSE), [notices](NOTICE) and [weight documentation](weights/README.md). This independent project is unaffiliated with Mega Crit.
