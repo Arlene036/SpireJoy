@@ -64,7 +64,9 @@ def package():
     archive(BUNDLE, 10, OUT, PANEL, paths, models)
 
 
-def archive(bundle, edition, folder, panel, paths, models, *, executable=BIN):
+def archive(
+    bundle, edition, folder, panel, paths, models, *, executable=BIN, reviews=()
+):
     tmp = bundle.with_suffix(".partial")
     with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=2) as z:
         for p in (
@@ -82,6 +84,8 @@ def archive(bundle, edition, folder, panel, paths, models, *, executable=BIN):
         z.write("JOYRM16.md")
         z.write(f"GRAPH{edition}.md", "README.md")
         z.write(folder / "menus.html", "menus.html")
+        for review in reviews:
+            z.write(folder / review, review)
         z.writestr("policies.json", json.dumps(models, indent=2))
         for f in sorted(Path("results").glob(f"graph{edition}*.json")):
             z.write(f)

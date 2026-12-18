@@ -1,0 +1,94 @@
+.tag{font-size:13px;color:#a6c8c4}td.win{border-radius:6px}.pair{padding:12px 0 0;border-top:1px solid #34514f;margin:14px 0} .pair p{margin:3px 0}
+.accent{color:#9febbf}summary{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffce88}
+</style>
+<header><b>SPIRE TOY　/　A10</b><span>GRAPH 13　·　同局面选牌</span></header>
+<h1>这次改选，是图谱起了作用吗？</h1>
+<p><a style="color:#9ee5d0" href="forks.html">看首次改选后的终局 →</a>　同一份牌组，开关图谱或把关系错配给别的牌。比较 941 个模拟局面。默认显示图谱改变首选的题。</p>
+<nav>
+<select id="hero" aria-label="角色"><option value="">全部角色</option><option value="0">战士</option><option value="1">猎人</option></select>
+<select id="mode" aria-label="筛选">
+<option value="live">64 · 关图后改选</option>
+<option value="gain">训练从 64 改成 128 后改选</option>
+<option value="late">64 · 摘要四倍与关图选得不同</option>
+<option value="up">只在推理时调到 128 后改选</option>
+<option value="strong">128 · 关图后改选</option>
+<option value="reverse">64 · 反转早期箭头后改选</option>
+<option value="shuffle">64 · 关系错配后改选</option>
+<option value="ar">128 · 反转早期箭头后改选</option>
+<option value="al">128 · 关系错配后改选</option>
+<option value="reward">64 · 纯胜负训练对照</option>
+<option value="aw">128 · 纯胜负训练对照</option>
+<option value="ranking">改用绝对排序后改选</option>
+<option value="transfer">两组都关图后仍有差别</option>
+<option value="skip">开关图谱时拿牌与跳过互换</option>
+<option value="all">全部局面</option></select>
+<select id="where" aria-label="搜索范围"><option value="offered">只搜候选</option><option value="any">含已有牌和遗物</option></select>
+<input type="search" placeholder="搜索卡名" id="search" aria-label="搜索">
+</nav>
+<section>
+<div class="flex"><span id="count"></span><nav><button id="prev">上一题</button><button id="next">下一题</button></nav></div>
+<div id="state"></div>
+</section>
+<section>
+<div class="flex"><h2>同一组候选</h2><select id="scale" aria-label="显示分数"><option value="1">相对偏好</option><option value="raw">原始分数</option></select></div>
+<div id="results"></div>
+<p class="tag">每行绿色是该模型的首选。相对偏好用温度 1 换算，不能当胜率。64、128 是进入第 3 层前的图谱权重。关图同时关闭两路输入，反转只交换早期箭头。错配把右边一张牌的关系移给当前牌，第三张用第一张的关系。候选和跳过都留在原位。摘要四倍只调整第四层前的投影。末三行是原始分数差。</p>
+</section>
+<section><h2>牌组和候选之间的连接</h2><div id="evidence"></div><small>箭头从已有牌指向需要补的功能。下方列出该候选需要的配合。早期连接只使用能在牌组中找到、版本映射成功的可见牌。此处显示查询依据，模型没有输出文字解释。</small></section>
+<script>
+const rows=__DATA__,el=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const win=z=>z.indexOf(Math.max(...z))
+function percent(v){return v>.999?'&gt;99.9%':v<.001?'&lt;0.1%':(v*100).toFixed(1)+'%'}
+let subset=[],n=0
+function filter(){
+ const q=el('search').value.trim().toLowerCase(),h=el('hero').value,m=el('mode').value
+ const tests={late:['late','off'],live:['paired','off'],gain:['amp','paired'],up:['up','paired'],strong:['amp','aoff'],reverse:['paired','reversed'],shuffle:['paired','left'],ar:['amp','areverse'],al:['amp','aleft'],reward:['paired','binary'],aw:['amp','awin'],ranking:['paired','heavy'],transfer:['off','aoff']}
+ const changed=x=>m==='all'||(m==='skip'? (win(x.actors.paired)===3)!==(win(x.actors.off)===3) :win(x.actors[tests[m][0]])!==win(x.actors[tests[m][1]]))
+ subset=rows.filter(x=>(!h||String(x.hero)===h)&&JSON.stringify(el('where').value==='offered'?x.offers:[x.deck,x.relics,x.offers]).toLowerCase().includes(q)&&changed(x))
+ n=0;show()
+}
+function show(){
+ el('prev').disabled=!n;el('next').disabled=n>=subset.length-1
+ const x=subset[n]
+ if(x&&typeof history!=='undefined')history.replaceState(null,'','#'+x.n)
+ el('count').textContent=x?'第 '+(n+1)+' / '+subset.length+' 题　·　原题 #'+x.n:'没有匹配局面，试试切换到全部局面'
+ if(!x){for(const id of ['state','results','evidence']) el(id).innerHTML='';return}
+ const chips=xs=>'<div class="chips">'+xs.map(([s,v])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(v>1?' ×'+v:'')+'</span>').join('')+'</div>'
+ el('state').innerHTML='<h2>'+(x.hero?'猎人':'战士')+' · 第 '+x.act+' 幕 '+x.floor+' 层　<span class="gold">'+x.deck.reduce((a,b)=>a+b[1],0)+' 张牌</span></h2>'+chips(x.deck)+'<small>现有遗物</small>'+chips(x.relics.map(a=>[a,1]))+'<div class="tag">种子 '+x.seed+'</div>'
+ const a=x.actors, raw=el('scale').value==='raw'
+ const lines=[
+  ['64 · 相对排序',a.paired],
+  ['64 · 摘要四倍',a.late],
+  ['64 · 关图',a.off],
+  ['64 · 推理加到 128',a.up],
+  ['128 · 相对排序',a.amp],
+  ['128 · 关图',a.aoff],
+  ['64 · 反转',a.reversed],
+  ['64 · 错配',a.left],
+  ['128 · 反转',a.areverse],
+  ['128 · 错配',a.aleft],
+  ['64 · 纯胜负',a.binary],
+  ['128 · 纯胜负',a.awin],
+  ['64 · 绝对排序',a.heavy],
+  ['64 · 原排序权重',a.boost],
+  ['原权重 · 关图',a.boff],
+  ['原权重 · 纯胜负',a.bwin]
+ ]
+ const table=lines.map(([name,z])=>{
+  const p=z.map(v=>Math.exp(v-Math.max(...z))),sum=p.reduce((a,b)=>a+b)
+  return '<tr><td>'+name+'</td>'+p.map((v,j)=>'<td class="'+(win(z)===j?'win':'')+'">'+(raw?z[j].toFixed(3):percent(v/sum))+'</td>').join('')+'</tr>'
+ }).join('')
+ const diff=(label,x,y)=>'<tr class="gold"><td>'+label+'</td>'+x.map((v,j)=>'<td>'+(v-y[j]).toFixed(3)+'</td>').join('')+'</tr>'
+ const change=diff('64 − 关图',a.paired,a.off)+diff('128 − 关图',a.amp,a.aoff)+diff('128 − 仅推理加权',a.amp,a.up)
+ el('results').innerHTML='<table><thead><tr><th>策略</th>'+x.offers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+table+change+'</tbody></table>'
+ el('evidence').innerHTML=x.offers.slice(0,3).map((v,i)=>{
+  const links=x.fromDeck[i],g=x.toDeck[i],covered=g.filter(r=>r[1].length)
+  return '<div class="pair"><b class="gold">'+esc(v)+'</b>　候选需求已满足 '+covered.length+' / '+g.length+links.map(([src,need,num])=>'<p>'+esc(src)+' → '+esc(need)+' <small>已有 '+num+' 张</small></p>').join('')+g.map(([need,hit])=>'<p class="'+(hit.length?'accent':'tag')+'">'+esc(need)+'　'+(hit.length?esc(hit.join('、')):'未覆盖')+'</p>').join('')+'</div>'
+ }).join('')
+}
+el('prev').onclick=()=>{if(n){n--;show()}}
+el('next').onclick=()=>{if(n<subset.length-1){n++;show()}}
+el('scale').onchange=show;el('where').onchange=el('hero').onchange=el('mode').onchange=el('search').oninput=filter
+const id=Number(location.hash.slice(1))
+if(Number.isInteger(id)&&id>0&&id<=rows.length){el('mode').value='all';filter();n=id-1;show()}else filter()
+</script></html>

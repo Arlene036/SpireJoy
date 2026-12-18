@@ -1,0 +1,51 @@
+a{color:#9ee5d0} .option{border-top:1px solid #365958;padding:16px 0}
+.option:last-child{padding-bottom:0} .option h2{font-size:18px;margin:0}
+small{display:block;margin-top:8px}.gold{color:#ffce88}.good{color:#9ff2bb}
+.choice{padding:2px 10px;border-radius:7px;background:#274941;font-size:14px}
+#cases article:nth-of-type(1){border:0}p{margin:6px 0}button:disabled{opacity:.45}
+</style>
+<header><b>SPIRE TOY　/　A10　·　GRAPH 13</b><a href="menus.html">看固定选牌题 →</a></header>
+<h1>第一次改选，后来怎样了？</h1>
+<p>从两个策略首次选得不同的地方出发。每个选项都试一次，此后统一交给图谱权重 128 的模型打到终局。</p>
+<nav><select id="hero" aria-label="角色"><option value="">两位角色</option><option>战士</option><option>猎人</option></select>
+<select id="mode" aria-label="分组"><option value="all">全部分歧</option><option value="good">只有开图首选打出高光</option><option value="bad">只有关图首选打出高光</option><option value="both">所有选项都赢</option><option value="paid">开图首选出现联动战果</option><option value="miss">其他选项能打出高光</option></select>
+<input id="search" placeholder="搜索牌或遗物" aria-label="搜索牌或遗物"></nav>
+<section><div class="flex"><span id="count"></span><nav><button id="prev">上一题</button><button id="next">下一题</button></nav></div>
+<div id="state"></div></section>
+<section id="cases"></section>
+<small>分数是未除温度的策略分数。每项只模拟一次，胜负不能解释成胜率。高光按独立规则 Pulse 判断，R 是终局训练奖励。关联包括两个方向。联动战果要求胜局后两场 Boss 战至少一次看到这对牌传递抽牌或费用，且受益牌实际造成有效伤害或提供消耗掉的格挡。牌名相同的多个实例无法区分。未观测到时仍可能有其他联动。</small>
+<script>
+const rows=__DATA__, el=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let set=[],n=0
+function filter(){
+ const q=el('search').value.trim(),h=el('hero').value,m=el('mode').value
+ set=rows.filter(x=>{
+  const a=x.options[x.on],b=x.options[x.off]
+  const match=({all:true,good:a.highlight&&!b.highlight,bad:b.highlight&&!a.highlight,both:x.options.every(o=>o.win),paid:a.paid.length>0,miss:!a.highlight&&x.options.some(o=>o.highlight)})[m]
+  return match&&(!h||h===x.hero)&&JSON.stringify([x.deck,x.relics,x.options.map(o=>o.title)]).includes(q)
+ })
+ n=0;show()
+}
+function show(){
+ const x=set[n]
+ el('prev').disabled=n===0;el('next').disabled=n+1>=set.length
+ el('count').textContent=x?'第 '+(n+1)+' / '+set.length+' 题　·　原题 #'+(rows.indexOf(x)+1):'没有匹配局面'
+ if(!x){el('cases').innerHTML=el('state').innerHTML='';return}
+ if(typeof history!=='undefined')history.replaceState(null,'','#'+(rows.indexOf(x)+1))
+ const chips=ys=>'<div class="chips">'+ys.map(([s,v])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(v>1?' ×'+v:'')+'</span>').join('')+'</div>'
+ el('state').innerHTML='<h2>'+x.hero+' · 第 '+x.act+' 幕 '+x.floor+' 层　<span class="gold">'+x.deck.reduce((t,a)=>t+a[1],0)+' 张牌</span></h2>'+chips(x.deck)+'<small>遗物</small>'+chips(x.relics.map(t=>[t,1]))+'<small>开局 '+x.opening+'</small>'
+ el('cases').innerHTML=x.options.map((o,j)=>{
+   const tag=j===x.on?'<span class="choice gold">开图首选</span>':j===x.off?'<span class="choice">关图首选</span>':''
+   const result=o.highlight?'高光胜利':o.win?'胜利':'落败'
+   return '<article class="option"><div class="flex"><h2>'+esc(o.title)+'　'+tag+'</h2><strong class="'+(o.highlight?'good':'')+'">'+result+' · R '+o.R.toFixed(3)+'</strong></div><small>开图 '+o.full.toFixed(2)+'　关图 '+o.plain.toFixed(2)+'</small>'+
+    (o.pairs.length?'<p>已有配合　'+esc(o.pairs.join('、'))+'</p>':'')+
+    (o.paid.length?'<p class="good">联动战果　'+esc(o.paid.join('、'))+'</p>':'')+'</article>'
+ }).join('')
+}
+el('next').onclick=()=>{if(n+1<set.length){n++;show()}}
+el('prev').onclick=()=>{if(n){n--;show()}}
+el('mode').onchange=el('hero').onchange=el('search').oninput=filter
+const id=Number(location.hash.slice(1))
+filter()
+if(Number.isInteger(id)&&id>0&&id<=rows.length){n=id-1;show()}
+</script></html>

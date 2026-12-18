@@ -20,7 +20,9 @@ def main():
     cli.add_argument(
         "--policy",
         choices=policies,
-        default=next(key for key in ("joint", "early", "deep") if key in policies),
+        default=next(
+            key for key in ("paired", "joint", "early", "deep") if key in policies
+        ),
     )
     cli.add_argument(
         "--scale",
@@ -37,7 +39,7 @@ def main():
     cli.add_argument(
         "--gain",
         type=float,
-        choices=(0.0, 8.0, 16.0, 32.0, 64.0),
+        choices=(0.0, 8.0, 16.0, 32.0, 64.0, 128.0),
         help="Early graph gain on a trained early policy",
     )
     args = cli.parse_args()
