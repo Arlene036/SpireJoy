@@ -1,0 +1,136 @@
+{
+  "Ironclad": {
+    "parents": {
+      "runs": 16,
+      "encounters": 26,
+      "turns": 218,
+      "connected_turns": 21,
+      "return_turns": 40,
+      "overlap": 5,
+      "return_only_turns": 35,
+      "already_capped": 2,
+      "independently_marginal": 13,
+      "raised": 15,
+      "bonus_sum": 1.1261724386724385
+    },
+    "first": {
+      "runs": 768,
+      "encounters": 1266,
+      "turns": 11000,
+      "connected_turns": 1152,
+      "return_turns": 1969,
+      "overlap": 571,
+      "return_only_turns": 1398,
+      "already_capped": 232,
+      "independently_marginal": 744,
+      "raised": 679,
+      "bonus_sum": 46.41161754911752
+    },
+    "second": {
+      "runs": 768,
+      "encounters": 1256,
+      "turns": 10702,
+      "connected_turns": 1134,
+      "return_turns": 1965,
+      "overlap": 594,
+      "return_only_turns": 1371,
+      "already_capped": 160,
+      "independently_marginal": 752,
+      "raised": 687,
+      "bonus_sum": 47.68769355644359
+    },
+    "V9.33": {
+      "runs": 96,
+      "encounters": 156,
+      "turns": 1313,
+      "connected_turns": 167,
+      "return_turns": 217,
+      "overlap": 83,
+      "return_only_turns": 134,
+      "already_capped": 19,
+      "independently_marginal": 59,
+      "raised": 67,
+      "bonus_sum": 3.903638028638026
+    },
+    "V9.34": {
+      "runs": 96,
+      "encounters": 158,
+      "turns": 1324,
+      "connected_turns": 169,
+      "return_turns": 223,
+      "overlap": 85,
+      "return_only_turns": 138,
+      "already_capped": 19,
+      "independently_marginal": 61,
+      "raised": 70,
+      "bonus_sum": 4.034229659229657
+    }
+  },
+  "Silent": {
+    "parents": {
+      "runs": 16,
+      "encounters": 20,
+      "turns": 223,
+      "connected_turns": 28,
+      "return_turns": 26,
+      "overlap": 13,
+      "return_only_turns": 13,
+      "already_capped": 2,
+      "independently_marginal": 9,
+      "raised": 8,
+      "bonus_sum": 0.4173611111111111
+    },
+    "first": {
+      "runs": 712,
+      "encounters": 1080,
+      "turns": 12024,
+      "connected_turns": 1596,
+      "return_turns": 1811,
+      "overlap": 911,
+      "return_only_turns": 900,
+      "already_capped": 124,
+      "independently_marginal": 606,
+      "raised": 492,
+      "bonus_sum": 25.67620358573473
+    },
+    "second": {
+      "runs": 712,
+      "encounters": 1056,
+      "turns": 11844,
+      "connected_turns": 1551,
+      "return_turns": 1742,
+      "overlap": 863,
+      "return_only_turns": 879,
+      "already_capped": 125,
+      "independently_marginal": 591,
+      "raised": 483,
+      "bonus_sum": 24.788539426801744
+    },
+    "V9.33": {
+      "runs": 96,
+      "encounters": 132,
+      "turns": 1356,
+      "connected_turns": 191,
+      "return_turns": 202,
+      "overlap": 105,
+      "return_only_turns": 97,
+      "already_capped": 15,
+      "independently_marginal": 40,
+      "raised": 44,
+      "bonus_sum": 2.1811944591356354
+    },
+    "V9.34": {
+      "runs": 96,
+      "encounters": 130,
+      "turns": 1320,
+      "connected_turns": 200,
+      "return_turns": 200,
+      "overlap": 110,
+      "return_only_turns": 90,
+      "already_capped": 19,
+      "independently_marginal": 39,
+      "raised": 39,
+      "bonus_sum": 1.9179826709238477
+    }
+  }
+}

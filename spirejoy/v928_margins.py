@@ -84,7 +84,9 @@ if __name__ == "__main__":
 
     parser = ArgumentParser()
     parser.add_argument(
-        "--trial", choices=("28", "29", "30", "31", "32", "33", "34"), default="28"
+        "--trial",
+        choices=("28", "29", "30", "31", "32", "33", "34", "35"),
+        default="28",
     )
     version = parser.parse_args().trial
     before = Path("runs/v9" + ("29" if version == "31" else str(int(version) - 1)))

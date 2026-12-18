@@ -118,5 +118,5 @@ def run(trial):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", type=int, choices=(33, 34), required=True)
+    parser.add_argument("--trial", type=int, choices=(33, 34, 35), required=True)
     run(parser.parse_args().trial)

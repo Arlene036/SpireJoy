@@ -1,0 +1,196 @@
+{
+  "evaluation": {
+    "Ironclad": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "encounters": 156,
+          "turns": 1324,
+          "connected_turns": 155,
+          "return_plays": 358,
+          "return_turns": 233,
+          "return_only_turns": 152,
+          "active_turns": 307,
+          "with_return": 109,
+          "raised": 72,
+          "at_cap": 31,
+          "union_cap": 73,
+          "long_encounters": 76,
+          "long_raised": 46,
+          "medium_encounters": 73,
+          "medium_raised": 26,
+          "wins": 78,
+          "score_chain_sum": 33.215689297808346,
+          "score_reuse_sum": 35.49953670040575,
+          "short_encounters": 7,
+          "short_raised": 0
+        },
+        "V9.33": {
+          "runs": 96,
+          "encounters": 156,
+          "turns": 1313,
+          "connected_turns": 167,
+          "return_plays": 361,
+          "return_turns": 217,
+          "return_only_turns": 134,
+          "active_turns": 301,
+          "with_return": 107,
+          "raised": 67,
+          "at_cap": 31,
+          "union_cap": 70,
+          "long_encounters": 71,
+          "long_raised": 40,
+          "medium_encounters": 80,
+          "medium_raised": 27,
+          "wins": 78,
+          "score_chain_sum": 34.64058719378726,
+          "score_reuse_sum": 36.592406208106254,
+          "short_encounters": 5,
+          "short_raised": 0
+        },
+        "V9.34": {
+          "runs": 96,
+          "encounters": 158,
+          "turns": 1324,
+          "connected_turns": 169,
+          "return_plays": 368,
+          "return_turns": 223,
+          "return_only_turns": 138,
+          "active_turns": 307,
+          "with_return": 110,
+          "raised": 70,
+          "at_cap": 32,
+          "union_cap": 73,
+          "long_encounters": 69,
+          "long_raised": 41,
+          "medium_encounters": 84,
+          "medium_raised": 29,
+          "wins": 79,
+          "score_chain_sum": 34.828235091840746,
+          "score_reuse_sum": 36.845349921455565,
+          "short_encounters": 5,
+          "short_raised": 0
+        }
+      },
+      "chain": {
+        "common_wins": 78,
+        "common_delta": -0.0039853937003205536,
+        "delta_per_win_95": [
+          -0.01805605780285523,
+          0.013457229165680741
+        ],
+        "delta_per_start_95": [
+          -0.013500509419903448,
+          0.019378682683356494
+        ]
+      },
+      "reuse": {
+        "common_wins": 78,
+        "common_delta": -0.003237299202226057,
+        "delta_per_win_95": [
+          -0.016483706001142517,
+          0.013872063215805225
+        ],
+        "delta_per_start_95": [
+          -0.012191355348642309,
+          0.020224743953043953
+        ]
+      }
+    },
+    "Silent": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "encounters": 134,
+          "turns": 1393,
+          "connected_turns": 232,
+          "return_plays": 324,
+          "return_turns": 215,
+          "return_only_turns": 91,
+          "active_turns": 323,
+          "with_return": 92,
+          "raised": 35,
+          "at_cap": 42,
+          "union_cap": 53,
+          "long_encounters": 96,
+          "long_raised": 33,
+          "wins": 67,
+          "score_chain_sum": 34.628986762902514,
+          "score_reuse_sum": 35.53104870165174,
+          "medium_encounters": 38,
+          "medium_raised": 2
+        },
+        "V9.33": {
+          "runs": 96,
+          "encounters": 132,
+          "turns": 1356,
+          "connected_turns": 191,
+          "return_plays": 291,
+          "return_turns": 202,
+          "return_only_turns": 97,
+          "active_turns": 288,
+          "with_return": 88,
+          "raised": 44,
+          "at_cap": 29,
+          "union_cap": 57,
+          "long_encounters": 90,
+          "long_raised": 39,
+          "medium_encounters": 41,
+          "medium_raised": 5,
+          "wins": 66,
+          "score_chain_sum": 34.70693729165481,
+          "score_reuse_sum": 35.79753452122262,
+          "short_encounters": 1,
+          "short_raised": 0
+        },
+        "V9.34": {
+          "runs": 96,
+          "encounters": 130,
+          "turns": 1320,
+          "connected_turns": 200,
+          "return_plays": 297,
+          "return_turns": 200,
+          "return_only_turns": 90,
+          "active_turns": 290,
+          "with_return": 91,
+          "raised": 39,
+          "at_cap": 32,
+          "union_cap": 57,
+          "long_encounters": 87,
+          "long_raised": 35,
+          "medium_encounters": 42,
+          "medium_raised": 4,
+          "wins": 65,
+          "score_chain_sum": 35.57282784912252,
+          "score_reuse_sum": 36.531819184584435,
+          "short_encounters": 1,
+          "short_raised": 0
+        }
+      },
+      "chain": {
+        "common_wins": 64,
+        "common_delta": 0.01796223833844378,
+        "delta_per_win_95": [
+          -0.00014681774720572136,
+          0.04611343087247911
+        ],
+        "delta_per_start_95": [
+          -0.01641034819616056,
+          0.03556287629157875
+        ]
+      },
+      "reuse": {
+        "common_wins": 64,
+        "common_delta": 0.017196294213124658,
+        "delta_per_win_95": [
+          -0.00206964584252145,
+          0.04546711751840434
+        ],
+        "delta_per_start_95": [
+          -0.020027209586192515,
+          0.035996916934626665
+        ]
+      }
+    }
+  }
+}

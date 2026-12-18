@@ -1,0 +1,121 @@
+{
+  "rank_grid_sha256": "f45dd9fd0f0257da25e5efe0f0367ed3e5854233c8562b0aba31588494315b92",
+  "batches": {
+    "A": {
+      "Ironclad": {
+        "live": {
+          "menus": 23,
+          "loss": 2.192655316984946,
+          "grad_sq": 0.0026208595312617045,
+          "radial_sq": 2.1793632599093327e-05,
+          "shrinking": 19,
+          "challenges": 35,
+          "toward": 29,
+          "slope_sum": 0.2973955384970265,
+          "mass": 0.2965609256119856,
+          "toward_mass": 0.28837548850242206,
+          "weighted_slope_sum": 0.00503970356291708
+        },
+        "detached": {
+          "menus": 23,
+          "loss": 2.192655316984946,
+          "grad_sq": 0.004255104974638292,
+          "radial_sq": 0.0016492421864328405,
+          "shrinking": 21,
+          "challenges": 35,
+          "toward": 35,
+          "slope_sum": 0.5577221644536983,
+          "mass": 0.2965609256119856,
+          "toward_mass": 0.2965609256119856,
+          "weighted_slope_sum": 0.007907068971549339
+        }
+      },
+      "Silent": {
+        "live": {
+          "menus": 22,
+          "loss": 2.3770276895499935,
+          "grad_sq": 0.0029037109903655317,
+          "radial_sq": 5.470802207972886e-06,
+          "shrinking": 15,
+          "challenges": 30,
+          "toward": 24,
+          "slope_sum": 0.23232973628410816,
+          "mass": 0.38634742895321733,
+          "toward_mass": 0.3193087027416271,
+          "weighted_slope_sum": 0.008466491938540772
+        },
+        "detached": {
+          "menus": 22,
+          "loss": 2.3770276895499935,
+          "grad_sq": 0.005211096948166699,
+          "radial_sq": 0.0023128569414506677,
+          "shrinking": 21,
+          "challenges": 30,
+          "toward": 29,
+          "slope_sum": 0.4575628773590322,
+          "mass": 0.38634742895321733,
+          "toward_mass": 0.3858947642948086,
+          "weighted_slope_sum": 0.013000144547254937
+        }
+      }
+    },
+    "B": {
+      "Ironclad": {
+        "live": {
+          "menus": 24,
+          "loss": 2.086375723782884,
+          "grad_sq": 0.001954817056545104,
+          "radial_sq": 1.9578197280904308e-05,
+          "shrinking": 16,
+          "challenges": 33,
+          "toward": 31,
+          "slope_sum": 0.20967066945101312,
+          "mass": 0.44483435794201903,
+          "toward_mass": 0.40979097249167146,
+          "weighted_slope_sum": 0.005390742009183029
+        },
+        "detached": {
+          "menus": 24,
+          "loss": 2.086375723782884,
+          "grad_sq": 0.0036559433405775397,
+          "radial_sq": 0.0016731021150633327,
+          "shrinking": 20,
+          "challenges": 33,
+          "toward": 33,
+          "slope_sum": 0.4653709415194369,
+          "mass": 0.44483435794201903,
+          "toward_mass": 0.44483435794201903,
+          "weighted_slope_sum": 0.010490560978923605
+        }
+      },
+      "Silent": {
+        "live": {
+          "menus": 22,
+          "loss": 4.780129417602916,
+          "grad_sq": 0.005796346940941591,
+          "radial_sq": 6.199608950018915e-05,
+          "shrinking": 10,
+          "challenges": 28,
+          "toward": 22,
+          "slope_sum": 0.3513379628876364,
+          "mass": 0.7383324005832931,
+          "toward_mass": 0.6795193495227345,
+          "weighted_slope_sum": 0.01839482141406854
+        },
+        "detached": {
+          "menus": 22,
+          "loss": 4.780129417602916,
+          "grad_sq": 0.01129067297592184,
+          "radial_sq": 0.005406465315821831,
+          "shrinking": 16,
+          "challenges": 28,
+          "toward": 27,
+          "slope_sum": 0.7379218215629456,
+          "mass": 0.7383324005832931,
+          "toward_mass": 0.7383320644514416,
+          "weighted_slope_sum": 0.03551401864523662
+        }
+      }
+    }
+  }
+}

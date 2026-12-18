@@ -54,13 +54,13 @@ def run(version):
     control, trial = [
         Path("runs/v9" + str(v)) for v in (int(version) - 1, int(version))
     ]
-    reuse = int(version) == 34
+    reuse = int(version) >= 34
     panel, signature = prepare_eight(
         output=trial, boss_pool="mean_reuse" if reuse else "mean_chain"
     )
     previous = (
         json.loads((trial / "weights.json").read_text())["control_sha256"]
-        if reuse
+        if int(version) == 34
         else signature
     )
     checks = json.loads((trial / "rank-audit.json").read_text())
@@ -208,12 +208,12 @@ def paired_auto(control, trial):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("32", "33", "34"), required=True)
+    parser.add_argument("--trial", choices=("32", "33", "34", "35"), required=True)
     version = parser.parse_args().trial
     run(version)
     root = Path("runs/v9" + version)
     paired_auto(Path("runs/v9" + str(int(version) - 1)), root)
-    if version == "34":
+    if int(version) >= 34:
         from v934_audit import run as redraw_audit
 
         redraw_audit(int(version))

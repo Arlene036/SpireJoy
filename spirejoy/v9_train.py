@@ -327,11 +327,12 @@ def ppo(
     return dict(summary)
 
 
-def matched_scale(scores, reference):
+def matched_scale(scores, reference, *, detach_spread=False):
     """Keep the rollout menu's logit spread in the ranking term only.
 
     The variance floor makes two-way and almost-tied comparisons differentiable.
-    The live denominator must receive gradients. Padded positions are omitted.
+    By default the live denominator receives gradients. The detached variant
+    treats the same multiplier as a constant in the backward pass only.
     """
     valid = torch.isfinite(reference)
     if not torch.equal(valid, torch.isfinite(scores)) or not valid.any():
@@ -339,6 +340,8 @@ def matched_scale(scores, reference):
     old = reference[valid].detach()
     current = scores[valid]
     scale = ((1 + old.var(unbiased=False)) / (1 + current.var(unbiased=False))).sqrt()
+    if detach_spread:
+        scale = scale.detach()
     return (scores - current.mean()).masked_fill(~valid, 0) * scale
 
 
@@ -367,7 +370,10 @@ def ranking(
     weighted=False,
     focus_top=False,
     center_kinds=False,
+    detach_spread=False,
 ):
+    if detach_spread and not center_kinds:
+        raise ValueError("detached spread needs contextual ranking")
     if center_kinds and not focus_top:
         raise ValueError("kind centering needs leader comparisons")
     if focus_top and not weighted:
@@ -438,7 +444,7 @@ def ranking(
             summary[role + "_centered"] = count
         for r, scores, ref in scored:
             if fix_spread:
-                scores = matched_scale(scores, ref)
+                scores = matched_scale(scores, ref, detach_spread=detach_spread)
             i, j = zip(*r["preferred"], strict=True)
             gaps = scores[list(i)] - scores[list(j)]
             anchor = ref[list(i)] - ref[list(j)] if relative_rank else None

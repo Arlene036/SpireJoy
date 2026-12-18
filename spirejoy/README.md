@@ -1,6 +1,6 @@
-# SpireJoy V9.33 · Reproduction
+# SpireJoy V9.34 · Reproduction
 
-[Model card](../README.md) · [Report](V933_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V934_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,10 +13,10 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py test_v929.py test_v930.py test_v931.py test_v932.py test_v933.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py test_v929.py test_v930.py test_v931.py test_v932.py test_v933.py test_v934.py test_v935.py
 ```
 
-## Joint training with context-dependent comparisons
+## Joint training with productive redraws
 
 Prepare the continuous-weight fit below and both sets of paired continuations. Compute the [connected-turn targets](V931_REWARD.md) and control before fitting the [first-choice comparison model](V932_FOCUS.md). Both share the same actor source, optimizer, PPO targets and ranking labels.
 
@@ -38,15 +38,22 @@ uv run --locked --with torch python v928_margins.py --trial 33
 uv run --locked --with torch python v928_after.py --trial 33
 uv run --locked --with torch python v931_audit.py --trial 33
 uv run --locked --with torch python v932_shift.py --trial 33
-uv run --locked --with torch python v933_reference.py
-uv run --locked --with torch python v934_audit.py --trial 33
+uv run --locked python v934_profile.py
+uv run --locked --with torch python -u v934_run.py
+uv run --locked --with torch python v926_pairs.py --trial 34
+uv run --locked --with torch python v928_audit.py --trial 34
+uv run --locked --with torch python v928_margins.py --trial 34
+uv run --locked --with torch python v928_after.py --trial 34
+uv run --locked --with torch python v931_audit.py --trial 34
+uv run --locked --with torch python v932_shift.py --trial 34
+uv run --locked --with torch python v934_cap.py --trial 34
 ~~~
 
-The [contextual comparison](V933_CONTEXT.md) uses all the same simulated outcomes as the control. The last two commands compare [multiple anchors](results/v933-reference.json) and audit [productive redraws](results/v933-redraw-audit.json) after freezing the model.
+The [productive redraw target](V934_REWARD.md) uses the same simulated outcomes and [contextual ranking](V933_CONTEXT.md) as the control. Check the [training labels](results/v934-weights.json), [realized score](results/v934-reuse.json), [redraw counts](results/v934-redraw-audit.json) and [saturation audit](results/v934-cap.json). The last command reconstructs the actual score increase from encounter lengths and turn sets.
 
-The directional audit checks [training comparisons by direction](results/v933-shift.json) and [paired discard triggers](results/v933-paired-auto.json). Action kinds 17 and 18 mean taking a card and skipping. The first kind in each comparison has the higher simulated return.
+The directional audit checks [training comparisons by direction](results/v934-shift.json) and [paired discard triggers](results/v934-paired-auto.json). Action kinds 17 and 18 mean taking a card and skipping. The first kind in each comparison has the higher simulated return.
 
-Inspect [the common scale](results/v933-blend.json), [connected score](results/v933-chain.json), [duration check](results/v933-duration.json) and [ranking audit](results/v933-rank-audit.json). [Menu counts](results/v933-pooled.csv) measure reward choices. [Whole-run additions and voluntary plays](results/v933-Silent-decks.json) use a separate local observer. [Late-boss events](results/v933-usage.csv) cover the final encounters reached by each policy. [Participation](results/v933-participation.csv) counts distinct plays on qualifying paths in those encounters on wins only. A play can fill several positions. The total number of participating plays counts it once. Missing rows indicate no recorded play in that window. With the optional local observer output and the after.csv audit present, the participation audit also writes a [combined Silent table](results/v933-Silent-windows.csv). Reward columns count menu decisions, run columns count permanent additions and voluntary plays, boss columns cover final encounters reached, and won_boss columns restrict those events to wins. A pick and a manual play in one run do not prove that the exact copy selected was played.
+Inspect [the common scale](results/v934-blend.json), [connected score](results/v934-chain.json), [duration check](results/v934-duration.json) and [ranking audit](results/v934-rank-audit.json). [Menu counts](results/v934-pooled.csv) measure reward choices. [Whole-run additions and voluntary plays](results/v934-Silent-decks.json) use a separate local observer. [Late-boss events](results/v934-usage.csv) cover the final encounters reached by each policy. [Participation](results/v934-participation.csv) counts distinct plays on qualifying paths in those encounters on wins only. A play can fill several positions. The total number of participating plays counts it once. Missing rows indicate no recorded play in that window. With the optional local observer output and the after.csv audit present, the participation audit also writes a [combined Silent table](results/v934-Silent-windows.csv). Reward columns count menu decisions, run columns count permanent additions and voluntary plays, boss columns cover final encounters reached, and won_boss columns restrict those events to wins. A pick and a manual play in one run do not prove that the exact copy selected was played.
 
 ## Joint training with continuous ranking weights
 

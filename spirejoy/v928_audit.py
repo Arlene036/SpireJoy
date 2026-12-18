@@ -92,7 +92,9 @@ def audit(control, trial):
     )
     expected = {"mean_blend": sig, trial_pool: actual_sig}
     if trial_pool == "mean_reuse":
-        expected["mean_chain"] = json.loads((trial / "weights.json").read_text())[
+        from v934_reuse import OUT as reuse_base
+
+        expected["mean_chain"] = json.loads((reuse_base / "weights.json").read_text())[
             "control_sha256"
         ]
     models = []
@@ -112,7 +114,7 @@ def audit(control, trial):
     shared = meta.get("joint_win_rank", False)
     if weighted:
         file = "joint-wins.json" if shared else "weights.json"
-        base = trial
+        base = reuse_base if trial_pool == "mean_reuse" else trial
         if meta.get("focus_top"):
             if trial_pool == "mean_chain":
                 from v932_focus import CONTROL as base
@@ -204,7 +206,9 @@ def audit(control, trial):
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument(
-        "--trial", choices=("28", "29", "30", "31", "32", "33", "34"), default="28"
+        "--trial",
+        choices=("28", "29", "30", "31", "32", "33", "34", "35"),
+        default="28",
     )
     version = parser.parse_args().trial
     before = Path("runs/v9" + ("29" if version == "31" else str(int(version) - 1)))

@@ -1,0 +1,123 @@
+{
+  "Ironclad": {
+    "all": {
+      "starts": 96,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "both": {
+      "starts": 78,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "matched": {
+      "starts": 73,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "neither": {
+      "starts": 17,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "only_trial": {
+      "starts": 1,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "changed": {
+      "starts": 5,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    }
+  },
+  "Silent": {
+    "all": {
+      "starts": 96,
+      "before": 43,
+      "after": 49,
+      "before_positive": 16,
+      "after_positive": 17,
+      "up": 3,
+      "down": 1
+    },
+    "neither": {
+      "starts": 29,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "both": {
+      "starts": 64,
+      "before": 43,
+      "after": 43,
+      "before_positive": 16,
+      "after_positive": 16,
+      "up": 2,
+      "down": 1
+    },
+    "matched": {
+      "starts": 58,
+      "before": 36,
+      "after": 33,
+      "before_positive": 13,
+      "after_positive": 13,
+      "up": 0,
+      "down": 1
+    },
+    "only_control": {
+      "starts": 2,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "changed": {
+      "starts": 6,
+      "before": 7,
+      "after": 10,
+      "before_positive": 3,
+      "after_positive": 3,
+      "up": 2,
+      "down": 0
+    },
+    "only_trial": {
+      "starts": 1,
+      "before": 0,
+      "after": 6,
+      "before_positive": 0,
+      "after_positive": 1,
+      "up": 1,
+      "down": 0
+    }
+  }
+}

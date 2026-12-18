@@ -1,0 +1,254 @@
+{
+  "A": {
+    "Ironclad": {
+      "all": {
+        "pairs": 154,
+        "correct_before": 88,
+        "correct_after": 88,
+        "improved": 67,
+        "worsened": 87,
+        "delta_sum": -0.7777632474899292,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "17_over_17": {
+        "pairs": 81,
+        "correct_before": 51,
+        "correct_after": 51,
+        "improved": 37,
+        "worsened": 44,
+        "delta_sum": -0.3517625331878662,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "challenge": {
+        "pairs": 35,
+        "correct_before": 1,
+        "correct_after": 1,
+        "improved": 12,
+        "worsened": 23,
+        "delta_sum": -0.6007614135742188,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "18_over_17": {
+        "pairs": 29,
+        "correct_before": 15,
+        "correct_after": 15,
+        "improved": 15,
+        "worsened": 14,
+        "delta_sum": -0.1960856318473816,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "other": {
+        "pairs": 119,
+        "correct_before": 87,
+        "correct_after": 87,
+        "improved": 55,
+        "worsened": 64,
+        "delta_sum": -0.17700183391571045,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "17_over_18": {
+        "pairs": 44,
+        "correct_before": 22,
+        "correct_after": 22,
+        "improved": 15,
+        "worsened": 29,
+        "delta_sum": -0.2299150824546814,
+        "to_correct": 0,
+        "to_incorrect": 0
+      }
+    },
+    "Silent": {
+      "all": {
+        "pairs": 139,
+        "correct_before": 75,
+        "correct_after": 75,
+        "improved": 58,
+        "worsened": 81,
+        "delta_sum": -0.6052747964859009,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "17_over_17": {
+        "pairs": 72,
+        "correct_before": 43,
+        "correct_after": 43,
+        "improved": 30,
+        "worsened": 42,
+        "delta_sum": -0.2280290126800537,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "other": {
+        "pairs": 109,
+        "correct_before": 75,
+        "correct_after": 75,
+        "improved": 45,
+        "worsened": 64,
+        "delta_sum": -0.6602411270141602,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "challenge": {
+        "pairs": 30,
+        "correct_before": 0,
+        "correct_after": 0,
+        "improved": 13,
+        "worsened": 17,
+        "delta_sum": 0.05496633052825928,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "17_over_18": {
+        "pairs": 37,
+        "correct_before": 17,
+        "correct_after": 17,
+        "improved": 7,
+        "worsened": 30,
+        "delta_sum": -0.4900786876678467,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "18_over_17": {
+        "pairs": 30,
+        "correct_before": 15,
+        "correct_after": 15,
+        "improved": 21,
+        "worsened": 9,
+        "delta_sum": 0.11283290386199951,
+        "to_correct": 0,
+        "to_incorrect": 0
+      }
+    }
+  },
+  "B": {
+    "Ironclad": {
+      "all": {
+        "pairs": 144,
+        "correct_before": 82,
+        "correct_after": 82,
+        "improved": 86,
+        "worsened": 58,
+        "delta_sum": 0.4364243745803833,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "17_over_17": {
+        "pairs": 72,
+        "correct_before": 44,
+        "correct_after": 44,
+        "improved": 42,
+        "worsened": 30,
+        "delta_sum": 0.2189469337463379,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "other": {
+        "pairs": 111,
+        "correct_before": 82,
+        "correct_after": 82,
+        "improved": 64,
+        "worsened": 47,
+        "delta_sum": 0.4337877035140991,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "18_over_17": {
+        "pairs": 33,
+        "correct_before": 15,
+        "correct_after": 15,
+        "improved": 28,
+        "worsened": 5,
+        "delta_sum": 0.24206465482711792,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "17_over_18": {
+        "pairs": 39,
+        "correct_before": 23,
+        "correct_after": 23,
+        "improved": 16,
+        "worsened": 23,
+        "delta_sum": -0.02458721399307251,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "challenge": {
+        "pairs": 33,
+        "correct_before": 0,
+        "correct_after": 0,
+        "improved": 22,
+        "worsened": 11,
+        "delta_sum": 0.0026366710662841797,
+        "to_correct": 0,
+        "to_incorrect": 0
+      }
+    },
+    "Silent": {
+      "all": {
+        "pairs": 132,
+        "correct_before": 79,
+        "correct_after": 79,
+        "improved": 77,
+        "worsened": 55,
+        "delta_sum": 1.0168413519859314,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "17_over_17": {
+        "pairs": 66,
+        "correct_before": 41,
+        "correct_after": 41,
+        "improved": 39,
+        "worsened": 27,
+        "delta_sum": 0.7103501558303833,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "challenge": {
+        "pairs": 28,
+        "correct_before": 1,
+        "correct_after": 1,
+        "improved": 17,
+        "worsened": 11,
+        "delta_sum": 0.25463080406188965,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "other": {
+        "pairs": 104,
+        "correct_before": 78,
+        "correct_after": 78,
+        "improved": 60,
+        "worsened": 44,
+        "delta_sum": 0.7622105479240417,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "18_over_17": {
+        "pairs": 38,
+        "correct_before": 23,
+        "correct_after": 23,
+        "improved": 27,
+        "worsened": 11,
+        "delta_sum": 0.4524756073951721,
+        "to_correct": 0,
+        "to_incorrect": 0
+      },
+      "17_over_18": {
+        "pairs": 28,
+        "correct_before": 15,
+        "correct_after": 15,
+        "improved": 11,
+        "worsened": 17,
+        "delta_sum": -0.14598441123962402,
+        "to_correct": 0,
+        "to_incorrect": 0
+      }
+    }
+  }
+}

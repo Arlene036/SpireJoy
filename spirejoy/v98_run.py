@@ -117,8 +117,11 @@ def train(
     joint_win_rank=False,
     focus_top=False,
     center_kinds=False,
+    detach_spread=False,
 ):
-    reuse = out == Path("runs/v934")
+    if detach_spread != (out == Path("runs/v935")):
+        raise ValueError("unexpected ranking scale gradient")
+    reuse = out in (Path("runs/v934"), Path("runs/v935"))
     if reuse != (boss_pool == "mean_reuse"):
         raise ValueError("wrong archive for repeat use")
     if center_kinds != (out == Path("runs/v933") or reuse):
@@ -293,7 +296,9 @@ def train(
         elif weighted_rank:
             from v929_weight import weighted_pairs
 
-            if reuse:
+            if detach_spread:
+                from v935_probe import preflight
+            elif reuse:
                 from v934_profile import preflight
             elif focus_top:
                 from v932_focus import preflight
@@ -358,6 +363,7 @@ def train(
                 or info.get("joint_win_rank", False) != joint_win_rank
                 or info.get("focus_top", False) != focus_top
                 or info.get("center_kinds", False) != center_kinds
+                or info.get("detach_spread", False) != detach_spread
                 or (eight_repeats and info.get("pair_selector") != selector.__name__)
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
@@ -393,6 +399,7 @@ def train(
             weighted=weighted_rank,
             focus_top=focus_top,
             center_kinds=center_kinds,
+            detach_spread=detach_spread,
         )
         stats = ppo(
             model,
@@ -477,6 +484,8 @@ def train(
             info["focus_top"] = True
         if center_kinds:
             info["center_kinds"] = True
+        if detach_spread:
+            info["detach_spread"] = True
         if fresh and epoch > 2:
             info["training_blocks"] = totals_by_block.copy()
         if tail:

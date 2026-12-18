@@ -1,0 +1,154 @@
+{
+  "Ironclad": {
+    "matched": {
+      "n": 156,
+      "before": 1313,
+      "after": 1307,
+      "chain_diff": -1,
+      "repeat_diff": -1,
+      "matched": 145,
+      "matched_chain_diff": 0,
+      "matched_repeat_diff": 0
+    },
+    "V9.33 all": {
+      "n": 156,
+      "turns": 1313,
+      "active": 167,
+      "repeat": 46,
+      "capped": 31,
+      "one_at_cap": 3
+    },
+    "V9.33 9+": {
+      "n": 71,
+      "turns": 746,
+      "active": 76,
+      "repeat": 22,
+      "capped": 4,
+      "one_at_cap": 0
+    },
+    "V9.33 5-8": {
+      "n": 80,
+      "turns": 547,
+      "active": 86,
+      "repeat": 23,
+      "capped": 23,
+      "one_at_cap": 0
+    },
+    "V9.34 all": {
+      "n": 158,
+      "turns": 1324,
+      "active": 169,
+      "repeat": 46,
+      "capped": 32,
+      "one_at_cap": 3
+    },
+    "V9.34 9+": {
+      "n": 69,
+      "turns": 726,
+      "active": 75,
+      "repeat": 22,
+      "capped": 5,
+      "one_at_cap": 0
+    },
+    "V9.34 5-8": {
+      "n": 84,
+      "turns": 578,
+      "active": 89,
+      "repeat": 23,
+      "capped": 23,
+      "one_at_cap": 0
+    },
+    "V9.33 1-4": {
+      "n": 5,
+      "turns": 20,
+      "active": 5,
+      "repeat": 1,
+      "capped": 4,
+      "one_at_cap": 3
+    },
+    "V9.34 1-4": {
+      "n": 5,
+      "turns": 20,
+      "active": 5,
+      "repeat": 1,
+      "capped": 4,
+      "one_at_cap": 3
+    }
+  },
+  "Silent": {
+    "matched": {
+      "n": 128,
+      "before": 1307,
+      "after": 1301,
+      "chain_diff": 10,
+      "repeat_diff": 4,
+      "matched": 112,
+      "matched_chain_diff": 3,
+      "matched_repeat_diff": 1
+    },
+    "V9.33 all": {
+      "n": 132,
+      "turns": 1356,
+      "active": 191,
+      "repeat": 58,
+      "capped": 29,
+      "one_at_cap": 1
+    },
+    "V9.33 9+": {
+      "n": 90,
+      "turns": 1053,
+      "active": 137,
+      "repeat": 44,
+      "capped": 14,
+      "one_at_cap": 0
+    },
+    "V9.33 5-8": {
+      "n": 41,
+      "turns": 299,
+      "active": 53,
+      "repeat": 14,
+      "capped": 14,
+      "one_at_cap": 0
+    },
+    "V9.34 all": {
+      "n": 130,
+      "turns": 1320,
+      "active": 200,
+      "repeat": 61,
+      "capped": 32,
+      "one_at_cap": 1
+    },
+    "V9.34 9+": {
+      "n": 87,
+      "turns": 1013,
+      "active": 139,
+      "repeat": 44,
+      "capped": 14,
+      "one_at_cap": 0
+    },
+    "V9.34 5-8": {
+      "n": 42,
+      "turns": 303,
+      "active": 60,
+      "repeat": 17,
+      "capped": 17,
+      "one_at_cap": 0
+    },
+    "V9.33 1-4": {
+      "n": 1,
+      "turns": 4,
+      "active": 1,
+      "repeat": 0,
+      "capped": 1,
+      "one_at_cap": 1
+    },
+    "V9.34 1-4": {
+      "n": 1,
+      "turns": 4,
+      "active": 1,
+      "repeat": 0,
+      "capped": 1,
+      "one_at_cap": 1
+    }
+  }
+}

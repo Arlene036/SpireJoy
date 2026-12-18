@@ -1,0 +1,164 @@
+{
+  "training": {
+    "Ironclad": {
+      "card_over_card": {
+        "pairs": 14,
+        "all_win": 9,
+        "correct_before": 8,
+        "correct_after": 8,
+        "margin_improved": 5,
+        "margin_gain_sum": -0.08119499683380127
+      },
+      "card_over_skip": {
+        "pairs": 13,
+        "all_win": 6,
+        "correct_before": 7,
+        "correct_after": 7,
+        "margin_improved": 5,
+        "margin_gain_sum": -0.011795282363891602
+      },
+      "skip_over_card": {
+        "pairs": 5,
+        "all_win": 2,
+        "correct_before": 3,
+        "correct_after": 3,
+        "margin_improved": 3,
+        "margin_gain_sum": -0.037991881370544434
+      }
+    },
+    "Silent": {
+      "card_over_card": {
+        "pairs": 13,
+        "all_win": 5,
+        "correct_before": 7,
+        "correct_after": 7,
+        "margin_improved": 6,
+        "margin_gain_sum": 0.07663071155548096
+      },
+      "card_over_skip": {
+        "pairs": 13,
+        "all_win": 5,
+        "correct_before": 8,
+        "correct_after": 8,
+        "margin_improved": 4,
+        "margin_gain_sum": -0.19791245460510254
+      },
+      "skip_over_card": {
+        "pairs": 3,
+        "all_win": 2,
+        "correct_before": 2,
+        "correct_after": 2,
+        "margin_improved": 2,
+        "margin_gain_sum": 0.025988340377807617
+      }
+    }
+  },
+  "historical_disjoint": {
+    "Ironclad": {
+      "skip_over_card": {
+        "pairs": 5,
+        "all_win": 0,
+        "correct_before": 2,
+        "correct_after": 2,
+        "margin_improved": 1,
+        "margin_gain_sum": -0.08697891235351562
+      },
+      "card_over_card": {
+        "pairs": 11,
+        "all_win": 3,
+        "correct_before": 8,
+        "correct_after": 8,
+        "margin_improved": 6,
+        "margin_gain_sum": 0.04634350538253784
+      },
+      "card_over_skip": {
+        "pairs": 6,
+        "all_win": 2,
+        "correct_before": 4,
+        "correct_after": 4,
+        "margin_improved": 2,
+        "margin_gain_sum": -0.020502865314483643
+      }
+    },
+    "Silent": {
+      "card_over_card": {
+        "pairs": 13,
+        "all_win": 2,
+        "correct_before": 12,
+        "correct_after": 12,
+        "margin_improved": 4,
+        "margin_gain_sum": -0.14685916900634766
+      },
+      "card_over_skip": {
+        "pairs": 5,
+        "all_win": 0,
+        "correct_before": 5,
+        "correct_after": 5,
+        "margin_improved": 2,
+        "margin_gain_sum": -0.009889602661132812
+      },
+      "skip_over_card": {
+        "pairs": 1,
+        "all_win": 0,
+        "correct_before": 1,
+        "correct_after": 1,
+        "margin_improved": 1,
+        "margin_gain_sum": 0.04088115692138672
+      }
+    }
+  },
+  "training_B": {
+    "Ironclad": {
+      "card_over_card": {
+        "pairs": 18,
+        "all_win": 6,
+        "correct_before": 8,
+        "correct_after": 8,
+        "margin_improved": 11,
+        "margin_gain_sum": 0.002763986587524414
+      },
+      "card_over_skip": {
+        "pairs": 15,
+        "all_win": 5,
+        "correct_before": 10,
+        "correct_after": 10,
+        "margin_improved": 7,
+        "margin_gain_sum": 0.027616500854492188
+      },
+      "skip_over_card": {
+        "pairs": 5,
+        "all_win": 2,
+        "correct_before": 1,
+        "correct_after": 1,
+        "margin_improved": 5,
+        "margin_gain_sum": 0.06247812509536743
+      }
+    },
+    "Silent": {
+      "card_over_card": {
+        "pairs": 17,
+        "all_win": 2,
+        "correct_before": 7,
+        "correct_after": 7,
+        "margin_improved": 7,
+        "margin_gain_sum": -0.07056832313537598
+      },
+      "skip_over_card": {
+        "pairs": 9,
+        "all_win": 5,
+        "correct_before": 6,
+        "correct_after": 6,
+        "margin_improved": 4,
+        "margin_gain_sum": 0.010881900787353516
+      },
+      "card_over_skip": {
+        "pairs": 6,
+        "all_win": 1,
+        "correct_before": 2,
+        "correct_after": 2,
+        "margin_improved": 3,
+        "margin_gain_sum": -0.0231475830078125
+      }
+    }
+  }
+}

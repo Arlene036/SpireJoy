@@ -80,6 +80,7 @@ def prepare_eight(batches=None, output=OUT, rollouts=ROLLS, *, boss_pool="mean_b
         **{Path(f"runs/v9{i}"): "mean_blend" for i in range(28, 31)},
         **{Path(f"runs/v9{i}"): "mean_chain" for i in range(31, 34)},
         Path("runs/v934"): "mean_reuse",
+        Path("runs/v935"): "mean_reuse",
     }
     if output not in expected or boss_pool != expected[output]:
         raise ValueError("mismatched treatment and ranking archive")
