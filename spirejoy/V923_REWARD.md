@@ -51,3 +51,16 @@ $$
 Each additional distinct interaction contributes half the preceding increment. The second interaction now earns less, and interactions beyond two can change the score. At $s=1$ the original saturation remains. The [relabeling table](results/v924-relabel.json) shows how often the new curve changes the same simulated outcomes. Both curves retain 144 stable comparisons, with 142 shared pairs and no reversed pairs.
 
 Run `uv run --locked --with torch python -u v924_run.py` from this directory after the hard-cap arm has trained. The two experiments use independent directories. Before evaluating, the curve runner acquires a shared lock on the earlier fit and checks all evaluation markers. The checkpoint comparison covers the source, optimizer lineage, budget, trajectory counts and win targets. No training step reads the post-fit card usage observations.
+
+## Where the signal reaches PPO
+
+The [credit audit](v923_credit.py) reconstructs the actual sampled PPO rows, including all weighted continuation rewards. It holds the rollout value predictions fixed, verifies identical hidden states and win targets and measures the change in the unnormalized advantage for the win-weighted score. Each character and tower has 2,048 units of weight over A and B. The same two panels are used twice. Run `uv run --locked --with torch python v923_credit.py` to reproduce [the aggregates](results/v923-credit.json).
+
+| Score change | Role | Build weight changed | Combat weight changed | Mean absolute Build change | Mean absolute Combat change |
+|---|---|---:|---:|---:|---:|
+| Full fight to hard cap | Ironclad | 31.7% | 9.7% | 0.03024 | 0.00166 |
+| Full fight to hard cap | Silent | 37.0% | 10.9% | 0.05836 | 0.00181 |
+| Hard cap to diminishing | Ironclad | 19.4% | 5.5% | 0.00223 | 0.00013 |
+| Hard cap to diminishing | Silent | 34.2% | 10.0% | 0.01294 | 0.00042 |
+
+The threshold for a changed row is an absolute difference above $10^{-9}$. Combat advantages stop propagating through the next non-combat decision and use a trace parameter of 0.95 within combat. Build advantages use complete returns. Normalization, shared gradients and later policy updates can influence additional decisions. These figures cannot measure how much a particular action improved.

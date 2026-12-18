@@ -176,3 +176,23 @@ def test_censoring_status_preserves_other_evidence():
         == counts["wins_increased"]
         == 1
     )
+
+
+def test_credit_audit_keeps_win_targets_and_loss_weights():
+    from v923_credit import compare
+
+    a = {
+        "index": 0,
+        "target": [1.0, 0.0],
+        "adv": [0.2, 0.0],
+        "weight": 0.25,
+        "h": [0.0],
+    }
+    b = dict(a, index=1, weight=0.75)
+    data = compare([a, b], [dict(a, adv=[0.2, 0.1]), b])
+    assert data["weight"] == 1.0 and data["changed_weight"] == 0.25
+    assert data["mean_abs_delta_J_adv"] == 0.025
+    with pytest.raises(ValueError, match="changed win"):
+        compare([a], [dict(a, target=[0.0, 0.0])])
+    with pytest.raises(ValueError, match="different sample"):
+        compare([a], [b])
