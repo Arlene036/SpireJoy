@@ -41,7 +41,7 @@ if(proof){
   const o=document.createElement('option');o.value=v;o.textContent=n;$('filter').append(o);
  }
 }
-if(data.version===4){
+if(data.version>=4){
  $('headline').textContent='力量叠到多少？哪张牌卡在手里？';
  $('hero').value='Ironclad';
  $('scope').textContent='每个角色 128 个 A10 同开局。Rise 用 JoyRM 4 训练，纯胜负对照只用胜负。双方都用同一个评分器复算，分数未经真人校准。';
@@ -49,6 +49,12 @@ if(data.version===4){
  for (const [v,n] of [['late','左侧有跨回合线索'],['grow','左侧有力量加分'],['stuck','左侧有卡手扣分'],['unpaid','左侧力量增加但未计分']]) {
   const o=document.createElement('option');o.value=v;o.textContent=n;$('filter').append(o);
  }
+}
+if(data.version===5){
+ $('headline').textContent='力量用上了吗？奇巧牌又打出来了吗？';
+ $('scope').textContent='每个角色 128 个 A10 同开局。Echo 用 JoyRM 5 训练，纯胜负对照只用胜负。双方均用 JoyRM 5 复算。另列四个历史和训练样例，均不计入这次对比。';
+ $('method').textContent+=' 纸面潜力只作诊断。状态触发顺序不能证明因果。规则分未经真人校准。';
+ const o=document.createElement('option');o.value='changed';o.textContent='左侧有跨回合新增奖励';$('filter').append(o);
 }
 if(forks){
  $('headline').textContent='同一组奖励，四个结局';
@@ -59,13 +65,14 @@ if(forks){
   const o=document.createElement('option');o.value='four';o.textContent='四条路都赢';$('filter').append(o);
  }
 }
-const names={discard_returns:'弃牌获益',skill_reuse:'技能再利用',draw_trigger:'补牌触发',turnover:'费用周转',repeat_plays:'连续出牌',burn_engine:'消耗联动',scaling_hits:'力量多段',attack_chain:'攻击复制',tokens:'衍生牌',hit_trigger:'命中触发',guard_engine:'格挡联动',draw:'补牌',discard:'主动弃牌',skill:'技能',energy:'回费',spender:'费用出口',free:'免费牌',burn:'主动消耗',multihit:'多段攻击',rapid_attack:'快攻',token:'衍生牌来源','rapid_attack|token':'快攻或衍生牌',guard:'格挡'};
+const names={delayed_growth:'跨回合力量',granted_return:'奇巧回用',discard_returns:'弃牌获益',skill_reuse:'技能再利用',draw_trigger:'补牌触发',turnover:'费用周转',repeat_plays:'连续出牌',burn_engine:'消耗联动',scaling_hits:'力量多段',attack_chain:'攻击复制',tokens:'衍生牌',hit_trigger:'命中触发',guard_engine:'格挡联动',draw:'补牌',discard:'主动弃牌',skill:'技能',energy:'回费',spender:'费用出口',free:'免费牌',burn:'主动消耗',multihit:'多段攻击',rapid_attack:'快攻',token:'衍生牌来源','rapid_attack|token':'快攻或衍生牌',guard:'格挡'};
 const score=x=>x==null?'—':x<.7&&x>=.6995?'<0.700':x.toFixed(3);
 const add=(p,t,s='',c='')=>{const el=document.createElement(t);el.className=c;el.textContent=s;p.append(el);return el};
 const line=(p,a,b)=>{let r=add(p,'div','','line');add(r,'span',a);add(r,'b',b)};
 const bar=(p,n)=>{const r=add(p,'div','','bar');add(r,'div').style.width=n*100+'%'};
 const group=(p,title,v,show=false)=>{const d=add(p,'details');d.open=show;const s=add(d,'summary',title);add(s,'span',score(v));bar(d,v);return d};
 const kinds={
+ growth:'力量成长后命中',granted:'同一张牌获得奇巧后跨回合弃出',
  discard_auto:'弃牌后同一实体自动出牌', paid_hit:'新增费用支付了造成伤害的出牌', post_strength_hits:'力量出现后多次命中',
  guard_flash_hit:'格挡后触发并命中',guard_carry_spent:'格挡保留到下一轮并承伤', burn_refill:'消耗其他牌后补牌',
  burn_guard:'消耗其他牌后获得格挡',made_hit:'生成的牌随后打出伤害',hit_debuff:'命中后敌方获得状态',
@@ -91,7 +98,8 @@ function evidence(box,g){
  const rows=g.matches.filter(x=>x.potential>0);
  if(!rows.length){add(section,'p','没有找到功能配套完整的组合。');return}
  add(section,'p',g.credited?'计分方向为'+names[g.credited]+' · '+rows[0].anchor:'未找到配套兑现证据，可能缺少记录。',g.credited?'muted':'flag');
- add(section,'small','取兑现分最高的一组。每战 0 / 1 / ≥2 次有效出牌分别记 0 / '+(reuse?'0.5':'0.75')+' / 1，跨战取平均。# 是该战的事件序号。');
+ if(data.version===5)add(section,'small','取最高的一组，每战最多 1 分，两战平均。跨回合力量须在两回合命中，得 0.5，有多段则得 1。其他联动每次得 0.5。# 为本战事件序号。');
+ else add(section,'small','取兑现分最高的一组。每战 0 / 1 / ≥2 次有效出牌分别记 0 / '+(reuse?'0.5':'0.75')+' / 1，跨战取平均。# 是该战的事件序号。');
  for (const [j,m] of rows.entries()){
   const d=group(section,names[m.family]+' · '+m.anchor,m.credit,!j);
   add(d,'p',reuse?'功能齐备 · 兑现 '+score(m.gate):'纸面 '+score(m.potential)+' × 兑现系数 '+score(m.gate));
@@ -99,6 +107,8 @@ function evidence(box,g){
    add(d,'b',g.fights[i].title+'　·　'+list.length+' 次');
    for(const p of list){
     add(d,'p','第 '+p.turn+' 回合　'+kinds[p.kind]);
+    if(p.kind==='growth')add(d,'small','触发 #'+p.flash+' 后力量 +'+p.delta+'，本次出牌命中 '+p.hits.length+' 次。');
+    if(p.kind==='granted')add(d,'small','同一实体 '+p.instance+' 在第 '+p.initial_turn+' 回合主动打出，触发 #'+p.flash+' 后获得奇巧。弃牌 #'+p.discard+' 后自动出牌，记录到'+p.results.map(k=>({hit:'命中',gain:'回费',draw:'过牌',block:'格挡'})[k]).join('、')+'。');
     const ids=new Map([[p.anchor_play,m.anchor],[p.partner_play,p.partner],[p.result_play,p.result],...p.additional_plays.map((id,n)=>[id,p.also[n]])]);
     add(d,'small',[...ids].sort((a,b)=>a[0]-b[0]).map(([id,card])=>card+' #'+id).join('　→　'));
    }
@@ -131,9 +141,9 @@ function explainGrowth(box,g){
  add(slot,'p','缺配套会列为待查。过渡价值、遗物和保留用途可能没被记录。','muted');
  add(slot,'p','综合分 '+score((g.realized+g.combat)/2)+' ＋ '+g.growth_bonus.toFixed(4)+' − '+g.gap_cost.toFixed(4)+' ≈ '+score(g.joy),'note');
 }
-function panel(tag,g){
+function panel(tag,g,title){
  const box=add($('board'),'article'), head=add(box,'section','','hero');
- line(head,(forks?g.choice:data.labels[tag])+'　·　'+g.size+' 张',g.won?'通关':'止步第 '+g.floor+' 层');
+ line(head,(title||(forks?g.choice:data.labels[tag]))+'　·　'+g.size+' 张',g.won?'通关':'止步第 '+g.floor+' 层');
  const row=add(head,'div','','grid');
  if(proof) row.className+=' five';
  for(const [label,k] of [['潜力 B','build'],...(proof?[['兑现 P','realized']]:[]),['实战 C','combat'],['综合 J','joy'],['奖励 R','reward']]){
@@ -150,7 +160,8 @@ function panel(tag,g){
   b.onclick=()=>{if(last)last.className=last.className.replace(' chosen','');last=b;b.className+=' chosen';
    note.textContent='假设少一张「'+card+'」，B 从 '+score(g.build)+' 变成 '+score(v)+'。最强方向为'+(names[theme]||'未成型')+'。仅用于诊断。'};
  }
- if(data.version===4&&g.won)explainGrowth(box,g);
+ if(data.version===5&&g.won)add(head,'small','同一日志 · JoyRM 4 → 5　兑现 '+score(g.prior_realized)+' → '+score(g.realized)+'　奖励 '+score(g.prior_reward)+' → '+score(g.reward));
+ if(data.version>=4&&g.won)explainGrowth(box,g);
  if(proof)evidence(box,g);
  const a=add(box,'section');add(a,'h3','纸面潜力 B');add(a,'small','下列方向中取最高分。展开查看各项配套和缺口。');
  let i=0;
@@ -178,7 +189,7 @@ function render(delta=0){
  const menus=data.menus?.[hero];
  const a=data.games[l][hero],b=data.games[r][hero],matches=a.map((g,i)=>i).filter(i=>{
   const x=a[i],y=b[i];return (!q||String(forks?menus[i].opening:data.ids[i]).includes(q)||forks&&menus[i].offers.some(v=>v.includes(q))||x.cards.some(v=>v[0].includes(q)))&&
-  (mode==='all'||mode==='late'&&x.lasting?.some(rows=>rows.length)||mode==='grow'&&x.growth_bonus>0||mode==='stuck'&&x.gap_cost>0||mode==='unpaid'&&x.growth?.some(v=>v.net>0&&!v.score)||mode==='four'&&forks&&Object.keys(data.labels).every(k=>data.games[k][hero][i].won)||mode==='miss'&&x.won&&x.build>0&&!x.realized||mode==='paid'&&x.won&&x.credited&&x.matches[0].proofs.every(t=>t.length)||mode==='marked'&&x.won&&x.joy>=.7||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
+  (mode==='all'||mode==='changed'&&x.won&&x.reward>x.prior_reward||mode==='late'&&x.lasting?.some(rows=>rows.length)||mode==='grow'&&x.growth_bonus>0||mode==='stuck'&&x.gap_cost>0||mode==='unpaid'&&x.growth?.some(v=>v.net>0&&!v.score)||mode==='four'&&forks&&Object.keys(data.labels).every(k=>data.games[k][hero][i].won)||mode==='miss'&&x.won&&x.build>0&&!x.realized||mode==='paid'&&x.won&&x.credited&&x.matches[0].proofs.every(t=>t.length)||mode==='marked'&&x.won&&x.joy>=.7||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
  });
  $('board').replaceChildren();$('origin').replaceChildren();$('prev').disabled=$('next').disabled=matches.length<2;
  if(!matches.length){$('status').textContent='暂无匹配开局。可切换筛选条件。';return}
@@ -203,6 +214,20 @@ function render(delta=0){
  }else{panel(l,a[i]);panel(r,b[i]);}
 }
 for(const id of ['hero','left','right','filter','find'])$(id)[id==='find'?'oninput':'onchange']=()=>{pos=0;render()};
+if(data.version===5){
+ const buttons=$('examples');buttons.className='tags';
+ for(const [title,keys,labels] of [
+  ['历史复算 · 力量与卡手',['Ironclad-97130035','Silent-97130073'],['Rise 战士 · 97130035','Rise 猎人 · 97130073']],
+  ['训练样例 · 力量与奇巧',['delayed_growth','granted_return'],['战士 · 跨回合力量','猎人 · 奇巧回用']]
+ ]){
+  add(buttons,'button',title).onclick=()=>{
+   $('status').textContent=title+'　·　两局独立示例，非同开局对照，未计入 Echo 成绩';
+   $('board').replaceChildren();$('origin').replaceChildren();
+   keys.forEach((k,i)=>panel(null,data.reviews[k],labels[i]));
+  };
+ }
+ add(buttons,'button','回到同开局对照').onclick=()=>render();
+}
 if(data.version===4&&!forks){
  const group=$('examples');group.className='tags';
  for(const [label,role,id] of [['战士 · 力量 +64、+52，为什么兑现分为零？','Ironclad',97130035],['猎人 · 刀牌成型后，哪张牌没用上？','Silent',97130073],['清除筛选',null,null]]){
