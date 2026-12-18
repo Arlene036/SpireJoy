@@ -16,7 +16,7 @@ from canopy_rewards import checksum
 from junction_data import write
 from v9_collect import digest
 
-PACKAGE = ROOT / "JoyRM-9.pyz"
+PACKAGE = ROOT / "JoyRM-9.1.pyz"
 TABLE = ROOT / "payments.json"
 
 
@@ -94,7 +94,7 @@ def score():
             batch, isolated([row[-1] for row in batch]), strict=True
         ):
             if not (
-                r["version"] == "JoyRM/9"
+                r["version"] == "JoyRM/9.1"
                 and 0 <= r["reward"] <= 1
                 and (r["reward"] > 0) == g["won"]
                 and r.get("wake_reward", 0) == old[split][key][i]

@@ -18,8 +18,8 @@ from wake_eval import actors, check
 from wake_observe import BINARY
 from wake_release import score
 
-JUDGE = ROOT / "JoyRM-9.zip"
-DELIVERY = ROOT / "SpireJoy-Braid.zip"
+JUDGE = ROOT / "JoyRM-9.1.zip"
+DELIVERY = ROOT / "SpireJoy-Braid-Plus.zip"
 
 
 def examples():

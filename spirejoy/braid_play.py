@@ -38,7 +38,7 @@ def main():
         with args.trace.open("xb") as f:
             f.write(blob)
     subprocess.run(
-        [sys.executable, "-I", "-S", root / "JoyRM-9.pyz", "--pretty"],
+        [sys.executable, "-I", "-S", root / "JoyRM-9.1.pyz", "--pretty"],
         input=blob,
         check=True,
     )

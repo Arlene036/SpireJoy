@@ -1,4 +1,4 @@
-"""JoyRM 9. Require a supported source as well as a beneficiary of growth."""
+"""JoyRM 9.1. Require a supported source as well as a beneficiary of growth."""
 
 from collections import Counter
 from statistics import mean
@@ -82,7 +82,14 @@ def retained(b, deck):
             if not p or p.end >= i - 1 or prev[2] != "self" or events[i - 1][1][0] != t:
                 continue
             mode = "trigger"
-        if p is None or p.i <= start or "strength" not in deck.get(p.key, ()):
+        if p is None or p.i <= start:
+            continue
+        if mode == "direct":
+            if "strength" not in deck.get(p.key, ()):
+                continue
+        elif b["observed"][i - 1][0] != "self" or t <= p.turn:
+            # A unique earlier status, its observed owner and a later trigger
+            # supply dynamic evidence even when the static role is missing.
             continue
         grants[i] = {"key": p.key, "play": p.i, "mode": mode, "gain": delta}
         live[i] = delta
@@ -126,7 +133,7 @@ def credit(grants, b, evidence, deck, total):
 
 
 class BraidRewardModel(WakeRewardModel):
-    version = "JoyRM/9"
+    version = "JoyRM/9.1"
 
     def evaluate(self, game):
         r = super().evaluate(game)

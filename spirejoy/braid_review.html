@@ -19,7 +19,7 @@ details{margin-top:14px}summary{cursor:pointer}ol{padding-left:22px}li{margin-bo
 [hidden]{display:none!important}@media(max-width:760px){main{padding:18px 12px}.grid{grid-template-columns:1fr}article{padding:14px}select{font-size:15px}.metric{padding:8px}.metric strong{font-size:17px}.controls{gap:8px}}
 </style>
 <main>
-<header><div><div class="legend">SPIREJOY　/　A10　/　JOYRM 9</div><h1>构筑打出来了吗？</h1></div><a href="choices.html">抓牌局面对照 ↗</a></header>
+<header><div><div class="legend">SPIREJOY　/　A10　/　JOYRM 9.1</div><h1>构筑打出来了吗？</h1></div><a href="choices.html">抓牌局面对照 ↗</a></header>
 <p class="note">模拟器 v0.111.0 · 每局只在终局给一次奖励。高光由固定 Pulse 规则判定，真人体验尚未测量。</p>
 <div class="controls">
 <select id="mode" aria-label="评测类型"><option value="games">同种子自然对局</option><option value="forks">第一幕分叉 · 四种搭配</option><option value="examples">评分样例</option></select>
@@ -30,14 +30,15 @@ details{margin-top:14px}summary{cursor:pointer}ol{padding-left:22px}li{margin-bo
 </div>
 <div id="menu" class="flex"></div><div id="banner" aria-live="polite"></div>
 <div class="grid" id="results"></div>
-<p class="note">P 同一核心兑现 · C 联动伤害 · U 启动贡献 · S 来源可追踪的力量增长 · E 重抽后再次命中。加分与扣分都针对综合分 J。胜利获得 0.10 + 0.90 × J²，失败为 0。完整计算见随包评分说明。</p>
+<p class="note">展开核心可见每场首领战的配合牌与触发回合。次数代表观测到的事件数。P 只计最高的同一核心兑现分 · C 联动伤害 · U 启动贡献 · S 来源可追踪的力量增长 · E 重抽后再次命中。加分与扣分都针对综合分 J。胜利获得 0.10 + 0.90 × J²，失败为 0。完整计算见随包评分说明。</p>
 <p class="note">这里的箭头只表示先后与功能配套。伤害包括攻击原有的伤害，不能据此推断力量贡献了多少伤害。卡手记录可能漏掉前期过渡、备用和遗物价值。</p>
 </main>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 const $=x=>document.getElementById(x), data=JSON.parse($('data').textContent);
-const title={binary:'纯胜负',build:'只换构筑塔',combat:'只换战斗塔',braid:'Braid · 两塔都换',single:'JoyRM 9 · 训练样例'};
-const examples={growth:'力量有来源',rejected:'力量未计入',stranded:'反复闲置',isolation:'配套缺口',return:'重抽命中',delayed:'延迟联动'};
+const title={binary:'纯胜负',build:'只换构筑塔',combat:'只换战斗塔',braid:'Braid+ · 两塔都换',single:'JoyRM 9.1 · 训练样例'};
+const examples={passive:'被动成长漏记复查',growth:'力量有来源',rejected:'力量未计入',stranded:'反复闲置',isolation:'配套缺口',return:'重抽命中',delayed:'延迟联动'};
+const themes={tokens:'生成牌命中',hit_trigger:'攻击触发',draw_trigger:'抽牌触发',scaling_hits:'力量与连击',guard_engine:'格挡联动',burn_engine:'消耗联动',repeat_plays:'多次出牌',attack_chain:'攻击连锁',discard_returns:'弃牌触发',turnover:'回费后攻击',delayed_growth:'持续成长',granted_return:'奇巧回转',skill_reuse:'技能回转'};
 const roles={energy:'回费',draw:'过牌',discard:'弃牌',guard:'防御',skill:'技能',burn:'消耗',multihit:'多段',spender:'费用消耗端',rapid_attack:'快速攻击',free:'零费',token:'生成牌','rapid_attack|token':'快速攻击或生成牌'};
 function add(node,tag,text='',cls=''){const e=document.createElement(tag); e.className=cls;e.textContent=text;node.append(e);return e}
 function select(node,label,id){const opt=add(node,'option',label);opt.value=id}
@@ -55,7 +56,16 @@ function card(label,r){
   for(const [k,n] of [['J','综合分'],['P','核心兑现'],['C','联动伤害'],['U','启动贡献'],['S','力量成长'],['E','循环利用']]){
    const e=add(wrap,'div','','metric');add(e,'small',n+' '+k);add(e,'strong',num(r[k]),k==='J'?'ok':'')
   }
-  add(root,'b',r.core?'规则识别的主要核心 · '+r.core:'当前规则没有识别出核心');
+  if(!r.core)add(root,'p','没有观察到足够的核心联动证据。','note');
+  for(const [i,[anchor,family,value,proof]] of r.links.entries()){
+   const d=add(root,'details');
+   d.open=i===0;
+   add(d,'summary',anchor+' · '+(themes[family]||family)+'　'+num(value)+(i===0?'　计入 P':'　单列'));
+   for(const [j,events] of proof.entries()){
+    const desc=events.map(([turn,k,n])=>'T'+turn+' '+k+(n>1?' ×'+n:'')).join('、');
+    add(d,'p','第 '+(j+1)+' 战 · '+(desc||'未观察到配合'),'note');
+   }
+  }
  }else{add(root,'p','未通关，本局回报为零，没有终局构筑分。','note')}
  add(root,'h3','永久牌组');const pile=add(root,'div','','pills');
  for(const [k,n] of r.cards)add(pile,'span',k+(n>1?' ×'+n:''),'pill'+(k.endsWith('+')?' ok':''));

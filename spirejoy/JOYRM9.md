@@ -1,25 +1,28 @@
-# JoyRM 9 · 终局评分器
+# JoyRM 9.1 · 终局评分器
 
-解压 JoyRM-9.zip 后，用 Python 3.11 或以上版本运行。压缩包有独立的评分程序、六份模拟器输入和对应回执。评分程序只依赖标准库，无需游戏、策略权重或网络。
+解压 JoyRM-9.1.zip 后，用 Python 3.11 或以上版本运行。压缩包有独立的评分程序、七份模拟器输入和对应回执。评分程序只依赖标准库，无需游戏、策略权重或网络。
 
 ```sh
-uv run --no-project python -I -S JoyRM-9.pyz growth.json --pretty
-uv run --no-project python -I -S JoyRM-9.pyz rejected.json --pretty
-uv run --no-project python -I -S JoyRM-9.pyz stranded.json --pretty
-uv run --no-project python -I -S JoyRM-9.pyz isolation.json --pretty
-uv run --no-project python -I -S JoyRM-9.pyz return.json --pretty
-uv run --no-project python -I -S JoyRM-9.pyz delayed.json --pretty
+uv run --no-project python -I -S JoyRM-9.1.pyz passive.json --pretty
+uv run --no-project python -I -S JoyRM-9.1.pyz growth.json --pretty
+uv run --no-project python -I -S JoyRM-9.1.pyz rejected.json --pretty
+uv run --no-project python -I -S JoyRM-9.1.pyz stranded.json --pretty
+uv run --no-project python -I -S JoyRM-9.1.pyz isolation.json --pretty
+uv run --no-project python -I -S JoyRM-9.1.pyz return.json --pretty
+uv run --no-project python -I -S JoyRM-9.1.pyz delayed.json --pretty
 ```
 
-在仓库的 spirejoy 目录，用 `uv run --locked python braid_rewards.py --build` 可重建 runs/braid/JoyRM-9.pyz。默认接受标准输入，每行一局 JSON。也支持文件路径和 .gz 文件。输出同样每行一份 JSON，加 --pretty 可展开查看。
+在仓库的 spirejoy 目录，用 `uv run --locked python braid_rewards.py --build` 可重建 runs/braid-plus/JoyRM-9.1.pyz。默认接受标准输入，每行一局 JSON。也支持文件路径和 .gz 文件。输出同样每行一份 JSON，加 --pretty 可展开查看。
 
 ## 先看两种具体情形
 
-**力量**。growth.json 的两次首领战分别从 0 到 18、从 0 到 19。核对事件后，有 18 点和 17 点能追到来源并留存。规则只为后续打到敌人的部分计分。力量项 S 为 0.431，给综合分 J 加了 0.067。某张牌的名字不带分值。
+**力量**。growth.json 的两次首领战分别从 0 到 65、从 0 到 28。核对事件后，有 64 点和 24 点能追到来源并留存。规则只为后续打到敌人的部分计分。力量项 S 为 0.478，给综合分 J 加了 0.106。某张牌的名字不带分值。
+
+**被动触发**。passive.json 是专门复查的漏分样例。两战结束时玩家力量从 0 分别升至 40 和 64。唯一来源的状态在后续回合触发，追踪到留存的增量分别为 34 和 61。S 为 0.692，J 增加 0.064。其余增量无法按同一标准确认，不给分。这个例子本身参加过训练，不能用它估计泛化效果。
 
 **体系缺口**。isolation.json 里，谋划专家在两战分别于第 3 和第 5 回合抽到。日志里没有使用，配套检查也未发现规则识别的回费来源。该局其他构筑的 P 为 1，故 J 扣 0.08。stranded.json 的一张牌在两战四个回合闲置，规则无法确定缺什么，只扣 0.02。两例只代表最后两场缺乏利用证据。早期过渡、路线和遗物可能让原始抓取合理。
 
-六个示例均来自模拟训练轨迹，按分项极值选取，用于检查程序。它们不能代表典型胜局或真人偏好。
+七个示例均来自模拟训练轨迹，按分项极值和已知漏记案例选取，用于检查程序。它们不能代表典型胜局或真人偏好。
 
 ## 怎样读取一份回执
 
@@ -60,7 +63,7 @@ $$
 ### S 的凭据
 
 1. 在末幕的两场首领战中分别取开场快照及最后一个正回合的快照。初始基准是开场力量与零的较大值。只记录超过基准的部分。
-2. 正增量需要玩家获得力量的事件，事件数值与相邻快照之差相等，排除明确的外部施加者。直接来源需为结算中的非生成永久牌，并有力量功能标签。若上一个事件是状态触发，则必须由此前已打出的唯一一种永久牌建立该状态，触发归属玩家，且来源也有力量标签。这个静态要求会漏掉有战斗证据的无标签能力。rejected.json 展示了这个边界。
+2. 正增量需要玩家获得力量的事件，事件数值与相邻快照之差相等，排除明确的外部施加者。直接来源需为结算中的非生成永久牌，并有力量功能标签。若上一个事件是状态触发，则必须由此前已打出的唯一一种永久牌建立该状态，触发回合晚于来源牌打出的回合，事件和独立快照都要确认玩家归属。此时允许动态证据补足静态标签。rejected.json 展示了只看到力量升高、缺乏完整配合证据的例子。
 3. 力量下降时优先扣掉最早见到的增量。后续来源不明的回升不恢复旧记录。该处理偏保守。
 4. 每次命中必须有明确的玩家来源，受益牌与提供力量的牌名称不同。可计力量 x 取攻击开始前已获得且到终局仍保留的合格增量、出牌开始净增、命中净增、终局净增的最小非负值。累计每次命中的有效伤害乘 x/(10+x)，除以整战有效伤害得到单战 S。多等一回合再叠力量不能给此前攻击补分。
 5. 事件先后只能表明共同出现，无法精确重建移除力量后的伤害。其他分项仍可独立识别同一套构筑的兑现。

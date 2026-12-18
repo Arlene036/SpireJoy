@@ -47,7 +47,7 @@ def test_rule_is_standalone(tmp_path, monkeypatch):
     assert result == json.loads(json.dumps([judge.evaluate(r) for r in rows]))
     assert rows == before
     assert "reward" not in result[0] and result[1]["reward"] == 0
-    assert all(r["version"] == "JoyRM/9" for r in result)
+    assert all(r["version"] == "JoyRM/9.1" for r in result)
     assert result[2]["reward"] == result[3]["reward"]
     assert result[2]["scaling"] == pytest.approx(4 / 14)
     assert len(result[2]["growth_flow"][0]["hits"]) == 4
@@ -170,3 +170,44 @@ def test_tower_comparison_counts_each_menu_once():
     assert overall["uptake"]["shared"]["build"]["only_treatment"] == 12
     with pytest.raises(ValueError, match="missing paired"):
         fork_stats(panel[:-1] + panel[-2:-1])
+
+
+@pytest.mark.parametrize(
+    "case", ["valid", "wrong_source", "different_owner", "same_turn", "orphan"]
+)
+def test_observed_passive_without_role_tag(case):
+    b = growth_game()["bosses"]["a"]
+    b["events"][3][1][-1][1] = "StatusA"
+    b["strength"][4] = 1
+    for i, item in b["events"][5:]:
+        item[0] += 1
+    t = 1 if case == "same_turn" else 2
+    b["events"][5:5] = [
+        [5, [t, 0, 0, ["flash", "StatusB" if case == "orphan" else "StatusA", "self"]]],
+        [
+            6,
+            [
+                t,
+                0,
+                0,
+                [
+                    "power",
+                    "Strength",
+                    4,
+                    True,
+                    ["self", 3 if case == "wrong_source" else None],
+                ],
+            ],
+        ],
+    ]
+    b["strength"][5:5] = [1, 1]
+    b["observed"][5:5] = [
+        [None if case == "different_owner" else "self", []],
+        [None, []],
+    ]
+    for i, item in enumerate(b["events"]):
+        item[0] = i
+    evidence = retained(b, {"INFLAME": set()})
+    assert len(evidence) == int(case == "valid")
+    if evidence:
+        assert evidence[0]["mode"] == "trigger" and evidence[0]["kept"] == 4

@@ -13,7 +13,7 @@ from v9_collect import ROLES, digest, read
 from wake_eval import actors, check
 from wake_observe import WORK
 
-ROOT = Path("runs/braid")
+ROOT = Path("runs/braid-plus")
 BINARY = WORK / "target/release/examples/braid_fork"
 PANEL = list(DEV)[:12]
 

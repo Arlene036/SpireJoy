@@ -11,6 +11,7 @@ import braid_fit
 import braid_forks
 import braid_rewards
 import wake_eval
+import wake_observe
 import wake_report
 from braid_forks import ROOT
 from canopy_trial import DEV
@@ -24,9 +25,9 @@ from rise_report import paired
 from v2_blind import deck, name
 from v9_collect import ROLES, digest, read
 
-OUT = Path("results/braid.json")
+OUT = Path("results/braid-plus.json")
 MODES = ("binary", "build", "combat", "braid")
-CASES = ("growth", "rejected", "stranded", "isolation", "return", "delayed")
+CASES = ("growth", "rejected", "stranded", "isolation", "return", "delayed", "passive")
 
 
 def source(k):
@@ -89,6 +90,24 @@ def describe(g, r, high, v):
         growth=r["growth_bonus"],
         old=r["wake_scaling"],
         core=name(r["matches"][0]["anchor"]) if r["realized"] else None,
+        links=[
+            [
+                name(m["anchor"]),
+                m["family"],
+                m["credit"],
+                [
+                    [
+                        [turn, name(k), num]
+                        for (turn, k), num in sorted(
+                            Counter((a["turn"], a["partner"]) for a in proofs).items()
+                        )
+                    ]
+                    for proofs in m["proofs"]
+                ],
+            ]
+            for m in r["matches"]
+            if m["credit"] > 0
+        ],
         fights=fights,
         audit=[
             [
@@ -338,6 +357,32 @@ def natural(judge, pulses, v):
     )
 
 
+def passive_case():
+    """Replay the training case that exposed a missed status source. Used here for illustration only."""
+    key = "Ironclad-97060001"
+    stamp, g = read(wake_observe.ROOT / "capture/natural" / (key + ".gz"))
+    (receipt,) = braid_rewards.isolated([g])
+    kept = [sum(t["kept"] for t in v["grants"]) for v in receipt["growth_flow"]]
+    if (
+        stamp[1] != digest(wake_observe.BINARY)
+        or receipt["reward"] != braid_rewards.load()["natural"][key][0]
+        or kept != [34, 61]
+        or any(
+            t["mode"] != "trigger" for v in receipt["growth_flow"] for t in v["grants"]
+        )
+        or receipt["scaling"] <= 0
+    ):
+        raise ValueError("passive growth regression")
+    write(ROOT / "passive.json", g)
+    write(ROOT / "passive-receipt.json", receipt)
+    return {
+        "closing": [f["closing"] for f in receipt["growth"]],
+        "retained": kept,
+        "S": receipt["scaling"],
+        "bonus": receipt["growth_bonus"],
+    }
+
+
 def main():
     trial = braid_fit.validate()
     braid_rewards.load()
@@ -346,6 +391,7 @@ def main():
     v = load_vocab()
     anchors = paired_forks(judge, pulses, v)
     rows, stats, ci, reference = natural(judge, pulses, v)
+    passive = passive_case()
     examples = {}
     for tag in CASES:
         g = source(tag)
@@ -365,6 +411,7 @@ def main():
     report = {
         "dev": [DEV.start, DEV.stop],
         "results": stats,
+        "passive_regression": passive,
         "paired": ci,
         "baseline": reference,
         "forks": fork_stats(anchors),
