@@ -1,0 +1,89 @@
+{
+  "per_panel": {
+    "parents": 32,
+    "menus": 91,
+    "repeats": 364,
+    "options": 370,
+    "continuations": 1480
+  },
+  "batches": {
+    "A": {
+      "Ironclad": {
+        "menus": 23,
+        "options": 96,
+        "original": 35,
+        "second": 20,
+        "repeated": 2,
+        "pooled": 12,
+        "retained": 9,
+        "flipped": 0,
+        "original_menus": 17,
+        "original_options": 52,
+        "pooled_menus": 10,
+        "pooled_options": 22,
+        "original_gap_sum": 9.308989165466167,
+        "retest_gap_sum": -0.400542574402289,
+        "same": 17,
+        "reversed": 17,
+        "tied": 1
+      },
+      "Silent": {
+        "menus": 22,
+        "options": 90,
+        "original": 35,
+        "second": 21,
+        "repeated": 6,
+        "pooled": 14,
+        "retained": 13,
+        "flipped": 0,
+        "original_menus": 11,
+        "original_options": 40,
+        "pooled_menus": 7,
+        "pooled_options": 19,
+        "original_gap_sum": 10.961856060606063,
+        "retest_gap_sum": 4.335970643939394,
+        "same": 27,
+        "reversed": 8
+      }
+    },
+    "B": {
+      "Ironclad": {
+        "menus": 24,
+        "options": 96,
+        "original": 37,
+        "second": 28,
+        "repeated": 4,
+        "pooled": 15,
+        "retained": 10,
+        "flipped": 0,
+        "original_menus": 14,
+        "original_options": 46,
+        "pooled_menus": 11,
+        "pooled_options": 26,
+        "original_gap_sum": 10.875934963361592,
+        "retest_gap_sum": -0.8921495730713485,
+        "same": 17,
+        "reversed": 20
+      },
+      "Silent": {
+        "menus": 22,
+        "options": 88,
+        "original": 32,
+        "second": 40,
+        "repeated": 7,
+        "pooled": 22,
+        "retained": 12,
+        "flipped": 0,
+        "original_menus": 13,
+        "original_options": 44,
+        "pooled_menus": 12,
+        "pooled_options": 33,
+        "original_gap_sum": 11.230762310606062,
+        "retest_gap_sum": 0.9366950757575759,
+        "reversed": 14,
+        "same": 18
+      }
+    }
+  },
+  "rank_grid_sha256": "272aa8cc84010b76613db97c69f6c5bceb4d7b546fad996ab0daa1098cd507d5"
+}

@@ -15,12 +15,23 @@ OUT = Path("runs/v922")
 NAME = "V9.22"
 
 
-def compare(before, after, *, modes=("mean", "mean_full"), combat_lams=(0.95, 0.95)):
+def compare(
+    before,
+    after,
+    *,
+    modes=("mean", "mean_full"),
+    combat_lams=(0.95, 0.95),
+    selectors=None,
+):
     """The outcome labels and derived ranks can change, the samples cannot."""
     if (before["boss_pool"], after["boss_pool"]) != modes:
         raise ValueError("wrong scoring windows")
     if tuple(x.get("combat_lam", 0.95) for x in (before, after)) != combat_lams:
         raise ValueError("unexpected Combat GAE lambda")
+    if selectors is None:
+        selectors = (before["pair_selector"],) * 2
+    if (before["pair_selector"], after["pair_selector"]) != selectors:
+        raise ValueError("changed setting pair_selector")
     for key in (
         "alpha",
         "rank_alpha",
@@ -30,7 +41,6 @@ def compare(before, after, *, modes=("mean", "mean_full"), combat_lams=(0.95, 0.
         "fix_spread",
         "epoch",
         "batch",
-        "pair_selector",
         "suffix_temperature",
         "all_suffix_rewards",
         "build_head_lr_multiplier",

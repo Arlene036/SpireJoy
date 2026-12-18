@@ -51,14 +51,17 @@ def record(a, b, table, role, counts):
             counts[k + "_worse"] += int(delta < -1e-10)
 
 
-def run():
+def run(control="24", trial="26", report_name="curve"):
     from v9_collect import ACTOR
     from v95_repeat import NEW
 
-    out = Path("runs/v926")
+    out = Path("runs/v9" + trial)
     table = json.loads((ROOT / "calibration.json").read_text())
-    reference = json.loads((out / "curve.json").read_text())["evaluation"]
-    if not (out / "curve.complete").is_file() or len(set(PANEL) | set(NEW)) != 96:
+    reference = json.loads((out / f"{report_name}.json").read_text())["evaluation"]
+    if (
+        not (out / f"{report_name}.complete").is_file()
+        or len(set(PANEL) | set(NEW)) != 96
+    ):
         raise ValueError("incomplete or overlapping panels")
     report = {}
     for role in ROLES:
@@ -66,7 +69,7 @@ def run():
         overall = Counter()
         for panel, ids in (("first", PANEL), ("repeat", NEW)):
             dirs = []
-            for version in ("24", "26"):
+            for version in (control, trial):
                 p = Path("runs/v9" + version)
                 folder = (
                     p / "eval" if panel == "first" else p / "repeat" / ("V9." + version)
@@ -88,7 +91,7 @@ def run():
                 record(a[0], b[0], table, role, c)
             overall.update(c)
             report[role][panel] = c
-        for key, label in (("control", "V9.24"), ("trial", "V9.26")):
+        for key, label in (("control", "V9." + control), ("trial", "V9." + trial)):
             target = reference[role]["policies"][label]
             if overall["wins_" + key] != target["wins"] or not math.isclose(
                 overall["score_curve_" + key], target["score_curve_sum"], abs_tol=1e-9
@@ -99,6 +102,14 @@ def run():
 
 
 if __name__ == "__main__":
+    from argparse import ArgumentParser
+
     from v921_run import write
 
-    write(Path("runs/v926/panels.json"), run())
+    parser = ArgumentParser()
+    parser.add_argument("--trial", choices=("26", "27", "28"), default="26")
+    target = parser.parse_args().trial
+    data = run(
+        "27" if target == "28" else "24", target, "curve" if target == "26" else "blend"
+    )
+    write(Path(f"runs/v9{target}/panels.json"), data)

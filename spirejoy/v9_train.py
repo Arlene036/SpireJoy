@@ -394,7 +394,7 @@ def ranking(
             summary["ranked"] += 1
             for i, j in selected:
                 summary["pairs"] += 1
-                summary["double_win_4x"] += int(grid[:, [i, j], 0].all())
+                summary[f"double_win_{len(grid)}x"] += int(grid[:, [i, j], 0].all())
                 summary["double_win_repeats"] += int(grid[:, [i, j], 0].all(1).sum())
         for chunk in chunks(valid):
             z, _, behavior_z = checked_forward(

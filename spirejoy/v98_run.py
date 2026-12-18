@@ -112,7 +112,12 @@ def train(
     rollout_folder=None,
     fresh_batches=None,
     combat_lam=0.95,
+    eight_repeats=False,
 ):
+    if eight_repeats and (
+        boss_pool != "mean_blend" or alternate is None or alternate[1] is not None
+    ):
+        raise ValueError("eight repeats require the matched blend control")
     if combat_lam != 0.95 and (combat_lam != 1.0 or boss_pool != "mean_curve"):
         raise ValueError("Combat GAE ablation requires the curve control")
     if boss_pool in FULL_POOLS and (
@@ -247,8 +252,19 @@ def train(
             boss_pool=boss_pool,
             tail=tail,
         )
+    selector = stable_pairs
+    rank_hash = None
+    if eight_repeats:
+        from v928_eight import prepare_eight, stable_eight
+
+        pooled_menus, rank_hash = prepare_eight(batches, out, rollouts)
+        selector = stable_eight
+
+    def comparison_count(rows):
+        return sum(len(selector(grid, 0.8)) for _, _, grid in rows)
+
     counts = {
-        k: sum(len(stable_pairs(grid, 0.8)) for _, _, grid in data[1])
+        k: comparison_count(pooled_menus[k] if eight_repeats else data[1])
         for k, data in batches.items()
     }
     masks, confirmation = {}, None
@@ -270,6 +286,7 @@ def train(
             )
             totals_by_block[batch] = batches[batch][3]
         groups, menus, dense, totals = batches[batch]
+        active_menus = pooled_menus[batch] if eight_repeats else menus
         dest = model_dir if epoch == EPOCHS else out / f"epoch{epoch}"
         prev = list(map(digest, weights(parent)))
         if done(dest):
@@ -287,6 +304,8 @@ def train(
                 or info.get("diagnostic_rank", False) != diagnostic_rank
                 or info.get("private_rank", False) != private_rank
                 or info.get("confirmation_sha256") != confirmation
+                or info.get("rank_grid_sha256") != rank_hash
+                or info.get("ranking_repeats", 4) != (8 if eight_repeats else 4)
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
                 or (
@@ -311,9 +330,9 @@ def train(
             removed = clear_first_moment(model.base.head_ooc, opt)
         grad, rank = ranking(
             model,
-            menus,
+            active_menus,
             0.8,
-            select_pairs=stable_pairs,
+            select_pairs=selector,
             replay=epoch > 1,
             fix_spread=fix_spread,
             relative_rank=relative_rank,
@@ -345,8 +364,7 @@ def train(
         elif (
             abs(stats["weight"] - control["ppo"]["weight"]) > 1e-3
             or stats["heated_draws"] != sum(len(items) for items in dense.values())
-            or rank["pairs"]
-            != sum(len(stable_pairs(grid, 0.8)) for _, _, grid in menus)
+            or rank["pairs"] != comparison_count(active_menus)
         ):
             raise ValueError("batch mass or comparisons changed")
         info = {
@@ -389,6 +407,12 @@ def train(
             )
         if combat_lam != 0.95:
             info["combat_lam"] = combat_lam
+        if eight_repeats:
+            info.update(
+                ranking_repeats=8,
+                rank_grid_sha256=rank_hash,
+                pair_selector=selector.__name__,
+            )
         if fresh and epoch > 2:
             info["training_blocks"] = totals_by_block.copy()
         if tail:

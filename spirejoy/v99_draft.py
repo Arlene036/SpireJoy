@@ -103,6 +103,8 @@ def run(
         if (
             saved.get("boss_pool", "peak") != boss_pool
             or saved.get("tail", False) != tail
+            # This diagnostic always uses the four original draws.
+            or saved.get("ranking_repeats", 4) != 4
         ):
             continue
         validated = True

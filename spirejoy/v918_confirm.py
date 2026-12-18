@@ -12,7 +12,7 @@ from v92_rank import stable_pairs
 from v918_collect import OUT, ROLLS, check_panel, spec
 
 
-def grids(games, table, role):
+def grids(games, table, role, *, measure=None):
     out = {}
     for game in games[1:]:
         idx, _, rep, option, n = game["fork"]
@@ -22,7 +22,11 @@ def grids(games, table, role):
         ):
             raise ValueError("invalid or repeated intervention")
         w = int(game["won"])
-        mean = two_scores(score(fights(game), table, role), w)[1]
+        mean = (
+            two_scores(score(fights(game), table, role), w)[1]
+            if measure is None
+            else measure(game, table, role)[1]
+        )
         g[rep, option] = w, w * mean
     if any(not np.isfinite(x).all() for x in out.values()):
         raise ValueError("incomplete grid")

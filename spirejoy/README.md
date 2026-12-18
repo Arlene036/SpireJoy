@@ -1,6 +1,6 @@
-# SpireJoy V9.26 · Reproduction
+# SpireJoy V9.27 · Reproduction
 
-[Model card](../README.md) · [Report](V926_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V927_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,20 +13,19 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py
 ```
 
-## Joint training with an undiscounted Combat trace
+## Joint training with blended combat outcomes
 
-Prepare the diminishing interaction control using the following section. Run the matched trace comparison from this directory.
+Prepare the diminishing interaction control in the following section. The [reward specification](V927_REWARD.md) defines the single change to scoring.
 
 ```bash
-uv run --locked --with torch python v926_credit.py
-uv run --locked --with torch python -u v926_run.py
-uv run --locked --with torch python v926_pairs.py
+uv run --locked --with torch python -u v927_run.py
+uv run --locked --with torch python v926_pairs.py --trial 27
 ```
 
-The first command checks the unnormalized advantage changes against the frozen credit audit. The second trains both towers and evaluates the model on both complete panels. The third checks the natural starts, actor hashes and per-panel totals, then reports matched observed build subgroups. Review `runs/v926/curve.json` and `runs/v926/panels.json` for the outcome and the subgroup analysis. Only aggregates belong in source control.
+The runner checks the training labels, updates both towers, verifies all four checkpoints and evaluates the frozen actors. Use `runs/v927/blend.json` for paired metrics on both scales, `panels.json` for same-start diagnostics, `pooled.csv` for natural choices and `usage.csv` for late-fight usage. The local observer separately checks full-run plays and permanent additions. Keep raw games and weights local.
 
 ## Joint training with diminishing interaction credit
 
