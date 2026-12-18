@@ -1,6 +1,6 @@
-# SpireJoy V9.31 · Reproduction
+# SpireJoy V9.32 · Reproduction
 
-[Model card](../README.md) · [Report](V931_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V932_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,24 +13,29 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py test_v929.py test_v930.py test_v931.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py test_v929.py test_v930.py test_v931.py test_v932.py
 ```
 
-## Joint training with connected turns
+## Joint training with first-choice comparisons
 
-Prepare the continuous-weight control below. Use the same parent and continuation archive. This fit changes [the terminal score](V931_REWARD.md) for the two PPO paths, win-weighted value heads and paired comparisons.
+Prepare the continuous-weight fit below and both sets of paired continuations. Compute the [connected-turn targets](V931_REWARD.md) and control before fitting the [first-choice comparison model](V932_FOCUS.md). Both share the same actor source, optimizer, PPO targets and ranking labels.
 
 ~~~bash
 uv run --locked python v931_profile.py
 uv run --locked --with torch python -u v931_run.py
-uv run --locked --with torch python v926_pairs.py --trial 31
-uv run --locked --with torch python v928_audit.py --trial 31
-uv run --locked --with torch python v928_margins.py --trial 31
-uv run --locked --with torch python v928_after.py --trial 31
-uv run --locked --with torch python v931_audit.py --trial 31
+uv run --locked python v932_focus.py
+uv run --locked --with torch python -u v932_run.py
+uv run --locked --with torch python v926_pairs.py --trial 32
+uv run --locked --with torch python v928_audit.py --trial 32
+uv run --locked --with torch python v928_margins.py --trial 32
+uv run --locked --with torch python v928_after.py --trial 32
+uv run --locked --with torch python v931_audit.py --trial 32
+uv run --locked --with torch python v932_shift.py --trial 32
 ~~~
 
-Inspect [the common scale](results/v931-blend.json), [connected score](results/v931-chain.json), [duration check](results/v931-duration.json) and [ranking audit](results/v931-rank-audit.json). [Menu counts](results/v931-pooled.csv) measure reward choices. [Whole-run additions and voluntary plays](results/v931-Silent-decks.json) use a separate local observer. [Late-boss events](results/v931-usage.csv) cover the final encounters reached by each policy. [Participation](results/v931-participation.csv) counts distinct plays on qualifying paths in those encounters on wins only. A play can fill several positions. The total number of participating plays counts it once. Missing rows indicate no recorded play in that window. With the optional local observer output and the after.csv audit present, the final command also writes a [combined Silent table](results/v931-Silent-windows.csv). Reward columns count menu decisions, run columns count permanent additions and voluntary plays, boss columns cover final encounters reached, and won_boss columns restrict those events to wins. A pick and a manual play in one run do not prove that the exact copy selected was played.
+The final command checks [training comparisons by direction](results/v932-shift.json) and [paired discard triggers](results/v932-paired-auto.json). Action kinds 17 and 18 mean taking a card and skipping. The first kind in each comparison has the higher simulated return.
+
+Inspect [the common scale](results/v932-blend.json), [connected score](results/v932-chain.json), [duration check](results/v932-duration.json) and [ranking audit](results/v932-rank-audit.json). [Menu counts](results/v932-pooled.csv) measure reward choices. [Whole-run additions and voluntary plays](results/v932-Silent-decks.json) use a separate local observer. [Late-boss events](results/v932-usage.csv) cover the final encounters reached by each policy. [Participation](results/v932-participation.csv) counts distinct plays on qualifying paths in those encounters on wins only. A play can fill several positions. The total number of participating plays counts it once. Missing rows indicate no recorded play in that window. With the optional local observer output and the after.csv audit present, the participation audit also writes a [combined Silent table](results/v932-Silent-windows.csv). Reward columns count menu decisions, run columns count permanent additions and voluntary plays, boss columns cover final encounters reached, and won_boss columns restrict those events to wins. A pick and a manual play in one run do not prove that the exact copy selected was played.
 
 ## Joint training with continuous ranking weights
 

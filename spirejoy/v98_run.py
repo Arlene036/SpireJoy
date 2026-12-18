@@ -116,14 +116,17 @@ def train(
     weighted_rank=False,
     joint_win_rank=False,
     focus_top=False,
+    center_kinds=False,
 ):
-    if focus_top != (out == Path("runs/v932")):
+    if center_kinds != (out == Path("runs/v933")):
+        raise ValueError("wrong archive for conditional comparisons")
+    if focus_top != (out in (Path("runs/v932"), Path("runs/v933"))):
         raise ValueError("wrong archive for leader comparisons")
     if joint_win_rank and not weighted_rank:
         raise ValueError("joint-win ranking requires weighted pairs")
     if weighted_rank and not eight_repeats:
         raise ValueError("weighted rank requires the eight-draw control")
-    chain = out in (Path("runs/v931"), Path("runs/v932"))
+    chain = out == Path("runs/v931") or focus_top
     if boss_pool == "mean_chain" and (not chain or not weighted_rank or joint_win_rank):
         raise ValueError("connected reward needs the weighted all-outcome control")
     if chain and boss_pool != "mean_chain":
@@ -292,7 +295,10 @@ def train(
             else:
                 from v929_weight import preflight
 
-            preflight(pooled_menus, rank_hash)
+            if focus_top:
+                preflight(pooled_menus, rank_hash, output=out)
+            else:
+                preflight(pooled_menus, rank_hash)
             selector = weighted_pairs
 
     def comparison_count(rows):
@@ -344,6 +350,7 @@ def train(
                 or info.get("weighted_rank", False) != weighted_rank
                 or info.get("joint_win_rank", False) != joint_win_rank
                 or info.get("focus_top", False) != focus_top
+                or info.get("center_kinds", False) != center_kinds
                 or (eight_repeats and info.get("pair_selector") != selector.__name__)
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
@@ -378,6 +385,7 @@ def train(
             pair_masks=masks.get(batch),
             weighted=weighted_rank,
             focus_top=focus_top,
+            center_kinds=center_kinds,
         )
         stats = ppo(
             model,
@@ -460,6 +468,8 @@ def train(
             info["joint_win_rank"] = True
         if focus_top:
             info["focus_top"] = True
+        if center_kinds:
+            info["center_kinds"] = True
         if fresh and epoch > 2:
             info["training_blocks"] = totals_by_block.copy()
         if tail:

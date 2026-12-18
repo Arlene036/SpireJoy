@@ -77,7 +77,7 @@ def combine(first, second, stats):
 def prepare_eight(batches=None, output=OUT, rollouts=ROLLS, *, boss_pool="mean_blend"):
     """Check menu order, actions, actor hashes, draws and original PPO targets."""
     if boss_pool not in ("mean_blend", "mean_chain") or (boss_pool == "mean_chain") != (
-        output in (Path("runs/v931"), Path("runs/v932"))
+        output in (Path("runs/v931"), Path("runs/v932"), Path("runs/v933"))
     ):
         raise ValueError("mismatched treatment and ranking archive")
     observe = measure
@@ -91,6 +91,7 @@ def prepare_eight(batches=None, output=OUT, rollouts=ROLLS, *, boss_pool="mean_b
             Path("runs/v930"),
             Path("runs/v931"),
             Path("runs/v932"),
+            Path("runs/v933"),
         )
         or rollouts != ROLLS
         or (batches is not None and set(batches) != {"A", "B"})

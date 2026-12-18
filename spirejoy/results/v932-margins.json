@@ -1,0 +1,94 @@
+{
+  "Ironclad": {
+    "total": 1044,
+    "changed": 8,
+    "eligible": {
+      "overall": {
+        "menus": 1043,
+        "increased": 979,
+        "decreased": 64,
+        "median_delta": 0.16001129150390625,
+        "q25": 0.06151518225669861,
+        "q75": 0.30563196539878845,
+        "to_skip": 6,
+        "to_card": 0
+      },
+      "1": {
+        "menus": 427,
+        "increased": 405,
+        "decreased": 22,
+        "median_delta": 0.19153165817260742,
+        "q25": 0.08318209648132324,
+        "q75": 0.3825376033782959,
+        "to_skip": 0,
+        "to_card": 0
+      },
+      "2": {
+        "menus": 352,
+        "increased": 333,
+        "decreased": 19,
+        "median_delta": 0.1680293083190918,
+        "q25": 0.07614985853433609,
+        "q75": 0.2991942763328552,
+        "to_skip": 2,
+        "to_card": 0
+      },
+      "3": {
+        "menus": 264,
+        "increased": 241,
+        "decreased": 23,
+        "median_delta": 0.11016976833343506,
+        "q25": 0.029006026685237885,
+        "q75": 0.22925922274589539,
+        "to_skip": 4,
+        "to_card": 0
+      }
+    }
+  },
+  "Silent": {
+    "total": 1010,
+    "changed": 2,
+    "eligible": {
+      "overall": {
+        "menus": 1010,
+        "increased": 947,
+        "decreased": 63,
+        "median_delta": 0.21069568395614624,
+        "q25": 0.08464305102825165,
+        "q75": 0.40253758430480957,
+        "to_skip": 1,
+        "to_card": 0
+      },
+      "1": {
+        "menus": 410,
+        "increased": 384,
+        "decreased": 26,
+        "median_delta": 0.2475111484527588,
+        "q25": 0.11882537603378296,
+        "q75": 0.45423221588134766,
+        "to_skip": 0,
+        "to_card": 0
+      },
+      "2": {
+        "menus": 340,
+        "increased": 322,
+        "decreased": 18,
+        "median_delta": 0.2223859429359436,
+        "q25": 0.09401926398277283,
+        "q75": 0.37567389011383057,
+        "to_skip": 1,
+        "to_card": 0
+      },
+      "3": {
+        "menus": 260,
+        "increased": 241,
+        "decreased": 19,
+        "median_delta": 0.1303829848766327,
+        "q25": 0.04367876797914505,
+        "q75": 0.3373156897723675,
+        "to_skip": 0,
+        "to_card": 0
+      }
+    }
+  }
+}

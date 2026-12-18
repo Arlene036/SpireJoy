@@ -83,11 +83,11 @@ def save_once(path, data):
     tmp.replace(path)
 
 
-def preflight(menus, fingerprint):
+def preflight(menus, fingerprint, *, output=OUT):
     weights = json.loads((CONTROL / "weights.json").read_text())
     if fingerprint != weights["rank_grid_sha256"] or (
         json.loads((CONTROL / "repeats.json").read_text())
-        != json.loads((OUT / "repeats.json").read_text())
+        != json.loads((output / "repeats.json").read_text())
     ):
         raise ValueError("ranking targets differ from control")
     report = {"rank_grid_sha256": fingerprint, "batches": {}}
@@ -124,7 +124,9 @@ def preflight(menus, fingerprint):
                     c["mass"], w["mass"], rel_tol=1e-12
                 ):
                     raise ValueError("different total training weight")
-    save_once(OUT / "focus.json", report)
+    if output != OUT and report != json.loads((OUT / "focus.json").read_text()):
+        raise ValueError("different reference weights")
+    save_once(output / "focus.json", report)
     return report
 
 

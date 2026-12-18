@@ -108,9 +108,14 @@ def audit(control, trial):
     shared = meta.get("joint_win_rank", False)
     if weighted:
         file = "joint-wins.json" if shared else "weights.json"
-        data = json.loads(
-            ((control if meta.get("focus_top") else trial) / file).read_text()
-        )
+        base = trial
+        if meta.get("focus_top"):
+            from v932_focus import CONTROL as base
+
+            focus = json.loads((trial / "focus.json").read_text())
+            if focus["rank_grid_sha256"] != actual_sig:
+                raise ValueError("changed original leader comparisons")
+        data = json.loads((base / file).read_text())
         if data["rank_grid_sha256"] != actual_sig:
             raise ValueError("changed weighted evidence")
     for key, panel in menus.items():
@@ -193,7 +198,9 @@ def audit(control, trial):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("28", "29", "30", "31", "32"), default="28")
+    parser.add_argument(
+        "--trial", choices=("28", "29", "30", "31", "32", "33"), default="28"
+    )
     version = parser.parse_args().trial
     before = Path("runs/v9" + ("29" if version == "31" else str(int(version) - 1)))
     after = Path("runs/v9" + version)

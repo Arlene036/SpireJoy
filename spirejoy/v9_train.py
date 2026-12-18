@@ -366,7 +366,10 @@ def ranking(
     pair_masks=None,
     weighted=False,
     focus_top=False,
+    center_kinds=False,
 ):
+    if center_kinds and not focus_top:
+        raise ValueError("kind centering needs leader comparisons")
     if focus_top and not weighted:
         raise ValueError("leader comparisons require continuous weights")
     if weighted and (relative_rank or pair_masks is not None or not fix_spread):
@@ -422,29 +425,36 @@ def ranking(
             if not mass > 0:
                 raise ValueError("no ranking weight for character")
             summary[role + "_rank_mass"] = mass
+        scored = []
         for chunk in chunks(valid):
             z, _, behavior_z = checked_forward(
                 model, chunk, False, summary, replay=replay
             )
-            for r, scores, ref in zip(chunk, z, behavior_z, strict=True):
-                if fix_spread:
-                    scores = matched_scale(scores, ref)
-                i, j = zip(*r["preferred"], strict=True)
-                gaps = scores[list(i)] - scores[list(j)]
-                anchor = ref[list(i)] - ref[list(j)] if relative_rank else None
-                penalty = rank_penalty(gaps, anchor)
-                if r["confirmed"] is not None:
-                    # Veto only. Retain the original pair and menu denominators.
-                    active = penalty.new_tensor(r["confirmed"])
-                    penalty = penalty * active
-                    summary["confirmed_correct"] += int(((gaps > 0) * active).sum())
-                if weighted:
-                    w = penalty.new_tensor(r["coefficients"])
-                    losses.append((w * penalty).sum() / (2 * mass))
-                else:
-                    losses.append(penalty.mean() / (2 * len(valid)))
-                summary["correct_before"] += int((gaps > 0).sum())
-                summary["margin_sum"] += gaps.detach().sum().item()
+            scored.extend(zip(chunk, z, behavior_z, strict=True))
+        if center_kinds:
+            from v933_context import contextual_rows
+
+            scored, count = contextual_rows(scored)
+            summary[role + "_centered"] = count
+        for r, scores, ref in scored:
+            if fix_spread:
+                scores = matched_scale(scores, ref)
+            i, j = zip(*r["preferred"], strict=True)
+            gaps = scores[list(i)] - scores[list(j)]
+            anchor = ref[list(i)] - ref[list(j)] if relative_rank else None
+            penalty = rank_penalty(gaps, anchor)
+            if r["confirmed"] is not None:
+                # Veto only. Retain the original pair and menu denominators.
+                active = penalty.new_tensor(r["confirmed"])
+                penalty = penalty * active
+                summary["confirmed_correct"] += int(((gaps > 0) * active).sum())
+            if weighted:
+                w = penalty.new_tensor(r["coefficients"])
+                losses.append((w * penalty).sum() / (2 * mass))
+            else:
+                losses.append(penalty.mean() / (2 * len(valid)))
+            summary["correct_before"] += int((gaps > 0).sum())
+            summary["margin_sum"] += gaps.detach().sum().item()
     if not losses:
         return {}, dict(summary)
     loss = torch.stack(losses).sum()

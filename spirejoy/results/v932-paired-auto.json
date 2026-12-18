@@ -1,0 +1,132 @@
+{
+  "Ironclad": {
+    "all": {
+      "starts": 96,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "both": {
+      "starts": 75,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "matched": {
+      "starts": 66,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "neither": {
+      "starts": 15,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "changed": {
+      "starts": 9,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "only_control": {
+      "starts": 4,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "only_trial": {
+      "starts": 2,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    }
+  },
+  "Silent": {
+    "all": {
+      "starts": 96,
+      "before": 41,
+      "after": 54,
+      "before_positive": 15,
+      "after_positive": 18,
+      "up": 5,
+      "down": 0
+    },
+    "neither": {
+      "starts": 29,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "both": {
+      "starts": 62,
+      "before": 41,
+      "after": 43,
+      "before_positive": 15,
+      "after_positive": 15,
+      "up": 2,
+      "down": 0
+    },
+    "matched": {
+      "starts": 53,
+      "before": 36,
+      "after": 36,
+      "before_positive": 13,
+      "after_positive": 13,
+      "up": 0,
+      "down": 0
+    },
+    "only_trial": {
+      "starts": 4,
+      "before": 0,
+      "after": 11,
+      "before_positive": 0,
+      "after_positive": 3,
+      "up": 3,
+      "down": 0
+    },
+    "changed": {
+      "starts": 9,
+      "before": 5,
+      "after": 7,
+      "before_positive": 2,
+      "after_positive": 2,
+      "up": 2,
+      "down": 0
+    },
+    "only_control": {
+      "starts": 1,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    }
+  }
+}
