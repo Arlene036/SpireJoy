@@ -1,0 +1,465 @@
+{
+  "scope": "Review only. No effects disabled and no new training. Pulse is a rule proxy.",
+  "paired_policy_runs": {
+    "binary": {
+      "Ironclad": {
+        "fights": 400,
+        "active_zero_direct": 359,
+        "repeated_zero_direct": 154,
+        "first_after_three": 295,
+        "paired_output": 356,
+        "later_generation": 6,
+        "indirect_auto": 0,
+        "discard_refund": 0,
+        "discard_refund_spent": 0,
+        "discard_refund_converted": 0,
+        "compression_proxy": 111,
+        "assisted_strength": 295
+      },
+      "Silent": {
+        "fights": 342,
+        "active_zero_direct": 340,
+        "repeated_zero_direct": 256,
+        "first_after_three": 317,
+        "paired_output": 296,
+        "later_generation": 208,
+        "indirect_auto": 14,
+        "discard_refund": 1,
+        "discard_refund_spent": 1,
+        "discard_refund_converted": 1,
+        "compression_proxy": 2,
+        "assisted_strength": 66
+      }
+    },
+    "joy14": {
+      "Ironclad": {
+        "fights": 400,
+        "active_zero_direct": 363,
+        "repeated_zero_direct": 162,
+        "first_after_three": 294,
+        "paired_output": 364,
+        "later_generation": 8,
+        "indirect_auto": 0,
+        "discard_refund": 0,
+        "discard_refund_spent": 0,
+        "discard_refund_converted": 0,
+        "compression_proxy": 100,
+        "assisted_strength": 289
+      },
+      "Silent": {
+        "fights": 316,
+        "active_zero_direct": 312,
+        "repeated_zero_direct": 237,
+        "first_after_three": 296,
+        "paired_output": 271,
+        "later_generation": 190,
+        "indirect_auto": 10,
+        "discard_refund": 1,
+        "discard_refund_spent": 1,
+        "discard_refund_converted": 0,
+        "compression_proxy": 1,
+        "assisted_strength": 63
+      }
+    }
+  },
+  "discard_exposure": {
+    "categories": {
+      "energy": [
+        "TACTICIAN"
+      ],
+      "draw": [
+        "REFLEX"
+      ]
+    },
+    "Silent": {
+      "binary": {
+        "starts": 256,
+        "wins": 171,
+        "energy_offered": 146,
+        "energy_picked": 2,
+        "draw_offered": 142,
+        "draw_picked": 2,
+        "energy_in_win": 2,
+        "draw_in_win": 2,
+        "draw_triggered_in_win": 1,
+        "energy_triggered_in_win": 1,
+        "energy_triggered_openings": 1,
+        "draw_triggered_openings": 1
+      },
+      "joy14": {
+        "starts": 256,
+        "wins": 158,
+        "energy_offered": 143,
+        "energy_picked": 3,
+        "draw_offered": 147,
+        "draw_picked": 2,
+        "energy_in_win": 0,
+        "draw_in_win": 3,
+        "draw_triggered_in_win": 1,
+        "energy_triggered_in_win": 0,
+        "energy_triggered_openings": 0,
+        "draw_triggered_openings": 1
+      },
+      "historical": {
+        "starts": 1232,
+        "wins": 637,
+        "energy_in_win": 29,
+        "draw_in_win": 50,
+        "energy_triggered_in_win": 18,
+        "draw_triggered_in_win": 31,
+        "energy_triggered_openings": 10,
+        "draw_triggered_openings": 9
+      }
+    }
+  },
+  "observational_comparator": {
+    "Ironclad": {
+      "observed": {
+        "fights": 518,
+        "active_zero_direct": 452,
+        "repeated_zero_direct": 191,
+        "first_after_three": 361,
+        "paired_output": 462,
+        "later_generation": 10,
+        "indirect_auto": 0,
+        "discard_refund": 0,
+        "discard_refund_spent": 0,
+        "discard_refund_converted": 0,
+        "compression_proxy": 152,
+        "assisted_strength": 385
+      },
+      "bounds": {
+        "pairs": 64,
+        "locked_correct": 18,
+        "locked_wrong": 2,
+        "can_change": 44
+      },
+      "comparison": {
+        "counts": {
+          "menus": 80,
+          "streams": 98,
+          "wins": 259,
+          "high": 56,
+          "two_wins": 73,
+          "mixed": 24,
+          "pairs": 313,
+          "discordant": 64
+        },
+        "informative_seeds": 23,
+        "agreement": {
+          "original": [
+            0.796875,
+            0.6811594202898551,
+            0.9107142857142857
+          ],
+          "event": [
+            0.828125,
+            0.7187389964788733,
+            0.9285714285714286
+          ]
+        },
+        "delta": {
+          "original": [
+            0.03125,
+            0.0,
+            0.07462686567164178
+          ],
+          "event": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "Silent": {
+      "observed": {
+        "fights": 390,
+        "active_zero_direct": 379,
+        "repeated_zero_direct": 274,
+        "first_after_three": 351,
+        "paired_output": 326,
+        "later_generation": 272,
+        "indirect_auto": 57,
+        "discard_refund": 4,
+        "discard_refund_spent": 3,
+        "discard_refund_converted": 1,
+        "compression_proxy": 4,
+        "assisted_strength": 37
+      },
+      "bounds": {
+        "pairs": 45,
+        "locked_correct": 3,
+        "locked_wrong": 5,
+        "can_change": 37
+      },
+      "comparison": {
+        "counts": {
+          "menus": 80,
+          "streams": 98,
+          "wins": 195,
+          "high": 28,
+          "two_wins": 59,
+          "mixed": 18,
+          "pairs": 210,
+          "discordant": 45
+        },
+        "informative_seeds": 12,
+        "agreement": {
+          "original": [
+            0.5111111111111111,
+            0.32432432432432434,
+            0.7200232558139531
+          ],
+          "event": [
+            0.6,
+            0.3809285714285714,
+            0.8285714285714286
+          ]
+        },
+        "delta": {
+          "original": [
+            0.0888888888888889,
+            0.023809523809523836,
+            0.16675531914893496
+          ],
+          "event": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "no_intervention_replay": {
+    "Ironclad": {
+      "games": 4,
+      "fights": 8,
+      "steps": 386,
+      "events": 2987,
+      "chained": 4,
+      "mean_ms": 993.3,
+      "median_ms": 1038.9
+    },
+    "Silent": {
+      "games": 4,
+      "fights": 8,
+      "steps": 686,
+      "events": 4475,
+      "chained": 4,
+      "mean_ms": 1815.3,
+      "median_ms": 1703.9
+    }
+  },
+  "post_pick_swap": {
+    "Ironclad": {
+      "menus": 12,
+      "continuations_per_arm": 48,
+      "binary": {
+        "win": {
+          "total": 44,
+          "gained": 0,
+          "lost": 0,
+          "menus_up": 0,
+          "menus_down": 0
+        },
+        "highlight": {
+          "total": 19,
+          "gained": 0,
+          "lost": 0,
+          "menus_up": 0,
+          "menus_down": 0
+        }
+      },
+      "build": {
+        "win": {
+          "total": 38,
+          "gained": 1,
+          "lost": 7,
+          "menus_up": 0,
+          "menus_down": 3
+        },
+        "highlight": {
+          "total": 17,
+          "gained": 6,
+          "lost": 8,
+          "menus_up": 3,
+          "menus_down": 5
+        }
+      },
+      "combat": {
+        "win": {
+          "total": 44,
+          "gained": 0,
+          "lost": 0,
+          "menus_up": 0,
+          "menus_down": 0
+        },
+        "highlight": {
+          "total": 16,
+          "gained": 2,
+          "lost": 5,
+          "menus_up": 1,
+          "menus_down": 5
+        }
+      },
+      "both": {
+        "win": {
+          "total": 37,
+          "gained": 1,
+          "lost": 8,
+          "menus_up": 0,
+          "menus_down": 4
+        },
+        "highlight": {
+          "total": 18,
+          "gained": 6,
+          "lost": 7,
+          "menus_up": 4,
+          "menus_down": 4
+        }
+      },
+      "contrast_pp": {
+        "win": {
+          "build_effect": [
+            -13.541666666666666,
+            -28.125,
+            -2.083333333333333
+          ],
+          "combat_effect": [
+            -1.0416666666666665,
+            -3.125,
+            0.0
+          ],
+          "interaction": [
+            -2.083333333333333,
+            -6.25,
+            0.0
+          ]
+        },
+        "highlight": {
+          "build_effect": [
+            0.0,
+            -12.5,
+            11.458333333333332
+          ],
+          "combat_effect": [
+            -2.083333333333333,
+            -6.25,
+            2.083333333333333
+          ],
+          "interaction": [
+            8.333333333333332,
+            -16.666666666666664,
+            29.166666666666668
+          ]
+        }
+      }
+    },
+    "Silent": {
+      "menus": 12,
+      "continuations_per_arm": 48,
+      "binary": {
+        "win": {
+          "total": 39,
+          "gained": 0,
+          "lost": 0,
+          "menus_up": 0,
+          "menus_down": 0
+        },
+        "highlight": {
+          "total": 10,
+          "gained": 0,
+          "lost": 0,
+          "menus_up": 0,
+          "menus_down": 0
+        }
+      },
+      "build": {
+        "win": {
+          "total": 40,
+          "gained": 4,
+          "lost": 3,
+          "menus_up": 2,
+          "menus_down": 2
+        },
+        "highlight": {
+          "total": 8,
+          "gained": 3,
+          "lost": 5,
+          "menus_up": 1,
+          "menus_down": 3
+        }
+      },
+      "combat": {
+        "win": {
+          "total": 39,
+          "gained": 1,
+          "lost": 1,
+          "menus_up": 1,
+          "menus_down": 1
+        },
+        "highlight": {
+          "total": 9,
+          "gained": 1,
+          "lost": 2,
+          "menus_up": 1,
+          "menus_down": 2
+        }
+      },
+      "both": {
+        "win": {
+          "total": 39,
+          "gained": 4,
+          "lost": 4,
+          "menus_up": 2,
+          "menus_down": 3
+        },
+        "highlight": {
+          "total": 7,
+          "gained": 2,
+          "lost": 5,
+          "menus_up": 1,
+          "menus_down": 4
+        }
+      },
+      "contrast_pp": {
+        "win": {
+          "build_effect": [
+            1.0416666666666665,
+            -7.291666666666667,
+            10.416666666666668
+          ],
+          "combat_effect": [
+            -1.0416666666666665,
+            -7.291666666666667,
+            4.166666666666666
+          ],
+          "interaction": [
+            -2.083333333333333,
+            -8.333333333333332,
+            4.166666666666666
+          ]
+        },
+        "highlight": {
+          "build_effect": [
+            -4.166666666666666,
+            -10.416666666666668,
+            3.125
+          ],
+          "combat_effect": [
+            -2.083333333333333,
+            -6.25,
+            2.083333333333333
+          ],
+          "interaction": [
+            0.0,
+            -8.333333333333332,
+            8.333333333333332
+          ]
+        }
+      }
+    }
+  }
+}

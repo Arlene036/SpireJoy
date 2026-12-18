@@ -118,7 +118,7 @@ A [human Silent run at 30m18s](https://www.bilibili.com/video/BV1ZRPfzsEu7/?t=18
 | Reuse | 0.0195 | 0.0234 | 0.0147 | 62 |
 | Style | 0.0281 | 0.0214 | 0.0365 | 13 |
 
-Each row disables one component on 1,431 winning training trajectories and reports the mean drop in terminal payment. The effects overlap. Flips count strict reversals among 960 menu pairs. On 109 pairs of winning alternatives where only one reached Pulse, JoyRM 14 favored the highlight in 74 pairs across 31 openings. These pairs use held continuations from training menus.
+Each row omits a scoring term while keeping all game effects intact on 1,431 winning training trajectories and reports the mean drop in terminal payment. The effects overlap. Flips count strict reversals among 960 menu pairs. On 109 pairs of winning alternatives where only one reached Pulse, JoyRM 14 favored the highlight in 74 pairs across 31 openings. These pairs use held continuations from training menus.
 
 ## Training
 
@@ -167,6 +167,10 @@ Only changing the common scale of all logits cannot improve this menu loss. The 
 Skip rates include losses. Other columns describe wins. Used counts cards played, discarded or exhausted on the draw turn. Idle F records repeated unused opportunities. Net strength is a diagnostic. The last column includes estimated damage attribution.
 
 Across 28 matched context changes, stronger discard support increased the score probability of Master Planner 24 times, but it never became the first choice. A four-fold [readout experiment](spirejoy/joy14_prior.py) varied how much of the original margin was retained. Removing it entirely increased changes from 28 to 94 menus out of 160. The observed change in held highlight wins was −0.63 percentage points, with a 95% interval from −3.77 to +2.56. Each measurement changes one choice with cached continuations.
+
+A [boss replay audit](spirejoy/JOY15_REVIEW.md) reproduced 16 of 16 fights from snapshots taken before entry. Ordered card instances, action scores and the observed event stream matched across 1,072 decisions. No card or relic effect was disabled. Of 316 final boss fights in Silent victories, 312 included an original card with no recorded direct damage on a same-turn resource path to another card’s hit. Such paths help identify candidates for a causal test.
+
+**Discard payoffs.** In 256 Silent runs, the policy took Tactician on 3 of 143 offers and Reflex on 2 of 147. Of 158 winning final decks, none contained Tactician and three contained Reflex. In the 637 winning Silent training trajectories, native discard-triggered energy and draw were observed in only 10 and 9 distinct openings respectively. [Aggregate checks](spirejoy/results/joy15-review.json) separate repeated continuations from distinct starts.
 
 ## Pick rates
 
