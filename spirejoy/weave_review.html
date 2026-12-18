@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SpireJoy · 第三幕分叉复盘</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0d1d1c;--panel:#142b29;--light:#213e3a;--line:#34514c;--gold:#efc579;--mint:#a4e1bd;--paper:#fff4df;--dim:#b0c7bf}
+body{background:var(--bg);margin:0;color:var(--paper);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1112px;margin:auto;padding:32px clamp(14px,4vw,50px) 64px}
+header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font:600 14px ui-monospace,monospace;color:var(--gold);letter-spacing:.12em;padding-bottom:18px;border-bottom:1px solid var(--line)}
+h1{font:650 clamp(27px,4vw,41px)/1.3 "Songti SC",serif;letter-spacing:.02em;margin:26px 0 8px}
+p{margin:6px 0;color:var(--dim)} nav{margin:24px 0 18px} nav div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,select{cursor:pointer;background:var(--panel);font:inherit;border:1px solid #4b6960;color:var(--paper);padding:7px 14px;border-radius:9px}
+button:disabled{opacity:.4;cursor:default}button:enabled:hover,button:focus-visible,select:focus-visible{border-color:var(--gold);outline:2px solid transparent;color:var(--gold)}
+section{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+h2{font-size:20px;line-height:1.45;margin:0}h3{font-size:16px;margin:22px 0 6px}
+#num,small,footer,.label{font-size:14px;color:var(--dim)} #num{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:7px;flex-wrap:wrap;padding-top:10px}
+.chip,.up{padding:3px 10px;border-radius:6px;background:var(--light);max-width:100%;overflow-wrap:anywhere}
+.up,.win{color:var(--mint)}.gold,#policy,.hot{color:var(--gold)}.loss{color:#ffafa0}
+#relics{display:flex;flex-wrap:wrap;gap:6px 18px;color:#d4dad1}
+#relics span{white-space:nowrap}
+#picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#picks button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:94px;font-weight:600;gap:3px;padding:10px}
+#picks button small{display:block;font-weight:400}
+#picks .chosen{background:#28453e;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#answer{margin-top:20px} #answer p{font-size:15px}#result{margin:12px 0;border-top:1px solid var(--line);padding-top:10px}
+#metrics{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#metrics strong{font-weight:500;font-variant-numeric:tabular-nums}
+#metrics span{background:var(--light);padding:4px 10px;color:var(--dim);border-radius:6px}
+summary{cursor:pointer;color:var(--mint);padding:7px 0}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:540px){main{padding-top:20px}section{padding:16px}#picks{grid-template-columns:1fr 1fr}nav div{justify-content:space-between;width:100%}button,select{padding:7px 9px}.chips{gap:5px}.chip,.up{font-size:15px;padding:2px 7px}header{font-size:12px}}
+</style>
+<main>
+<header><span>SPIREJOY　 /　 WEAVE</span><span>A10　·　第三幕</span></header>
+<h1>这张牌，还要拿吗？</h1>
+<p>先看抓牌前的牌组与遗物。选一次，揭晓每条路线。再点其他选项，比较后续抓牌和终局牌组。</p>
+<nav aria-label="选择复盘局面">
+<div>
+<select id="tag" aria-label="策略"><option value="weave">Weave</option><option value="binary">纯胜负</option></select>
+<select id="hero" aria-label="角色"><option value="Silent">猎人</option><option value="Ironclad">战士</option></select>
+<select id="jump" aria-label="开局编号"></select>
+</div>
+<div><button id="prev">← 上一局</button><span id="num"></span><button id="next">下一局 →</button></div>
+</nav>
+<section>
+<div class="bar"><h2 id="title"></h2><span class="label">绿色 + 表示升级</span></div>
+<div class="chips" id="before"></div>
+<h3 id="relicLabel"></h3><div id="relics"></div>
+</section>
+<div class="bar"><h3>如果是你，会怎么选？</h3><span id="policy" aria-live="polite"></span></div>
+<div id="picks"></div>
+<section id="answer" hidden aria-live="polite">
+<div class="bar"><h2 id="headline"></h2><button id="again">隐藏结果</button></div>
+<div id="metrics"></div>
+<small id="meaning"></small>
+<div id="result"></div>
+<details id="details"><summary id="afterLabel"></summary><div class="chips" id="after"></div></details>
+</section>
+<footer>每种策略各取前 16 个开发开局编号，展示实际遇到的首个可跳过的第三幕纯抓牌菜单。不同策略此前的路线可能不同。每个选项从同一局面各模拟一次，之后由该模型自主操作。单次结果不能代表胜率。高分按固定规则判定，尚未经真人验证。页面离线运行，不上传也不保存选择。</footer>
+</main>
+<script type="application/json" id="records">__CASES__</script>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const all=JSON.parse(el('records').textContent)
+let list=[],pos=0
+const title={Ironclad:'战士',Silent:'猎人'}
+const put=(id,value)=>{el(id).textContent=value}
+const add=(root,tag,txt,css='')=>{const x=document.createElement(tag);x.textContent=txt;x.className=css;root.append(x);return x}
+function chips(id,deck){
+  const root=el(id);root.replaceChildren()
+  for(const [card,n] of deck)add(root,'span',card+(n>1?' ×'+n:''),card.endsWith('+')?'up':'chip')
+}
+function reveal(index){
+  const m=list[pos],r=m.results[index]
+  put('policy','模型选择　'+m.options[m.chosen])
+  m.results.forEach((g,j)=>{
+    const b=el('picks').children[j]
+    b.className=index===j?'chosen':''
+    b.setAttribute('aria-pressed',String(index===j))
+    b.replaceChildren()
+    add(b,'span',m.options[j])
+    add(b,'small',g.high?'高分胜':g.won?'通关':'止步第 '+g.floor+' 层',g.high?'hot':g.won?'win':'loss')
+    if(j===m.chosen)add(b,'small','模型首选')
+  })
+  put('headline',m.options[index]+'　·　'+(r.high?'规则高分胜':r.won?'通关':'未通关'))
+  const box=el('metrics')
+  box.replaceChildren()
+  if(r.won){
+    const fmt=n=>n.toFixed(4)
+    add(box,'strong','规则分 '+fmt(r.score)+'　高分线 '+fmt(r.cut),r.high?'gold':'win')
+    r.styles.forEach((x,j)=>add(box,'span',['爆发','运转','联动'][j]+' '+x.toFixed(2)))
+    put('meaning','末幕两场首领战按角色校准。规则分取三项最高分的 70% 加三项平均分的 30%。按未舍入的值判断高分，和训练时使用的终局奖励有区别。')
+  }else{
+    put('meaning','未通关，终局回报为零，不计算胜局评分。')
+  }
+  el('result').replaceChildren()
+  add(el('result'),'strong','后续奖励选择')
+  add(el('result'),'p',r.follow.length?r.follow.map(([f,c])=>f+' 层 '+c).join('　→　'):'没有后续抓牌记录')
+  put('afterLabel','终局牌组　'+r.deck.reduce((s,[,n])=>s+n,0)+' 张')
+  chips('after',r.deck)
+  el('answer').hidden=false
+}
+function draw(){
+  const m=list[pos]
+  el('jump').value=String(pos)
+  el('answer').hidden=true;el('details').open=false
+  put('num',(pos+1)+' / '+list.length)
+  el('prev').disabled=pos===0;el('next').disabled=pos===list.length-1
+  put('policy','')
+  put('title',title[m.role]+' · 开局 '+m.slot+'　/　第 '+m.floor+' 层　·　'+m.size+' 张')
+  chips('before',m.deck)
+  put('relicLabel','遗物　'+m.relics.length+' 件')
+  el('relics').replaceChildren()
+  for(const name of m.relics)add(el('relics'),'span',name)
+  el('picks').replaceChildren()
+  m.options.forEach((c,j)=>{
+    const b=add(el('picks'),'button',c)
+    b.onclick=()=>reveal(j)
+  })
+}
+function reset(){
+  list=all.filter(m=>m.policy===el('tag').value&&m.role===el('hero').value)
+  el('jump').replaceChildren()
+  list.forEach((m,i)=>{add(el('jump'),'option','开局 '+m.slot).value=String(i)})
+  pos=0;draw()
+}
+el('jump').onchange=()=>{pos=Number(el('jump').value);draw()}
+el('again').onclick=draw
+el('hero').onchange=el('tag').onchange=reset
+el('prev').onclick=()=>{if(pos>0){pos--;draw()}}
+el('next').onclick=()=>{if(pos<list.length-1){pos++;draw()}}
+reset()
+</script>
+</html>

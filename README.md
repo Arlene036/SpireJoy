@@ -1,22 +1,22 @@
-# SpireJoy · Flux
+# SpireJoy · Weave
 
 A dual-tower Transformer policy for Ironclad and Silent on solo A10. Both towers train jointly with one rule-based return at the end of a run. Public human gameplay informed the measurement design. The policy learns from simulator trajectories. Neither human choices nor ratings, comments or specific card preferences enter the objective.
 
-[中文报告](spirejoy/FLUX.md) · [Player video evidence](spirejoy/RELAY_VIDEO.md) · [Aggregate results](spirejoy/results/flux.json) · [Optimizer](spirejoy/flux_fit.py) · [Evaluation](spirejoy/flux_views.py)
+[中文报告](spirejoy/WEAVE.md) · [Player video evidence](spirejoy/WEAVE_METHODS.md) · [Aggregate results](spirejoy/results/weave.json) · [Optimizer](spirejoy/weave_fit.py) · [Evaluation](spirejoy/weave_views.py)
 
 ## Results
 
-Flux won **99/128 (77.3%)**. High scores accounted for **28/99 (28.3%)** of wins and **28/128 (21.9%)** of starts. This misses the 70% target. These measures overlap the training signal. Player satisfaction and learning after instruction remain unmeasured.
+Weave won **97/128 (75.8%)**. High scores accounted for **25/97 (25.8%)** of wins and **25/128 (19.5%)** of starts. This misses both the 70% target and the win-only agent’s high scores per start. Weave remains an experimental checkpoint. These measures overlap the training signal. Player satisfaction and learning after instruction remain unmeasured.
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
 | Instinct | 104/128 (81.2%) | 29/104 (27.9%) | 29/128 (22.7%) | 55 · 18 | 49 · 11 |
 | Win only | 99/128 (77.3%) | 26/99 (26.3%) | 26/128 (20.3%) | 54 · 14 | 45 · 12 |
-| Flux | 99/128 (77.3%) | 28/99 (28.3%) | 28/128 (21.9%) | 52 · 13 | 47 · 15 |
+| Weave | 97/128 (75.8%) | 25/97 (25.8%) | 25/128 (19.5%) | 50 · 12 | 47 · 13 |
 
 W and H denote wins and high-scoring wins in the table. All agents play the same 64 development openings per character greedily in simulator v0.111.0. The win-only baseline starts from the same checkpoint and uses the same training games and optimizer. The fixed thresholds are 0.7694 for Ironclad and 0.7559 for Silent, the 75th percentiles of independent calibration wins. The final 1,000 openings per character remain held out.
 
-Compared with win-only training, win rate changed by +0.000 [-3.906, +3.906] percentage points, high scores per win by +2.020 [-4.630, +8.889] and high scores per start by +1.562 [-3.125, +7.031]. Intervals use 5,000 paired bootstrap draws by opening, keeping both characters together. Training variability is excluded.
+Compared with win-only training, win rate changed by -1.562 [-6.250, +2.344] percentage points, high scores per win by -0.489 [-6.863, +6.218] and high scores per start by -0.781 [-5.469, +3.906]. Intervals use 5,000 paired bootstrap draws by opening, keeping both characters together. Training variability is excluded.
 
 ## Architecture
 
@@ -58,13 +58,13 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
               │               │                      │
               └───────────────┴──────────────────────┘
               One scalar per legal option in the active head
-                Training: sample from softmax(logits / T)
-                Evaluation: highest legal logit
+                Training  ·  sample from softmax(logits / T)
+                Evaluation  ·  highest legal logit
 
             ONE PAYOUT AFTER THE LAST DECISION OF THE RUN
-                   W (control)    or    R (Flux)
+                   W (control)    or    R (Weave)
                                 │
-        Training only: subtract a state baseline fit on other openings
+        Training only  ·  subtract a state baseline fit on other openings
                                 │
                  Clipped PPO · no auxiliary pairwise loss
 ```
@@ -89,12 +89,12 @@ S     = 0.70 max(s) + 0.10 sum(s)
 k   = number of qualifying play events linked to damage on the turn
 d   = actual enemy HP loss linked to those events
 b   = spent block linked to any qualifying event on the turn
-N   = all enemy HP loss in the fight
-u   = sqrt(min(1, (d + min(b, d)) / N) × k / (k + 2))
-F*  = 0.75 × best turn u + 0.25 × second-best turn u  (missing values = 0)
-C   = calibrate(0.65 max(F*₁, F*₂) + 0.35 min(F*₁, F*₂))
+D   = all enemy HP loss in the fight
+u   = sqrt(min(1, (d + min(b, d)) / D) × k / (k + 2))
+F   = 0.75 × best turn u + 0.25 × second-best turn u  (missing values = 0)
+C   = calibrate(0.65 max(F₁, F₂) + 0.35 min(F₁, F₂))
 M   = sum over instances of 2 sqrt(largest turn credit × runner-up credit)
-T   = sqrt((M_supply + M_output) / (2N))
+T   = sqrt((M_supply + M_output) / (2D))
 I   = calibrate(0.65 max(T₁, T₂) + 0.35 min(T₁, T₂))
 Eᵢ  = sqrt(effective damage on multi-resource paths / total enemy HP loss)
 E   = 0.65 max(E₁, E₂) + 0.35 min(E₁, E₂)
@@ -102,7 +102,7 @@ J   = W × (2 max(S, C) + I + E) / 4
 Q   = 0.5 W (S² + J)
 Vᵢ  = sqrt(effective damage on productive replay paths / total enemy HP loss)
 V   = 0.65 max(V₁, V₂) + 0.35 min(V₁, V₂)
-R   = W × (0.04 + 0.96 × (0.80 Q³ + 0.20 max(V, D_late)))
+R   = W × (0.04 + 0.96 × (0.50 Q³ + 0.50 max(V, U_active)))
 ```
 
 V follows the same physical card on two damage paths within a turn. After the first path inflicts damage, the card must be drawn again through an extra draw and played again. It may supply resources or directly attack. Only damage downstream of the second play counts, once per hit, before the first enemy action. A fresh duplicate or one multi-hit play cannot qualify alone. This is deliberately narrow. The exponent and weights are design choices, without player calibration.
@@ -113,7 +113,7 @@ For I, take damage before the first enemy action each turn. Require a same-turn 
 
 [Within-turn calibration](spirejoy/results/cascade-knots.json) and [recurrence calibration](spirejoy/results/reprise-knots.json) each map the median and 90th percentile to 0.50 and 0.85 on 135 Ironclad and 117 Silent baseline wins, fixing zero and one. Both trained arms pay once at run end. Losing gives zero. There are no bonuses for a particular card, pick, skip, deck size, player HP or agreement with the community.
 
-The delayed component D_late in the return equation is the weighted combination of the square-root shares of recurrent delayed damage in both final encounters (65% stronger fight and 35% weaker fight). A status increase during one play must match a positive event on the same instance. Later damage must uniquely match that status on the same target across distinct turns with different amounts. This association can still include other effects. Both kinds of payout share a budget of 0.192.
+U_active measures effective damage downstream of a repeated resource supplier or recipient on different turns. Each transfer must connect two distinct physical instances without a recorded creation event. Delayed damage can count up to the current turn's verified new contribution, once per hit. Taking square roots of damage shares, the better fight contributes 65% and the other 35%. The two cycling terms share a 0.48 budget. [Matching rules and limitations](spirejoy/WEAVE_METHODS.md#which-damage-qualifies) explain what is missed.
 
 
 ## Training
@@ -121,7 +121,7 @@ The delayed component D_late in the return equation is the weighted combination 
 The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We record all legal scores and reconstruct the chosen actions and hidden states. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each character and decision type. Both characters contribute equal mass per type.
 
 ```text
-y    = W for Win only, R for Flux
+y    = W for Win only, R for Weave
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
@@ -133,35 +133,37 @@ b    = (0.025, 0.10, 0.20)
 
 Adam runs three full-batch updates. Learning rates are 0.003, 0.00016 and 0.00005 for the reward-menu readout, remaining build parameters and combat parameters. Per-route KL limits are 0.045, 0.005 and 0.0015 respectively.
 
-## Does the policy use the added signal?
+## Does it choose the better win?
 
-The delayed-credit term changed 51 of 128 Silent training returns and 1 of 128 Ironclad returns. On matched openings, the event appeared in 35 of 47 Silent wins and none of 52 Ironclad wins. It also appeared in 38 of 45 Silent wins with win-only training. This term identifies a common type of delayed damage but cannot establish deliberate resource cycling.
+We replayed all 112 legal continuations from 28 Weave menus, the first optional card-only reward of Act III for each of 16 development openings per character that reached one. All four choices won at 21 menus. At 10 of these, only some wins scored high. Weave picked a high-scoring option 4 times. A uniform pick would yield 5 in expectation. These are small retrospective sets with one continuation per option. The actor cannot use the results at decision time.
 
-Winning decks averaged 32.3 cards on Ironclad and 36.4 on Silent. In the [inventory probe](spirejoy/RELAY_CONTEXT.md), Master Planner and Corrosive Wave ranked last among three cards in every tested high-supply context. Only four different runs contributed those contexts. These checks do not establish that the policy builds around a rare engine or knows when to stop drafting.
+Across the full 128 starts, the number of wins with repeated resource transfers between the same two physical cards fell from 19 to 14, including qualified delayed damage. The average terminal score under greedy play changed by -0.008 [-0.025, +0.007] per start. No improvement is established. The [measurement notes](spirejoy/WEAVE_METHODS.md) document the limitations.
+
+A separate batch of 256 runs from the same starting policy tested the first gradient on the reward-menu readout. We did not train on it. The initial rule-gradient cosine across batches was 0.916 for Ironclad and −0.623 for Silent. The two-character aggregate of 0.870 hides this discrepancy. These figures describe a single parameter vector before the optimizer step. They do not establish a cause.
 
 ## Pick rates
 
-The [community sample](spirejoy/V8_FORK_RESULTS.md) has 30,624 Ironclad and 25,772 Silent A10 solo games. Denominators count reward menus offering each card. Shops are excluded. The populations and routes differ. At 2,054 fixed reward menus, Flux and the win-only agent disagreed on 8 first choices.
+The [community sample](spirejoy/V8_FORK_RESULTS.md) has 30,624 Ironclad and 25,772 Silent A10 solo games. Denominators count reward menus offering each card. Shops are excluded. The populations and routes differ. At 2,054 fixed reward menus, Weave and the win-only agent disagreed on 25 first choices. Of these, 18 switched from taking a card to skipping and 7 switched cards.
 
-| Card | Community | Instinct | Win only | Flux |
+| Card | Community | Instinct | Win only | Weave |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 1/53 (1.9%) | 0/44 (0.0%) | 1/46 (2.2%) |
-| Thrash | 2213/5572 (39.7%) | 3/23 (13.0%) | 1/21 (4.8%) | 1/25 (4.0%) |
-| Stoke | 2782/5602 (49.7%) | 16/18 (88.9%) | 18/20 (90.0%) | 17/20 (85.0%) |
-| Bloodletting | 7557/13184 (57.3%) | 12/50 (24.0%) | 10/48 (20.8%) | 11/47 (23.4%) |
-| Master Planner | 736/4847 (15.2%) | 0/23 (0.0%) | 0/26 (0.0%) | 0/23 (0.0%) |
+| Juggling | 1571/14151 (11.1%) | 1/53 (1.9%) | 0/44 (0.0%) | 0/39 (0.0%) |
+| Thrash | 2213/5572 (39.7%) | 3/23 (13.0%) | 1/21 (4.8%) | 1/23 (4.3%) |
+| Stoke | 2782/5602 (49.7%) | 16/18 (88.9%) | 18/20 (90.0%) | 19/21 (90.5%) |
+| Bloodletting | 7557/13184 (57.3%) | 12/50 (24.0%) | 10/48 (20.8%) | 10/44 (22.7%) |
+| Master Planner | 736/4847 (15.2%) | 0/23 (0.0%) | 0/26 (0.0%) | 0/24 (0.0%) |
 | Corrosive Wave | 617/4748 (13.0%) | 0/18 (0.0%) | 0/18 (0.0%) | 0/18 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/15 (0.0%) | 0/16 (0.0%) | 0/16 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 18/22 (81.8%) | 18/22 (81.8%) | 19/23 (82.6%) |
-| Acrobatics | 4977/11060 (45.0%) | 15/38 (39.5%) | 14/39 (35.9%) | 13/38 (34.2%) |
-| Prepared | 12205/32390 (37.7%) | 39/99 (39.4%) | 42/99 (42.4%) | 42/100 (42.0%) |
-| Envenom | 1372/4886 (28.1%) | 2/15 (13.3%) | 4/14 (28.6%) | 5/15 (33.3%) |
+| Grand Finale | 183/4907 (3.7%) | 0/15 (0.0%) | 0/16 (0.0%) | 0/14 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 18/22 (81.8%) | 18/22 (81.8%) | 17/22 (77.3%) |
+| Acrobatics | 4977/11060 (45.0%) | 15/38 (39.5%) | 14/39 (35.9%) | 13/39 (33.3%) |
+| Prepared | 12205/32390 (37.7%) | 39/99 (39.4%) | 42/99 (42.4%) | 41/101 (40.6%) |
+| Envenom | 1372/4886 (28.1%) | 2/15 (13.3%) | 4/14 (28.6%) | 4/14 (28.6%) |
 
 ## Local evaluation
 
-Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. From `spirejoy`, use a matching simulator build and an unpacked research bundle. The package contains all three inference files. Use the [reproduction notes](spirejoy/RELAY_REPRO.md) to build the matching observer for the optional short summary. The training cache, weights, game content and interactive review stay local.
+Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. From `spirejoy`, use a matching simulator build and an unpacked research bundle. The [methods](spirejoy/WEAVE_METHODS.md) cover the three inference files, optional terminal observer and reproduction checks. The training cache, weights, game content and interactive review stay local. In the bundle, open forks.html for full pre-choice decks, relics and alternative outcomes, choices.html for fixed menus and review.html for matched full runs.
 
 ```sh
-uv run --locked python flux_views.py play Silent 97070000 --folder runs/flux/unpacked/flux --full
-uv run --locked python flux_views.py play Ironclad 97070000 --folder runs/flux/unpacked/flux --full
+uv run --locked python weave_views.py play Silent 97070000 --folder runs/weave/unpacked/weave --full
+uv run --locked python weave_views.py play Ironclad 97070000 --folder runs/weave/unpacked/weave --full
 ```
