@@ -146,11 +146,13 @@ fn sink(s: &sts2_core::CombatState, event: Observed) {
 // Only observe actual steps. Encoding can run speculative transitions.
 #[derive(Clone, Default)]
 struct History {
+    // Diagnostic replays use an additional stream, never an observation token.
+    early: bool,
     fights: BTreeMap<usize, Value>,
     current: Option<usize>,
 }
 impl History {
-    fn advance(&mut self, env: &mut E2eEnv, a: Option<usize>) -> Step {
+    fn advance(&mut self, env: &mut E2eEnv, a: Option<usize>, first_row: usize) -> Step {
         let old = event_log::set_observer(Some(sink));
         let step = match a {
             Some(c) => env.step(c),
@@ -161,12 +163,17 @@ impl History {
         let previous = self.current.take();
         if let Step::Decision(d) = &step {
             if let Some(v) = &d.combat {
-                if d.act == 3 && v.room == "boss" {
+                let endgame = d.act == 3 && v.room == "boss";
+                if self.early || endgame {
                     self.current = Some(v.fight);
-                    self.fights
-                        .entry(v.fight)
-                        .or_insert_with(|| json!({"boss":v.encounter_id,"events":[],"turns":0}));
-                    self.fights.get_mut(&v.fight).unwrap()["turns"] = json!(v.turn);
+                    let fight = self.fights.entry(v.fight).or_insert_with(|| {
+                        let mut battle = json!({"boss":v.encounter_id,"events":[],"turns":0});
+                        if !endgame {
+                            battle["earlier"] = json!([d.act, d.floor, first_row]);
+                        }
+                        battle
+                    });
+                    fight["turns"] = json!(v.turn);
                 }
             }
         }
@@ -315,7 +322,9 @@ impl Actor {
         let mut counts = [0usize; 2];
         let mut exposure = [0usize; 2];
         let start = writer.count;
-        let mut step = path.history.advance(&mut path.env, path.first);
+        let mut step = path
+            .history
+            .advance(&mut path.env, path.first, writer.count);
         loop {
             match step {
                 Step::Terminal(t) => {
@@ -331,6 +340,21 @@ impl Actor {
                         .collect();
                     let mut result = json!({"won":t.outcome=="won","floor":t.floor,"bosses":path.history.fights,
              "picks":picks,"removals":removals,"visits":visits,"deck":deck,"start":start,"end":writer.count,"counts":counts});
+                    if path.history.early {
+                        let mut earlier = serde_json::Map::new();
+                        result["bosses"]
+                            .as_object_mut()
+                            .unwrap()
+                            .retain(|key, value| {
+                                if value.get("earlier").is_some() {
+                                    earlier.insert(key.clone(), value.take());
+                                    false
+                                } else {
+                                    true
+                                }
+                            });
+                        result["earlier"] = Value::Object(earlier);
+                    }
                     if self.trace.is_some() || mode == "audit" {
                         result["audit"] = json!(audit);
                     }
@@ -451,7 +475,7 @@ impl Actor {
                         );
                     }
                     writer.put(row, z, &h, &d, c)?;
-                    step = path.history.advance(&mut path.env, Some(c));
+                    step = path.history.advance(&mut path.env, Some(c), writer.count);
                 }
             }
         }
@@ -462,7 +486,7 @@ fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     assert!(
         matches!(args.len(), 7..=9),
-        "build combat role seed train|eval|observe|cal|panel|confirm|audit|explore4|explore4_all|tail4_all|tail4_confirm rows [menu indices JSON] [audit root and option JSON]"
+        "build combat role seed train|eval|observe|cal|panel|confirm|audit|explore4|explore4_all|tail4_all|tail4_confirm|tail4_evidence|eval_evidence rows [menu indices JSON] [audit root and option JSON]"
     );
     let menu_indices = args
         .get(7)
@@ -471,7 +495,13 @@ fn main() -> io::Result<()> {
         menu_indices.is_none()
             || matches!(
                 args[5].as_str(),
-                "train" | "confirm" | "explore4" | "explore4_all" | "tail4_all" | "tail4_confirm"
+                "train"
+                    | "confirm"
+                    | "explore4"
+                    | "explore4_all"
+                    | "tail4_all"
+                    | "tail4_confirm"
+                    | "tail4_evidence"
             )
     );
     assert!(args[5] != "confirm" || menu_indices.is_some());
@@ -487,7 +517,8 @@ fn main() -> io::Result<()> {
         None
     };
     let repeat_tail = args[5] == "tail4_confirm";
-    let compress_tail = repeat_tail || args[5] == "tail4_all";
+    let early = matches!(args[5].as_str(), "eval_evidence" | "tail4_evidence");
+    let compress_tail = repeat_tail || matches!(args[5].as_str(), "tail4_all" | "tail4_evidence");
     let all_rewards = compress_tail || args[5] == "explore4_all";
     let explore_suffix = all_rewards || args[5] == "explore4";
     assert!(!explore_suffix || (menu_indices.is_some() && trace.is_none()));
@@ -505,7 +536,9 @@ fn main() -> io::Result<()> {
         assert_eq!(actor.build.build(), net.build());
     }
     let (role, seed) = (&args[3], &args[4]);
-    let mode = if repeat_tail {
+    let mode = if args[5] == "eval_evidence" {
+        "eval"
+    } else if repeat_tail {
         "confirm"
     } else if explore_suffix {
         "train"
@@ -558,7 +591,10 @@ fn main() -> io::Result<()> {
     let path = PathState {
         env,
         cache: TokCache::new(),
-        history: History::default(),
+        history: History {
+            early,
+            ..History::default()
+        },
         first: None,
         rng,
     };
