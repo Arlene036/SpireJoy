@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpireJoy · 终局评分复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e1c;color:#f6f0df;font:16px/1.6 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:34px 24px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,36px)}h2{font-size:22px}h3{margin:20px 0 8px;font-size:16px}
+small,.note{color:#b4cac2;font-size:14px}.legend,b,summary{color:#fbce82}.legend{letter-spacing:.09em;font-size:14px;font-weight:600}.ok{color:#a2e5b0}a{color:#fbce82}
+.controls,.flex,.pills{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.controls{margin:24px 0 10px;padding:14px 0;border-block:1px solid #435b54}button,select{color:inherit;background:#1c3531;border:1px solid #548177;border-radius:8px;min-height:42px;padding:6px 13px;font:inherit;cursor:pointer;max-width:100%}
+:focus-visible,button:hover{outline:2px solid #fbce82}button:disabled{opacity:.4;cursor:auto}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+article{background:#182e2a;padding:20px;border-radius:14px;border:1px solid #344b46;overflow-wrap:anywhere}article:only-child{grid-column:1/-1}article .flex{justify-content:space-between}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.metric{background:#223d38;padding:9px 12px;border-radius:7px}.metric strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.pills{gap:6px}.pill{padding:3px 9px;background:#25423e;border-radius:5px;font-size:15px}
+.fight{margin-top:12px;padding-top:12px;border-top:1px solid #3a5550}
+details{margin-top:14px}summary{cursor:pointer}ol{padding-left:22px}li{margin-bottom:7px}
+#banner{margin:14px 0;font-size:17px}.note{margin-top:10px}.line{margin-top:6px}.line small{display:block}
+#filters{flex:1 0 auto;max-width:100%}label{display:flex;align-items:center;gap:8px}
+[hidden]{display:none!important}@media(max-width:760px){main{padding:18px 12px}.grid{grid-template-columns:1fr}article{padding:14px}select{font-size:15px}.metric{padding:8px}.metric strong{font-size:17px}.controls{gap:8px}}
+</style>
+<main>
+<header><div><div class="legend">SPIREJOY　/　A10　/　JOYRM 10</div><h1>构筑打出来了吗？</h1></div><a href="choices.html">抓牌局面对照 ↗</a></header>
+<p class="note">模拟器 v0.111.0 · 每局只在终局给一次奖励。高光由固定 Pulse 规则判定，真人体验尚未测量。</p>
+<div class="controls">
+<select id="mode" aria-label="评测类型"><option value="games">同种子自然对局</option><option value="swaps">双塔互换 · 同开局四种搭配</option><option value="examples">评分样例</option></select>
+<select id="hero" aria-label="角色"><option value="Ironclad">战士</option><option value="Silent">猎人</option></select>
+<select id="filter" aria-label="筛选"><option value="all">全部</option><option value="both">两边都通关</option><option value="down">仅基线高光胜</option><option value="up">仅新策略高光胜</option><option value="growth">有力量加分</option><option value="gap">有缺配套扣分</option><option value="later">跨回合打出有收益</option><option value="lost">力量来源未确认</option></select>
+<label id="filters"><select id="key" aria-label="开局或示例"></select></label>
+<button id="prev" aria-label="上一个">←</button><button id="next" aria-label="下一个">→</button>
+</div>
+<div id="menu" class="flex">
+<button id="strength">看同开局力量对照</button><button id="missing">看缺少配套的样例</button><button id="idle">看闲置却不扣分的样例</button>
+</div><div id="banner" aria-live="polite"></div>
+<div class="grid" id="results"></div>
+<p class="note">展开核心可见每场首领战的配合牌与触发回合。次数代表观测到的事件数。P 只计最高的同一核心兑现分 · C 联动伤害 · U 启动贡献 · S 来源可追踪的力量增长 · E 重抽后再次命中。加分与扣分都针对综合分 J。胜利获得 0.10 + 0.90 × J²，失败为 0。完整计算见随包评分说明。</p>
+<p class="note">这里的箭头只表示先后与功能配套。伤害包括攻击原有的伤害，不能据此推断力量贡献了多少伤害。卡手记录可能漏掉前期过渡、备用和遗物价值。</p>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=x=>document.getElementById(x), data=JSON.parse($('data').textContent);
+const title={binary:'纯胜负',build:'只换构筑塔',combat:'只换战斗塔',cohort:'Cohort · 两塔都换',single:'JoyRM 10 · 训练样例'};
+const examples={growth:'力量有来源',waived:'闲置但未扣分',isolation:'配套缺口',return:'重抽命中',delayed:'延迟联动'};
+const themes={tokens:'生成牌命中',hit_trigger:'攻击触发',draw_trigger:'抽牌触发',scaling_hits:'力量与连击',guard_engine:'格挡联动',burn_engine:'消耗联动',repeat_plays:'多次出牌',attack_chain:'攻击连锁',discard_returns:'弃牌触发',turnover:'回费后攻击',delayed_growth:'持续成长',granted_return:'奇巧回转',skill_reuse:'技能回转'};
+const roles={energy:'回费',draw:'过牌',discard:'弃牌',guard:'防御',skill:'技能',burn:'消耗',multihit:'多段',spender:'费用消耗端',rapid_attack:'快速攻击',free:'零费',token:'生成牌','rapid_attack|token':'快速攻击或生成牌'};
+function add(node,tag,text='',cls=''){const e=document.createElement(tag); e.className=cls;e.textContent=text;node.append(e);return e}
+function select(node,label,id){const opt=add(node,'option',label);opt.value=id}
+const num=x=>x.toFixed(3);
+function card(label,r){
+ const root=add($('results'),'article'),bar=add(root,'div','','flex');
+ add(bar,'h2',title[label]);add(bar,'b',r.won?(r.high?'高光胜':'通关'):'止步 '+r.floor+' 层',r.won?'ok':'');
+ add(root,'p','终局 '+r.cards.reduce((z,v)=>z+v[1],0)+' 张'+(r.removed==null?'':' · 商店删牌 '+r.removed+' 次')+' · 回报 '+num(r.reward),'note');
+ if(r.won){
+  const wrap=add(root,'div','','metrics');
+  for(const [k,n] of [['J','综合分'],['P','核心兑现'],['C','联动伤害'],['U','启动贡献'],['S','力量成长'],['E','循环利用']]){
+   const e=add(wrap,'div','','metric');add(e,'small',n+' '+k);add(e,'strong',num(r[k]),k==='J'?'ok':'')
+  }
+  if(!r.core)add(root,'p','没有观察到足够的核心联动证据。','note');
+  for(const [i,[anchor,family,value,proof]] of r.links.entries()){
+   const d=add(root,'details');
+   d.open=i===0;
+   add(d,'summary',anchor+' · '+(themes[family]||family)+'　'+num(value)+(i===0?'　计入 P':'　单列'));
+   for(const [j,events] of proof.entries()){
+    const desc=events.map(([turn,k,n])=>'T'+turn+' '+k+(n>1?' ×'+n:'')).join('、');
+    add(d,'p','第 '+(j+1)+' 战 · '+(desc||'未观察到配合'),'note');
+   }
+  }
+ }else{add(root,'p','未通关，本局回报为零，没有终局构筑分。','note')}
+ add(root,'h3','永久牌组');const pile=add(root,'div','','pills');
+ for(const [k,n] of r.cards)add(pile,'span',k+(n>1?' ×'+n:''),'pill'+(k.endsWith('+')?' ok':''));
+ if(r.won){
+  add(root,'h3','力量成长　+'+num(r.growth));
+  if(r.growth>0) add(root,'p','去掉 S，这局回报将从 '+num(r.reward)+' 降至 '+num(.1+.9*(r.J-r.growth)**2)+'。','note');
+  for(const [j,f] of r.fights.entries()){
+   const box=add(root,'div','','fight');
+   add(box,'b','Boss '+(j+1)+'　'+f.start+' → '+f.end+'　·　S '+num(f.score));
+   if(!f.hits.length)add(box,'p','未核实有其他牌利用这部分增长。','note');
+   for(const [link,n] of f.hits)add(box,'p',link+'　·　命中合计 '+n,'line');
+   if(f.gains.length){
+    const list=add(box,'details');add(list,'summary','力量来源 · '+f.gains.length+' 笔');
+    for(const [t,k,g,kept] of f.gains)add(list,'p','第 '+t+' 回合　'+k+'　+'+g+'，保留 '+kept);
+   }
+  }
+  if(r.later.some(f=>f.length)){
+    const d=add(root,'details');
+    add(d,'summary','跨回合打出 · '+r.later.flat().length+' 次');
+    for(const [i,events] of r.later.entries()){
+      for(const [k,start,end,paid] of events)add(d,'p','第 '+(i+1)+' 战 · '+k+'　T'+start+' 抽到 → T'+end+' 打出 · '+(paid?'有直接伤害或实际消耗的格挡':'未核实直接收益'),paid?'line ok':'line');
+    }
+    add(d,'small','同一实例，中间没有再次抽取、弃牌或消耗的记录。不能据此推断玩家主动保留。此项仅供复盘。');
+  }
+  add(root,'h3','缺配套扣分　−'+num(r.cost));
+  if(r.cost>0)add(root,'p','去掉 D，这局回报将从 '+num(r.reward)+' 升至 '+num(.1+.9*(r.J+r.cost)**2)+'。','note');
+  if(!r.audit.length)add(root,'p','没有通过初筛的闲置牌。','note');
+  for(const [k,draws,grade,missing,seen] of r.audit){
+    const line=add(root,'div','','line');
+    add(line,'b',k+' · '+({0:'证据不足',0.25:'作用未分类 · 不扣分',0.5:'只在一战缺配套 · 不扣分',1:'两战缺配套'})[seen]);
+    add(line,'small',draws.map(([f,t])=>'第'+f+'战 T'+t).join(' / ')+(missing.length?' · 缺'+missing.map(x=>roles[x]||x).join('、'):''));
+  }
+ }
+ if(r.picks.length){const logs=add(root,'details');add(logs,'summary','奖励选牌 · '+r.picks.length+' 次');
+ const list=add(logs,'ol');for(const [f,k,offers] of r.picks){const li=add(list,'li');add(li,'b',f+' 层　'+k);add(li,'div',offers.join(' / '),'note')}}
+}
+let rows=[];
+function render(){
+ const i=Number($('key').value),r=rows[i];$('results').replaceChildren();
+ $('prev').disabled=i<=0;$('next').disabled=i>=rows.length-1;
+ if(!r){$('banner').textContent='这组筛选下没有对局。';return}
+ let s=(i+1)+' / '+rows.length+'　';
+ if(r.seed){
+   s+=$('mode').value==='swaps'?'同一种子分别从开局执行四种策略。各自选路，发牌和战斗可能不同。':'两边从同一种子各自决策。';
+ }else{s+='训练模拟中的示例，展示评分依据，不代表出现频率。'}
+ $('banner').textContent=s;
+ for(const [key,x] of Object.entries(r.results))card(key,x)
+}
+function go(i){if(i>=0&&i<rows.length){$('key').value=String(i);render()}}
+function filter(){
+ const mode=$('mode').value,f=$('filter').value;
+ $('filter').hidden=mode!=='games';$('hero').hidden=mode==='examples';$('key').replaceChildren();
+ rows=mode==='examples'?Object.entries(data.examples).map(([key,x])=>({tag:examples[key],results:{single:x}})):data[mode].filter(r=>{
+  if(r.hero!==$('hero').value)return false;
+  const {binary:a,cohort:b}=r.results;
+  return mode!=='games'||f==='all'||f==='both'&&a.won&&b.won||f==='down'&&a.high&&!b.high||f==='up'&&b.high&&!a.high||f==='growth'&&(a.growth>0||b.growth>0)||f==='gap'&&(a.cost>0||b.cost>0)||f==='later'&&[a,b].some(x=>x.won&&x.later.flat().some(p=>p[3]))||f==='lost'&&[a,b].some(x=>x.won&&x.old>0&&x.S===0)
+ });
+ rows.forEach((r,i)=>select($('key'),r.tag||r.seed,String(i)));
+ $('key').value='0';render()
+}
+$('prev').onclick=()=>go(Number($('key').value)-1);$('next').onclick=()=>go(Number($('key').value)+1);
+for(const k of ['hero','filter','mode'])$(k).onchange=filter;$('key').onchange=render;filter();
+function jump(mode,match){
+ $('mode').value=mode;$('filter').value='all';$('hero').value='Ironclad';filter();
+ go(rows.findIndex(match));
+}
+$('strength').onclick=()=>jump('games',r=>r.seed==='97130051');
+$('missing').onclick=()=>jump('examples',r=>r.tag===examples.isolation);
+$('idle').onclick=()=>jump('examples',r=>r.tag===examples.waived);
+</script></html>
