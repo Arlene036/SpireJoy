@@ -1,0 +1,104 @@
+"""Simulate a local Graph 6 opening. No game process or network required."""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def main():
+    base = Path(__file__).resolve().parent
+    if not (base / "policies.json").exists():
+        raise SystemExit("Run play.py from the extracted SpireToy-Graph6 bundle.")
+    policies = json.loads((base / "policies.json").read_text())
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("role", choices=["Ironclad", "Silent"])
+    cli.add_argument("opening", type=int)
+    cli.add_argument("--policy", choices=policies, default="strong")
+    cli.add_argument(
+        "--scale",
+        type=float,
+        choices=(0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0),
+        help="Optional inference override of the graph multiplier",
+    )
+    cli.add_argument(
+        "--trace", type=Path, help="Write one simulator record to a new file"
+    )
+    cli.add_argument(
+        "--loops", type=Path, help="Save both boss audits to a new file on a win"
+    )
+    args = cli.parse_args()
+    meta = policies[args.policy]
+    actor = base / meta["actor"]
+    graph = meta["relation"]
+    if args.scale is not None:
+        if args.policy in ("w", "plain") and args.scale:
+            cli.error("Use --policy inference for the graph-only baseline.")
+        graph["scale"] = args.scale
+    sim = base / "relate"
+    if not sim.stat().st_mode & 0o100:
+        sim.chmod(sim.stat().st_mode | 0o100)
+    with TemporaryDirectory() as td:
+        head = Path(td) / "relation.json"
+        head.write_text(json.dumps(graph))
+        raw = subprocess.check_output(
+            [
+                sim,
+                actor / "build.e2ew",
+                actor / "combat.e2ew",
+                args.role,
+                str(args.opening),
+                "trace-eval",
+                "-",
+                "--draft",
+                actor / "draft.e2ew",
+            ],
+            env=dict(os.environ, SPIRE_RELATION=str(head)),
+        )
+    if args.trace:
+        with args.trace.open("xb") as f:
+            f.write(raw)
+    game = json.loads(raw)
+    history = game.pop("kg")
+    flips = sum(
+        max(range(len(z)), key=z.__getitem__) != p[3]
+        for p, (_, _, _, z) in zip(game["picks"], history, strict=True)
+    )
+    print(
+        args.policy,
+        args.role,
+        args.opening,
+        "floor",
+        game["floor"],
+        "won",
+        game["won"],
+        "cap",
+        game.get("cap"),
+        "scale",
+        graph["scale"],
+        "local changes",
+        flips,
+        "/",
+        len(history),
+        file=sys.stderr,
+    )
+    package = base / "JoyRM-16.pyz"
+    subprocess.run(
+        [sys.executable, "-I", "-S", package, "--pretty"],
+        input=json.dumps(game).encode(),
+        check=True,
+    )
+    if args.loops:
+        sys.path[:0] = [str(package), str(base)]
+        from mesh_loop import inspect
+
+        rows = [inspect(b) for b in game["bosses"].values()] if game["won"] else []
+        with args.loops.open("x") as f:
+            json.dump({"won": game["won"], "bosses": rows}, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()

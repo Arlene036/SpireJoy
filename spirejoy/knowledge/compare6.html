@@ -1,0 +1,63 @@
+.tag{font-size:13px;color:#a6c8c4}td.win{border-radius:6px}.pair{padding:12px 0 0;border-top:1px solid #34514f;margin:14px 0} .pair p{margin:3px 0}
+.accent{color:#9febbf}summary{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffce88}
+</style>
+<header><b>SPIRE TOY　/　A10</b><span>GRAPH 6　·　同局面选牌</span></header>
+<h1>模型学到了什么，查图又改变了什么？</h1>
+<p>来自同一父策略的 941 个真实模拟局面。先对比关图时的两套网络，再看同一网络开图后的选择。这里每次只改一个决定，后续战斗没有随之重跑。</p>
+<nav>
+<select id="hero" aria-label="角色"><option value="">全部角色</option><option value="0">战士</option><option value="1">猎人</option></select>
+<select id="mode" aria-label="筛选"><option value="live">开图时换牌</option><option value="learn">训练后关图改选</option><option value="reverse">增加权重后改选</option><option value="all">全部局面</option></select>
+<select id="where" aria-label="搜索范围"><option value="offered">只搜候选</option><option value="any">含已有牌和遗物</option></select>
+<input type="search" placeholder="搜索卡名" id="search" aria-label="搜索">
+</nav>
+<section>
+<div class="flex"><span id="count"></span><nav><button id="prev">上一题</button><button id="next">下一题</button></nav></div>
+<div id="state"></div>
+</section>
+<section>
+<div class="flex"><h2>同一组候选</h2><select id="scale" aria-label="图谱权重"><option value="1">2 倍 · 实测</option><option value="0.5">1 倍 · 同网络试算</option><option value="1.5">3 倍 · 同网络试算</option></select></div>
+<div id="results"></div>
+<p class="tag">绿色是首选。百分比按各行得分计算，表示相对偏好，并非胜率。开图时仅在牌之间重排，保持原来的拿牌或跳过决定。筛选按2 倍 · 实测统计。</p>
+</section>
+<section><h2>图谱依据</h2><div id="evidence"></div><small>缺口分考虑拿牌顺序、重复和已有覆盖。配合分考虑候选的需求与实际供给。分数按实测 2 倍权重显示。空白表示没有相应记录。这里展示图谱的计算依据，网络本身没有生成文字解释。</small></section>
+<script>
+const rows=__DATA__,el=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const win=z=>z.indexOf(Math.max(...z))
+function guide(x,s=1,dir='delta',model='internal'){
+ const z=x.actors[model],a=z.map((v,i)=>v+x.actors[dir][i]*s)
+ const diff=Math.max(...z.slice(0,3))-Math.max(...a.slice(0,3))
+ return a.map((v,i)=>i===3?v:v+diff)
+}
+function percent(v){return v>.999?'&gt;99.9%':v<.001?'&lt;0.1%':(v*100).toFixed(1)+'%'}
+let subset=[],n=0
+function filter(){
+ const q=el('search').value.trim().toLowerCase(),h=el('hero').value,m=el('mode').value
+ subset=rows.filter(x=>(!h||String(x.hero)===h)&&JSON.stringify(el('where').value==='offered'?x.offers:[x.deck,x.relics,x.offers]).toLowerCase().includes(q)&&(m==='all'||(m==='learn'?win(x.actors.plain)!==win(x.actors.internal):win(guide(x))!==win(m==='live'?x.actors.internal:guide(x,0.5)))))
+ n=0;show()
+}
+function show(){
+ el('prev').disabled=!n;el('next').disabled=n>=subset.length-1
+ const x=subset[n]
+ el('count').textContent=x?'第 '+(n+1)+' / '+subset.length+' 题　·　原题 #'+x.n:'没有匹配局面，试试切换到全部局面'
+ if(!x){for(const id of ['state','results','evidence']) el(id).innerHTML='';return}
+ const chips=xs=>'<div class="chips">'+xs.map(([s,v])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(v>1?' ×'+v:'')+'</span>').join('')+'</div>'
+ el('state').innerHTML='<h2>'+(x.hero?'猎人':'战士')+' · 第 '+x.act+' 幕 '+x.floor+' 层　<span class="gold">'+x.deck.reduce((a,b)=>a+b[1],0)+' 张牌</span></h2>'+chips(x.deck)+'<small>现有遗物</small>'+chips(x.relics.map(a=>[a,1]))+'<div class="tag">种子 '+x.seed+'</div>'
+ const s=Number(el('scale').value),a=x.actors
+ const lines=[['纯胜负',a.w],['无图训练',a.plain],['1 倍训练 · 开图',a.light],['2 倍训练 · 关图',a.internal],['2 倍训练 · 开图 '+(s*2)+' 倍',guide(x,s)],['仅推理加图',a.inference],['错配对照',a.rotate]]
+ const table=lines.map(([name,z])=>{
+  const p=z.map(v=>Math.exp(v-Math.max(...z))),sum=p.reduce((a,b)=>a+b)
+  return '<tr><td>'+name+'</td>'+p.map((v,j)=>'<td class="'+(win(z)===j?'win':'')+'">'+percent(v/sum)+'</td>').join('')+'</tr>'
+ }).join('')
+ const delta='<tr class="gold"><td>图谱原始加分</td>'+x.actors.delta.map((v,j)=>'<td>'+(j===3?'—':(v*s).toFixed(2))+'</td>').join('')+'</tr>'
+ el('results').innerHTML='<table><thead><tr><th>策略</th>'+x.offers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+table+delta+'</tbody></table>'
+ el('evidence').innerHTML=x.offers.slice(0,3).map((v,i)=>{
+  const links=x.fromDeck[i],g=x.toDeck[i],covered=g.filter(r=>r[1].length)
+  return '<div class="pair"><b class="gold">'+esc(v)+'</b>　缺口分 '+x.actors.fwd[i].toFixed(2)+'　配合分 '+x.actors.rev[i].toFixed(2)+'　候选需求已满足 '+covered.length+' / '+g.length+links.map(([src,need,num])=>'<p>'+esc(src)+' → '+esc(need)+' <small>已有 '+num+' 张</small></p>').join('')+g.map(([need,hit])=>'<p class="'+(hit.length?'accent':'tag')+'">'+esc(need)+'　'+(hit.length?esc(hit.join('、')):'未覆盖')+'</p>').join('')+'</div>'
+ }).join('')
+}
+el('prev').onclick=()=>{if(n){n--;show()}}
+el('next').onclick=()=>{if(n<subset.length-1){n++;show()}}
+el('scale').onchange=show;el('where').onchange=el('hero').onchange=el('mode').onchange=el('search').oninput=filter
+const id=Number(location.hash.slice(1))
+if(Number.isInteger(id)&&id>0&&id<=rows.length){el('mode').value='all';filter();n=id-1;show()}else filter()
+</script></html>
