@@ -6,7 +6,17 @@ JoyRM 是确定性的规则模型。功能表、事件匹配和结算公式共�
 
 ## 直接运行模型二
 
-解压 `JoyRM-3.zip` 后在该目录执行。只用 Python 3.11 及以上版本的标准库，示例、期望输出和说明都在包内。
+单文件版 `JoyRM-3.pyz` 是训练时实际调用的模型。它包含规则表、事件归因和评分器，只需 Python 3.11 或更高版本的标准库。从源码重建时，在 `spirejoy` 目录下执行第一行。拿到文件后可在任意目录运行后两行。
+
+```sh
+uv run --no-project python -E -S -m joyrm.bundle JoyRM-3.pyz
+echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --no-project python -I -S JoyRM-3.pyz --audit --pretty
+uv run --no-project python -I -S JoyRM-3.pyz --audit --pretty example_paid.json
+```
+
+第一条输入只有两张牌，纸面配套分约 0.398，不支付终局奖励。第二条输入来自样例包。两战分别兑现两次和一次，构筑兑现分 0.75，实战分约 0.361，综合分约 0.556，胜局奖励约 0.600。失败的终局返回零。每行一份 JSON，可通过标准输入批量打分。
+
+另附 `JoyRM-3.zip` 源码与样例包，含三种输入、期望输出和说明。解压后也能在该目录执行以下命令。
 
 ```sh
 uv run --no-project python -E -S -m joyrm --pretty example_deck.json

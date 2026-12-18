@@ -31,6 +31,11 @@ from weave_checks import context
 
 
 def version(tag):
+    if tag == "canopy":
+        import canopy_audit
+        import canopy_trial
+
+        return canopy_trial, canopy_audit, ReuseRewardModel, 3
     if tag == "recur":
         return recur_trial, recur_audit, ReuseRewardModel, 3
     if tag == "proof":
@@ -105,17 +110,23 @@ def report(tag="judge"):
         fields += ("realized_win", "marked")
     if number == 3:
         fields += recur_audit.FIELDS
+
+    def checked(k):
+        if tag == "canopy":
+            from canopy_fit import validate
+
+            return validate(k)
+        if k in ("judge", "proof", "recur"):
+            return judge_fit.validate(k)
+        return chord_fit.validate(k)
+
     d = prism_report.report(
         root=ROOT,
         dev=DEV,
         tag=tag,
-        labels=POLICIES[1:],
+        labels=LABELS if tag == "canopy" else POLICIES[1:],
         policies_to_run=POLICIES,
-        validated=lambda k: (
-            judge_fit.validate(k)
-            if k in ("judge", "proof", "recur")
-            else chord_fit.validate(k)
-        ),
+        validated=checked,
         check=trial.verify,
         menu_files=trial.files,
         observe=audit.observe,
@@ -133,9 +144,22 @@ def report(tag="judge"):
         cfg = entry["config"]
         if "scorer" in cfg:
             cfg["scorer"] = portable(cfg["scorer"])
-    d["held_reward_check"] = audit.held()
+    if tag == "canopy":
+        from canopy_data import HOLD
+        from canopy_rewards import TABLE
+
+        d["expanded"] = json.loads((ROOT / "check.json").read_text())
+        if d["expanded"]["source"] != digest(Path(audit.__file__)) or d["expanded"][
+            "held_sha256"
+        ] != digest(HOLD):
+            raise ValueError("stale continuation audit")
+        d["joint_wins"] = audit.common()
+        d["fit_coverage"] = json.loads(TABLE.read_text())["counts"]
+    else:
+        d["held_reward_check"] = audit.held()
+        if number >= 2:
+            d["fit_coverage"] = json.loads((ROOT / "fit_coverage.json").read_text())
     if number >= 2:
-        d["fit_coverage"] = json.loads((ROOT / "fit_coverage.json").read_text())
         d["audit_sha256"] = {
             k: digest(Path(k))
             for k in ("joyrm/evidence.py", "proof_audit.py", "judge_audit.py")
@@ -143,6 +167,11 @@ def report(tag="judge"):
     if number == 3:
         for k in ("recur_audit.py", "joyrm/review.py"):
             d["audit_sha256"][k] = digest(Path(k))
+    if tag == "canopy":
+        d["audit_sha256"]["joyrm/guard.py"] = digest(Path("joyrm/guard.py"))
+        d["audit_sha256"]["joyrm/revisit.py"] = digest(Path("joyrm/revisit.py"))
+        if d["expanded"]["delayed_probe"] != d["audit_sha256"]["joyrm/revisit.py"]:
+            raise ValueError("changed delayed use test")
     d["context"] = {}
     for label in LABELS:
         x = json.loads((ROOT / f"context-{label}.json").read_text())
@@ -167,16 +196,25 @@ def package(tag="judge"):
             "JOYRM.md",
             "../LICENSE",
             "../NOTICE",
-            *(["results/recur_common.json"] if number == 3 else []),
+            *(["results/recur_common.json"] if tag == "recur" else []),
             f"results/{tag}.json",
         )
     ]
     if digest(docs[-1]) != digest(ROOT / "report.json"):
         raise ValueError("stale report")
-    if number == 3 and json.loads(docs[-2].read_text())["primary_sha256"] != digest(
+    if tag == "recur" and json.loads(docs[-2].read_text())["primary_sha256"] != digest(
         docs[-1]
     ):
         raise ValueError("stale paired analysis")
+    scorer = ROOT / (
+        f"JoyRM-{number}.pyz" if tag == "canopy" else f"JoyRM-{number}.zip"
+    )
+    if (
+        tag == "canopy"
+        and digest(scorer)
+        != json.loads(docs[-1].read_text())["training"][tag]["config"]["distribution"]
+    ):
+        raise ValueError("wrong reward package")
     with TemporaryDirectory(dir=ROOT) as tmp:
         folder = Path(tmp)
         for label in LABELS:
@@ -204,7 +242,8 @@ def package(tag="judge"):
                 ROOT / "choices.html",
                 ROOT / "rewards.html",
                 *([ROOT / "forks.html"] if number == 3 else []),
-                ROOT / f"JoyRM-{number}.zip",
+                scorer,
+                *([recur_trial.ROOT / "JoyRM-3.zip"] if tag == "canopy" else []),
             ],
         )
 

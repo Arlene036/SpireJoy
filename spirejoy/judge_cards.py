@@ -4,7 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
+from joyrm.guard import audit as guard_audit
 from joyrm.review import audit
+from joyrm.revisit import audit as revisit_audit
 from judge_views import version
 from v2_blind import LABELS, name
 from v9_collect import ROLES, read
@@ -12,6 +14,12 @@ from v9_collect import ROLES, read
 
 def describe(game, model):
     receipt = model.evaluate(game)
+    if receipt.get("version") == "JoyRM/3" and game["won"]:
+        receipt["protection"] = guard_audit(game, receipt)
+        receipt["delayed"] = [
+            {**p, "result": name(p["result"]), "anchor": name(p["anchor"])}
+            for p in revisit_audit(game, receipt)
+        ]
     pile = game["deck"]
     cards = []
     report = audit(model, game, receipt)
@@ -69,6 +77,7 @@ def generate(label="judge"):
     data = {
         "version": number,
         "primary": label,
+        "trained": [label, "recur"] if label == "canopy" else [label],
         "games": {},
         "ids": list(DEV),
         "labels": {},
@@ -90,6 +99,9 @@ def generate(label="judge"):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument(
-        "label", nargs="?", choices=["judge", "proof", "recur"], default="judge"
+        "label",
+        nargs="?",
+        choices=["judge", "proof", "recur", "canopy"],
+        default="judge",
     )
     generate(cli.parse_args().label)

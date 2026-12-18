@@ -76,17 +76,18 @@ def generate():
     return render(data)
 
 
-def render(data):
+def render(data, *, root=ROOT, count=54, expected_wins=251, roots=72):
     counts = [len(v) for v in data.values()]
     wins = sum(int(g["won"]) for v in data.values() for _, group in v for g in group)
-    if counts != [54, 54] or wins != 251:
+    if counts != [count, count] or wins != expected_wins:
         raise ValueError("unexpected sample")
     labels = {"a": "第 1 张", "b": "第 2 张", "c": "第 3 张", "skip": "跳过"}
     payload = {
         "version": 3,
         "primary": "a",
         "labels": labels,
-        "ids": list(range(1, 55)),
+        "ids": list(range(1, count + 1)),
+        "roots": roots,
         "menus": {r: [m for m, _ in rows] for r, rows in data.items()},
         "games": {
             k: {r: [g[i] for _, g in rows] for r, rows in data.items()}
@@ -97,7 +98,7 @@ def render(data):
     encoded = json.dumps(
         payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")
     ).replace("<", r"\u003c")
-    (ROOT / "forks.html").write_text(template.replace("{{payload}}", encoded))
+    (root / "forks.html").write_text(template.replace("{{payload}}", encoded))
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
 const proof=data.version>=2, reuse=data.version===3, forks=!!data.menus;
 if(proof){
  $('edition').textContent='SPIREJOY　 /　 JOYRM '+data.version+'　 /　 A10';
- $('scope').textContent='四种策略均由独立评分器 JoyRM '+data.version+' 复算。只有 '+data.labels[data.primary]+' 用这个版本的奖励训练。每个角色 '+data.ids.length+' 个开发开局，后续路径可能分叉。';
+ $('scope').textContent='四种策略均由独立评分器 JoyRM '+data.version+' 复算。其中 '+(data.trained||[data.primary]).map(k=>data.labels[k]).join('、')+' 用这个版本的奖励训练。每个角色 '+data.ids.length+' 个开发开局，后续路径可能分叉。';
  $('method').textContent='B 是纸面潜力。'+(reuse?'B 的数值仅供参考。P 按同一核心在两场 Boss 战中确实打出的联动次数计分。':'P 是同一个核心和配套在最后两战实际配合后的得分。')+'C 是同回合资源链打出的有效伤害分。J = (P + C) / 2。R 为通关时的 0.1 + 0.9 × J，失败为 0。仅规则估计，状态、遗物、被动和延迟收益可能误判。构筑高、实战低按 B ≥ 0.7 且 C < 0.3 筛选。';
  for (const [v,n] of [['miss','左侧有配套，没兑现'],['paid','左侧两战都兑现'],['marked','左侧综合分 ≥ 0.70']]) {
   const o=document.createElement('option');o.value=v;o.textContent=n;$('filter').append(o);
@@ -42,7 +42,7 @@ if(proof){
 }
 if(forks){
  $('headline').textContent='同一组奖励，四个结局';
- $('scope').textContent='72 个模拟局面，108 组留出的随机延续。每组从相同的玩家状态分别试完四个合法选项。每列只代表一次模拟，无法从单组推断最佳抓法。';
+ $('scope').textContent=''+(data.roots||72)+' 个模拟局面，'+(data.ids.length*2)+' 组留出的随机延续。每组从相同的玩家状态分别试完四个合法选项。每列只代表一次模拟，无法从单组推断最佳抓法。';
  $('filter').value='all';
  addFilters();
  function addFilters(){
@@ -68,6 +68,15 @@ function evidence(box,g){
   const a=g.alignment;
   add(section,'p',a.linked?'在 '+a.linked+' 点联动伤害中，'+a.shared+' 点的资源链包含计分组合的结果出牌。':'本局没有可核对的联动伤害。');
   add(section,'small','按同一场、同一次出牌追踪，仅供核对。防守、延迟收益可能没有直接伤害。');
+ }
+ if(g.protection){
+  const a=g.protection;
+  add(section,'p','两战实际格挡 '+a.absorbed+' 点，其中 '+a.linked+' 点可追溯到同回合卡牌联动。');
+  add(section,'small','共 '+a.plays+' 次联动出牌提供已消耗格挡，其中 '+a.outside_proofs+' 次未作为构筑兑现的结果出牌。按先入先出估算，仅供检查。');
+ }
+ for(const p of g.delayed||[]){
+  add(section,'p','第 '+p.fight+' 战 · '+p.anchor+' 触发标记紧跟在 '+p.result+' 之后。第 '+p.turn+' 回合打出 #'+p.initial+'，第 '+p.return_turn+' 回合弃后自动打出 #'+p.return+'。');
+  add(section,'small','同一实例 '+p.instance+' · '+(p.covered?'该组合有计分证据':'这次出牌未计入该组合')+'。时间相邻不能证明因果，仅供复核。');
  }
  const rows=g.matches.filter(x=>x.potential>0);
  if(!rows.length){add(section,'p','没有找到功能配套完整的组合。');return}

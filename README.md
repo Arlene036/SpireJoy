@@ -1,24 +1,22 @@
-# SpireJoy · Recur and JoyRM 3
+# SpireJoy · Canopy and JoyRM 3
 
-**Recur** plays Ironclad and Silent in the A10 simulator. **JoyRM 3** runs independently. It receives the final deck, two boss event logs and a win flag. It measures whether the deck's complementary effects appeared in combat and returns a single scalar. Only Recur learns. Human footage informed diagnostics. The optimizer sees simulated play, with no human decisions, preference labels, comments or target pick rates.
+**Canopy** plays Ironclad and Silent in the A10 simulator. **JoyRM 3** runs independently. It receives the final deck, two boss event logs and a win flag. It measures whether the deck's complementary effects appeared in combat and returns a single scalar. Only Canopy learns. Human footage informed diagnostics. The optimizer sees simulated play, with no human decisions, preference labels, comments or target pick rates.
 
-[Chinese report](spirejoy/RECUR.md) · [Standalone evaluator](spirejoy/JOYRM3.md) · [Payout](spirejoy/joyrm/reuse.py) · [Policy training](spirejoy/judge_fit.py) · [Aggregate results](spirejoy/results/recur.json)
+[Chinese report](spirejoy/CANOPY.md) · [Standalone evaluator](spirejoy/JOYRM3.md) · [Payout](spirejoy/joyrm/reuse.py) · [Policy training](spirejoy/canopy_fit.py) · [Aggregate results](spirejoy/results/canopy.json)
 
 ## Results
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
-| Instinct | 190/256 (74.2%) | 52/190 (27.4%) | 52/256 (20.3%) | 104 · 32 | 86 · 20 |
-| Win only | 186/256 (72.7%) | 39/186 (21.0%) | 39/256 (15.2%) | 105 · 27 | 81 · 12 |
-| Recur | 183/256 (71.5%) | 40/183 (21.9%) | 40/256 (15.6%) | 106 · 28 | 77 · 12 |
+| Instinct | 202/256 (78.9%) | 56/202 (27.7%) | 56/256 (21.9%) | 110 · 27 | 92 · 29 |
+| Win only | 195/256 (76.2%) | 45/195 (23.1%) | 45/256 (17.6%) | 107 · 31 | 88 · 14 |
+| Canopy | 191/256 (74.6%) | 47/191 (24.6%) | 47/256 (18.4%) | 101 · 27 | 90 · 20 |
 
 Each policy played the same 128 development openings per character in simulator v0.111.0. Win only uses the same training sample, initial policy and update budget. Instinct is the original reference. H counts wins above the fixed [Pulse](spirejoy/pulse_reward.py) thresholds of 0.7694 for Ironclad and 0.7559 for Silent. Pulse and JoyRM both use combat logs. Neither establishes human enjoyment or learnability. The 1,000 test openings per character remain separate.
 
-Relative to Win only, changes in percentage points are -1.172 [-6.250, +3.906] for wins, +0.890 [-5.721, +7.373] for high scores per win and +0.391 [-4.297, +5.078] for high scores per start. Paired 95% intervals resample openings 5,000 times, keeping characters together. These intervals exclude training variance.
+Relative to Win only, changes in percentage points are -1.562 [-6.250, +3.516] for wins, +1.530 [-5.719, +8.792] for high scores per win and +0.781 [-4.688, +6.250] for high scores per start. Paired 95% intervals resample openings 5,000 times, keeping characters together. These intervals exclude training variance.
 
-Applying JoyRM 3 itself with J ≥ 0.70 gives Recur 58/183 (31.7%) per win and 58/256 (22.7%) per start. Win only records 73/186 (39.2%) and 73/256 (28.5%). The 70% high-win share target remains unmet.
-
-The experiment does not support replacing Win only. In the [matched analysis](spirejoy/results/recur_common.json), both policies won 94 Ironclad openings. Among those, Recur gained five JoyRM high wins and lost fifteen. Mean realized build credit fell by 0.069 while the mean combat component changed by +0.001. The 66 common Silent wins had six changes each way. These are descriptive comparisons conditioned on survival.
+Applying JoyRM 3 itself with J ≥ 0.70 gives Canopy 74/191 (38.7%) per win and 74/256 (28.9%) per start. Win only records 73/195 (37.4%) and 73/256 (28.5%). The 70% high-win share target remains unmet. Canopy is experimental. It gained two fixed high wins over the matched control and ended below the original reference.
 
 ## Architecture
 
@@ -79,7 +77,7 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                                             J = (P + C) / 2
             [win W] ──────────────────→ R = W × (0.10 + 0.90 J)
                                                   │
-                               One scalar per complete trajectory
+                               Payments file  ·  one scalar per episode
                                   │
         Training only  ·  subtract a state baseline fit on other openings
                                 │
@@ -92,7 +90,7 @@ The fourth block in each tower uses the same self-attention and SwiGLU layout as
 
 ## Independent reward model
 
-The [offline scorer](spirejoy/joyrm) has its own effect catalog, evidence checks, CLI and distribution. It reads no policy parameters. The [training bridge](spirejoy/recur_score.py) binds scalar payments to simulator trajectories before policy optimization.
+The [offline scorer](spirejoy/joyrm) has its own effect catalog, evidence checks, CLI and distribution. It reads no policy parameters. The [training bridge](spirejoy/canopy_rewards.py) invokes the standalone distribution in a clean Python process. It supplies just the final deck, win flag and two boss logs. The job verifies all 2,272 scalar payments before optimization. Actor fitting reads the resulting file. The executable is rebuilt from source with Python’s standard library and runs in an isolated process. The win-only objective uses only the win flags.
 
 For each candidate $g$ in the set $G$ of complete role profiles, the [matcher](spirejoy/joyrm/realized.py) checks the actual anchor, partner and result plays. Let $n_{gf}$ count distinct result plays in fight $f$. A multi-hit play counts once. One candidate must account for both encounters to earn full credit. An empty set gives zero. The number of spare copies does not increase the payment for identical play.
 
@@ -108,14 +106,14 @@ $$
 
 Losses pay zero. No pick, skip, deck length or player HP bonus applies. Some status tags are specific to one effect. Status expiration, relics, defense and delayed damage can be misattributed. The damage path can be separate from the best combination. The [audit](spirejoy/joyrm/review.py) reports how much linked damage passes through a matching play, without changing the score.
 
-On 432 held continuations, 197 of 251 wins had a witnessed combination. Duplicating all existing cards with the combat logs fixed changed zero payments. The build component reached its maximum on 121 wins, limiting discrimination.
+The [defense audit](spirejoy/joyrm/guard.py) tracks block supplied by linked plays and actually consumed on the same turn. Among 164 wins on 288 reserved continuations, 132 had linked block and 17 had linked block but zero P. This diagnostic never changes the payout.
 
 ## Training
 
-The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We record all legal scores and reconstruct the chosen actions and hidden states. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each character and decision type. Both characters contribute equal mass per type.
+The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We sample every reward-menu decision, one quarter of other build decisions and one sixteenth of combat decisions, independently of the terminal outcome. We also train on stochastic actions taken after each intervention at 72 additional menus. The forced option is excluded from PPO. This gives 19,858 natural and 34,297 post-intervention samples with all their legal alternatives. Each source contributes half the mass within each decision type. We check stored logits and states against the parent policies. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each source, character and decision type. Both characters contribute equal mass per type.
 
 ```text
-y    = W for Win only, R for Recur
+y    = W for Win only, R for Canopy
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
@@ -130,7 +128,7 @@ Adam runs three full-batch updates. Learning rates are 0.003, 0.00016 and 0.0000
 
 ### Learning to change a choice
 
-Every legal option at 72 training menus gets three training continuations. Three menus per character and act with the highest variation in pairwise win differences get four extra training continuations per option. This gives 1,152 complete training branches and 432 reserved branches. Only natural trajectories enter PPO. The [comparison target](spirejoy/chord_loss.py) averages a bounded payment contrast from the same state.
+We compare all four options at 144 simulator menus. Every menu gets three training streams, with four extra streams each at 18 menus chosen by variability of earlier win differences. This yields 2,016 training and 720 reserved continuations. [Selection for 72 menus](spirejoy/canopy_collect.py) prioritizes missing effect combinations in public states before seeing the outcomes. Every eligible action, including skip, receives equal trials at each selected menu. This intervention changes the menu distribution. The [comparison target](spirejoy/chord_loss.py) averages a bounded payment contrast from the same state.
 
 ```text
 d      = payment_i − payment_j
@@ -141,34 +139,36 @@ u      = y − x × dot(x, y) / dot(x, x)   over all legal entries
 menu   = mean over i < j of BCE(sigmoid(u_i − u_j), target)
 ```
 
-Only changing the common scale of all logits cannot improve this menu loss. The [final readout fit](spirejoy/CHORD_METHODS.md#final-constrained-fit) targets the original margin plus twice the log odds of the comparison. It fixes the pooled old-logit slope at one over the 5,435 natural menus and constrains KL. The deployed architecture is unchanged by this training step.
+Only changing the common scale of all logits cannot improve this menu loss. The [final readout fit](spirejoy/CHORD_METHODS.md#final-constrained-fit) targets the original margin plus twice the log odds of the comparison. It fixes the pooled old-logit slope at one over the 13,100 sampled reward menus and constrains KL. The deployed architecture is unchanged by this training step.
 
 ## Build behavior
 
-Ironclad winning decks averaged 33.3 cards with Recur and 32.9 with the binary objective.
-Silent winning decks averaged 36.2 cards with Recur and 35.9 with the binary objective.
+Ironclad winning decks averaged 33.9 cards with Canopy and 33.7 with the binary objective.
+Silent winning decks averaged 36.0 cards with Canopy and 36.4 with the binary objective.
 
-Recur and Win only chose different top options on 154 of 2,054 identical menus. A separate inventory probe found higher Master Planner probability on 22 of 28 pairs with greater discard, draw and energy support. Its top-choice count changed from 0 to 0. This measures sensitivity and cannot establish mastery.
+Canopy and Win only chose different top options on 214 of 2,054 identical menus. A separate inventory probe found higher Master Planner probability on 22 of 28 pairs with greater discard, draw and energy support. The mean choice probability rose from 0.18% to 0.79%. It never became the top choice in either group. This measures sensitivity and cannot establish mastery.
 
-Among wins with the corresponding deck roles, Ironclad recorded exhaust evidence in 29/33 cases versus 37/39 for Win only. Silent recorded discard-return evidence in 4/17 versus 3/14. Opportunity sets depend on the policy.
+Among wins with the corresponding deck roles, Ironclad recorded exhaust evidence in 40/41 cases versus 37/37 for Win only. Silent recorded discard-return evidence in 9/25 versus 10/23. Opportunity sets depend on the policy.
+
+The [delayed-use audit](spirejoy/joyrm/revisit.py) follows an individual card from an adjacent status flash to automatic play after discard on a later turn. In two simulated winning branches, this pattern produced block with no same-turn energy gain. The current rule missed both instances. This check requires a recorded trigger owner. The observation does not establish a causal link.
 
 ## Pick rates
 
 The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 games. Denominators count reward menus offering the card, excluding shops. Route, survival and game version can affect comparisons.
 
-| Card | Community | Instinct | Win only | Recur |
+| Card | Community | Instinct | Win only | Canopy |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 0/78 (0.0%) | 1/71 (1.4%) | 0/68 (0.0%) |
-| Thrash | 2213/5572 (39.7%) | 3/40 (7.5%) | 5/47 (10.6%) | 5/45 (11.1%) |
-| Stoke | 2782/5602 (49.7%) | 34/39 (87.2%) | 25/34 (73.5%) | 32/40 (80.0%) |
-| Bloodletting | 7557/13184 (57.3%) | 24/69 (34.8%) | 25/74 (33.8%) | 21/75 (28.0%) |
-| Master Planner | 736/4847 (15.2%) | 0/47 (0.0%) | 0/45 (0.0%) | 0/43 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/44 (0.0%) | 0/39 (0.0%) | 0/42 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/35 (0.0%) | 0/39 (0.0%) | 0/37 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 30/37 (81.1%) | 27/32 (84.4%) | 29/34 (85.3%) |
-| Acrobatics | 4977/11060 (45.0%) | 27/68 (39.7%) | 25/62 (40.3%) | 21/59 (35.6%) |
-| Prepared | 12205/32390 (37.7%) | 74/207 (35.7%) | 77/205 (37.6%) | 74/209 (35.4%) |
-| Envenom | 1372/4886 (28.1%) | 22/45 (48.9%) | 21/46 (45.7%) | 17/43 (39.5%) |
+| Juggling | 1571/14151 (11.1%) | 1/83 (1.2%) | 5/87 (5.7%) | 5/78 (6.4%) |
+| Thrash | 2213/5572 (39.7%) | 1/31 (3.2%) | 2/28 (7.1%) | 1/24 (4.2%) |
+| Stoke | 2782/5602 (49.7%) | 42/55 (76.4%) | 35/46 (76.1%) | 40/50 (80.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 16/82 (19.5%) | 13/85 (15.3%) | 18/85 (21.2%) |
+| Master Planner | 736/4847 (15.2%) | 0/28 (0.0%) | 0/31 (0.0%) | 0/30 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/40 (0.0%) | 0/45 (0.0%) | 0/43 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/43 (0.0%) | 0/43 (0.0%) | 0/48 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 36/42 (85.7%) | 40/46 (87.0%) | 36/40 (90.0%) |
+| Acrobatics | 4977/11060 (45.0%) | 30/78 (38.5%) | 32/80 (40.0%) | 35/83 (42.2%) |
+| Prepared | 12205/32390 (37.7%) | 75/220 (34.1%) | 100/220 (45.5%) | 102/209 (48.8%) |
+| Envenom | 1372/4886 (28.1%) | 18/41 (43.9%) | 15/40 (37.5%) | 17/44 (38.6%) |
 
 ## Local evaluation
 
@@ -178,10 +178,17 @@ From `spirejoy`, inspect the evaluator without any policy weights.
 echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --locked python -m joyrm --version 3 --audit --pretty
 ```
 
-The [standalone package](spirejoy/judge_pack.py) needs Python 3.11+ and its standard library. For a simulated run, follow the [local setup](spirejoy/README.md#local-setup) and unpack the policy bundle in `spirejoy/runs/recur/unpacked`. Simulation logs, model weights and video clips stay local.
+Build and run the [standalone file](spirejoy/joyrm/bundle.py) using Python 3.11+ and its standard library. This command needs no simulator logs, policy or environment setup.
 
 ```sh
-uv run --locked python recur_views.py play Silent 97120000 --folder runs/recur/unpacked/recur --full > run.jsonl
-uv run --locked python -m joyrm --version 3 --pretty --audit run.jsonl
-uv run --locked python recur_views.py play Ironclad 97120000 --folder runs/recur/unpacked/binary
+uv run --no-project python -E -S -m joyrm.bundle JoyRM-3.pyz
+echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --no-project python -I -S JoyRM-3.pyz --audit --pretty
+```
+
+The optional examples are included in the local distribution. For a simulated run, follow the [local setup](spirejoy/README.md#local-setup) and unpack the policy bundle in `spirejoy/runs/canopy/unpacked`. Simulation logs, model weights and video clips stay local.
+
+```sh
+uv run --locked python canopy_views.py play Silent 97130000 --folder runs/canopy/unpacked/canopy --full > run.jsonl
+uv run --no-project python -I -S runs/canopy/unpacked/JoyRM-3.pyz --audit --pretty run.jsonl
+uv run --locked python canopy_views.py play Ironclad 97130000 --folder runs/canopy/unpacked/binary
 ```
