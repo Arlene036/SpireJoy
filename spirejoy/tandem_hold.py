@@ -67,14 +67,17 @@ def panel():
     return initial
 
 
-def evaluate():
+def evaluate(
+    payments=None, paths_by=None, root=ROOT, current="tandem", reference="echo"
+):
     import torch
 
     from replica_probe import scores
     from v8_model import read_policy
 
     torch.set_num_threads(2)
-    payments = panel()
+    if payments is None:
+        payments = panel()
     data = []
     for k, i in payments:
         hero, seed = k.split("-")
@@ -85,7 +88,7 @@ def evaluate():
         data.append(
             {k: v.copy() if isinstance(v, np.ndarray) else v for k, v in row.items()}
         )
-    paths_by = {
+    paths_by = paths_by or {
         "binary": actors("binary")[-1],
         "echo": previous("echo")[-1],
         "tandem": actors("tandem")[-1],
@@ -111,8 +114,8 @@ def evaluate():
             for tag in picks:
                 j = picks[tag][i]
                 responses[tag].append(avg[j])
-                if tag != "tandem":
-                    e = picks["tandem"][i]
+                if tag != current:
+                    e = picks[current][i]
                     if e != j:
                         tally[tag + "_different"] += 1
                         delta = avg[e, 1] - avg[j, 1]
@@ -131,7 +134,7 @@ def evaluate():
             "metrics": {
                 tag: dict(
                     zip(
-                        ("win", "reward", "echo_reward"),
+                        ("win", "reward", reference + "_reward"),
                         np.mean(values, axis=0).tolist(),
                         strict=True,
                     )
@@ -140,7 +143,7 @@ def evaluate():
             },
         }
     write(
-        ROOT / "hold.json",
+        root / "hold.json",
         {"actors": {k: digest(p) for k, p in paths_by.items()}, "groups": result},
     )
     print(result["overall"])

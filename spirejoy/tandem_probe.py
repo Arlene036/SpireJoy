@@ -130,13 +130,13 @@ def measure(net, natural, swapped):
     return {"stop": skip, "swap": detail}
 
 
-def main():
+def main(root=ROOT, get_weights=weights):
     import torch
 
     from v8_model import read_policy
 
     torch.set_num_threads(1)
-    actors = {k: weights(k)[-1] for k in ("instinct", "binary", "rules")}
+    actors = {k: get_weights(k)[-1] for k in ("instinct", "binary", "rules")}
     nets = {k: read_policy(p)[0].eval() for k, p in actors.items()}
     data = {"actors": {k: digest(v) for k, v in actors.items()}}
     for role in ROLES:
@@ -146,7 +146,7 @@ def main():
             result = measure(net, a, b)
             data[role][k] = result
             print(role, k, result["swap"].get("all"), dict(result["stop"]), flush=True)
-    write(ROOT / "probe.json", data)
+    write(root / "probe.json", data)
 
 
 if __name__ == "__main__":

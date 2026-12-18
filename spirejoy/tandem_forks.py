@@ -30,14 +30,14 @@ def records():
         yield from read(OUT / (m["key"] + ".gz"))[13:]
 
 
-def main():
+def main(root=ROOT, version=6, current="tandem", get_actors=actors, make_view=viewer):
     import torch
 
     from v8_model import read_policy
 
     torch.set_num_threads(1)
-    view = viewer()
-    models = {k: read_policy(actors(k)[-1])[0].eval() for k in ("binary", "tandem")}
+    view = make_view()
+    models = {k: read_policy(get_actors(k)[-1])[0].eval() for k in ("binary", current)}
     menus = {}
     states = []
     for m in [*junction_data.load(), *canopy_data.load(), *tandem_data.load()]:
@@ -76,7 +76,7 @@ def main():
         raise ValueError("unexpected menu count")
     labels = {"a": "第 1 张", "b": "第 2 张", "c": "第 3 张", "skip": "跳过"}
     export = {
-        "version": 6,
+        "version": version,
         "primary": "a",
         "labels": labels,
         "roots": 160,
@@ -90,7 +90,7 @@ def main():
     body = json.dumps(
         export, ensure_ascii=False, allow_nan=False, separators=(",", ":")
     ).replace("<", r"\u003c")
-    (ROOT / "forks.html").write_text(
+    (root / "forks.html").write_text(
         Path("judge_cards.html").read_text().replace("{{payload}}", body)
     )
     print(len(logs), "groups")

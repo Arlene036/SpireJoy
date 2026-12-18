@@ -1,8 +1,8 @@
-# SpireJoy · Tandem and JoyRM 6
+# SpireJoy · Ember and JoyRM 7
 
-**Tandem** jointly trains build and combat policies for Ironclad and Silent. **JoyRM 6** is a separate, deterministic reward model. It runs after a game ends, on a machine with no policy or training framework installed. All training trajectories come from the simulator. Human play informs the design of the rules. No human decision labels or card-specific rewards enter training.
+**Ember** shares a Transformer backbone across Ironclad and Silent and trains the build and combat towers together. **JoyRM 7** is a separate rule-based model that evaluates a completed game in an isolated Python process. Simulator trajectories supply all policy training data. Human gameplay informs the scoring design. No human moves or ratings enter training.
 
-[Chinese report](spirejoy/TANDEM.md) · [Scoring guide](spirejoy/JOYRM6.md) · [Evaluator](spirejoy/joyrm/tandem.py) · [Training](spirejoy/tandem_fit.py) · [Results](spirejoy/results/tandem.json)
+[Experiment report in Chinese](spirejoy/EMBER.md) · [Scoring guide](spirejoy/JOYRM7.md) · [Reward model](spirejoy/joyrm/ember.py) · [Training](spirejoy/ember_fit.py) · [Results](spirejoy/results/ember.json)
 
 ## Results
 
@@ -10,13 +10,13 @@
 | --- | --- | --- | --- | --- | --- |
 | Instinct | 202/256 (78.9%) | 56/202 (27.7%) | 56/256 (21.9%) | 110 · 27 | 92 · 29 |
 | Win only | 196/256 (76.6%) | 56/196 (28.6%) | 56/256 (21.9%) | 107 · 39 | 89 · 17 |
-| Tandem | 191/256 (74.6%) | 63/191 (33.0%) | 63/256 (24.6%) | 103 · 41 | 88 · 22 |
+| Ember | 188/256 (73.4%) | 54/188 (28.7%) | 54/256 (21.1%) | 103 · 30 | 85 · 24 |
 
 Each policy played the same 128 development openings per character in simulator v0.111.0. Win only uses the same training sample, initial policy and update budget. Instinct is the original reference. H counts wins at or above the fixed [Pulse](spirejoy/pulse_reward.py) thresholds of 0.7694 for Ironclad and 0.7559 for Silent. Pulse and JoyRM both use combat logs. Neither establishes human enjoyment or learnability. The 1,000 test openings per character remain separate.
 
-Tandem minus Win only, in percentage points with paired 95% bootstrap intervals, gives -1.95 [-6.64, +2.73] for wins, +4.41 [-2.69, +11.38] for high scores per win and +2.73 [-2.73, +8.20] for high scores per start. We resampled openings 5,000 times keeping both characters together. This excludes training variation.
+Ember minus Win only, in percentage points with paired 95% intervals, gives -3.12 [-7.81, +1.56] for wins, +0.15 [-7.00, +7.27] for high scores per win and -0.78 [-6.64, +5.08] for high scores per start. We resampled openings 5,000 times keeping both characters together. These intervals exclude training variation.
 
-At the training judge's own J ≥ 0.70 threshold, Tandem recorded 5/191 (2.6%) / 5/256 (2.0%) per win and per start, respectively. Win only recorded 10/196 (5.1%) / 10/256 (3.9%). All 5 and 10 of these wins respectively also passed Pulse. Mean payment per start fell from 0.3892 to 0.3802 (paired difference −0.0090, 95% interval [−0.0360, +0.0194]). The extra Pulse wins did not translate into a higher training return. These are secondary diagnostics. The goal of more than 70% enjoyable wins has yet to be demonstrated.
+At the training judge's separate J ≥ 0.70 threshold, Ember reached 27/188 (14.4%) / 27/256 (10.5%) per win and per start respectively. Win only reached 26/196 (13.3%) / 26/256 (10.2%). Mean terminal payment per start was 0.2721 for Ember and 0.2824 for Win only. The aim of over 70% enjoyable wins remains unverified.
 
 ## Architecture
 
@@ -61,33 +61,34 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Training  ·  sample from softmax(logits / T)
                 Evaluation  ·  highest legal logit
 
-        MODEL 2    JoyRM 6 · standalone rule evaluator
+        MODEL 2    JoyRM 7 · independent terminal evaluator
 
-          [final deck]        [boss 1 events]        [boss 2 events]
-                         [Strength] [ownership] [instance history]
-                │                      │                       │
-                └───────────┬──────────┴────────────┬──────────┘
-                            │                       │
-             P   confirmed core plays         C   linked damage
-             D   unused cards with gaps       U   early impact
-             S   sustained Strength               of all engines
-                            │                       │
-                max((.35−.08D)P, .15S)   +    .30 C + .35 U
-                            └──────────┬────────────┘
-                                       J
-                      [win W] ──→ R = W (.10 + .90 J)
-                                       │
-                      one payment per completed trajectory
-                                       │
-           clipped PPO + KL for both towers, comparisons for draft,
-                         then a constrained draft readout fit
+             [final deck]    [boss 1 events]    [boss 2 events]
+                  │           [Strength at each event]   │
+                  │           [instance IDs, transfers]  │
+                  ├── role coverage ──────────┐          │
+                  └── engine candidates ──┐   │          │
+                                          ▼   ▼          ▼
+                  P confirmed core plays     C linked damage
+                  D unresolved role gap      U early impact
+                  E repeat damage            S retained growth
+                                 │
+                      B₀ = .35 P + .30 C + .35 U
+                J = 1 − (1−B₀)(1−.25 E)(1−.25 S) − .08 P D
+                                 │
+               [terminal win W]  →  R = W (.10 + .90 J²)
+                                 │
+                    one payment per completed game
+                                 │
+          clipped PPO + KL for both towers, comparisons for draft,
+                       then a constrained draft readout fit
 ```
 
 The fourth block in each tower uses the same self-attention and SwiGLU layout as the shared blocks. Each option combines three linear maps of the state, option and action kind, followed by SiLU. A linear projection returns one scalar per option. The build tower has separate projections for reward menus and other decisions. The 2,001,664 trainable parameters include both fourth blocks, final norms, fusion maps and three readout vectors. Output biases cancel in the softmax. During training, we compute the last attention layer only at state and option query positions. Keys and values still include every visible token.
 
 ## Independent reward model
 
-The [training bridge](spirejoy/tandem_rewards.py) runs a [standalone rule model](spirejoy/joyrm/tandem.py) in a separate Python process. It reads the final permanent deck, outcome and two final boss logs. The [passive observer](spirejoy/echo_observe.py) aligns each event with current Strength, status ownership and the IDs of cards granted Sly in this fight. We check the evaluator and replay hashes before loading the 2,464 terminal payments.
+The [training bridge](spirejoy/ember_rewards.py) runs a [standalone rule model](spirejoy/joyrm/ember.py) in a separate Python process. It reads the final permanent deck, outcome and two final boss logs. The [passive observer](spirejoy/echo_observe.py) aligns each event with current Strength, status ownership and the IDs of cards granted Sly in this fight. We check the evaluator and replay hashes before loading the 2,464 terminal payments.
 
 For each candidate interaction $g$ and fight $f$, $u_{gf}$ ranges from zero to two. [Ordinary interactions](spirejoy/joyrm/realized.py) count up to two distinct result plays supported by actual partner events. Two additional tests require an attributable player status supplied by a permanent card.
 
@@ -114,22 +115,32 @@ $$
 
 A [sequence of hits at zero energy](https://www.bilibili.com/video/BV1b7eS6CExL/?t=1083) and a [turn with repeated discard choices and energy gains](https://www.bilibili.com/video/BV1zbXhBEENZ/?t=2397) motivated the distinction between resources generated and outcomes delivered. These observations are from archived human gameplay clips. We infer no emotional labels from them. The rule can miss delayed damage and passive interactions.
 
-For each boss, take the smaller of closing Strength growth and the second largest Strength gain observed on distinct hit turns in the first six turns. Both measurements use opening Strength floored at zero. Require gains at play start and hit time. Clamp the result $x$ at zero from below and use $x/(x+10)$. Average the two fights to obtain $S$.
+$S$ measures retained Strength growth. For each effective hit in a player play, take the minimum of Strength at play start, at the hit and at the last event of the fight. Subtract opening Strength floored at zero, then clamp the difference $x$ to zero from below. Weight $x/(10+x)$ by the hit's share of total effective damage and sum. Average across both fights. This measures overlap with hits, not causal damage.
 
-$D$ marks at least one unsupported nonbasic attack or power drawn on two distinct nonterminal turns without recorded use across either fight. Complete supporting engines and common utility functions are exempt. A single use, active discard, exhaust or resource link clears the flag for that card identity. A second suspect card adds no penalty. A situational card can still be misclassified.
+$E$ measures attacks that recur after support. The same permanent instance must hit, finish, get drawn again and hit again. Require either an extra draw supplied by a different instance or an earlier in-play exhaust of another permanent instance. For each fight take the square root of repeated damage divided by all effective damage. Average the two fights. An [archived human run](https://www.bilibili.com/video/BV1LpPQzPErg/?t=1426) motivated this check. The same artwork can appear repeatedly without identifying a particular physical instance. A long fight can also produce coincidental redraws. [Delayed damage](https://www.bilibili.com/video/BV1yNNGzKEFC/?t=2708) may fall outside all play scopes.
+
+$D$ flags a nonbasic attack or power with a specific missing partner role, drawn before the final turn in both fights, with no observed use. Active discard, exhaust, resource links, utility roles and complete alternate combinations clear the flag. An unknown role is never enough. The penalty applies at most once.
 
 $$
-J=0.30 C+0.35 U+\max\{(0.35-0.08D)P,\;0.15 S\},\qquad R=W(0.10+0.90J)
+B_0=0.35P+0.30C+0.35U
 $$
 
-Growth provides a floor on the build term. A single identified gap reduces that term by at most 0.08. The policy gets no direct reward for a specified card, HP, deck length, skips or removals. The dimensions overlap and the weights have no human calibration.
+$$
+J=1-(1-B_0)(1-0.25E)(1-0.25S)-0.08PD
+$$
+
+$$
+R=W(0.10+0.90J^2)
+$$
+
+The recurrence and growth terms share the remaining room in the score. Squaring J increases relative separation near the high end. The rule includes no direct reward for specific cards, HP, deck length, skips or removals. Its weights have no human calibration.
 
 ## Training
 
 The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We sample every reward-menu decision, one quarter of other build decisions and one sixteenth of combat decisions, independently of the terminal outcome. We also train on stochastic actions taken after each intervention at 88 selected menus. The forced option is excluded from PPO. This gives 19,858 natural and 40,398 post-intervention samples with all their legal alternatives. Each source contributes half the mass within each decision type. We check stored logits and states against the parent policies. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each source, character and decision type. Both characters contribute equal mass per type.
 
 ```text
-y    = W for Win only, R for Tandem
+y    = W for Win only, R for Ember
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
@@ -161,50 +172,52 @@ Only changing the common scale of all logits cannot improve this menu loss. The 
 
 | Character | Policy | Winning deck | Skip rate | End gain / boss | Strength paid | Gap paid | Both bosses linked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | Win only | 33.25 | 684/2896 (23.6%) | +15.04 | 10/107 (9.3%) | 3/107 (2.8%) | 78/107 (72.9%) |
-| Ironclad | Tandem | 33.67 | 628/2856 (22.0%) | +14.48 | 14/103 (13.6%) | 9/103 (8.7%) | 70/103 (68.0%) |
-| Silent | Win only | 35.92 | 536/2650 (20.2%) | +3.33 | 15/89 (16.9%) | 1/89 (1.1%) | 57/89 (64.0%) |
-| Silent | Tandem | 35.91 | 544/2661 (20.4%) | +3.32 | 13/88 (14.8%) | 1/88 (1.1%) | 60/88 (68.2%) |
+| Ironclad | Win only | 33.25 | 684/2896 (23.6%) | +15.04 | 101/107 (94.4%) | 0/107 (0.0%) | 78/107 (72.9%) |
+| Ironclad | Ember | 33.66 | 645/2882 (22.4%) | +14.56 | 99/103 (96.1%) | 0/103 (0.0%) | 68/103 (66.0%) |
+| Silent | Win only | 35.92 | 536/2650 (20.2%) | +3.33 | 51/89 (57.3%) | 0/89 (0.0%) | 57/89 (64.0%) |
+| Silent | Ember | 36.39 | 543/2694 (20.2%) | +3.36 | 49/85 (57.6%) | 0/85 (0.0%) | 58/85 (68.2%) |
 
-Tandem and Win only changed their first choice on 114/1,044 Ironclad and 61/1,010 Silent fixed menus. At the 160 training menus, the policies disagreed nine times. Comparing those first choices on reserved streams with the same continuation policy favors Tandem four times and Win only three times, with two ties.
+The unsupported-role penalty never fired in the 384 development wins across both policies. This limits what we can infer about build coherence. Ember took Corrosive Wave once in 47 offers. Neither final boss log for that win recorded playing it.
 
-Holding the opening and continuation stream fixed, 109 pairs of winning branches had different Pulse classifications. JoyRM 6 ranked the high branch first in 33/64 Ironclad pairs and 35/45 Silent pairs. Together this gives 62.4% with a 95% interval of 48.3% to 75.0% after resampling the 31 informative opening seeds. These are seen states with fresh continuation streams. Pulse also uses combat logs and cannot validate human preferences.
+Ember and Win only disagreed on 118/1,044 fixed Ironclad menus and 67/1,010 fixed Silent menus. At the 160 training states they made ten different first choices. Under the same continuation policy on reserved streams, four favored Ember, four favored Win only and two tied by mean payment.
+
+Among 109 winning pairs with different Pulse classifications, JoyRM 7 ranked the high branch first in 33/64 Ironclad and 33/45 Silent pairs. This is 60.6% overall with a 95% interval of 46.9% to 72.4% over 31 informative opening seeds. These are previously seen states with fresh continuation streams. Agreement between rules cannot validate player satisfaction.
 
 ## Pick rates
 
 The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 games. Denominators count reward menus offering the card, excluding shops. Route, survival and game version can affect comparisons.
 
-| Card | Community | Instinct | Win only | Tandem |
+| Card | Community | Instinct | Win only | Ember |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 1/83 (1.2%) | 7/81 (8.6%) | 12/82 (14.6%) |
-| Thrash | 2213/5572 (39.7%) | 1/31 (3.2%) | 2/25 (8.0%) | 1/32 (3.1%) |
+| Juggling | 1571/14151 (11.1%) | 1/83 (1.2%) | 7/81 (8.6%) | 11/85 (12.9%) |
+| Thrash | 2213/5572 (39.7%) | 1/31 (3.2%) | 2/25 (8.0%) | 3/30 (10.0%) |
 | Stoke | 2782/5602 (49.7%) | 42/55 (76.4%) | 35/48 (72.9%) | 38/51 (74.5%) |
-| Bloodletting | 7557/13184 (57.3%) | 16/82 (19.5%) | 10/83 (12.0%) | 18/83 (21.7%) |
-| Master Planner | 736/4847 (15.2%) | 0/28 (0.0%) | 0/33 (0.0%) | 0/29 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/40 (0.0%) | 0/45 (0.0%) | 0/47 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/43 (0.0%) | 0/41 (0.0%) | 0/42 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 36/42 (85.7%) | 39/45 (86.7%) | 35/43 (81.4%) |
-| Acrobatics | 4977/11060 (45.0%) | 30/78 (38.5%) | 29/82 (35.4%) | 29/81 (35.8%) |
-| Prepared | 12205/32390 (37.7%) | 75/220 (34.1%) | 94/222 (42.3%) | 87/207 (42.0%) |
-| Envenom | 1372/4886 (28.1%) | 18/41 (43.9%) | 17/42 (40.5%) | 19/42 (45.2%) |
+| Bloodletting | 7557/13184 (57.3%) | 16/82 (19.5%) | 10/83 (12.0%) | 18/81 (22.2%) |
+| Master Planner | 736/4847 (15.2%) | 0/28 (0.0%) | 0/33 (0.0%) | 0/31 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/40 (0.0%) | 0/45 (0.0%) | 1/47 (2.1%) |
+| Grand Finale | 183/4907 (3.7%) | 0/43 (0.0%) | 0/41 (0.0%) | 0/43 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 36/42 (85.7%) | 39/45 (86.7%) | 33/41 (80.5%) |
+| Acrobatics | 4977/11060 (45.0%) | 30/78 (38.5%) | 29/82 (35.4%) | 28/79 (35.4%) |
+| Prepared | 12205/32390 (37.7%) | 75/220 (34.1%) | 94/222 (42.3%) | 84/211 (39.8%) |
+| Envenom | 1372/4886 (28.1%) | 18/41 (43.9%) | 17/42 (40.5%) | 19/41 (46.3%) |
 
 ## Local evaluation
 
 From `spirejoy`, build and inspect the independent evaluator. Python 3.11+ suffices for the packaged scorer. A deck alone returns compatibility diagnostics. Calculating a payment for a win also requires both boss event streams.
 
 ```sh
-uv run --locked python tandem_rewards.py --build
-echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --no-project python -I -S runs/tandem/JoyRM-6.pyz --pretty
+uv run --locked python ember_rewards.py --build
+echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --no-project python -I -S runs/ember/JoyRM-7.pyz --pretty
 ```
 
-On Apple Silicon, run `uv run --no-project python tandem_play.py Silent 97130000` in the unpacked local bundle. Add `--policy binary` to play the control or `--trace run.jsonl` to save a new trace.
+On Apple Silicon, run `uv run --no-project python ember_play.py Silent 97130000` in the unpacked local bundle. Add `--policy binary` to play the control or `--trace run.jsonl` to save a new trace.
 
-To build the simulator from source, follow the [local setup](spirejoy/README.md#local-setup) and unpack the local policy distribution into `spirejoy/runs/tandem/unpacked`. Weights, raw traces and video clips stay local. The [reproduction guide](spirejoy/TANDEM.md) lists additional prerequisites for retraining.
+To build the simulator from source, follow the [local setup](spirejoy/README.md#local-setup) and unpack the local policy distribution into `spirejoy/runs/ember/unpacked`. Weights, raw traces and video clips stay local. The [reproduction guide](spirejoy/EMBER.md) lists additional prerequisites for retraining.
 
 ```sh
 uv run --locked python rise_capture.py --build
 uv run --locked python echo_observe.py --build
-a=runs/tandem/unpacked
-runs/horizon/build/target/release/examples/echo "$a/tandem/build.e2ew" "$a/tandem/combat.e2ew" Ironclad 97130000 eval - --draft "$a/tandem/draft.e2ew" > game.jsonl
-uv run --no-project python -I -S "$a/JoyRM-6.pyz" --pretty game.jsonl
+a=runs/ember/unpacked
+runs/horizon/build/target/release/examples/echo "$a/ember/build.e2ew" "$a/ember/combat.e2ew" Ironclad 97130000 eval - --draft "$a/ember/draft.e2ew" > game.jsonl
+uv run --no-project python -I -S "$a/JoyRM-7.pyz" --pretty game.jsonl
 ```

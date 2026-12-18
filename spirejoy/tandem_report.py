@@ -138,11 +138,11 @@ def summarize_all():
     print(out["paired"])
 
 
-def viewer():
+def viewer(judge_type=TandemRewardModel):
     from judge_cards import describe
     from v2_blind import name
 
-    model = TandemRewardModel()
+    model = judge_type()
 
     def view(g):
         r = describe(dict(g, floor=g.get("floor")), model)
@@ -169,22 +169,29 @@ def viewer():
     return view
 
 
-def gallery():
-    view = viewer()
+def gallery(
+    root=ROOT,
+    labels=LABELS,
+    checker=check,
+    make_view=viewer,
+    version=6,
+    primary="tandem",
+    cases=("impact", "growth", "isolation", "rejected"),
+):
+    view = make_view()
     data = {
         "reviews": {
-            key: view(json.loads((ROOT / (key + ".json")).read_text()))
-            for key in ("impact", "growth", "isolation", "rejected")
+            key: view(json.loads((root / (key + ".json")).read_text())) for key in cases
         },
-        "version": 6,
-        "primary": "tandem",
-        "trained": ["tandem"],
+        "version": version,
+        "primary": primary,
+        "trained": [primary],
         "ids": list(DEV),
-        "labels": LABELS,
+        "labels": labels,
         "games": {},
     }
-    for label in LABELS:
-        where = check(label)
+    for label in labels:
+        where = checker(label)
         data["games"][label] = {}
         for role in ROLES:
             views = []
@@ -195,7 +202,7 @@ def gallery():
     payload = json.dumps(
         data, ensure_ascii=False, allow_nan=False, separators=(",", ":")
     ).replace("<", r"\u003c")
-    (ROOT / "rewards.html").write_text(
+    (root / "rewards.html").write_text(
         Path("judge_cards.html").read_text().replace("{{payload}}", payload)
     )
 

@@ -71,7 +71,7 @@ def held():
             yield (m["key"], m["idx"]), g
 
 
-def describe(rows):
+def describe(rows, variants=VARIANTS, primary="tandem"):
     """Block openings together, including distinct menus and characters at one seed."""
     totals = Counter()
     judged = defaultdict(list)
@@ -94,7 +94,7 @@ def describe(rows):
                 totals["discordant"] += 1
                 good, other = (a, b) if a["high"] else (b, a)
                 judged[k[0].split("-")[1]].append(
-                    [0.5 + 0.5 * np.sign(good[v] - other[v]) for v in VARIANTS]
+                    [0.5 + 0.5 * np.sign(good[v] - other[v]) for v in variants]
                 )
     out = {"counts": totals, "informative_seeds": len(judged)}
     if not judged:
@@ -110,12 +110,12 @@ def describe(rows):
         return [float(v), *np.quantile(x, [0.025, 0.975]).tolist()]
 
     out["agreement"] = {
-        k: interval(est[i], sample[:, i]) for i, k in enumerate(VARIANTS)
+        k: interval(est[i], sample[:, i]) for i, k in enumerate(variants)
     }
-    j = VARIANTS.index("tandem")
+    j = variants.index(primary)
     out["delta"] = {
         k: interval(est[j] - est[i], sample[:, j] - sample[:, i])
-        for i, k in enumerate(VARIANTS)
+        for i, k in enumerate(variants)
     }
     return out
 
