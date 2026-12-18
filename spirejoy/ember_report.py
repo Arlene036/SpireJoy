@@ -145,13 +145,15 @@ def metrics():
         "archive": digest(ARCHIVE),
     }
     for k in ("signals", "choices", "alignment", "probe", "context", "hold", "stress"):
-        out[k] = json.loads((ROOT / (k + ".json")).read_text())
+        out["menus" if k == "choices" else k] = json.loads(
+            (ROOT / (k + ".json")).read_text()
+        )
     for t in ("tandem", "binary", "ember"):
         a = digest(actors(t)[-1])
         k = "rules" if t == "ember" else t
         if (
             a != out["hold"]["actors"][t]
-            or a != out["choices"]["weights"][k]
+            or a != out["menus"]["weights"][k]
             or a != out["context"][k]["actor"]
             or (t in LABELS and a != out["probe"]["actors"][k])
         ):

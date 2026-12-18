@@ -64,12 +64,20 @@ if(data.version===6){
   const o=document.createElement('option');o.value=v;o.textContent=n;$('filter').append(o);
  }
 }
-if(data.version===7){
+if(data.version>=7){
  $('headline').textContent='叠起的力量用上了多少？';
  $('scope').textContent='战士、猎人各 128 个同开局。两边均用 JoyRM 7 复算，只有 Ember 用它训练。未经真人校准。';
  $('method').textContent='基础分 B₀ = 0.35 P + 0.30 C + 0.35 U。重抽与力量依次获得剩余分值的 0.25 E 和 0.25 S，再扣一次 0.08 P 的缺配套分，得到 J。胜局 R = 0.1 + 0.9 J²，败局为 0。纸面潜力 B 仅作诊断。';
  for(const [v,n] of [['repeat','左侧有重抽命中'],['unmapped','左侧有未识别配合的牌'],['converted','左侧构筑贡献 U ≥ 0.5'],['unconverted','左侧有兑现但未追到实际贡献']]){
   const o=document.createElement('option');o.value=v;o.textContent=n;$('filter').append(o);
+ }
+}
+if(data.version===8){
+ $('headline').textContent='出完牌以后的伤害，有多少是联动？';
+ $('scope').textContent='战士、猎人各 128 个同开局。Wake 按 JoyRM 8 训练。两边共用同一评分器复算，未经真人校准。';
+ $('method').textContent+=' C 包括有多张永久牌支持的延迟伤害。自然重抽须在上次出牌之后有近两回合的消耗记录。';
+ for(const [v,text] of [['tail','左侧有延迟联动'],['single','左侧有延迟伤害但未确认联动'],['old','左侧有过期消耗记录']]){
+  const o=document.createElement('option');o.value=v;o.textContent=text;$('filter').append(o);
  }
 }
 if(forks){
@@ -113,7 +121,7 @@ function evidence(box,g){
   add(section,'p','两战实际格挡 '+a.absorbed+' 点，其中 '+a.linked+' 点可追溯到同回合卡牌联动。');
   add(section,'small','共 '+a.plays+' 次联动出牌提供已消耗格挡，其中 '+a.outside_proofs+' 次未作为构筑兑现的结果出牌。按先入先出估算，仅供检查。');
  }
- for(const p of g.delayed||[]){
+ if(data.version===3)for(const p of g.delayed||[]){
   add(section,'p','第 '+p.fight+' 战 · '+p.anchor+' 触发标记紧跟在 '+p.result+' 之后。第 '+p.turn+' 回合打出 #'+p.initial+'，第 '+p.return_turn+' 回合弃后自动打出 #'+p.return+'。');
   add(section,'small','同一实例 '+p.instance+' · '+(p.covered?'该组合有计分证据':'这次出牌未计入该组合')+'。时间相邻不能证明因果，仅供复核。');
  }
@@ -136,6 +144,23 @@ function evidence(box,g){
    }
    if(!list.length)add(d,'small','没有符合条件的出牌记录。');
   }
+ }
+}
+function wake(box,g){
+ const el=add(box,'section');
+ add(el,'h3','出牌后的结算');
+ line(el,'实战 C · 直接 → 含延迟',score(g.direct_combat)+' → '+score(g.combat));
+ add(el,'small','同一目标、同一状态实例，数值变化且多回合吻合。至少两种永久牌共同参与，按可追踪增量封顶。观察到匹配不保证因果。');
+ for(const [i,x] of g.delayed.entries()){
+  const d=add(el,'details');
+  add(d,'summary','第 '+(i+1)+' 战 · 匹配 '+x.matched+' 点，联动计入 '+x.linked+' 点');
+  for(const a of x.packets){
+   const list=Object.entries(a.sources);
+   add(d,'p','第 '+a.turn+' 回合 · 目标 '+a.target+' · '+a.kind+' #'+a.instance+' · 有效伤害 '+a.damage+' · 计入 '+(list.length>=2?a.supported:0));
+   add(d,'small',list.map(([k,v])=>k+' #'+v).join(' ＋ '));
+  }
+  for(const z of g.evidence[i].excluded)add(d,'p',z.key+' · 第 '+z.turn+' 回合自然重抽，消耗未满足时序要求，未计入重抽分。');
+  if(!x.packets.length)add(d,'small','没有通过多回合核验的结算。');
  }
 }
 function ember(box,g){
@@ -241,7 +266,8 @@ function panel(tag,g,title){
  if(data.version===5&&g.won)add(head,'small','同一日志 · JoyRM 4 → 5　兑现 '+score(g.prior_realized)+' → '+score(g.realized)+'　奖励 '+score(g.prior_reward)+' → '+score(g.reward));
  if(data.version>=6&&forks&&g.won)add(head,'p','Pulse '+score(g.pulse)+(g.high?' · 达到高光线':' · 低于高光线'));
  if(data.version>=6&&g.won)explainConversion(box,g);
- if(data.version===7&&g.won)ember(box,g);
+ if(data.version===8&&g.won)wake(box,g);
+ if(data.version>=7&&g.won)ember(box,g);
  else if(data.version>=4&&g.won)explainGrowth(box,g);
  if(proof)evidence(box,g);
  const a=add(box,'section');add(a,'h3','纸面潜力 B');add(a,'small','下列方向中取最高分。展开查看各项配套和缺口。');
@@ -252,7 +278,7 @@ function panel(tag,g,title){
   add(d,'small','核心出现于 '+v.seen+' 场首领战，各类配套同战打出 '+v.together+' 场　·　'+(v.missing.length?'缺 '+v.missing.map(r=>names[r]).join('、'):'支撑最弱项为'+names[v.weakest]));
  }
  if(!i)add(a,'p','当前词表里没有找到核心功能。');
- const combat=add(box,'section');add(combat,'h3','实战联动 C');
+ const combat=add(box,'section');add(combat,'h3',data.version===8?'实战联动的直接部分':'实战联动 C');
  add(combat,'small','箭头表示资源流向，右侧数字是沿此路径分摊的有效伤害。同一击只计一次。');
  for(const [j,f] of g.fights.entries()){
   const d=group(combat,'第 '+(j+1)+' 战 · '+f.title,f.score,true);
@@ -270,7 +296,7 @@ function render(delta=0){
  const menus=data.menus?.[hero];
  const a=data.games[l][hero],b=data.games[r][hero],matches=a.map((g,i)=>i).filter(i=>{
   const x=a[i],y=b[i];return (!q||String(forks?menus[i].opening:data.ids[i]).includes(q)||forks&&menus[i].offers.some(v=>v.includes(q))||x.cards.some(v=>v[0].includes(q)))&&
-  (mode==='all'||mode==='split'&&menus[i].binary!==(menus[i].ember??menus[i].tandem)||mode==='disagree'&&x.won&&y.won&&x.high!==y.high&&((x.high&&x.joy<y.joy)||(y.high&&y.joy<x.joy))||mode==='converted'&&x.won&&x.conversion>=.5||mode==='unconverted'&&x.won&&x.realized>0&&!x.conversion||mode==='changed'&&x.won&&x.reward>x.prior_reward||mode==='late'&&x.lasting?.some(rows=>rows.length)||mode==='grow'&&x.growth_bonus>0||mode==='stuck'&&x.gap_cost>0||mode==='unpaid'&&x.growth?.some((v,j)=>v.net>0&&!(data.version===7?x.evidence[j].growth_score:v.score))||mode==='repeat'&&x.return_bonus>0||mode==='unmapped'&&x.audit?.some(v=>v.decision==='unknown_role')||mode==='four'&&forks&&Object.keys(data.labels).every(k=>data.games[k][hero][i].won)||mode==='miss'&&x.won&&x.build>0&&!x.realized||mode==='paid'&&x.won&&x.credited&&x.matches[0].proofs.every(t=>t.length)||mode==='marked'&&x.won&&x.joy>=.7||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
+  (mode==='all'||mode==='tail'&&x.delayed?.some(d=>d.linked)||mode==='single'&&x.delayed?.some(d=>d.matched&&!d.linked)||mode==='old'&&x.evidence?.some(d=>d.excluded.length)||mode==='split'&&menus[i].binary!==(menus[i].wake??menus[i].ember??menus[i].tandem)||mode==='disagree'&&x.won&&y.won&&x.high!==y.high&&((x.high&&x.joy<y.joy)||(y.high&&y.joy<x.joy))||mode==='converted'&&x.won&&x.conversion>=.5||mode==='unconverted'&&x.won&&x.realized>0&&!x.conversion||mode==='changed'&&x.won&&x.reward>x.prior_reward||mode==='late'&&x.lasting?.some(rows=>rows.length)||mode==='grow'&&x.growth_bonus>0||mode==='stuck'&&x.gap_cost>0||mode==='unpaid'&&x.growth?.some((v,j)=>v.net>0&&!(data.version>=7?x.evidence[j].growth_score:v.score))||mode==='repeat'&&x.return_bonus>0||mode==='unmapped'&&x.audit?.some(v=>v.decision==='unknown_role')||mode==='four'&&forks&&Object.keys(data.labels).every(k=>data.games[k][hero][i].won)||mode==='miss'&&x.won&&x.build>0&&!x.realized||mode==='paid'&&x.won&&x.credited&&x.matches[0].proofs.every(t=>t.length)||mode==='marked'&&x.won&&x.joy>=.7||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
  });
  $('board').replaceChildren();$('origin').replaceChildren();$('prev').disabled=$('next').disabled=matches.length<2;
  if(!matches.length){$('status').textContent='暂无匹配开局。可切换筛选条件。';return}
@@ -283,6 +309,7 @@ function render(delta=0){
   add(s,'h3','选择前 · '+m.size+' 张');
   add(s,'p',m.cards.map(([name,n])=>name+(n>1?' ×'+n:'')).join('　'));
   add(s,'p','遗物　'+m.relics.join('　'),'muted');
+  if(data.version===8)add(s,'p','同一局面只看首选　·　纯胜负选 '+m.offers[m.binary]+'　·　Wake 选 '+m.offers[m.wake]);
   if(data.version===7)add(s,'p','同一局面只看首选　·　纯胜负选 '+m.offers[m.binary]+'　·　Ember 选 '+m.offers[m.ember]);
   if(data.version===6)add(s,'p','同一局面只看首选　·　纯胜负选 '+m.offers[m.binary]+'　·　Tandem 选 '+m.offers[m.tandem]);
   const list=add(s,'div','','tags');
@@ -299,9 +326,10 @@ function render(delta=0){
 for(const id of ['hero','left','right','filter','find'])$(id)[id==='find'?'oninput':'onchange']=()=>{pos=0;render()};
 if(data.version>=6&&!forks){
  const buttons=$('examples');buttons.className='tags';
- for(const [title,keys,labels] of data.version===7?[
+ for(const [title,keys,labels] of data.version>=7?[
   ['力量与配套缺口',['growth','isolation'],['力量成长','缺配套样例']],
-  ['重抽与不扣分样例',['return','abstain'],['重抽兑现','配合未知']]
+  ['重抽与不扣分样例',['return','abstain'],['重抽兑现','配合未知']],
+  ...(data.version===8?[[ '延迟联动与过期消耗',['delayed','stale'],['延迟联动','过期消耗'] ]]:[])
  ]:[
   ['看力量和卡手',['growth','isolation'],['力量补分','体系外卡手']],
   ['看贡献和未计分回用',['impact','rejected'],['联动贡献','回用格挡未确认']]

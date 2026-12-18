@@ -30,7 +30,15 @@ def records():
         yield from read(OUT / (m["key"] + ".gz"))[13:]
 
 
-def main(root=ROOT, version=6, current="tandem", get_actors=actors, make_view=viewer):
+def main(
+    root=ROOT,
+    version=6,
+    current="tandem",
+    get_actors=actors,
+    make_view=viewer,
+    game_stream=held,
+    project=None,
+):
     import torch
 
     from v8_model import read_policy
@@ -51,7 +59,7 @@ def main(root=ROOT, version=6, current="tandem", get_actors=actors, make_view=vi
             menu[label] = int(np.argmax(z))
     logs = defaultdict(list)
     proxy = {h: Pulse(h) for h in ROLES}
-    for (key, g), raw in zip(held(), records(), strict=True):
+    for (key, g), raw in zip(game_stream(), records(), strict=True):
         h = key[0].split("-")[0]
         i, act, t, a, n = raw["fork"]
         if (
@@ -64,7 +72,7 @@ def main(root=ROOT, version=6, current="tandem", get_actors=actors, make_view=vi
         if a != len(items):
             raise ValueError("out of order")
         r = view(dict(g, floor=raw["floor"]))
-        r["pulse"] = proxy[h].target(g)
+        r["pulse"] = proxy[h].target(project(g) if project else g)
         r["high"] = g["won"] and r["pulse"] >= proxy[h].reference["cut"]
         items.append(r)
     sets = {h: [] for h in ROLES}
