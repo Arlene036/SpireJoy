@@ -25,18 +25,28 @@ details{border-top:1px solid #e3eae7;padding:9px 0}details:first-of-type{margin-
 <select id="filter" aria-label="筛选"><option value="both">双方通关</option><option value="all">全部开局</option><option value="one">左侧通关</option><option value="diff">左侧构筑高、实战低</option><option value="unseen">左侧核心未打出</option></select>
 <input id="find" type="search" aria-label="按左侧卡名或开局号筛选" placeholder="左侧卡名 / 开局号">
 <button id="prev" aria-label="上一局">←</button><button id="next" aria-label="下一局">→</button></nav>
+<div id="examples"></div>
 <div id="status" aria-live="polite"></div><div id="origin"></div><main id="board"></main>
 <footer><p><span id="scope">所有策略都由同一个 JoyRM 复算。只有 Judge 用此奖励训练。每个角色 64 个开发开局，双方起点相同，后续路径可以不同。</span></p>
 <small id="method">构筑 B 取配套最完整的一项，实战 C 看最后两战的资源联动和有效伤害。两项各占一半。通关时 R = 0.1 + 0.9 × 综合分，落败时 R = 0。此处没有真人打分。高构筑低实战的筛选条件为 B ≥ 0.7 且 C &lt; 0.3。<br>实战记录不能证明是哪套构筑造成了伤害，可能遗漏格挡、状态、跨回合联动和遗物贡献。仅在本地展示。</small></footer>
 <script id="data" type="application/json">{{payload}}</script>
 <script>
 const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
-const proof=data.version>=2, reuse=data.version===3, forks=!!data.menus;
+const proof=data.version>=2, reuse=data.version>=3, forks=!!data.menus;
 if(proof){
  $('edition').textContent='SPIREJOY　 /　 JOYRM '+data.version+'　 /　 A10';
  $('scope').textContent='四种策略均由独立评分器 JoyRM '+data.version+' 复算。其中 '+(data.trained||[data.primary]).map(k=>data.labels[k]).join('、')+' 用这个版本的奖励训练。每个角色 '+data.ids.length+' 个开发开局，后续路径可能分叉。';
  $('method').textContent='B 是纸面潜力。'+(reuse?'B 的数值仅供参考。P 按同一核心在两场 Boss 战中确实打出的联动次数计分。':'P 是同一个核心和配套在最后两战实际配合后的得分。')+'C 是同回合资源链打出的有效伤害分。J = (P + C) / 2。R 为通关时的 0.1 + 0.9 × J，失败为 0。仅规则估计，状态、遗物、被动和延迟收益可能误判。构筑高、实战低按 B ≥ 0.7 且 C < 0.3 筛选。';
  for (const [v,n] of [['miss','左侧有配套，没兑现'],['paid','左侧两战都兑现'],['marked','左侧综合分 ≥ 0.70']]) {
+  const o=document.createElement('option');o.value=v;o.textContent=n;$('filter').append(o);
+ }
+}
+if(data.version===4){
+ $('headline').textContent='力量叠到多少？哪张牌卡在手里？';
+ $('hero').value='Ironclad';
+ $('scope').textContent='每个角色 128 个 A10 同开局。Rise 用 JoyRM 4 训练，纯胜负对照只用胜负。双方都用同一个评分器复算，分数未经真人校准。';
+ $('method').textContent='基础分取兑现 P 和实战 C 的均值。前六回合有两个回合在力量提升后命中，按收尾仍有的增量加分，10 点封顶。缺配套且多次抽到未用的牌最多扣 0.08 × P。胜局奖励为 0.1 + 0.9 × 综合分，败局为 0。';
+ for (const [v,n] of [['late','左侧有跨回合线索'],['grow','左侧有力量加分'],['stuck','左侧有卡手扣分'],['unpaid','左侧力量增加但未计分']]) {
   const o=document.createElement('option');o.value=v;o.textContent=n;$('filter').append(o);
  }
 }
@@ -96,6 +106,31 @@ function evidence(box,g){
   }
  }
 }
+function explainGrowth(box,g){
+ const el=add(box,'section');
+ line(el,'力量增长','+'+g.growth_bonus.toFixed(4));
+ for(const [i,b] of g.growth.entries()){
+  const d=add(el,'details');
+  const s=add(d,'summary','第 '+(i+1)+' 战 · '+b.opening+' → '+b.closing+' 力量');
+  add(s,'span','计 '+Math.min(10,b.sustained)+' 点');
+  add(d,'p','净增长 '+b.net+' 点，前六回合有两回合命中且收尾仍保有的增量为 '+b.sustained+' 点。');
+  add(d,'small',b.hit_growth.length?'命中时相对开场的增长　'+b.hit_growth.map(([t,v])=>'第 '+t+' 回合 +'+v).join('　'):'未记录符合条件的命中。');
+ }
+ for(const [index,records] of g.lasting.entries())for(const x of records){
+  const d=add(el,'details');add(d,'summary','第 '+(index+1)+' 战 · '+x.source+' 的跨回合线索');
+  for(const t of x.turns)add(d,'p','第 '+t.turn+' 回合 · 状态触发 #'+t.flash+' → 力量 +'+t.growth+' → '+t.attack+' #'+t.play+' 命中');
+  add(d,'small','仅供复核。日志里事件相邻，触发来源可能不完整，不能据此确认因果。');
+ }
+ const slot=add(box,'section');
+ line(slot,'体系外卡手','−'+g.gap_cost.toFixed(4));
+ for(const c of g.stranded){
+  add(slot,'p',c.key+'　'+c.draws.map(([i,t])=>'第 '+i+' 战第 '+t+' 回合').join('、'),c.draws.length>=2&&g.gap_cost?'flag':'muted');
+ }
+ if(!g.gap_cost)add(slot,'small','没有同时满足扣分条件的证据。');
+ else add(slot,'small','上述牌至少有一张在不同回合多次抽到，两战均未观察到使用。只扣一次。');
+ add(slot,'p','缺配套会列为待查。过渡价值、遗物和保留用途可能没被记录。','muted');
+ add(slot,'p','综合分 '+score((g.realized+g.combat)/2)+' ＋ '+g.growth_bonus.toFixed(4)+' − '+g.gap_cost.toFixed(4)+' ≈ '+score(g.joy),'note');
+}
 function panel(tag,g){
  const box=add($('board'),'article'), head=add(box,'section','','hero');
  line(head,(forks?g.choice:data.labels[tag])+'　·　'+g.size+' 张',g.won?'通关':'止步第 '+g.floor+' 层');
@@ -115,6 +150,7 @@ function panel(tag,g){
   b.onclick=()=>{if(last)last.className=last.className.replace(' chosen','');last=b;b.className+=' chosen';
    note.textContent='假设少一张「'+card+'」，B 从 '+score(g.build)+' 变成 '+score(v)+'。最强方向为'+(names[theme]||'未成型')+'。仅用于诊断。'};
  }
+ if(data.version===4&&g.won)explainGrowth(box,g);
  if(proof)evidence(box,g);
  const a=add(box,'section');add(a,'h3','纸面潜力 B');add(a,'small','下列方向中取最高分。展开查看各项配套和缺口。');
  let i=0;
@@ -142,7 +178,7 @@ function render(delta=0){
  const menus=data.menus?.[hero];
  const a=data.games[l][hero],b=data.games[r][hero],matches=a.map((g,i)=>i).filter(i=>{
   const x=a[i],y=b[i];return (!q||String(forks?menus[i].opening:data.ids[i]).includes(q)||forks&&menus[i].offers.some(v=>v.includes(q))||x.cards.some(v=>v[0].includes(q)))&&
-  (mode==='all'||mode==='four'&&forks&&Object.keys(data.labels).every(k=>data.games[k][hero][i].won)||mode==='miss'&&x.won&&x.build>0&&!x.realized||mode==='paid'&&x.won&&x.credited&&x.matches[0].proofs.every(t=>t.length)||mode==='marked'&&x.won&&x.joy>=.7||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
+  (mode==='all'||mode==='late'&&x.lasting?.some(rows=>rows.length)||mode==='grow'&&x.growth_bonus>0||mode==='stuck'&&x.gap_cost>0||mode==='unpaid'&&x.growth?.some(v=>v.net>0&&!v.score)||mode==='four'&&forks&&Object.keys(data.labels).every(k=>data.games[k][hero][i].won)||mode==='miss'&&x.won&&x.build>0&&!x.realized||mode==='paid'&&x.won&&x.credited&&x.matches[0].proofs.every(t=>t.length)||mode==='marked'&&x.won&&x.joy>=.7||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
  });
  $('board').replaceChildren();$('origin').replaceChildren();$('prev').disabled=$('next').disabled=matches.length<2;
  if(!matches.length){$('status').textContent='暂无匹配开局。可切换筛选条件。';return}
@@ -167,5 +203,15 @@ function render(delta=0){
  }else{panel(l,a[i]);panel(r,b[i]);}
 }
 for(const id of ['hero','left','right','filter','find'])$(id)[id==='find'?'oninput':'onchange']=()=>{pos=0;render()};
+if(data.version===4&&!forks){
+ const group=$('examples');group.className='tags';
+ for(const [label,role,id] of [['战士 · 力量 +64、+52，为什么兑现分为零？','Ironclad',97130035],['猎人 · 刀牌成型后，哪张牌没用上？','Silent',97130073],['清除筛选',null,null]]){
+  if(id&&!data.ids.includes(id))continue;
+  add(group,'button',label).onclick=()=>{
+   if(role){$('hero').value=role;$('left').value=data.primary;$('right').value='binary'}
+   $('filter').value='all';$('find').value=id?String(id):'';pos=0;render();
+  };
+ }
+}
 $('next').onclick=()=>render(1);$('prev').onclick=()=>render(-1);render();
 </script></html>
