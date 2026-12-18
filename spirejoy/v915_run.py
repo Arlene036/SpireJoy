@@ -51,7 +51,9 @@ def verify(out=OUT, check=compare):
         parent = trial
 
 
-def run(out, name, check, *, finalize=None, **treatment):
+def run(out, name, check, *, finalize=None, boss_pool="mean", **treatment):
+    if boss_pool not in ("mean", "mean_full"):
+        raise ValueError("expected a two-boss mean")
     model = out / "V9"
     torch.set_num_threads(4)
     out.mkdir(parents=True, exist_ok=True)
@@ -70,7 +72,7 @@ def run(out, name, check, *, finalize=None, **treatment):
                     fix_spread=True,
                     alternate=(SECOND, None),
                     second_folder=ROLLS / "B",
-                    boss_pool="mean",
+                    boss_pool=boss_pool,
                     tail=True,
                     fixed_bias=True,
                     **treatment,

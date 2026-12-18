@@ -1,0 +1,1863 @@
+{
+  "cards": {
+    "ABRASIVE": {
+      "additions": 16,
+      "additions_runs": 14,
+      "after_pick_card_reward": 14,
+      "after_pick_card_reward_runs": 12,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 42,
+      "manual_plays_runs": 16
+    },
+    "ACCELERANT": {
+      "additions": 5,
+      "additions_runs": 4,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1,
+      "after_move": 3,
+      "after_move_runs": 2,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 27,
+      "manual_plays_runs": 8
+    },
+    "ACCURACY": {
+      "additions": 81,
+      "additions_runs": 58,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 58,
+      "after_pick_card_reward_runs": 45,
+      "after_shop_buy_card": 21,
+      "after_shop_buy_card_runs": 21,
+      "manual_plays": 664,
+      "manual_plays_runs": 58
+    },
+    "ACROBATICS": {
+      "additions": 31,
+      "additions_runs": 28,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 29,
+      "after_pick_card_reward_runs": 26,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "manual_plays": 346,
+      "manual_plays_runs": 32
+    },
+    "ADRENALINE": {
+      "additions": 24,
+      "additions_runs": 22,
+      "after_pick_card_reward": 21,
+      "after_pick_card_reward_runs": 20,
+      "after_transform_deck_card": 3,
+      "after_transform_deck_card_runs": 2,
+      "manual_plays": 259,
+      "manual_plays_runs": 31
+    },
+    "AFTERIMAGE": {
+      "additions": 31,
+      "additions_runs": 27,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 30,
+      "after_pick_card_reward_runs": 26,
+      "manual_plays": 357,
+      "manual_plays_runs": 37
+    },
+    "ALCHEMIZE": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "manual_plays": 9,
+      "manual_plays_runs": 2
+    },
+    "ANTICIPATE": {
+      "additions": 4,
+      "additions_runs": 4,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 2,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 73,
+      "manual_plays_runs": 8
+    },
+    "APOTHEOSIS": {
+      "additions": 5,
+      "additions_runs": 5,
+      "after_pick_boss_relic": 5,
+      "after_pick_boss_relic_runs": 5,
+      "manual_plays": 35,
+      "manual_plays_runs": 5
+    },
+    "ARMAMENTS": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 5,
+      "manual_plays_runs": 1
+    },
+    "ASSASSINATE": {
+      "additions": 21,
+      "additions_runs": 20,
+      "after_pick_card_reward": 18,
+      "after_pick_card_reward_runs": 17,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 333,
+      "manual_plays_runs": 36
+    },
+    "AUTOMATION": {
+      "additions": 5,
+      "additions_runs": 5,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_shop_buy_card": 3,
+      "after_shop_buy_card_runs": 3,
+      "manual_plays": 45,
+      "manual_plays_runs": 7
+    },
+    "BACKFLIP": {
+      "additions": 176,
+      "additions_runs": 83,
+      "after_grant_deck_card": 2,
+      "after_grant_deck_card_runs": 2,
+      "after_move": 2,
+      "after_move_runs": 2,
+      "after_pick_card_reward": 138,
+      "after_pick_card_reward_runs": 78,
+      "after_shop_buy_card": 32,
+      "after_shop_buy_card_runs": 29,
+      "after_transform_deck_card": 2,
+      "after_transform_deck_card_runs": 2,
+      "manual_plays": 2821,
+      "manual_plays_runs": 85
+    },
+    "BACKSTAB": {
+      "additions": 33,
+      "additions_runs": 28,
+      "after_pick_card_reward": 27,
+      "after_pick_card_reward_runs": 22,
+      "after_shop_buy_card": 5,
+      "after_shop_buy_card_runs": 5,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 545,
+      "manual_plays_runs": 39
+    },
+    "BARRICADE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 5,
+      "manual_plays_runs": 1
+    },
+    "BEAM_CELL": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 12,
+      "manual_plays_runs": 1
+    },
+    "BECKON": {
+      "manual_plays": 121,
+      "manual_plays_runs": 16
+    },
+    "BEGONE": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 2,
+      "manual_plays": 18,
+      "manual_plays_runs": 2
+    },
+    "BIG_BANG": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 14,
+      "manual_plays_runs": 1
+    },
+    "BLADE_DANCE": {
+      "additions": 55,
+      "additions_runs": 42,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 50,
+      "after_pick_card_reward_runs": 38,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 596,
+      "manual_plays_runs": 45
+    },
+    "BLADE_OF_INK": {
+      "additions": 16,
+      "additions_runs": 15,
+      "after_pick_card_reward": 16,
+      "after_pick_card_reward_runs": 15,
+      "manual_plays": 260,
+      "manual_plays_runs": 17
+    },
+    "BLUR": {
+      "additions": 31,
+      "additions_runs": 28,
+      "after_pick_card_reward": 31,
+      "after_pick_card_reward_runs": 28,
+      "manual_plays": 645,
+      "manual_plays_runs": 28
+    },
+    "BOLAS": {
+      "manual_plays": 13,
+      "manual_plays_runs": 2
+    },
+    "BOMBARDMENT": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 9,
+      "manual_plays_runs": 1
+    },
+    "BOUNCING_FLASK": {
+      "additions": 15,
+      "additions_runs": 14,
+      "after_pick_card_reward": 13,
+      "after_pick_card_reward_runs": 12,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 191,
+      "manual_plays_runs": 13
+    },
+    "BUBBLE_BUBBLE": {
+      "manual_plays": 4,
+      "manual_plays_runs": 2
+    },
+    "BULLET_TIME": {
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "BURST": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 7,
+      "manual_plays_runs": 3
+    },
+    "BYRDONIS_EGG": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1
+    },
+    "BYRD_SWOOP": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_rest_option": 1,
+      "after_rest_option_runs": 1,
+      "manual_plays": 39,
+      "manual_plays_runs": 1
+    },
+    "CALAMITY": {
+      "additions": 5,
+      "additions_runs": 5,
+      "after_shop_buy_card": 5,
+      "after_shop_buy_card_runs": 5,
+      "manual_plays": 36,
+      "manual_plays_runs": 8
+    },
+    "CALCULATED_GAMBLE": {
+      "additions": 57,
+      "additions_runs": 42,
+      "after_pick_card_reward": 46,
+      "after_pick_card_reward_runs": 36,
+      "after_shop_buy_card": 11,
+      "after_shop_buy_card_runs": 10,
+      "manual_plays": 423,
+      "manual_plays_runs": 43
+    },
+    "CALTROPS": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_event_choice": 2,
+      "after_event_choice_runs": 2,
+      "manual_plays": 26,
+      "manual_plays_runs": 2
+    },
+    "CATASTROPHE": {
+      "manual_plays": 5,
+      "manual_plays_runs": 4
+    },
+    "CHARGE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 8,
+      "manual_plays_runs": 1
+    },
+    "CHARGE_BATTERY": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 8,
+      "manual_plays_runs": 1
+    },
+    "CLASH": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_event_choice": 2,
+      "after_event_choice_runs": 2,
+      "manual_plays": 10,
+      "manual_plays_runs": 2
+    },
+    "CLOAK_AND_DAGGER": {
+      "additions": 145,
+      "additions_runs": 79,
+      "after_grant_deck_card": 5,
+      "after_grant_deck_card_runs": 5,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 125,
+      "after_pick_card_reward_runs": 72,
+      "after_shop_buy_card": 14,
+      "after_shop_buy_card_runs": 13,
+      "manual_plays": 2554,
+      "manual_plays_runs": 79
+    },
+    "CLOAK_OF_STARS": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 12,
+      "manual_plays_runs": 1
+    },
+    "CLUMSY": {
+      "additions": 34,
+      "additions_runs": 34,
+      "after_event_choice": 34,
+      "after_event_choice_runs": 34
+    },
+    "COLOSSUS": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 3,
+      "manual_plays_runs": 1
+    },
+    "CONVERGENCE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 26,
+      "manual_plays_runs": 1
+    },
+    "CORROSIVE_WAVE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 17,
+      "manual_plays_runs": 1
+    },
+    "CURSE_OF_THE_BELL": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1
+    },
+    "DAGGER_SPRAY": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 70,
+      "manual_plays_runs": 16
+    },
+    "DAGGER_THROW": {
+      "additions": 23,
+      "additions_runs": 21,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 17,
+      "after_pick_card_reward_runs": 17,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "after_transform_deck_card": 2,
+      "after_transform_deck_card_runs": 2,
+      "manual_plays": 497,
+      "manual_plays_runs": 41
+    },
+    "DARK_SHACKLES": {
+      "additions": 5,
+      "additions_runs": 5,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_shop_buy_card": 4,
+      "after_shop_buy_card_runs": 4,
+      "manual_plays": 22,
+      "manual_plays_runs": 8
+    },
+    "DASH": {
+      "additions": 28,
+      "additions_runs": 23,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 25,
+      "after_pick_card_reward_runs": 21,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 361,
+      "manual_plays_runs": 36
+    },
+    "DEADLY_POISON": {
+      "additions": 31,
+      "additions_runs": 29,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 27,
+      "after_pick_card_reward_runs": 25,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "manual_plays": 561,
+      "manual_plays_runs": 32
+    },
+    "DEBILITATE": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 47,
+      "manual_plays_runs": 3
+    },
+    "DEBT": {
+      "additions": 14,
+      "additions_runs": 14,
+      "after_event_choice": 14,
+      "after_event_choice_runs": 14
+    },
+    "DECAY": {
+      "additions": 10,
+      "additions_runs": 10,
+      "after_event_choice": 10,
+      "after_event_choice_runs": 10
+    },
+    "DEFEND_SILENT": {
+      "additions": 7,
+      "additions_runs": 7,
+      "after_event_choice": 7,
+      "after_event_choice_runs": 7,
+      "manual_plays": 7224,
+      "manual_plays_runs": 96
+    },
+    "DEFLECT": {
+      "additions": 87,
+      "additions_runs": 60,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_move": 2,
+      "after_move_runs": 2,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 75,
+      "after_pick_card_reward_runs": 52,
+      "after_shop_buy_card": 8,
+      "after_shop_buy_card_runs": 8,
+      "manual_plays": 1675,
+      "manual_plays_runs": 62
+    },
+    "DIRGE": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 19,
+      "manual_plays_runs": 2
+    },
+    "DISCOVERY": {
+      "additions": 6,
+      "additions_runs": 6,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_shop_buy_card": 5,
+      "after_shop_buy_card_runs": 5,
+      "manual_plays": 51,
+      "manual_plays_runs": 11
+    },
+    "DODGE_AND_ROLL": {
+      "additions": 51,
+      "additions_runs": 41,
+      "after_grant_deck_card": 3,
+      "after_grant_deck_card_runs": 3,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 42,
+      "after_pick_card_reward_runs": 36,
+      "after_shop_buy_card": 4,
+      "after_shop_buy_card_runs": 4,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 673,
+      "manual_plays_runs": 42
+    },
+    "DOUBT": {
+      "additions": 10,
+      "additions_runs": 9,
+      "after_event_choice": 10,
+      "after_event_choice_runs": 9
+    },
+    "DRAMATIC_ENTRANCE": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 2,
+      "manual_plays": 34,
+      "manual_plays_runs": 5
+    },
+    "DUAL_WIELD": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_event_choice": 2,
+      "after_event_choice_runs": 2,
+      "manual_plays": 2,
+      "manual_plays_runs": 1
+    },
+    "ECHOING_SLASH": {
+      "additions": 11,
+      "additions_runs": 10,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 7,
+      "after_pick_card_reward_runs": 7,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "after_transform_deck_card": 2,
+      "after_transform_deck_card_runs": 2,
+      "manual_plays": 234,
+      "manual_plays_runs": 21
+    },
+    "ENTHRALLED": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1
+    },
+    "ENTROPY": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "manual_plays": 2,
+      "manual_plays_runs": 1
+    },
+    "ENVENOM": {
+      "additions": 15,
+      "additions_runs": 14,
+      "after_pick_card_reward": 13,
+      "after_pick_card_reward_runs": 13,
+      "after_transform_deck_card": 2,
+      "after_transform_deck_card_runs": 2,
+      "manual_plays": 118,
+      "manual_plays_runs": 17
+    },
+    "EQUILIBRIUM": {
+      "additions": 7,
+      "additions_runs": 7,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_shop_buy_card": 5,
+      "after_shop_buy_card_runs": 5,
+      "manual_plays": 120,
+      "manual_plays_runs": 11
+    },
+    "ESCAPE_PLAN": {
+      "additions": 42,
+      "additions_runs": 35,
+      "after_pick_card_reward": 39,
+      "after_pick_card_reward_runs": 34,
+      "after_shop_buy_card": 3,
+      "after_shop_buy_card_runs": 3,
+      "manual_plays": 805,
+      "manual_plays_runs": 40
+    },
+    "ETERNAL_ARMOR": {
+      "additions": 9,
+      "additions_runs": 8,
+      "after_shop_buy_card": 9,
+      "after_shop_buy_card_runs": 8,
+      "manual_plays": 70,
+      "manual_plays_runs": 13
+    },
+    "EXPERTISE": {
+      "additions": 15,
+      "additions_runs": 14,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 14,
+      "after_pick_card_reward_runs": 13,
+      "manual_plays": 176,
+      "manual_plays_runs": 15
+    },
+    "EXPOSE": {
+      "additions": 46,
+      "additions_runs": 33,
+      "after_pick_card_reward": 43,
+      "after_pick_card_reward_runs": 32,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "after_transform_deck_card": 2,
+      "after_transform_deck_card_runs": 2,
+      "manual_plays": 506,
+      "manual_plays_runs": 40
+    },
+    "EXTERMINATE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1,
+      "manual_plays": 15,
+      "manual_plays_runs": 1
+    },
+    "FAN_OF_KNIVES": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 11,
+      "manual_plays_runs": 7
+    },
+    "FASTEN": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "manual_plays": 19,
+      "manual_plays_runs": 4
+    },
+    "FEEL_NO_PAIN": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 7,
+      "manual_plays_runs": 1
+    },
+    "FIGHT_ME": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 5,
+      "manual_plays_runs": 1
+    },
+    "FINESSE": {
+      "additions": 7,
+      "additions_runs": 7,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 2,
+      "after_shop_buy_card": 5,
+      "after_shop_buy_card_runs": 5,
+      "manual_plays": 196,
+      "manual_plays_runs": 10
+    },
+    "FINISHER": {
+      "additions": 12,
+      "additions_runs": 10,
+      "after_pick_card_reward": 9,
+      "after_pick_card_reward_runs": 8,
+      "after_transform_deck_card": 3,
+      "after_transform_deck_card_runs": 3,
+      "manual_plays": 108,
+      "manual_plays_runs": 26
+    },
+    "FISTICUFFS": {
+      "additions": 7,
+      "additions_runs": 7,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_shop_buy_card": 6,
+      "after_shop_buy_card_runs": 6,
+      "manual_plays": 166,
+      "manual_plays_runs": 10
+    },
+    "FLAK_CANNON": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 6,
+      "manual_plays_runs": 1
+    },
+    "FLASH_OF_STEEL": {
+      "additions": 9,
+      "additions_runs": 9,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_shop_buy_card": 8,
+      "after_shop_buy_card_runs": 8,
+      "manual_plays": 168,
+      "manual_plays_runs": 11
+    },
+    "FLECHETTES": {
+      "additions": 11,
+      "additions_runs": 10,
+      "after_move": 2,
+      "after_move_runs": 2,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 7,
+      "after_pick_card_reward_runs": 7,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 157,
+      "manual_plays_runs": 22
+    },
+    "FLICK_FLACK": {
+      "additions": 3,
+      "additions_runs": 2,
+      "after_move": 2,
+      "after_move_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 52,
+      "manual_plays_runs": 15
+    },
+    "FOOTWORK": {
+      "additions": 107,
+      "additions_runs": 62,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 57,
+      "after_pick_card_reward_runs": 37,
+      "after_shop_buy_card": 46,
+      "after_shop_buy_card_runs": 35,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 1033,
+      "manual_plays_runs": 65
+    },
+    "FRANTIC_ESCAPE": {
+      "manual_plays": 205,
+      "manual_plays_runs": 33
+    },
+    "GAMMA_BLAST": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "GATHER_LIGHT": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 39,
+      "manual_plays_runs": 2
+    },
+    "GLITTERSTREAM": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 15,
+      "manual_plays_runs": 1
+    },
+    "GOLD_AXE": {
+      "manual_plays": 3,
+      "manual_plays_runs": 1
+    },
+    "GRAND_FINALE": {
+      "manual_plays": 2,
+      "manual_plays_runs": 2
+    },
+    "GREED": {
+      "additions": 14,
+      "additions_runs": 14,
+      "after_event_choice": 14,
+      "after_event_choice_runs": 14
+    },
+    "GUILTY": {
+      "additions": 8,
+      "additions_runs": 8,
+      "after_event_choice": 8,
+      "after_event_choice_runs": 8
+    },
+    "HAND_TRICK": {
+      "additions": 4,
+      "additions_runs": 4,
+      "after_pick_card_reward": 4,
+      "after_pick_card_reward_runs": 4,
+      "manual_plays": 38,
+      "manual_plays_runs": 3
+    },
+    "HAZE": {
+      "additions": 4,
+      "additions_runs": 4,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 3,
+      "after_pick_card_reward_runs": 3,
+      "manual_plays": 24,
+      "manual_plays_runs": 9
+    },
+    "HEADBUTT": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 11,
+      "manual_plays_runs": 1
+    },
+    "HELLO_WORLD": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1,
+      "manual_plays": 6,
+      "manual_plays_runs": 1
+    },
+    "HIDDEN_DAGGERS": {
+      "additions": 63,
+      "additions_runs": 46,
+      "after_pick_boss_relic": 2,
+      "after_pick_boss_relic_runs": 2,
+      "after_pick_card_reward": 48,
+      "after_pick_card_reward_runs": 36,
+      "after_shop_buy_card": 13,
+      "after_shop_buy_card_runs": 13,
+      "manual_plays": 1080,
+      "manual_plays_runs": 52
+    },
+    "HIDDEN_GEM": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "IMPATIENCE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "manual_plays": 2,
+      "manual_plays_runs": 1
+    },
+    "INFINITE_BLADES": {
+      "additions": 72,
+      "additions_runs": 54,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 35,
+      "after_pick_card_reward_runs": 27,
+      "after_shop_buy_card": 34,
+      "after_shop_buy_card_runs": 29,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 802,
+      "manual_plays_runs": 55
+    },
+    "INJURY": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1
+    },
+    "I_AM_INVINCIBLE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 10,
+      "manual_plays_runs": 1
+    },
+    "JACKPOT": {
+      "additions": 3,
+      "additions_runs": 3,
+      "after_shop_buy_card": 3,
+      "after_shop_buy_card_runs": 3,
+      "manual_plays": 46,
+      "manual_plays_runs": 8
+    },
+    "JACK_OF_ALL_TRADES": {
+      "additions": 3,
+      "additions_runs": 3,
+      "after_pick_card_reward": 3,
+      "after_pick_card_reward_runs": 3,
+      "manual_plays": 32,
+      "manual_plays_runs": 4
+    },
+    "JUGGERNAUT": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 8,
+      "manual_plays_runs": 1
+    },
+    "KNIFE_TRAP": {
+      "additions": 6,
+      "additions_runs": 6,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 5,
+      "after_pick_card_reward_runs": 5,
+      "manual_plays": 19,
+      "manual_plays_runs": 9
+    },
+    "LANTERN_KEY": {
+      "additions": 9,
+      "additions_runs": 9,
+      "after_end_turn": 2,
+      "after_end_turn_runs": 2,
+      "after_play": 7,
+      "after_play_runs": 7
+    },
+    "LEADING_STRIKE": {
+      "additions": 77,
+      "additions_runs": 52,
+      "after_grant_deck_card": 3,
+      "after_grant_deck_card_runs": 3,
+      "after_pick_card_reward": 68,
+      "after_pick_card_reward_runs": 48,
+      "after_shop_buy_card": 6,
+      "after_shop_buy_card_runs": 5,
+      "manual_plays": 1383,
+      "manual_plays_runs": 60
+    },
+    "LEAP": {
+      "additions": 2,
+      "additions_runs": 1,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 11,
+      "manual_plays_runs": 1
+    },
+    "LEG_SWEEP": {
+      "additions": 53,
+      "additions_runs": 43,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 43,
+      "after_pick_card_reward_runs": 36,
+      "after_shop_buy_card": 9,
+      "after_shop_buy_card_runs": 9,
+      "manual_plays": 605,
+      "manual_plays_runs": 45
+    },
+    "LUMINESCE": {
+      "manual_plays": 85,
+      "manual_plays_runs": 7
+    },
+    "MAD_SCIENCE": {
+      "additions": 13,
+      "additions_runs": 13,
+      "after_event_choice": 13,
+      "after_event_choice_runs": 13,
+      "manual_plays": 91,
+      "manual_plays_runs": 13
+    },
+    "MAKE_IT_SO": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 57,
+      "manual_plays_runs": 1
+    },
+    "MALAISE": {
+      "additions": 19,
+      "additions_runs": 19,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 18,
+      "after_pick_card_reward_runs": 18,
+      "manual_plays": 212,
+      "manual_plays_runs": 21
+    },
+    "MANIFEST_AUTHORITY": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 14,
+      "manual_plays_runs": 1
+    },
+    "MASTER_OF_STRATEGY": {
+      "manual_plays": 4,
+      "manual_plays_runs": 4
+    },
+    "MASTER_PLANNER": {
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "MAUL": {
+      "additions": 12,
+      "additions_runs": 2,
+      "after_pick_boss_relic": 12,
+      "after_pick_boss_relic_runs": 2,
+      "manual_plays": 81,
+      "manual_plays_runs": 2
+    },
+    "MAYHEM": {
+      "additions": 7,
+      "additions_runs": 7,
+      "after_shop_buy_card": 7,
+      "after_shop_buy_card_runs": 7,
+      "manual_plays": 48,
+      "manual_plays_runs": 11
+    },
+    "MEMENTO_MORI": {
+      "manual_plays": 11,
+      "manual_plays_runs": 7
+    },
+    "METAMORPHOSIS": {
+      "additions": 5,
+      "additions_runs": 5,
+      "after_event_choice": 5,
+      "after_event_choice_runs": 5,
+      "manual_plays": 34,
+      "manual_plays_runs": 5
+    },
+    "MINION_DIVE_BOMB": {
+      "manual_plays": 13,
+      "manual_plays_runs": 1
+    },
+    "MINION_STRIKE": {
+      "manual_plays": 18,
+      "manual_plays_runs": 2
+    },
+    "MIRAGE": {
+      "additions": 3,
+      "additions_runs": 3,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_transform_deck_card": 2,
+      "after_transform_deck_card_runs": 2,
+      "manual_plays": 15,
+      "manual_plays_runs": 7
+    },
+    "MOLTEN_FIST": {
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "MONARCHS_GAZE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 7,
+      "manual_plays_runs": 1
+    },
+    "MURDER": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 2,
+      "manual_plays": 35,
+      "manual_plays_runs": 17
+    },
+    "NEOWS_FURY": {
+      "additions": 11,
+      "additions_runs": 11,
+      "after_event_choice": 11,
+      "after_event_choice_runs": 11,
+      "manual_plays": 196,
+      "manual_plays_runs": 11
+    },
+    "NEUTRALIZE": {
+      "manual_plays": 3721,
+      "manual_plays_runs": 96
+    },
+    "NIGHTMARE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "NOXIOUS_FUMES": {
+      "additions": 64,
+      "additions_runs": 52,
+      "after_pick_card_reward": 47,
+      "after_pick_card_reward_runs": 38,
+      "after_shop_buy_card": 16,
+      "after_shop_buy_card_runs": 16,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 648,
+      "manual_plays_runs": 57
+    },
+    "OMNISLICE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "manual_plays": 37,
+      "manual_plays_runs": 2
+    },
+    "ORBIT": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 8,
+      "manual_plays_runs": 1
+    },
+    "OUTBREAK": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 18,
+      "manual_plays_runs": 6
+    },
+    "OUTMANEUVER": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1,
+      "manual_plays": 26,
+      "manual_plays_runs": 1
+    },
+    "PANACHE": {
+      "additions": 9,
+      "additions_runs": 9,
+      "after_pick_card_reward": 4,
+      "after_pick_card_reward_runs": 4,
+      "after_shop_buy_card": 5,
+      "after_shop_buy_card_runs": 5,
+      "manual_plays": 81,
+      "manual_plays_runs": 12
+    },
+    "PANIC_BUTTON": {
+      "additions": 3,
+      "additions_runs": 3,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "manual_plays": 8,
+      "manual_plays_runs": 3
+    },
+    "PARTICLE_WALL": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1
+    },
+    "PHANTOM_BLADES": {
+      "additions": 42,
+      "additions_runs": 38,
+      "after_event_choice": 2,
+      "after_event_choice_runs": 2,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_boss_relic": 2,
+      "after_pick_boss_relic_runs": 2,
+      "after_pick_card_reward": 22,
+      "after_pick_card_reward_runs": 20,
+      "after_shop_buy_card": 14,
+      "after_shop_buy_card_runs": 14,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 318,
+      "manual_plays_runs": 39
+    },
+    "PIERCING_WAIL": {
+      "additions": 41,
+      "additions_runs": 33,
+      "after_pick_card_reward": 41,
+      "after_pick_card_reward_runs": 33,
+      "manual_plays": 216,
+      "manual_plays_runs": 34
+    },
+    "PILLAR_OF_CREATION": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 14,
+      "manual_plays_runs": 1
+    },
+    "PINPOINT": {
+      "manual_plays": 30,
+      "manual_plays_runs": 17
+    },
+    "POISONED_STAB": {
+      "additions": 21,
+      "additions_runs": 20,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 17,
+      "after_pick_card_reward_runs": 16,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 457,
+      "manual_plays_runs": 31
+    },
+    "POMMEL_STRIKE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 4,
+      "manual_plays_runs": 1
+    },
+    "POUNCE": {
+      "additions": 3,
+      "additions_runs": 3,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 2,
+      "manual_plays": 53,
+      "manual_plays_runs": 17
+    },
+    "PRECISE_CUT": {
+      "additions": 10,
+      "additions_runs": 10,
+      "after_pick_card_reward": 10,
+      "after_pick_card_reward_runs": 10,
+      "manual_plays": 266,
+      "manual_plays_runs": 22
+    },
+    "PREDATOR": {
+      "additions": 21,
+      "additions_runs": 18,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 17,
+      "after_pick_card_reward_runs": 14,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 450,
+      "manual_plays_runs": 29
+    },
+    "PREPARED": {
+      "additions": 69,
+      "additions_runs": 49,
+      "after_pick_card_reward": 68,
+      "after_pick_card_reward_runs": 49,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "manual_plays": 915,
+      "manual_plays_runs": 50
+    },
+    "PREP_TIME": {
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "PRODUCTION": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "manual_plays": 13,
+      "manual_plays_runs": 5
+    },
+    "PROLONG": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "manual_plays": 5,
+      "manual_plays_runs": 3
+    },
+    "PROWESS": {
+      "additions": 10,
+      "additions_runs": 9,
+      "after_shop_buy_card": 10,
+      "after_shop_buy_card_runs": 9,
+      "manual_plays": 75,
+      "manual_plays_runs": 13
+    },
+    "PULL_AGGRO": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 10,
+      "manual_plays_runs": 1
+    },
+    "PULL_FROM_BELOW": {
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "PURITY": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "manual_plays": 11,
+      "manual_plays_runs": 4
+    },
+    "PUTREFY": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "manual_plays": 16,
+      "manual_plays_runs": 1
+    },
+    "REAVE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 14,
+      "manual_plays_runs": 1
+    },
+    "REBOUND": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_event_choice": 1,
+      "after_event_choice_runs": 1,
+      "manual_plays": 7,
+      "manual_plays_runs": 1
+    },
+    "REFLEX": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 3,
+      "manual_plays_runs": 3
+    },
+    "RELAX": {
+      "additions": 4,
+      "additions_runs": 2,
+      "after_pick_boss_relic": 4,
+      "after_pick_boss_relic_runs": 2,
+      "manual_plays": 46,
+      "manual_plays_runs": 2
+    },
+    "RESTLESSNESS": {
+      "manual_plays": 2,
+      "manual_plays_runs": 2
+    },
+    "RICOCHET": {
+      "additions": 4,
+      "additions_runs": 4,
+      "after_move": 2,
+      "after_move_runs": 2,
+      "after_transform_deck_card": 2,
+      "after_transform_deck_card_runs": 2,
+      "manual_plays": 15,
+      "manual_plays_runs": 9
+    },
+    "RIP_AND_TEAR": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_event_choice": 2,
+      "after_event_choice_runs": 2,
+      "manual_plays": 52,
+      "manual_plays_runs": 2
+    },
+    "ROLLING_BOULDER": {
+      "additions": 6,
+      "additions_runs": 6,
+      "after_shop_buy_card": 6,
+      "after_shop_buy_card_runs": 6,
+      "manual_plays": 40,
+      "manual_plays_runs": 7
+    },
+    "SALVO": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 38,
+      "manual_plays_runs": 2
+    },
+    "SCRAWL": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_shop_buy_card": 1,
+      "after_shop_buy_card_runs": 1,
+      "manual_plays": 10,
+      "manual_plays_runs": 4
+    },
+    "SECRET_TECHNIQUE": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 10,
+      "manual_plays_runs": 7
+    },
+    "SECRET_WEAPON": {
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "SEEKER_STRIKE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 18,
+      "manual_plays_runs": 3
+    },
+    "SENTRY_MODE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "manual_plays": 15,
+      "manual_plays_runs": 1
+    },
+    "SERPENT_FORM": {
+      "additions": 19,
+      "additions_runs": 19,
+      "after_pick_card_reward": 19,
+      "after_pick_card_reward_runs": 19,
+      "manual_plays": 151,
+      "manual_plays_runs": 30
+    },
+    "SHADOWMELD": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 25,
+      "manual_plays_runs": 6
+    },
+    "SHADOW_STEP": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 8,
+      "manual_plays_runs": 5
+    },
+    "SHAME": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_event_choice": 2,
+      "after_event_choice_runs": 2
+    },
+    "SHIV": {
+      "manual_plays": 13977,
+      "manual_plays_runs": 93
+    },
+    "SHOCKWAVE": {
+      "additions": 8,
+      "additions_runs": 8,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 2,
+      "after_shop_buy_card": 5,
+      "after_shop_buy_card_runs": 5,
+      "manual_plays": 99,
+      "manual_plays_runs": 9
+    },
+    "SIDESTEP": {
+      "additions": 7,
+      "additions_runs": 7,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 5,
+      "after_pick_card_reward_runs": 5,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 75,
+      "manual_plays_runs": 12
+    },
+    "SKEWER": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 88,
+      "manual_plays_runs": 16
+    },
+    "SKIM": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 6,
+      "manual_plays_runs": 1
+    },
+    "SLICE": {
+      "additions": 20,
+      "additions_runs": 18,
+      "after_pick_card_reward": 19,
+      "after_pick_card_reward_runs": 18,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 694,
+      "manual_plays_runs": 29
+    },
+    "SLIMED": {
+      "manual_plays": 96,
+      "manual_plays_runs": 31
+    },
+    "SNAKEBITE": {
+      "additions": 48,
+      "additions_runs": 40,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 43,
+      "after_pick_card_reward_runs": 36,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 665,
+      "manual_plays_runs": 39
+    },
+    "SOUL": {
+      "manual_plays": 34,
+      "manual_plays_runs": 2
+    },
+    "SOVEREIGN_BLADE": {
+      "manual_plays": 11,
+      "manual_plays_runs": 2
+    },
+    "SPEEDSTER": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 8,
+      "manual_plays_runs": 1
+    },
+    "SPLASH": {
+      "manual_plays": 4,
+      "manual_plays_runs": 2
+    },
+    "SPOILS_MAP": {
+      "additions": 14,
+      "additions_runs": 14,
+      "after_event_choice": 14,
+      "after_event_choice_runs": 14
+    },
+    "SPOILS_OF_BATTLE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 14,
+      "manual_plays_runs": 1
+    },
+    "SQUASH": {
+      "additions": 6,
+      "additions_runs": 6,
+      "after_event_choice": 6,
+      "after_event_choice_runs": 6,
+      "manual_plays": 95,
+      "manual_plays_runs": 6
+    },
+    "STOKE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 9,
+      "manual_plays_runs": 1
+    },
+    "STORM_OF_STEEL": {
+      "additions": 4,
+      "additions_runs": 4,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "after_transform_deck_card": 3,
+      "after_transform_deck_card_runs": 3,
+      "manual_plays": 12,
+      "manual_plays_runs": 5
+    },
+    "STRANGLE": {
+      "additions": 4,
+      "additions_runs": 4,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 3,
+      "after_pick_card_reward_runs": 3,
+      "manual_plays": 85,
+      "manual_plays_runs": 24
+    },
+    "STRATAGEM": {
+      "manual_plays": 3,
+      "manual_plays_runs": 3
+    },
+    "STRIKE_SILENT": {
+      "additions": 7,
+      "additions_runs": 7,
+      "after_event_choice": 7,
+      "after_event_choice_runs": 7,
+      "manual_plays": 7123,
+      "manual_plays_runs": 96
+    },
+    "SUCKER_PUNCH": {
+      "additions": 23,
+      "additions_runs": 23,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "after_pick_card_reward": 18,
+      "after_pick_card_reward_runs": 18,
+      "after_shop_buy_card": 3,
+      "after_shop_buy_card_runs": 3,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 538,
+      "manual_plays_runs": 28
+    },
+    "SUPPRESS": {
+      "additions": 5,
+      "additions_runs": 5,
+      "after_pick_boss_relic": 5,
+      "after_pick_boss_relic_runs": 5,
+      "manual_plays": 145,
+      "manual_plays_runs": 5
+    },
+    "SURVIVOR": {
+      "manual_plays": 2295,
+      "manual_plays_runs": 96
+    },
+    "SWEEPING_GAZE": {
+      "manual_plays": 95,
+      "manual_plays_runs": 1
+    },
+    "TACTICIAN": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_move": 1,
+      "after_move_runs": 1
+    },
+    "TAUNT": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 9,
+      "manual_plays_runs": 1
+    },
+    "THE_BOMB": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 30,
+      "manual_plays_runs": 5
+    },
+    "THE_GAMBIT": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_move": 2,
+      "after_move_runs": 2,
+      "manual_plays": 2,
+      "manual_plays_runs": 2
+    },
+    "THE_HUNT": {
+      "additions": 2,
+      "additions_runs": 2,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 13,
+      "manual_plays_runs": 2
+    },
+    "THINKING_AHEAD": {
+      "manual_plays": 2,
+      "manual_plays_runs": 2
+    },
+    "THRUMMING_HATCHET": {
+      "additions": 5,
+      "additions_runs": 5,
+      "after_move": 1,
+      "after_move_runs": 1,
+      "after_pick_card_reward": 2,
+      "after_pick_card_reward_runs": 2,
+      "after_shop_buy_card": 2,
+      "after_shop_buy_card_runs": 2,
+      "manual_plays": 245,
+      "manual_plays_runs": 8
+    },
+    "TOOLS_OF_THE_TRADE": {
+      "additions": 18,
+      "additions_runs": 17,
+      "after_pick_card_reward": 18,
+      "after_pick_card_reward_runs": 17,
+      "manual_plays": 191,
+      "manual_plays_runs": 20
+    },
+    "TORIC_TOUGHNESS": {
+      "additions": 6,
+      "additions_runs": 6,
+      "after_transform_deck_card": 6,
+      "after_transform_deck_card_runs": 6,
+      "manual_plays": 119,
+      "manual_plays_runs": 6
+    },
+    "TOXIC": {
+      "manual_plays": 47,
+      "manual_plays_runs": 14
+    },
+    "TRACKING": {
+      "additions": 3,
+      "additions_runs": 3,
+      "after_pick_card_reward": 3,
+      "after_pick_card_reward_runs": 3,
+      "manual_plays": 12,
+      "manual_plays_runs": 6
+    },
+    "TYRANNY": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_grant_deck_card": 1,
+      "after_grant_deck_card_runs": 1,
+      "manual_plays": 10,
+      "manual_plays_runs": 1
+    },
+    "ULTIMATE_DEFEND": {
+      "additions": 9,
+      "additions_runs": 9,
+      "after_event_choice": 4,
+      "after_event_choice_runs": 4,
+      "after_remove_deck_card": 1,
+      "after_remove_deck_card_runs": 1,
+      "after_shop_buy_card": 4,
+      "after_shop_buy_card_runs": 4,
+      "manual_plays": 143,
+      "manual_plays_runs": 11
+    },
+    "ULTIMATE_STRIKE": {
+      "manual_plays": 2,
+      "manual_plays_runs": 2
+    },
+    "UNMOVABLE": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 4,
+      "manual_plays_runs": 1
+    },
+    "UNTOUCHABLE": {
+      "additions": 5,
+      "additions_runs": 5,
+      "after_pick_boss_relic": 1,
+      "after_pick_boss_relic_runs": 1,
+      "after_pick_card_reward": 3,
+      "after_pick_card_reward_runs": 3,
+      "after_transform_deck_card": 1,
+      "after_transform_deck_card_runs": 1,
+      "manual_plays": 15,
+      "manual_plays_runs": 7
+    },
+    "UP_MY_SLEEVE": {
+      "additions": 10,
+      "additions_runs": 8,
+      "after_pick_card_reward": 10,
+      "after_pick_card_reward_runs": 8,
+      "manual_plays": 100,
+      "manual_plays_runs": 12
+    },
+    "VOID_FORM": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 8,
+      "manual_plays_runs": 1
+    },
+    "VOLLEY": {
+      "manual_plays": 1,
+      "manual_plays_runs": 1
+    },
+    "WELL_LAID_PLANS": {
+      "additions": 18,
+      "additions_runs": 16,
+      "after_pick_card_reward": 18,
+      "after_pick_card_reward_runs": 16,
+      "manual_plays": 103,
+      "manual_plays_runs": 23
+    },
+    "WISP": {
+      "additions": 1,
+      "additions_runs": 1,
+      "after_pick_card_reward": 1,
+      "after_pick_card_reward_runs": 1,
+      "manual_plays": 9,
+      "manual_plays_runs": 1
+    }
+  },
+  "policy": "V9.22",
+  "role": "Silent",
+  "starts": 96
+}

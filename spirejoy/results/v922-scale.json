@@ -1,0 +1,20 @@
+{
+  "Ironclad": {
+    "menus": 1044,
+    "actions": 4192,
+    "scale": 1.0033785288116996,
+    "delta_rms": 0.08779548560788329,
+    "residual_rms": 0.08137825508496349,
+    "scale_share_of_squared_change": 0.14084330974708592,
+    "lead_changes": 5
+  },
+  "Silent": {
+    "menus": 1010,
+    "actions": 4062,
+    "scale": 1.0029809068478421,
+    "delta_rms": 0.10917367541710704,
+    "residual_rms": 0.10214719056084191,
+    "scale_share_of_squared_change": 0.12457894063021913,
+    "lead_changes": 5
+  }
+}

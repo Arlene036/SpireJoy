@@ -61,7 +61,7 @@ def pairs(grid, alpha):
 
 
 def validate(games, rows, states, role, table, *, boss_pool="peak"):
-    if boss_pool not in ("peak", "mean"):
+    if boss_pool not in ("peak", "mean", "mean_full"):
         raise ValueError("unknown boss aggregation")
     roots = {}
     by_act = {}
@@ -78,7 +78,8 @@ def validate(games, rows, states, role, table, *, boss_pool="peak"):
         ):
             raise ValueError("trajectory offsets or forced moves inconsistent")
         cursor = end
-        rows_raw = fights(g)
+        # Relabel both the PPO targets and every option in the paired ranking grid.
+        rows_raw = fights(g, k=None) if boss_pool == "mean_full" else fights(g)
         result = score(rows_raw, table, role)
         s = result["S"] if boss_pool == "peak" else two_scores(result, g["won"])[1]
         w = float(g["won"])

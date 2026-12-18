@@ -108,6 +108,22 @@ def train(
     rollout_folder=None,
     fresh_batches=None,
 ):
+    if boss_pool == "mean_full" and (
+        not (tail and fixed_bias and fix_spread)
+        or fresh_batches is not None
+        or any(
+            (
+                reward_spread,
+                reset_build_momentum,
+                private_rank,
+                diagnostic_rank,
+                relative_rank,
+                confirmed_only,
+                build_block_scale != 1,
+            )
+        )
+    ):
+        raise ValueError("full window requires the fixed-bias ABAB control")
     if fresh_batches is not None and (
         set(fresh_batches) != {"C", "D"}
         or alternate is None
@@ -171,7 +187,7 @@ def train(
         raise ValueError("missing control")
     control = json.loads((CONTROL / "summary.json").read_text())
     if boss_pool != "peak" and (
-        boss_pool != "mean"
+        boss_pool not in ("mean", "mean_full")
         or alternate is None
         or alternate[1] is not None
         or second_folder is None
@@ -182,7 +198,9 @@ def train(
     if reset_build_momentum and boss_pool != "mean":
         raise ValueError("requires the mean-score experiment from the rollout source")
     if tail and (
-        reset_build_momentum or boss_pool != "mean" or second_folder != rollouts / "B"
+        reset_build_momentum
+        or boss_pool not in ("mean", "mean_full")
+        or second_folder != rollouts / "B"
     ):
         raise ValueError("tail behavior requires matching data and inherited momentum")
     batches = {

@@ -1,6 +1,6 @@
-# SpireJoy V9.21 · Reproduction
+# SpireJoy V9.22 · Reproduction
 
-[Model card](../README.md) · [Report](V921_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V922_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,28 +13,18 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py
 ```
 
-## Joint PPO with four disjoint batches
+## Full-fight reward
 
-Prepare the paired control and the reference census in the setup sections below. Keep every frozen binary, original batch and manifest intact. Run the commands in order from `spirejoy/`.
+Prepare the matched control and frozen A and B batches using the setup sections below. Run from this directory.
 
 ```bash
-uv run --locked --with torch python -u v921_collect.py
-uv run --locked --with torch python -u v921_run.py
-uv run --locked --with torch python v921_pairs.py
-cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v921/observer
-uv run --locked python v918_decks.py runs/v921 V9.21 Silent runs/v921/observer/release/examples/v9
-uv run --locked --with torch python -u v921_cross.py
-uv run --locked --with torch python v921_effects.py runs/v921 V9.21
+uv run --locked --with torch python -u v922_run.py
 ```
 
-The collector verifies the two reserved batches C and D against the census, menu assignments, legal branches and exploration draws. The learner copies the first two joint checkpoints of the matched control including the optimizer, then trains on C and D. It checks all four updates and writes `blocks.json`, paired diagnostics and `usage.complete`. Keep the resumable checkpoint and policy exports under `runs/v921/V9/` local. The post-fit observer checks every Silent validation start, including actions outside boss encounters.
-
-The crossover command is a separate frozen-policy diagnostic. It reuses the original paired evaluations, swaps one full policy export at a time, and verifies both intact arms before reporting changes. Each export includes its own copy of the shared encoder. The contrast measures the effect of changing the decision policy at inference. It cannot isolate a gradient path or a single layer.
-
-The final command checks how the scorer handles status amounts on archived winning fights. It does not modify trajectories, update the model or replay the game with status effects disabled.
+The runner checks the four joint updates against the control, then audits both observation windows on the same trajectories. The two-boss full-fight scores are in `runs/v922/windows.json`. The older eight-turn reference remains in `boss.json`. Use `usage.csv` for boss-only plays. The separate whole-run replay summary is local-observer dependent. Keep checkpoints, trajectories and frozen binaries local.
 
 ## Fixed exploration adjustment
 

@@ -1,15 +1,15 @@
-# SpireJoy V9.21
+# SpireJoy V9.22
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V921_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V922_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.21 ·  Public-state Transformer
+                         V9.22 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -54,7 +54,7 @@ The policy scores each legal representative with a projection of the candidate, 
 
 ## Objective
 
-For each Act III boss, V9.21 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the strongest dimension within each encounter. Let $s_1$ and $s_2$ be the resulting scores. The terminal objective averages these two scores. This gives credit for performing well in both encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
+For each Act III boss, V9.22 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the strongest dimension within each encounter. Let $s_1$ and $s_2$ be the resulting scores. The terminal objective averages these two scores. This gives credit for performing well in both encounters. Training uses the complete two encounters. The evaluation reports both the full fight and the first eight turns on every policy. The score follows resource transfers to observed outcomes. Persistent effects without a transfer remain uncredited.
 
 $$
 M=\tfrac{1}{2}(s_1+s_2),\quad J=WM,\quad R_\alpha=(1-\alpha)W+\alpha J,\qquad
@@ -65,7 +65,7 @@ Build estimates advantages with $\gamma=1$ and $\lambda_B=1$. Its value targets 
 
 The policy uses $\alpha=0.8$. The value loss is $0.2\,\mathrm{MSE}(V_W,W)+0.8\,\mathrm{MSE}(V_J,J)$ on Build states, with the corresponding bootstrapped targets in Combat. The clipped PPO term uses the same weights to combine advantages, then standardizes within character and tower. The ratio clip is [0.8, 1.2]. Entropy is normalized by the log of the legal action count, floored at two actions.
 
-The Build policy also learns from 263 simulated option comparisons. For each eligible pair the first action wins at least three of four paired return comparisons and leads by at least 0.10 on average, including after omitting any one repeat. The loss averages over pairs within a menu, then menus within each character, then characters. It uses legal logits normalized to the rollout scale. Define $z^0$ as the reference logits and $z$ as the current logits.
+The Build policy also learns from 142 simulated option comparisons. For each eligible pair the first action wins at least three of four paired return comparisons and leads by at least 0.10 on average, including after omitting any one repeat. The loss averages over pairs within a menu, then menus within each character, then characters. It uses legal logits normalized to the rollout scale. Define $z^0$ as the reference logits and $z$ as the current logits.
 
 $$
 \tilde z_i=(z_i-\bar z)\sqrt{\frac{1+\operatorname{Var}(z^0)}{1+\operatorname{Var}(z)}},\qquad
@@ -109,49 +109,24 @@ After a fork, all autonomous card reward screens contribute to PPO. The total lo
 
 ## Results
 
-The model uses [four disjoint training batches](spirejoy/results/v921-blocks.json) in order, one joint update per batch. Each contains eight starts per character. Across 64 natural runs, the sampler selected 184 menus and continued all 743 legal choices four times each. These 2,972 continuations share prefixes. All batches use the same frozen rollout policy. Each update has weight 4,096. The 42,004 training rows include 26,591 autonomous reward choices after forks. At the start of update four, 2.46% of the sampling weight had a probability ratio outside [0.8, 1.2]. Weighted mean KL divergence from the behavior policy was 0.00311 nats.
+The [two training batches](spirejoy/results/v922-windows.json) contain 32 natural starts and 91 intervention menus. Each of 370 legal options was followed by four simulated continuations. Four joint updates reuse A, B, A, B with a PPO weight of 4,096 per update. The matched control uses the same starts, continuations, initial weights and optimizer. Its training labels stop at turn eight. This trial follows the same resource transfers through the last turn of each fight. Both versions use the same frozen calibration and the same early access window.
 
-Two disjoint validation panels contribute 48 paired starts each per character. Both have been used for diagnostics. The 1,000-start test split remains untouched. The primary automatic score is the two-encounter mean M. The evaluation also tracks peak $S=\max(s_1,s_2)$ for comparison. The historical fields S_win and J in the pooled evaluation refer to the peak and its win-weighted value. Use the [two-boss table](spirejoy/results/v921-boss.json) for M and WM. Human enjoyment and learning transfer remain unmeasured.
+Each character has two panels of 48 paired starts. The panels have been used repeatedly for diagnostics. The 1,000-start test split remains untouched. M is the two-boss mean, scored over each entire fight for every policy in this table. Community gaps use offer-weighted absolute differences in pick rates on eligible shared cards. The [card counts](spirejoy/results/v922-pooled.csv) report all denominators.
 
-| Character | Policy | Community pick gap (pp) | Changed first choices vs V8-B | Wins | Cards per win | Skip rate | Mean M on wins | Mean WM per start | Peak S on wins |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Ironclad | V8-B | 13.85 | — | 78/96 | 33.96 | 21.4% | 0.426 | 0.346 | 0.522 |
-| Ironclad | V9.21 | 13.64 | 31/1,044 | 80/96 | 33.46 | 22.4% | 0.454 | 0.378 | 0.623 |
-| Silent | V8-B | 14.17 | — | 67/96 | 36.18 | 18.6% | 0.457 | 0.319 | 0.579 |
-| Silent | V9.21 | 14.08 | 29/1,010 | 67/96 | 36.60 | 18.3% | 0.482 | 0.337 | 0.639 |
+| Character | Policy | Community gap (pp) | Wins | Cards per win | Skip rate | M per win | WM per start |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Ironclad | V8-B | 13.85 | 78/96 | 33.96 | 21.4% | 0.440 | 0.358 |
+| Ironclad | Matched control | 13.52 | 83/96 | 33.65 | 21.9% | 0.456 | 0.394 |
+| Ironclad | V9.22 | 13.50 | 82/96 | 33.76 | 21.8% | 0.497 | 0.424 |
+| Silent | V8-B | 14.17 | 67/96 | 36.18 | 18.6% | 0.482 | 0.337 |
+| Silent | Matched control | 14.36 | 65/96 | 36.66 | 17.9% | 0.593 | 0.401 |
+| Silent | V9.22 | 14.26 | 66/96 | 36.68 | 18.0% | 0.576 | 0.396 |
 
-### Matched control
+The paired change in WM per start was +0.030 for Ironclad and −0.005 for Silent. Their 95% bootstrap intervals were [−0.012, +0.074] and [−0.048, +0.033]. These describe variation across reused starts for one training seed. Ten of 2,054 [identical menus](spirejoy/results/v922-menus.json) changed first choice against the control. The data do not establish a consistent gain in building or human enjoyment.
 
-The control trains on A, B, A, B. The trial resumes from the exact same second checkpoint and Adam state, then uses C and D. This holds the number of updates and total PPO weight constant. The new batches change the distribution of starts, comparisons and returns. This single training seed cannot isolate the effect of data volume from the particular batches drawn.
+The [reward pick table](spirejoy/results/v922-pooled.csv) counts deterministic reward choices. A card can enter the deck through a transformation or appear only in combat. The [Silent replay audit](spirejoy/results/v922-Silent-decks.json) distinguishes these observations from reward picks across all 96 runs. The [boss usage table](spirejoy/results/v922-usage.csv) counts plays only during the last two encounters. One transformed card was played 17 times across a winning run, twice in the final encounters and never selected from a reward. Repeated play by itself cannot establish a successful interaction.
 
-The control won 83/96 Ironclad and 65/96 Silent starts. The trial changed mean WM per start by +0.009 for Ironclad and −0.029 for Silent. Paired 95% bootstrap intervals were [−0.040, +0.054] and [−0.074, +0.013]. They describe variation across reused validation starts and omit training-seed uncertainty. Silent won two more runs but scored lower on the [63 starts won by both policies](spirejoy/results/v921-pairs.json). There is no reliable overall improvement.
-
-On [identical menus](spirejoy/results/v921-menus.json), 22 of 2,054 first choices changed relative to the control. Ten switched cards and twelve switched to skipping. In 18 cases the control’s top two probabilities differed by less than five percentage points. The trial agreed with 148/263 [simulated comparisons](spirejoy/results/v921-transfer.json) across A through D. The control agreed with 149/263, including comparisons on C and D that it never trained on. Both agreed with 34/54 disjoint historical comparisons collected with a different rollout policy.
-
-Of the 26,591 autonomous reward decisions after a fork, 2,121 sampled an action whose original probability was below 0.1%. Neither frozen policy placed any of these actions first on the same menu. They accounted for 0.47% of total PPO weight. The gradient contribution may differ from the sample weight. The audits for [A](spirejoy/results/v921-audit.json), [B](spirejoy/results/v921-B-audit.json), [C](spirejoy/results/v921-C-audit.json) and [D](spirejoy/results/v921-D-audit.json) include skips and separate exploration from deterministic play.
-
-[All card offers](spirejoy/results/v921-pooled.csv) · [Observed use](spirejoy/results/v921-usage.csv) · [Paired estimates](spirejoy/results/v921-pooled.json) · [Training summary](spirejoy/results/v921-training.json)
-
-The usage audit runs after training. Its reward counts come from natural runs with deterministic choices. Observed combat use covers the Act III bosses. It separates cards seen being generated in battle from other plays. An offer, a final deck entry and a combat play can refer to different copies. A separate [all-floor Silent audit](spirejoy/results/v921-Silent-decks.json) counts net deck additions between decisions and manual plays across 96 replayed starts. The preceding decision is the observation boundary. Automatic changes can occur between decisions, and manual plays can include temporary copies.
-
-The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 98.1% of Ironclad and 98.3% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
-
-### Frozen policy crossover
-
-The [paired crossover](spirejoy/results/v921-cross.json) reuses the two intact policies and runs 384 extra games on the same 96 starts per character. Each swapped export includes the shared encoder used by that policy. The table shows wins and mean win-weighted score per start (WM).
-
-| Build | Combat | Ironclad wins | Ironclad WM | Silent wins | Silent WM |
-|---|---|---:|---:|---:|---:|
-| Control | Control | 83 | 0.369 | 65 | 0.365 |
-| Trial | Control | 81 | 0.359 | 69 | 0.356 |
-| Control | Trial | 82 | 0.382 | 64 | 0.349 |
-| Trial | Trial | 80 | 0.378 | 67 | 0.337 |
-
-For Silent, swapping in the trial Build policy added three or four wins depending on the Combat policy. Swapping in the trial Combat policy cost one or two wins. Both swaps reduced mean WM for Silent. For Ironclad, the Combat swap increased WM while the Build swap decreased it. Every individual swap’s paired 95% interval for WM included zero. The Silent Combat effect reversed sign between the two validation panels. The crossover measures the effect of deploying each decision policy, including interactions with later game states.
-
-### Status visibility
-
-A [read-only audit](spirejoy/results/v921-effects.json) replaced nonzero status amounts with zero in archived events after turn zero. All 11,255 amounts across 294 Act III boss encounters from 147 paired-panel wins were tested. The raw scorer produced identical records in every encounter, both through turn eight and over the entire fight. This measures direct sensitivity to status amounts. Keeping downstream actions and damage fixed means the test cannot estimate the gameplay value of removing an effect. The event stream can show a later activation of the same status type, but lacks a unique identifier connecting that activation to its original source.
+[Full fight and eight-turn comparison](spirejoy/results/v922-windows.json) · [Eight-turn mean](spirejoy/results/v922-boss.json) · [Training summary](spirejoy/results/v922-training.json) · [Pick and win estimates](spirejoy/results/v922-pooled.json)
 
 ## Provenance
 

@@ -1,0 +1,278 @@
+{
+  "training": {
+    "A": {
+      "Ironclad": {
+        "parents": {
+          "runs": 8,
+          "wins": 6,
+          "score8_sum": 1.4104609929078016,
+          "score_full_sum": 1.625,
+          "increased": 1,
+          "max8": 0,
+          "max_full": 0,
+          "encounters": 12,
+          "turns": 106,
+          "late_encounters": 6,
+          "extra_turns": 12
+        },
+        "suffixes": {
+          "runs": 384,
+          "wins": 320,
+          "score8_sum": 117.53501773049636,
+          "score_full_sum": 120.8439716312056,
+          "increased": 24,
+          "max8": 9,
+          "max_full": 11,
+          "encounters": 640,
+          "turns": 5656,
+          "late_encounters": 330,
+          "extra_turns": 860
+        },
+        "comparisons": {
+          "menus": 23,
+          "options": 96,
+          "pairs8": 42,
+          "pairs_full": 42,
+          "retained": 40,
+          "reversed": 0
+        }
+      },
+      "Silent": {
+        "parents": {
+          "runs": 8,
+          "wins": 5,
+          "score8_sum": 2.2454545454545456,
+          "score_full_sum": 2.2454545454545456,
+          "increased": 0,
+          "max8": 0,
+          "max_full": 0,
+          "encounters": 10,
+          "turns": 107,
+          "late_encounters": 9,
+          "extra_turns": 27
+        },
+        "suffixes": {
+          "runs": 360,
+          "wins": 268,
+          "score8_sum": 115.83636363636361,
+          "score_full_sum": 131.08181818181814,
+          "increased": 65,
+          "max8": 21,
+          "max_full": 34,
+          "encounters": 536,
+          "turns": 5763,
+          "late_encounters": 450,
+          "extra_turns": 1558
+        },
+        "comparisons": {
+          "menus": 22,
+          "options": 90,
+          "pairs8": 29,
+          "pairs_full": 30,
+          "retained": 25,
+          "reversed": 0
+        }
+      }
+    },
+    "B": {
+      "Ironclad": {
+        "parents": {
+          "runs": 8,
+          "wins": 7,
+          "score8_sum": 4.188829787234045,
+          "score_full_sum": 4.188829787234045,
+          "increased": 0,
+          "max8": 0,
+          "max_full": 0,
+          "encounters": 14,
+          "turns": 112,
+          "late_encounters": 6,
+          "extra_turns": 12
+        },
+        "suffixes": {
+          "runs": 384,
+          "wins": 313,
+          "score8_sum": 152.25088652482304,
+          "score_full_sum": 157.06826241134792,
+          "increased": 31,
+          "max8": 21,
+          "max_full": 23,
+          "encounters": 626,
+          "turns": 5344,
+          "late_encounters": 313,
+          "extra_turns": 709
+        },
+        "comparisons": {
+          "menus": 24,
+          "options": 96,
+          "pairs8": 38,
+          "pairs_full": 36,
+          "retained": 34,
+          "reversed": 0
+        }
+      },
+      "Silent": {
+        "parents": {
+          "runs": 8,
+          "wins": 5,
+          "score8_sum": 1.1818181818181819,
+          "score_full_sum": 1.1818181818181819,
+          "increased": 0,
+          "max8": 0,
+          "max_full": 0,
+          "encounters": 10,
+          "turns": 116,
+          "late_encounters": 8,
+          "extra_turns": 37
+        },
+        "suffixes": {
+          "runs": 352,
+          "wins": 272,
+          "score8_sum": 87.63636363636361,
+          "score_full_sum": 103.37272727272725,
+          "increased": 68,
+          "max8": 21,
+          "max_full": 34,
+          "encounters": 544,
+          "turns": 6261,
+          "late_encounters": 464,
+          "extra_turns": 1955
+        },
+        "comparisons": {
+          "menus": 22,
+          "options": 88,
+          "pairs8": 32,
+          "pairs_full": 34,
+          "retained": 28,
+          "reversed": 0
+        }
+      }
+    }
+  },
+  "evaluation": {
+    "Ironclad": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "wins": 78,
+          "score8_sum": 33.252659574468105,
+          "score_full_sum": 34.3404255319149,
+          "increased": 7,
+          "max8": 9,
+          "max_full": 9,
+          "encounters": 156,
+          "turns": 1324,
+          "late_encounters": 76,
+          "extra_turns": 190,
+          "full_per_start": 0.3577127659574469,
+          "full_on_wins": 0.4402618657937808,
+          "turns_per_encounter": 8.487179487179487
+        },
+        "V9.14": {
+          "runs": 96,
+          "wins": 83,
+          "score8_sum": 35.4148936170213,
+          "score_full_sum": 37.83023049645393,
+          "increased": 16,
+          "max8": 4,
+          "max_full": 6,
+          "encounters": 166,
+          "turns": 1400,
+          "late_encounters": 77,
+          "extra_turns": 192,
+          "full_per_start": 0.3940649010047284,
+          "full_on_wins": 0.4557859095958305,
+          "turns_per_encounter": 8.433734939759036
+        },
+        "V9.22": {
+          "runs": 96,
+          "wins": 82,
+          "score8_sum": 38.07180851063832,
+          "score_full_sum": 40.718528368794345,
+          "increased": 15,
+          "max8": 6,
+          "max_full": 8,
+          "encounters": 164,
+          "turns": 1370,
+          "late_encounters": 75,
+          "extra_turns": 190,
+          "full_per_start": 0.4241513371749411,
+          "full_on_wins": 0.4965674191316384,
+          "turns_per_encounter": 8.353658536585366
+        }
+      },
+      "delta_full_per_start_95": [
+        -0.011986554373522362,
+        0.0743077487810284
+      ],
+      "delta_full_on_wins_95": [
+        -0.002292525559173121,
+        0.08713507536330939
+      ],
+      "common_wins": 81,
+      "common_delta_full": 0.046460467559758356
+    },
+    "Silent": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "wins": 67,
+          "score8_sum": 30.645454545454545,
+          "score_full_sum": 32.30909090909092,
+          "increased": 10,
+          "max8": 10,
+          "max_full": 12,
+          "encounters": 134,
+          "turns": 1393,
+          "late_encounters": 96,
+          "extra_turns": 349,
+          "full_per_start": 0.3365530303030304,
+          "full_on_wins": 0.4822252374491182,
+          "turns_per_encounter": 10.395522388059701
+        },
+        "V9.14": {
+          "runs": 96,
+          "wins": 65,
+          "score8_sum": 35.08181818181819,
+          "score_full_sum": 38.51818181818182,
+          "increased": 14,
+          "max8": 10,
+          "max_full": 15,
+          "encounters": 130,
+          "turns": 1330,
+          "late_encounters": 92,
+          "extra_turns": 319,
+          "full_per_start": 0.4012310606060607,
+          "full_on_wins": 0.5925874125874127,
+          "turns_per_encounter": 10.23076923076923
+        },
+        "V9.22": {
+          "runs": 96,
+          "wins": 66,
+          "score8_sum": 33.92727272727273,
+          "score_full_sum": 38.018181818181816,
+          "increased": 15,
+          "max8": 13,
+          "max_full": 16,
+          "encounters": 132,
+          "turns": 1329,
+          "late_encounters": 88,
+          "extra_turns": 306,
+          "full_per_start": 0.39602272727272725,
+          "full_on_wins": 0.5760330578512396,
+          "turns_per_encounter": 10.068181818181818
+        }
+      },
+      "delta_full_per_start_95": [
+        -0.04810842803030297,
+        0.03286695075757575
+      ],
+      "delta_full_on_wins_95": [
+        -0.06534078487727323,
+        0.026092931767150898
+      ],
+      "common_wins": 64,
+      "common_delta_full": -0.012499999999999994
+    }
+  }
+}
