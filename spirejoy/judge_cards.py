@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from joyrm.evidence import audit
+from joyrm.review import audit
 from judge_views import version
 from v2_blind import LABELS, name
 from v9_collect import ROLES, read
@@ -26,6 +26,8 @@ def describe(game, model):
                 after["strongest"],
             ]
         )
+    if "alignment" in report:
+        receipt["alignment"] = report["alignment"]
     logs = list(game["bosses"].values())
     for fight, log in zip(receipt["fights"], logs, strict=True):
         key = log["boss"]
@@ -87,5 +89,7 @@ def generate(label="judge"):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument("label", nargs="?", choices=["judge", "proof"], default="judge")
+    cli.add_argument(
+        "label", nargs="?", choices=["judge", "proof", "recur"], default="judge"
+    )
     generate(cli.parse_args().label)

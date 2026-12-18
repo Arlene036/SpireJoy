@@ -6,23 +6,26 @@ import json
 import sys
 
 from joyrm import MODEL, RewardModel
-from joyrm.evidence import audit
 from joyrm.realized import RealizedRewardModel
+from joyrm.reuse import ReuseRewardModel
+from joyrm.review import audit
 
-DEFAULT_VERSION = 2
+DEFAULT_VERSION = 3
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("input", nargs="?", default="-", help="JSONL, JSONL.gz, or stdin")
-    p.add_argument("--version", type=int, choices=[1, 2], default=DEFAULT_VERSION)
+    p.add_argument("--version", type=int, choices=[1, 2, 3], default=DEFAULT_VERSION)
     p.add_argument("--model", default=MODEL)
     p.add_argument("--pretty", action="store_true")
     p.add_argument(
         "--audit", action="store_true", help="check observed use and one-card removals"
     )
     args = p.parse_args()
-    rm = (RealizedRewardModel if args.version == 2 else RewardModel)(args.model)
+    rm = {1: RewardModel, 2: RealizedRewardModel, 3: ReuseRewardModel}[args.version](
+        args.model
+    )
     stream = (
         sys.stdin
         if args.input == "-"

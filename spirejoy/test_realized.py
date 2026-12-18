@@ -215,13 +215,14 @@ def test_isolated_distribution_without_actor_or_site_packages(tmp_path, monkeypa
             json.dump(g, f)
     monkeypatch.setattr(judge_pack, "PROOF", tmp_path)
     monkeypatch.setattr(judge_pack, "ROOT", tmp_path)
-    for version in (1, 2):
+    monkeypatch.setattr(judge_pack, "RECUR", tmp_path)
+    for version in (1, 2, 3):
         judge_pack.pack(version)
         with ZipFile(tmp_path / f"JoyRM-{version}.zip") as z:
             assert not any(k.endswith((".pt", ".e2ew")) for k in z.namelist())
             sheet = json.loads(z.read("example_run_score.json"))
-            assert (sheet["reward"] == 0.1) == (version == 2)
-            if version == 2:
+            assert (sheet["reward"] == 0.1) == (version >= 2)
+            if version >= 2:
                 assert json.loads(z.read("example_paid_score.json"))["reward"] > 0.1
 
 

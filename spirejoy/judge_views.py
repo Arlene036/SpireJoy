@@ -17,17 +17,22 @@ import prism_package
 import prism_report
 import proof_audit
 import proof_trial
+import recur_audit
+import recur_trial
 from axis_rollout import OPENINGS
 from duet_play import main
 from horizon_report import public_training
 from joyrm import RewardModel
 from joyrm.realized import RealizedRewardModel
+from joyrm.reuse import ReuseRewardModel
 from pulse_reward import Pulse
 from v9_collect import digest
 from weave_checks import context
 
 
 def version(tag):
+    if tag == "recur":
+        return recur_trial, recur_audit, ReuseRewardModel, 3
     if tag == "proof":
         return proof_trial, proof_audit, RealizedRewardModel, 2
     if tag == "judge":
@@ -57,8 +62,10 @@ def run(folder, role, opening, *, full=False, tag="judge"):
     meta = json.loads((folder / "summary.json").read_text())
     if meta["label"] == tag:
         paths = ["joyrm/model.json", "joyrm/__init__.py", "v9_score.py"]
-        if number == 2:
+        if number >= 2:
             paths.append("joyrm/realized.py")
+        if number == 3:
+            paths.extend(["joyrm/evidence.py", "joyrm/reuse.py"])
         for p in paths:
             if (
                 digest(Path(__file__).parent / p)
@@ -94,8 +101,10 @@ def report(tag="judge"):
     ROOT, DEV, POLICIES = trial.ROOT, trial.DEV, trial.POLICIES
     LABELS = (tag, "binary")
     fields = ("build_win", "combat_win", "joy_win", "payout")
-    if number == 2:
+    if number >= 2:
         fields += ("realized_win", "marked")
+    if number == 3:
+        fields += recur_audit.FIELDS
     d = prism_report.report(
         root=ROOT,
         dev=DEV,
@@ -103,7 +112,9 @@ def report(tag="judge"):
         labels=POLICIES[1:],
         policies_to_run=POLICIES,
         validated=lambda k: (
-            judge_fit.validate(k) if k in ("judge", "proof") else chord_fit.validate(k)
+            judge_fit.validate(k)
+            if k in ("judge", "proof", "recur")
+            else chord_fit.validate(k)
         ),
         check=trial.verify,
         menu_files=trial.files,
@@ -123,12 +134,15 @@ def report(tag="judge"):
         if "scorer" in cfg:
             cfg["scorer"] = portable(cfg["scorer"])
     d["held_reward_check"] = audit.held()
-    if number == 2:
+    if number >= 2:
         d["fit_coverage"] = json.loads((ROOT / "fit_coverage.json").read_text())
         d["audit_sha256"] = {
             k: digest(Path(k))
             for k in ("joyrm/evidence.py", "proof_audit.py", "judge_audit.py")
         }
+    if number == 3:
+        for k in ("recur_audit.py", "joyrm/review.py"):
+            d["audit_sha256"][k] = digest(Path(k))
     d["context"] = {}
     for label in LABELS:
         x = json.loads((ROOT / f"context-{label}.json").read_text())
@@ -148,7 +162,8 @@ def package(tag="judge"):
         Path(s)
         for s in (
             f"{tag.upper()}.md",
-            *(["JOYRM2.md"] if number == 2 else []),
+            *(["JOYRM3.md"] if number == 3 else []),
+            *(["JOYRM2.md"] if number >= 2 else []),
             "JOYRM.md",
             "../LICENSE",
             "../NOTICE",

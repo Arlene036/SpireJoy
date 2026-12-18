@@ -27,6 +27,10 @@ LABEL = "judge"
 
 
 def inputs(label):
+    if label == "recur":
+        import recur_score
+
+        return recur_score
     if label == "proof":
         import proof_score
 
@@ -126,10 +130,10 @@ def validate(label=LABEL):
     d = json.loads((folder / "summary.json").read_text())
     weave_fit.check_comparator(d["training"])
     expected = config(label)
-    # The released JoyRM 1 checkpoint predates explicit routing. Accept its exact
+    # Archived checkpoints predate the new routing. Accept their exact
     # published weights and trainer digest while still checking every input.
-    if label == LABEL and d["config"] != expected:
-        prior = json.loads(Path("results/judge.json").read_text())["training"][LABEL]
+    if label in (LABEL, "proof") and d["config"] != expected:
+        prior = json.loads(Path(f"results/{label}.json").read_text())["training"][label]
         if d["checkpoint"] == prior["checkpoint"] and d["actors"] == prior["actors"]:
             expected["sources"]["judge_fit"] = prior["config"]["sources"]["judge_fit"]
 
@@ -255,5 +259,7 @@ if __name__ == "__main__":
     import argparse
 
     cli = argparse.ArgumentParser()
-    cli.add_argument("label", choices=["judge", "proof"], nargs="?", default=LABEL)
+    cli.add_argument(
+        "label", choices=["judge", "proof", "recur"], nargs="?", default=LABEL
+    )
     main(cli.parse_args().label)

@@ -10,16 +10,18 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from joyrm import MODEL, RewardModel
-from joyrm.evidence import audit
 from joyrm.realized import RealizedRewardModel
+from joyrm.reuse import ReuseRewardModel
+from joyrm.review import audit
 from judge_trial import ROOT
 from proof_trial import ROOT as PROOF
+from recur_trial import ROOT as RECUR
 from v9_collect import digest, read
 
 
 def pack(version=1):
-    model = RealizedRewardModel() if version == 2 else RewardModel()
-    root = PROOF if version == 2 else ROOT
+    model = {1: RewardModel, 2: RealizedRewardModel, 3: ReuseRewardModel}[version]()
+    root = {1: ROOT, 2: PROOF, 3: RECUR}[version]
     # Use exactly the producer's resource ledger, without its NumPy calibration code.
     src = Path("v9_score.py").read_text()
     ledger = src[src.index("class Lots:") : src.index("def fights(")]
@@ -33,7 +35,7 @@ def pack(version=1):
         "example_deck": {"deck": ["INFLAME", "TWIN_STRIKE"]},
         "example_run": {k: example[k] for k in ("deck", "bosses", "won")},
     }
-    if version == 2:
+    if version >= 2:
         paid = next(
             g
             for path in sorted((root / "eval-binary").glob("Ironclad-*.gz"))
@@ -46,8 +48,10 @@ def pack(version=1):
         folder = Path(tmp)
         candidate = folder / dest.name
         with ZipFile(candidate, "w", ZIP_DEFLATED) as z:
-            if version == 2:
+            if version >= 2:
                 z.write("JOYRM2.md")
+            if version == 3:
+                z.write("JOYRM3.md")
             for f in ["../LICENSE", "../NOTICE", "JOYRM.md"]:
                 z.write(f, Path(f).name)
             for p in [
@@ -55,12 +59,14 @@ def pack(version=1):
                 MODEL.with_name("__init__.py"),
                 MODEL.with_name("realized.py"),
                 MODEL.with_name("evidence.py"),
+                MODEL.with_name("reuse.py"),
+                MODEL.with_name("review.py"),
             ]:
                 z.write(p, "joyrm/" + p.name)
             entry = MODEL.with_name("__main__.py").read_text()
             z.writestr(
                 "joyrm/__main__.py",
-                entry.replace("DEFAULT_VERSION = 2", f"DEFAULT_VERSION = {version}"),
+                entry.replace("DEFAULT_VERSION = 3", f"DEFAULT_VERSION = {version}"),
             )
             z.writestr(
                 "v9_score.py",
@@ -109,5 +115,5 @@ def pack(version=1):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument("--version", type=int, choices=[1, 2], default=1)
+    cli.add_argument("--version", type=int, choices=[1, 2, 3], default=1)
     pack(cli.parse_args().version)
