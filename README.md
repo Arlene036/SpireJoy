@@ -2,7 +2,7 @@
 
 SpireJoy trains a single policy for Ironclad and Silent with separate build and combat towers. An independent program scores the completed run from the deck and both Act 3 boss records. The policy receives a single scalar payment per run. All training trajectories come from simulation. Human gameplay informs the rule design only.
 
-[Policy report](spirejoy/JOY14.md) · [Reward guide](spirejoy/JOYRM14.md) · [Scorer](spirejoy/joyrm/joy14.py) · [Training](spirejoy/joy14_fit.py) · [Aggregate results](spirejoy/results/joy14.json)
+[Policy report](spirejoy/JOY14.md) · [Reward guide](spirejoy/JOYRM14.md) · [Scorer](spirejoy/joyrm/joy14.py) · [Training](spirejoy/joy14_fit.py) · [Aggregate results](spirejoy/results/joy14.json) · [Frozen-policy component audit](spirejoy/JOY15_PROBE.md)
 
 ## Results
 
