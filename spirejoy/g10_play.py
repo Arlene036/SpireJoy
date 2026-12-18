@@ -14,13 +14,17 @@ def main():
     if not (base / "policies.json").exists():
         raise SystemExit("Run play.py from the extracted SpireToy bundle.")
     policies = json.loads((base / "policies.json").read_text())
+    if "strongW" in policies:
+        os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("role", choices=["Ironclad", "Silent"])
     cli.add_argument("opening", type=int)
     cli.add_argument(
         "--policy",
         choices=policies,
-        default=next(
+        default="split"
+        if "strongW" in policies
+        else next(
             key for key in ("paired", "joint", "early", "deep") if key in policies
         ),
     )

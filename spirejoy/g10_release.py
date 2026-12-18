@@ -67,6 +67,11 @@ def package():
 def archive(
     bundle, edition, folder, panel, paths, models, *, executable=BIN, reviews=()
 ):
+    # The simulator can share its build name with a policy directory.
+    engine = executable.name
+    if any(m["actor"] == engine for m in models.values()):
+        engine = f"bin/{engine}"
+        models = {k: {**m, "engine": engine} for k, m in models.items()}
     tmp = bundle.with_suffix(".partial")
     with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=2) as z:
         for p in (
@@ -77,7 +82,7 @@ def archive(
             "sts2-wiki/LICENSE",
         ):
             z.write(Path("..", p), p)
-        z.write(executable, executable.name)
+        z.write(executable, engine)
         z.write(PACKAGE, PACKAGE.name)
         z.write("g10_play.py", "play.py")
         z.write("mesh_loop.py")
@@ -96,7 +101,7 @@ def archive(
         root = Path(tempdir)
         with ZipFile(tmp) as z:
             z.extractall(root)
-        (root / executable.name).chmod(0o755)
+        (root / engine).chmod(0o755)
         with ThreadPoolExecutor(10) as pool:
             jobs = [
                 pool.submit(verify, root, k, h, src, panel=panel)
