@@ -1,15 +1,15 @@
-# SpireJoy V9.24
+# SpireJoy V9.26
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V924_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V926_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.24 ·  Public-state Transformer
+                         V9.26 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -67,7 +67,7 @@ $$
 L_{\rm joint}=L_{\rm PPO}+0.5 L_{\rm value}-0.002H.
 $$
 
-Build estimates advantages with $\gamma=1$ and $\lambda_B=1$. Its value targets equal the final $W$ and $WM$ on the complete run. Combat keeps $\lambda_C=0.95$ and bootstraps at the next non-combat state. Both towers update together.
+Build estimates advantages with $\gamma=1$ and $\lambda_B=1$. Its value targets equal the final $W$ and $WM$ on the complete run. Combat uses $\lambda_C=1$ within each continuous segment and bootstraps at the next non-combat state. Only the final uninterrupted segment can receive a direct terminal score change. Both towers update together.
 
 The policy uses $\alpha=0.8$. The value loss is $0.2\,\mathrm{MSE}(V_W,W)+0.8\,\mathrm{MSE}(V_J,J)$ on Build states, with the corresponding bootstrapped targets in Combat. The clipped PPO term uses the same weights to combine advantages, then standardizes within character and tower. The ratio clip is [0.8, 1.2]. Entropy is normalized by the log of the legal action count, floored at two actions.
 
@@ -115,26 +115,28 @@ After a fork, all autonomous card reward screens contribute to PPO. The total lo
 
 ## Results
 
-The [training data](spirejoy/results/v924-curve.json) contain 32 natural starts and 91 intervention menus. Each of 370 legal options has four simulated continuations. The two batches are used twice in A, B, A, B order. Each joint update has a PPO weight of 4,096. The matched control uses the same initial policy, optimizer, trajectories, calibration and full-fight window. Only the interaction curve changes. In the control, the first two interactions each earn one eighth of the remaining base score and the rest earn zero.
+The [training archive summary](spirejoy/results/v926-curve.json) covers 32 parent runs and 91 intervention menus. Each of the 370 legal options has four simulated continuations. Batches A and B are reused in A, B, A, B order. Each update has a PPO weight of 4,096. The matched control uses the same initial policy, optimizer, simulation data, reward, and 145 preference pairs. The only change is Combat GAE λ from 0.95 to 1.
 
-The [credit audit](spirejoy/results/v923-credit.json) found changes in the unnormalized score advantage on 19.4% of Ironclad Build weight and 5.5% of Combat weight. For Silent, these figures were 34.2% and 10.0%. The two scoring rules retained 142 comparisons in common, with no direct reversals. Gradient effects also depend on normalization and clipping.
+The [direct credit audit](spirejoy/results/v926-credit.json) compares sensitivity to the same terminal score perturbation. Under the longer trace, the same 113 Ironclad and 205 Silent samples out of 2,048 per character receive a direct change. The mean absolute change rises from 0.00013 to 0.00067 and from 0.00042 to 0.00373 respectively. Both value targets also depend on trace decay.
 
-The [paired evaluation](spirejoy/results/v924-curve.json) applies the same diminishing score to all three policies. Each character has 96 natural starts in two panels of 48. Both panels have been used for diagnosis. The 1,000-start split remains untouched. Community gaps are offer-weighted absolute differences in pick rates on eligible shared cards.
+The [paired evaluation](spirejoy/results/v926-curve.json) applies a single score to all policies. Each character has 96 natural starts in two panels of 48. Both panels have been used for diagnosis. The independent 1,000-start split remains untouched. Community gaps are offer-weighted absolute differences in pick rates on eligible shared cards.
 
 | Character | Policy | Community gap (pp) | Wins | Cards per win | Skip rate | M per win | WM per start |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Ironclad | V8-B | 13.85 | 78/96 | 33.96 | 21.4% | 0.469 | 0.381 |
-| Ironclad | Matched control | 13.50 | 80/96 | 33.80 | 21.6% | 0.499 | 0.416 |
-| Ironclad | V9.24 | 13.50 | 80/96 | 33.81 | 21.6% | 0.498 | 0.415 |
+| Ironclad | Matched control | 13.50 | 80/96 | 33.81 | 21.6% | 0.498 | 0.415 |
+| Ironclad | V9.26 | 13.41 | 80/96 | 33.63 | 21.7% | 0.487 | 0.406 |
 | Silent | V8-B | 14.17 | 67/96 | 36.18 | 18.6% | 0.558 | 0.389 |
-| Silent | Matched control | 14.39 | 64/96 | 36.61 | 18.5% | 0.616 | 0.411 |
-| Silent | V9.24 | 14.33 | 65/96 | 36.62 | 18.6% | 0.622 | 0.421 |
+| Silent | Matched control | 14.33 | 65/96 | 36.62 | 18.6% | 0.622 | 0.421 |
+| Silent | V9.26 | 14.38 | 64/96 | 36.55 | 18.7% | 0.564 | 0.376 |
 
-Against the matched control, WM per start changed by −0.0007 for Ironclad and +0.0106 for Silent. Paired 95% bootstrap intervals were [−0.0062, +0.0048] and [−0.0026, +0.0296]. These intervals describe variation over reused starts with one training seed. First choices changed on 10 of 2,054 [identical menus](spirejoy/results/v924-menus.json). The results do not establish a policy improvement.
+Against the matched control, WM per start changed by −0.0090 for Ironclad and −0.0456 for Silent. The paired 95% bootstrap intervals were [−0.0517, +0.0303] and [−0.0910, −0.0043]. These intervals describe variation over the reused starts with one training seed. First choices changed on 6 of 2,054 [identical menus](spirejoy/results/v926-menus.json). The longer trace remains an experimental checkpoint.
 
-Reward picks, permanent deck additions and manual plays have separate denominators. The [full-run audit](spirejoy/results/v924-Silent-decks.json) covers all 96 frozen Silent starts. For example, Corrosive Wave was chosen on 0 of 33 reward menus, entered a permanent deck once through transformation, and was played manually 19 times across two starts. An action alone does not verify a productive interaction. Only the final two boss encounters enter the automatic reward. Human enjoyment and learning transfer remain unmeasured.
+In [49 shared Silent wins](spirejoy/results/v926-panels.json) the reward menu sequence, reward choices, final card names and upgrades, and boss identities matched. Mean M still declined by 0.0478 in this subgroup. This retrospective comparison leaves relics, potions and other state differences uncontrolled.
 
-[All card counts](spirejoy/results/v924-pooled.csv) · [Boss usage](spirejoy/results/v924-usage.csv) · [Paired rates](spirejoy/results/v924-pooled.json) · [Training summary](spirejoy/results/v924-training.json)
+The [full-run audit](spirejoy/results/v926-Silent-decks.json) covers every natural Silent start. Corrosive Wave was selected on 0 of 35 reward menus, entered a permanent deck once through transformation and was played manually 18 times across three runs. The transformed copy was drawn five times across the final two bosses without a manual play in those encounters. All named cards are post-freeze observations only. Human enjoyment and learning transfer remain unmeasured.
+
+[All card counts](spirejoy/results/v926-pooled.csv) · [Boss usage](spirejoy/results/v926-usage.csv) · [Paired rates](spirejoy/results/v926-pooled.json) · [Training summary](spirejoy/results/v926-training.json)
 
 ## Provenance
 

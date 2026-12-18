@@ -11,6 +11,7 @@ import torch
 
 from v8_train import chunks
 from v9_collect import PANEL, PARENT, ROLES, ROOT, collect, digest, weights
+from v9_data import FULL_POOLS
 from v9_run import done
 from v9_train import checked_forward, merge, post_menu, ppo, prepare, ranking, restore
 from v91_run import local_panel
@@ -114,7 +115,7 @@ def train(
 ):
     if combat_lam != 0.95 and (combat_lam != 1.0 or boss_pool != "mean_curve"):
         raise ValueError("Combat GAE ablation requires the curve control")
-    if boss_pool in ("mean_full", "mean_effect", "mean_curve") and (
+    if boss_pool in FULL_POOLS and (
         not (tail and fixed_bias and fix_spread)
         or fresh_batches is not None
         or any(
@@ -193,7 +194,7 @@ def train(
         raise ValueError("missing control")
     control = json.loads((CONTROL / "summary.json").read_text())
     if boss_pool != "peak" and (
-        boss_pool not in ("mean", "mean_full", "mean_effect", "mean_curve")
+        boss_pool not in ("mean", *FULL_POOLS)
         or alternate is None
         or alternate[1] is not None
         or second_folder is None
@@ -205,7 +206,7 @@ def train(
         raise ValueError("requires the mean-score experiment from the rollout source")
     if tail and (
         reset_build_momentum
-        or boss_pool not in ("mean", "mean_full", "mean_effect", "mean_curve")
+        or boss_pool not in ("mean", *FULL_POOLS)
         or second_folder != rollouts / "B"
     ):
         raise ValueError("tail behavior requires matching data and inherited momentum")
@@ -445,7 +446,15 @@ def train(
         raise ValueError("checkpoint missing")
 
 
-def assess(*, out=OUT, prev=PREV, name="V9.8", anchor="V9.7", rollout_folder=None):
+def assess(
+    *,
+    out=OUT,
+    prev=PREV,
+    name="V9.8",
+    anchor="V9.7",
+    rollout_folder=None,
+    eval_jobs=None,
+):
     model, control = out / "V9", prev / "V9"
     if not done(model) or not done(control):
         raise ValueError("missing assessment models")
@@ -462,7 +471,13 @@ def assess(*, out=OUT, prev=PREV, name="V9.8", anchor="V9.7", rollout_folder=Non
         paths = {
             "V8-B": local_panel(PARENT, REFERENCE / "reference/V8-B"),
             anchor: local_panel(control, prev / "eval"),
-            name: collect(out / "eval", actors[name], PANEL, "eval", 4),
+            name: collect(
+                out / "eval",
+                actors[name],
+                PANEL,
+                "eval",
+                4 if eval_jobs is None else eval_jobs,
+            ),
         }
         if (
             len(
@@ -485,6 +500,7 @@ def assess(*, out=OUT, prev=PREV, name="V9.8", anchor="V9.7", rollout_folder=Non
         model,
         {"V8-B": (DEST / "V8-B", PARENT), anchor: (prev / "repeat" / anchor, control)},
         anchor,
+        jobs=5 if eval_jobs is None else eval_jobs,
     )
     audit(
         model,

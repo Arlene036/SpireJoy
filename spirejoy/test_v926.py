@@ -75,3 +75,34 @@ def test_credit_comparison_detects_leakage():
     row["combat"]["mean_abs_delta_J_adv"] = 0.001
     with pytest.raises(ValueError, match="terminal sensitivity"):
         verify(base, trial)
+
+
+def test_observed_build_subgroup_ignores_combat_duration_but_checks_upgrades():
+    from collections import Counter
+    from copy import deepcopy
+
+    from test_v922 import TABLE, encounter
+    from v926_pairs import record
+
+    a = {
+        "start": 0,
+        "won": True,
+        "bosses": {"1": encounter(8), "2": encounter(9)},
+        "deck": [["x", False], ["y", True]],
+        "picks": [[1, 1, [[17, 1], [18, 0]], 0, 12]],
+    }
+    b = deepcopy(a)
+    b["deck"].reverse()
+    b["picks"][0][-1] = 19
+    counts = Counter()
+    record(a, b, TABLE, "r", counts)
+    assert counts["same_deck_boss_and_rewards"] == 1
+    b["deck"][0][1] = False
+    record(a, b, TABLE, "r", counts)
+    assert counts["same_reward_menus_and_choices"] == 2
+    assert counts["same_deck"] == counts["same_deck_boss_and_rewards"] == 1
+    b["won"] = False
+    record(a, b, TABLE, "r", counts)
+    assert counts["shared"] == 2 and counts["delta_sum"] == -1
+    with pytest.raises(ValueError, match="natural"):
+        record(a, dict(b, fork=[0]), TABLE, "r", counts)

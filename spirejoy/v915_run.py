@@ -60,6 +60,7 @@ def run(
     boss_pool="mean",
     previous=None,
     wait_for_eval=None,
+    eval_jobs=None,
     **treatment,
 ):
     if previous is None:
@@ -77,6 +78,7 @@ def run(
         ("mean_full", "mean_effect"),
         ("mean_effect", "mean_curve"),
         ("mean_curve", "mean_curve"),
+        ("mean_curve", "mean_blend"),
     }:
         raise ValueError("expected a matched two-boss control")
     control = CONTROL if prev == PREV else prev / "V9"
@@ -127,6 +129,7 @@ def run(
                     name=name,
                     anchor=anchor,
                     rollout_folder=ROLLS,
+                    eval_jobs=eval_jobs,
                 )
             if not (out / "scale.json").exists():
                 scale(control, model, out, name)

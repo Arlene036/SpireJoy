@@ -18,7 +18,7 @@ def existing(folder, model):
     return [(r, s, folder / f"{r}-{s}.gz") for s in NEW for r in ROLES]
 
 
-def run(root, name, model, controls, anchor):
+def run(root, name, model, controls, anchor, *, jobs=5):
     from v9_eval import report
 
     dest = root / "repeat"
@@ -34,7 +34,7 @@ def run(root, name, model, controls, anchor):
         paths = {k: existing(p, m) for k, (p, m) in controls.items()}
         if anchor not in paths or name in paths:
             raise ValueError("invalid anchor or duplicate policy")
-        collect(dest / name, weights(model), NEW, "eval", 5)
+        collect(dest / name, weights(model), NEW, "eval", jobs)
         paths[name] = existing(dest / name, model)
         report(paths, dest / "paired", anchor=anchor)
         (dest / "evaluated").write_text("ok\n")

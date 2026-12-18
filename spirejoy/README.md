@@ -1,6 +1,6 @@
-# SpireJoy V9.24 · Reproduction
+# SpireJoy V9.26 · Reproduction
 
-[Model card](../README.md) · [Report](V924_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V926_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -15,6 +15,18 @@ cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
 uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py
 ```
+
+## Joint training with an undiscounted Combat trace
+
+Prepare the diminishing interaction control using the following section. Run the matched trace comparison from this directory.
+
+```bash
+uv run --locked --with torch python v926_credit.py
+uv run --locked --with torch python -u v926_run.py
+uv run --locked --with torch python v926_pairs.py
+```
+
+The first command checks the unnormalized advantage changes against the frozen credit audit. The second trains both towers and evaluates the model on both complete panels. The third checks the natural starts, actor hashes and per-panel totals, then reports matched observed build subgroups. Review `runs/v926/curve.json` and `runs/v926/panels.json` for the outcome and the subgroup analysis. Only aggregates belong in source control.
 
 ## Joint training with diminishing interaction credit
 

@@ -9,6 +9,8 @@ import numpy as np
 from v9_collect import read
 from v9_score import fights, score, two_scores
 
+FULL_POOLS = ("mean_full", "mean_effect", "mean_curve", "mean_blend")
+
 
 def decode(path):
     buf = path.read_bytes()
@@ -61,7 +63,7 @@ def pairs(grid, alpha):
 
 
 def validate(games, rows, states, role, table, *, boss_pool="peak"):
-    if boss_pool not in ("peak", "mean", "mean_full", "mean_effect", "mean_curve"):
+    if boss_pool not in ("peak", "mean", *FULL_POOLS):
         raise ValueError("unknown boss aggregation")
     roots = {}
     by_act = {}
@@ -79,7 +81,11 @@ def validate(games, rows, states, role, table, *, boss_pool="peak"):
             raise ValueError("trajectory offsets or forced moves inconsistent")
         cursor = end
         # Relabel both the PPO targets and every option in the paired ranking grid.
-        if boss_pool == "mean_curve":
+        if boss_pool == "mean_blend":
+            from v927_blend import measure
+
+            _, s = measure(g, table, role)
+        elif boss_pool == "mean_curve":
             from v924_curve import measure
 
             _, s = measure(g, table, role)
