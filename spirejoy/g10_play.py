@@ -14,7 +14,7 @@ def main():
     if not (base / "policies.json").exists():
         raise SystemExit("Run play.py from the extracted SpireToy bundle.")
     policies = json.loads((base / "policies.json").read_text())
-    if "strongW" in policies:
+    if "guide" in policies or "strongW" in policies:
         os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("role", choices=["Ironclad", "Silent"])
@@ -22,10 +22,10 @@ def main():
     cli.add_argument(
         "--policy",
         choices=policies,
-        default="split"
-        if "strongW" in policies
-        else next(
-            key for key in ("paired", "joint", "early", "deep") if key in policies
+        default=next(
+            key
+            for key in ("guide", "split", "paired", "joint", "early", "deep")
+            if key in policies
         ),
     )
     cli.add_argument(
@@ -46,10 +46,19 @@ def main():
         choices=(0.0, 8.0, 16.0, 32.0, 64.0, 128.0),
         help="Early graph gain on a trained early policy",
     )
+    cli.add_argument(
+        "--prior",
+        type=float,
+        help="Directed prior multiplier in untempered logit units",
+    )
     args = cli.parse_args()
     meta = policies[args.policy]
     actor = base / meta["actor"]
     graph = meta["relation"]
+    if args.prior is not None:
+        if "lambda" not in graph or not 0 <= args.prior <= 16:
+            cli.error("Expected a directed policy and a weight from 0 to 16")
+        graph["lambda"] = args.prior
     if args.scale is not None:
         graph["scale"] = args.scale
     if args.gain is not None:
@@ -107,7 +116,7 @@ def main():
         len(history),
         file=sys.stderr,
     )
-    package = base / "JoyRM-16.pyz"
+    package = base / ("JoyRM-17.pyz" if "guide" in policies else "JoyRM-16.pyz")
     subprocess.run(
         [sys.executable, "-I", "-S", package, "--pretty"],
         input=json.dumps(game).encode(),

@@ -19,7 +19,7 @@ from joyrm.joy16 import Joy16RewardModel
 BUNDLE = OUT / "SpireToy-Graph10.zip"
 
 
-def verify(tmp, k, role, src, *, panel=PANEL):
+def verify(tmp, k, role, src, *, panel=PANEL, judge_cls=Joy16RewardModel):
     s = next(s for s in panel if read(src / f"{role}-{s}.gz")[0]["won"])
     (expected,) = read(src / f"{role}-{s}.gz")
     trace = tmp / f"{k}-{role}.jsonl"
@@ -45,7 +45,7 @@ def verify(tmp, k, role, src, *, panel=PANEL):
     if expected != got or len(json.loads(loops.read_text())["bosses"]) != 2:
         raise ValueError((k, role, "broken round trip"))
     got.pop("kg")
-    if json.loads(result) != json.loads(json.dumps(Joy16RewardModel().evaluate(got))):
+    if json.loads(result) != json.loads(json.dumps(judge_cls().evaluate(got))):
         raise ValueError((k, role, "scorer mismatch"))
 
 
@@ -65,7 +65,17 @@ def package():
 
 
 def archive(
-    bundle, edition, folder, panel, paths, models, *, executable=BIN, reviews=()
+    bundle,
+    edition,
+    folder,
+    panel,
+    paths,
+    models,
+    *,
+    executable=BIN,
+    reviews=(),
+    scorer=PACKAGE,
+    judge_cls=Joy16RewardModel,
 ):
     # The simulator can share its build name with a policy directory.
     engine = executable.name
@@ -83,7 +93,7 @@ def archive(
         ):
             z.write(Path("..", p), p)
         z.write(executable, engine)
-        z.write(PACKAGE, PACKAGE.name)
+        z.write(scorer, scorer.name)
         z.write("g10_play.py", "play.py")
         z.write("mesh_loop.py")
         z.write("JOYRM16.md")
@@ -104,7 +114,7 @@ def archive(
         (root / engine).chmod(0o755)
         with ThreadPoolExecutor(10) as pool:
             jobs = [
-                pool.submit(verify, root, k, h, src, panel=panel)
+                pool.submit(verify, root, k, h, src, panel=panel, judge_cls=judge_cls)
                 for k, src in paths.items()
                 for h in ROLES
             ]
