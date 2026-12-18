@@ -61,7 +61,7 @@ def scores(pair, net, w=None, scale=0.0, *, adapt=augment):
     return out
 
 
-def check_live(key, h, *, runtime=None, adapt=augment):
+def check_live(key, h, *, runtime=None, adapt=augment, bind=None):
     if runtime is None:
         folder, s, engine, label, r = OUT, STARTS[0], BIN, ARMS[key], model(key)
     else:
@@ -86,6 +86,8 @@ def check_live(key, h, *, runtime=None, adapt=augment):
         menus.append((rel[1], p[2], p[0]))
     net, w = network(label)
     pair = prepare(meta, menus, r["rotate"])
+    if bind is not None:
+        bind(net, pair[0], [x for x, _ in meta], menus)
     err = []
     for scale, j in [(0, 3), (r["scale"], 5)]:
         z = scores(pair, net, w, scale, adapt=adapt)
