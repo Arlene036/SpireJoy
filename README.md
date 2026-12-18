@@ -1,15 +1,15 @@
-# SpireJoy V9.32
+# SpireJoy V9.33
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V932_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v931_chain.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V933_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v931_chain.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.32 ·  Public-state Transformer
+                         V9.33 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -100,12 +100,21 @@ $$
 L_{\rm rank}=\frac12\sum_r\frac{\sum_{(i,j)\in r}w'_{ij}\ell_{ij}}{\sum_{(i,j)\in r}w'_{ij}}.
 $$
 
-Define $z^0$ as the reference logits and $z$ as the current logits. The pairwise logistic loss uses legal scores normalized to the rollout scale.
+In the [Build ranking loss](spirejoy/V933_CONTEXT.md) only, remove the average change in scores by action kind across menus. Within each update group menus by character and set of legal action kinds. For group $G$ with kinds $K$, $A_{mk}$ contains the options of kind $k$ on menu $m$. Each menu contributes one mean per kind. $z^0$ denotes the frozen source logits. The group means remain differentiable.
 
 $$
-\tilde z_i=(z_i-\bar z)\sqrt{\frac{1+\operatorname{Var}(z^0)}{1+\operatorname{Var}(z)}},\qquad
+b_k=\frac1{|G|}\sum_{m\in G}\frac1{|A_{mk}|}\sum_{i\in A_{mk}}(z_{mi}-z^0_{mi}),\qquad
+u_{mi}=z_{mi}-b_{k(i)}+\frac1{|K|}\sum_{k\in K}b_k.
+$$
+
+Groups with fewer than two menus or kinds retain $u=z$. Within each menu the pairwise logistic loss uses legal scores normalized to the rollout scale.
+
+$$
+\tilde z_i=(u_i-\bar u)\sqrt{\frac{1+\operatorname{Var}(z^0)}{1+\operatorname{Var}(u)}},\qquad
 \ell_{ij}=\log(1+\exp(\tilde z_j-\tilde z_i)).
 $$
+
+PPO and inference use the uncentered policy. Removing a shared shift from the ranking calculation still allows the final policy to change its general tendency to skip.
 
 The joint update combines both towers. The ranking term backpropagates through the Build policy and the shared encoder. Its coefficient depends on gradient norms over the parameters that both losses update.
 
@@ -144,28 +153,28 @@ After a fork, all autonomous card reward screens contribute to PPO. The total lo
 
 ## Results
 
-The [training data](spirejoy/results/v932-repeats.json) contain 32 parent runs and 91 sampled reward menus. All 370 legal options received eight matched continuations. The two fits share the same simulation archive, 1,480 PPO continuations, actor and optimizer initialization and four alternating updates. The control uses the original continuous comparison weights. The [treatment](spirejoy/results/v932-focus.json) raises the share of weight on pairs involving a frozen first choice from 51.78% to 75.89%.
+The [training data](spirejoy/results/v933-repeats.json) contain 32 parent runs and 91 sampled reward menus. All 370 legal options received eight matched continuations. The two fits share the same simulation archive, 1,480 PPO continuations, actor and optimizer initialization and four alternating updates. Both models use [identical target weights](spirejoy/results/v933-focus.json) for all 569 comparisons. Only the treatment centers the change in logits by kind in the ranking loss.
 
-The [common evaluation](spirejoy/results/v932-blend.json) takes the maximum of the three calibrated dimensions plus the interaction curve. The two reused validation panels have 48 starts each per character. One training seed was used. The 1,000-start test remains untouched. Community gaps are offer-weighted absolute differences in pick rates on eligible shared cards.
+The [common evaluation](spirejoy/results/v933-blend.json) takes the maximum of the three calibrated dimensions plus the interaction curve. The two reused validation panels have 48 starts each per character. One training seed was used. The 1,000-start test remains untouched. Community gaps are offer-weighted absolute differences in pick rates on eligible shared cards.
 
 | Character | Policy | Community gap (pp) | Wins | Cards per win | Skip rate | Common score per win | Common score per start |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Ironclad | V8-B | 13.85 | 78/96 | 33.96 | 21.44% | 0.469 | 0.381 |
-| Ironclad | Matched control | 13.40 | 79/96 | 33.71 | 22.27% | 0.478 | 0.394 |
-| Ironclad | V9.32 | 13.58 | 77/96 | 33.57 | 22.09% | 0.481 | 0.386 |
+| Ironclad | Matched control | 13.58 | 77/96 | 33.57 | 22.09% | 0.481 | 0.386 |
+| Ironclad | V9.33 | 13.53 | 78/96 | 33.64 | 21.91% | 0.491 | 0.399 |
 | Silent | V8-B | 14.17 | 67/96 | 36.18 | 18.65% | 0.558 | 0.389 |
-| Silent | Matched control | 14.11 | 63/96 | 36.49 | 18.22% | 0.612 | 0.402 |
-| Silent | V9.32 | 14.04 | 66/96 | 36.58 | 18.75% | 0.595 | 0.409 |
+| Silent | Matched control | 14.04 | 66/96 | 36.58 | 18.75% | 0.595 | 0.409 |
+| Silent | V9.33 | 13.98 | 66/96 | 36.24 | 18.72% | 0.583 | 0.401 |
 
-Against the matched control, the paired score differences per start were −0.0080 and +0.0071. The 95% bootstrap intervals were [−0.0442, +0.0308] and [−0.0316, +0.0466]. Using [the actual training score](spirejoy/results/v932-chain.json), the respective means per start were 0.359 → 0.351 and 0.361 → 0.369. Among [starts won by both policies](spirejoy/results/v932-panels.json), the common score fell by 0.0094 on 75 Ironclad runs and 0.0215 on 62 Silent runs. The working baseline remains unchanged.
+Against the matched control, the paired common score differences per start were +0.0130 for Ironclad and −0.0083 for Silent. The 95% bootstrap intervals were [−0.0134, +0.0382] and [−0.0464, +0.0286]. Using [the training score](spirejoy/results/v933-chain.json), the respective means per start were 0.351 → 0.361 and 0.369 → 0.362. Among [starts won by both policies](spirejoy/results/v933-panels.json), the common score rose by 0.0070 on 77 Ironclad runs and fell by 0.0028 on 64 Silent runs. Human enjoyment and transfer after instruction remain unmeasured.
 
-Only 10 of 2,054 [fixed menus](spirejoy/results/v932-menus.json) changed first choice. On 1,926 of 2,053 [comparable menus](spirejoy/results/v932-margins.json) the skip score increased relative to the best card. In the [training comparison audit](spirejoy/results/v932-shift.json) only 12 of 150 margins moved toward the higher-return option when taking was better, versus 107 of 128 when skipping was better. Of 126 [comparisons favoring a challenger](spirejoy/results/v932-rank-audit.json), both models ranked it above the frozen first choice in just two cases.
+Only 9 of 2,054 [fixed menus](spirejoy/results/v933-menus.json) changed first choice. Relative to the matched control, 1,958 of 2,053 [comparable margins](spirejoy/results/v933-margins.json) moved toward taking. Against the [shared initialization](spirejoy/results/v933-reference.json), however, 1,646 still moved toward skipping. The [training audit](spirejoy/results/v933-shift.json) found that 147 of 150 comparisons favoring a card moved toward the higher-return option, while only 4 of 128 favoring a skip did. No pair changed order. The working baseline remains unchanged.
 
-Silent discard-triggered automatic plays in the final two bosses increased from 41 to 54 on wins. [Eleven of the 13 additional events](spirejoy/results/v932-paired-auto.json) came from wins unique to the new policy. On the 62 shared wins, both policies recorded these events in 15 runs. Human enjoyment and transfer after instruction remain unmeasured.
+On wins, Silent discard-triggered automatic plays in the final two bosses fell from 54 to 43. [Ten of the eleven lost triggers](spirejoy/results/v933-paired-auto.json) came from two wins unique to the control. The same 57 winning starts with matching decks, boss identities and reward decisions produced 33 triggers for each policy. The [redraw audit](spirejoy/results/v933-redraw-audit.json) tracks productive repeated plays across turns as a separate diagnostic.
 
-The [observer](spirejoy/results/v932-Silent-windows.csv) checked 96 natural Silent starts after freezing the model. Corrosive Wave entered one deck by transformation and had 18 voluntary plays. It was selected on zero of 35 reward menus across 32 other runs. Its two [late-boss plays](spirejoy/results/v932-after.csv) had no later draw on the same turn and neither participated in a [credited resource chain](spirejoy/results/v932-participation.csv). The detailed event window excludes earlier floors.
+The [observer](spirejoy/results/v933-Silent-windows.csv) checked all 96 natural Silent starts after freezing the model. Corrosive Wave entered one deck by transformation and had 18 voluntary plays. It was selected on zero of 36 reward menus across 32 other runs. Its two [late-boss plays](spirejoy/results/v933-after.csv) had no later draw on the same turn and neither participated in a [credited resource chain](spirejoy/results/v933-participation.csv). The detailed event window excludes earlier floors.
 
-[All card counts](spirejoy/results/v932-pooled.csv) · [Boss usage](spirejoy/results/v932-usage.csv) · [Paired rates](spirejoy/results/v932-pooled.json) · [Training summary](spirejoy/results/v932-training.json)
+[All card counts](spirejoy/results/v933-pooled.csv) · [Boss usage](spirejoy/results/v933-usage.csv) · [Paired rates](spirejoy/results/v933-pooled.json) · [Training summary](spirejoy/results/v933-training.json)
 
 ## Provenance
 

@@ -116,6 +116,7 @@ if __name__ == "__main__":
         "31": "29",
         "32": "31",
         "33": "32",
+        "34": "33",
     }
     parser.add_argument("--trial", choices=tuple(controls), default="26")
     target = parser.parse_args().trial

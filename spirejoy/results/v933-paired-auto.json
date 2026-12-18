@@ -1,0 +1,123 @@
+{
+  "Ironclad": {
+    "all": {
+      "starts": 96,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "both": {
+      "starts": 77,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "matched": {
+      "starts": 71,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "neither": {
+      "starts": 18,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "changed": {
+      "starts": 6,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "only_trial": {
+      "starts": 1,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    }
+  },
+  "Silent": {
+    "all": {
+      "starts": 96,
+      "before": 54,
+      "after": 43,
+      "before_positive": 18,
+      "after_positive": 16,
+      "up": 1,
+      "down": 4
+    },
+    "neither": {
+      "starts": 28,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    },
+    "both": {
+      "starts": 64,
+      "before": 44,
+      "after": 43,
+      "before_positive": 16,
+      "after_positive": 16,
+      "up": 1,
+      "down": 2
+    },
+    "matched": {
+      "starts": 57,
+      "before": 33,
+      "after": 33,
+      "before_positive": 13,
+      "after_positive": 13,
+      "up": 0,
+      "down": 0
+    },
+    "changed": {
+      "starts": 7,
+      "before": 11,
+      "after": 10,
+      "before_positive": 3,
+      "after_positive": 3,
+      "up": 1,
+      "down": 2
+    },
+    "only_control": {
+      "starts": 2,
+      "before": 10,
+      "after": 0,
+      "before_positive": 2,
+      "after_positive": 0,
+      "up": 0,
+      "down": 2
+    },
+    "only_trial": {
+      "starts": 2,
+      "before": 0,
+      "after": 0,
+      "before_positive": 0,
+      "after_positive": 0,
+      "up": 0,
+      "down": 0
+    }
+  }
+}

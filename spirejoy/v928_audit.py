@@ -87,9 +87,14 @@ def audit(control, trial):
     trial_pool = json.loads((trial / "V9/summary.json").read_text())["boss_pool"]
     actual, actual_sig = (
         prepare_eight(output=trial, boss_pool=trial_pool)
-        if trial_pool == "mean_chain"
+        if trial_pool in ("mean_chain", "mean_reuse")
         else (menus, sig)
     )
+    expected = {"mean_blend": sig, trial_pool: actual_sig}
+    if trial_pool == "mean_reuse":
+        expected["mean_chain"] = json.loads((trial / "weights.json").read_text())[
+            "control_sha256"
+        ]
     models = []
     for p in (control, trial):
         meta = json.loads((p / "V9/summary.json").read_text())
@@ -97,8 +102,7 @@ def audit(control, trial):
         if (
             not (p / "blend.complete").is_file()
             or meta["actors"] != [digest(f) for f in actors]
-            or meta.get("rank_grid_sha256", sig)
-            != (actual_sig if meta.get("boss_pool") == "mean_chain" else sig)
+            or meta.get("rank_grid_sha256", sig) != expected[meta["boss_pool"]]
         ):
             raise ValueError("incomplete or mismatched actors")
         models.append(read_policy(actors[0])[0].eval())
@@ -110,7 +114,8 @@ def audit(control, trial):
         file = "joint-wins.json" if shared else "weights.json"
         base = trial
         if meta.get("focus_top"):
-            from v932_focus import CONTROL as base
+            if trial_pool == "mean_chain":
+                from v932_focus import CONTROL as base
 
             focus = json.loads((trial / "focus.json").read_text())
             if focus["rank_grid_sha256"] != actual_sig:
@@ -199,7 +204,7 @@ def audit(control, trial):
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument(
-        "--trial", choices=("28", "29", "30", "31", "32", "33"), default="28"
+        "--trial", choices=("28", "29", "30", "31", "32", "33", "34"), default="28"
     )
     version = parser.parse_args().trial
     before = Path("runs/v9" + ("29" if version == "31" else str(int(version) - 1)))

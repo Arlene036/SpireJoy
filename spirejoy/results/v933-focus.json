@@ -1,0 +1,113 @@
+{
+  "rank_grid_sha256": "20f4cd765b2bb617bc8f2b52072fea586ba55aa527111885e34b4ab8693496df",
+  "batches": {
+    "A": {
+      "Ironclad": {
+        "control": {
+          "pairs": 154,
+          "mass": 1.0098334791278107,
+          "slope": 0.4024776821693746,
+          "leader_pairs": 73,
+          "leader_mass": 0.4488672462742916,
+          "leader_slope": 0.17220891016398315,
+          "challenges": 34,
+          "challenge_mass": 0.189997545451777,
+          "menus": 23,
+          "legal": 96
+        },
+        "trial": {
+          "pairs": 154,
+          "mass": 1.009833479127811,
+          "slope": 0.3978809669005164,
+          "leader_pairs": 73,
+          "leader_mass": 0.7293503627010512,
+          "leader_slope": 0.2827465808978207,
+          "challenges": 34,
+          "challenge_mass": 0.30542566187607545,
+          "menus": 23,
+          "legal": 96
+        }
+      },
+      "Silent": {
+        "control": {
+          "pairs": 139,
+          "mass": 1.556234121035541,
+          "slope": 0.5947099423541131,
+          "leader_pairs": 68,
+          "leader_mass": 0.8713766680174293,
+          "leader_slope": 0.27552960901271706,
+          "challenges": 29,
+          "challenge_mass": 0.25604092414123947,
+          "menus": 22,
+          "legal": 90
+        },
+        "trial": {
+          "pairs": 139,
+          "mass": 1.5562341210355413,
+          "slope": 0.5732457460412996,
+          "leader_pairs": 68,
+          "leader_mass": 1.213805394526485,
+          "leader_slope": 0.41365557937060154,
+          "challenges": 29,
+          "challenge_mass": 0.39081844914644964,
+          "menus": 22,
+          "legal": 90
+        }
+      }
+    },
+    "B": {
+      "Ironclad": {
+        "control": {
+          "pairs": 144,
+          "mass": 1.639859639702585,
+          "slope": 0.5788323333475749,
+          "leader_pairs": 72,
+          "leader_mass": 0.8545334697409116,
+          "leader_slope": 0.2900815093145996,
+          "menus": 24,
+          "legal": 96,
+          "challenges": 35,
+          "challenge_mass": 0.2772752344303663
+        },
+        "trial": {
+          "pairs": 144,
+          "mass": 1.639859639702585,
+          "slope": 0.5817637339385039,
+          "leader_pairs": 72,
+          "leader_mass": 1.2471965547217483,
+          "leader_slope": 0.437388321922016,
+          "menus": 24,
+          "legal": 96,
+          "challenges": 35,
+          "challenge_mass": 0.4227021259981275
+        }
+      },
+      "Silent": {
+        "control": {
+          "pairs": 132,
+          "mass": 1.7162759816359807,
+          "slope": 0.7810858746041,
+          "leader_pairs": 66,
+          "leader_mass": 0.9365770682273296,
+          "leader_slope": 0.47473266316202367,
+          "challenges": 28,
+          "challenge_mass": 0.4826882469378384,
+          "menus": 22,
+          "legal": 88
+        },
+        "trial": {
+          "pairs": 132,
+          "mass": 1.7162759816359807,
+          "slope": 0.8659709453796355,
+          "leader_pairs": 66,
+          "leader_mass": 1.326426524931655,
+          "leader_slope": 0.7127943396585975,
+          "challenges": 28,
+          "challenge_mass": 0.7226174961813477,
+          "menus": 22,
+          "legal": 88
+        }
+      }
+    }
+  }
+}

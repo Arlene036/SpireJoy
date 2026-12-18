@@ -15,8 +15,8 @@ from v927_blend import blend
 OUT = Path("runs/v931")
 
 
-def connected_turns(boss, trace):
-    """Count each turn once if A enabled B and B enabled a settled C."""
+def connected_ids(boss, trace):
+    """Identify turns where A enabled B and B enabled a settled C."""
     events = boss["events"]
     nodes, parents = trace["nodes"], trace["parents"]
     turns = set()
@@ -33,7 +33,11 @@ def connected_turns(boss, trace):
                     and len({nodes[start], nodes[mid], nodes[end]}) == 3
                 ):
                     turns.add(turn)
-    return len(turns)
+    return turns
+
+
+def connected_turns(boss, trace):
+    return len(connected_ids(boss, trace))
 
 
 def measure(game, table, role, counts=None):
@@ -77,7 +81,7 @@ def measure(game, table, role, counts=None):
     return before, after
 
 
-def diagnostic():
+def diagnostic(observe=measure):
     """Summarize only the training data. The two blocks share the parent."""
     table = json.loads((ROOT / "calibration.json").read_text())
     result = {}
@@ -92,9 +96,9 @@ def diagnostic():
             ):
                 parent, *suffixes = read(folder / name)
                 if label == "first":
-                    measure(parent, table, role, group.setdefault("parents", Counter()))
+                    observe(parent, table, role, group.setdefault("parents", Counter()))
                 for game in suffixes:
-                    measure(game, table, role, group.setdefault(label, Counter()))
+                    observe(game, table, role, group.setdefault(label, Counter()))
     return result
 
 

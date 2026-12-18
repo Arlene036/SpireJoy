@@ -76,26 +76,19 @@ def combine(first, second, stats):
 
 def prepare_eight(batches=None, output=OUT, rollouts=ROLLS, *, boss_pool="mean_blend"):
     """Check menu order, actions, actor hashes, draws and original PPO targets."""
-    if boss_pool not in ("mean_blend", "mean_chain") or (boss_pool == "mean_chain") != (
-        output in (Path("runs/v931"), Path("runs/v932"), Path("runs/v933"))
-    ):
+    expected = {
+        **{Path(f"runs/v9{i}"): "mean_blend" for i in range(28, 31)},
+        **{Path(f"runs/v9{i}"): "mean_chain" for i in range(31, 34)},
+        Path("runs/v934"): "mean_reuse",
+    }
+    if output not in expected or boss_pool != expected[output]:
         raise ValueError("mismatched treatment and ranking archive")
     observe = measure
     if boss_pool == "mean_chain":
         from v931_chain import measure as observe
-    if (
-        output
-        not in (
-            OUT,
-            Path("runs/v929"),
-            Path("runs/v930"),
-            Path("runs/v931"),
-            Path("runs/v932"),
-            Path("runs/v933"),
-        )
-        or rollouts != ROLLS
-        or (batches is not None and set(batches) != {"A", "B"})
-    ):
+    elif boss_pool == "mean_reuse":
+        from v934_reuse import measure as observe
+    if rollouts != ROLLS or (batches is not None and set(batches) != {"A", "B"}):
         raise ValueError("requires frozen matched panels")
     table = json.loads((ROOT / "calibration.json").read_text())
     fingerprint = sha256()

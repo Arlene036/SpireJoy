@@ -118,21 +118,26 @@ def train(
     focus_top=False,
     center_kinds=False,
 ):
-    if center_kinds != (out == Path("runs/v933")):
+    reuse = out == Path("runs/v934")
+    if reuse != (boss_pool == "mean_reuse"):
+        raise ValueError("wrong archive for repeat use")
+    if center_kinds != (out == Path("runs/v933") or reuse):
         raise ValueError("wrong archive for conditional comparisons")
-    if focus_top != (out in (Path("runs/v932"), Path("runs/v933"))):
+    if focus_top != (out in (Path("runs/v932"), Path("runs/v933")) or reuse):
         raise ValueError("wrong archive for leader comparisons")
     if joint_win_rank and not weighted_rank:
         raise ValueError("joint-win ranking requires weighted pairs")
     if weighted_rank and not eight_repeats:
         raise ValueError("weighted rank requires the eight-draw control")
     chain = out == Path("runs/v931") or focus_top
-    if boss_pool == "mean_chain" and (not chain or not weighted_rank or joint_win_rank):
+    if boss_pool in ("mean_chain", "mean_reuse") and (
+        not chain or not weighted_rank or joint_win_rank
+    ):
         raise ValueError("connected reward needs the weighted all-outcome control")
-    if chain and boss_pool != "mean_chain":
+    if chain and boss_pool not in ("mean_chain", "mean_reuse"):
         raise ValueError("expected connected reward")
     if eight_repeats and (
-        boss_pool not in ("mean_blend", "mean_chain")
+        boss_pool not in ("mean_blend", "mean_chain", "mean_reuse")
         or alternate is None
         or alternate[1] is not None
     ):
@@ -288,7 +293,9 @@ def train(
         elif weighted_rank:
             from v929_weight import weighted_pairs
 
-            if focus_top:
+            if reuse:
+                from v934_profile import preflight
+            elif focus_top:
                 from v932_focus import preflight
             elif boss_pool == "mean_chain":
                 from v931_profile import preflight

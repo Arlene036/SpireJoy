@@ -81,6 +81,11 @@ def finish(out, *, name=NAME, anchor=ANCHOR, prev=PREV, check=matched):
             actual, summary[role]["parents"]["score_chain_sum"], abs_tol=1e-9
         ):
             raise ValueError("parent PPO targets disagree")
+    evaluate_scores(out, name, anchor, prev, training)
+
+
+def evaluate_scores(out, name, anchor, prev, training, *, extra=None):
+    """Keep the two fixed scales, optionally reporting a new treatment as well."""
     table = json.loads((ROOT / "calibration.json").read_text())
 
     def evaluate(observe, keys):
@@ -97,6 +102,27 @@ def finish(out, *, name=NAME, anchor=ANCHOR, prev=PREV, check=matched):
 
     common_scores = evaluate(common, ("curve", "blend"))
     chain_scores = evaluate(measure, ("blend", "chain"))
+    if extra is not None:
+        key, observe = extra
+        expanded = validation(
+            out,
+            table,
+            name=name,
+            anchor=anchor,
+            prev=prev,
+            ref_file="chain.json",
+            observe=observe,
+            keys=("chain", key),
+        )
+        for role in ROLES:
+            for label, values in chain_scores[role]["policies"].items():
+                if not math.isclose(
+                    values["score_chain_sum"],
+                    expanded[role]["policies"][label]["score_chain_sum"],
+                    abs_tol=1e-10,
+                ):
+                    raise ValueError("changed chain scores")
+        write(out / f"{key}.json", {"evaluation": expanded})
     for role in ROLES:
         for label, values in common_scores[role]["policies"].items():
             if not math.isclose(

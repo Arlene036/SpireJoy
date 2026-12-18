@@ -54,14 +54,22 @@ def run(version):
     control, trial = [
         Path("runs/v9" + str(v)) for v in (int(version) - 1, int(version))
     ]
-    panel, signature = prepare_eight(output=trial, boss_pool="mean_chain")
+    reuse = int(version) == 34
+    panel, signature = prepare_eight(
+        output=trial, boss_pool="mean_reuse" if reuse else "mean_chain"
+    )
+    previous = (
+        json.loads((trial / "weights.json").read_text())["control_sha256"]
+        if reuse
+        else signature
+    )
     checks = json.loads((trial / "rank-audit.json").read_text())
     policies = []
     for folder in (control, trial):
         files = weights(folder / "V9")
         meta = json.loads((folder / "V9/summary.json").read_text())
         if (
-            meta["rank_grid_sha256"] != signature
+            meta["rank_grid_sha256"] != (previous if folder == control else signature)
             or meta["actors"] != list(map(digest, files))
             or not (folder / "blend.complete").is_file()
         ):
@@ -200,7 +208,23 @@ def paired_auto(control, trial):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("32", "33"), required=True)
+    parser.add_argument("--trial", choices=("32", "33", "34"), required=True)
     version = parser.parse_args().trial
     run(version)
-    paired_auto(Path("runs/v9" + str(int(version) - 1)), Path("runs/v9" + version))
+    root = Path("runs/v9" + version)
+    paired_auto(Path("runs/v9" + str(int(version) - 1)), root)
+    if version == "34":
+        from v934_audit import run as redraw_audit
+
+        redraw_audit(int(version))
+    if all(
+        (root / f).is_file()
+        for f in (
+            "margins.json",
+            "panels.json",
+            "after.csv",
+            "duration.json",
+            "participation.csv",
+        )
+    ):
+        (root / "diagnostics.complete").touch(exist_ok=True)

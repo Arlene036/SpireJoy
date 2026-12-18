@@ -242,9 +242,9 @@ def summarize_silent(root, label):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("31", "32", "33"), required=True)
+    parser.add_argument("--trial", choices=("31", "32", "33", "34"), required=True)
     trial = parser.parse_args().trial
-    audit({"31": "29", "32": "31", "33": "32"}[trial], trial)
+    audit({"31": "29", "32": "31", "33": "32", "34": "33"}[trial], trial)
     folder = Path("runs/v9" + trial)
     if (folder / "Silent-decks.json").is_file():
         summarize_silent(folder, "V9." + trial)

@@ -1,0 +1,201 @@
+{
+  "Ironclad": {
+    "V8-B": {
+      "V9.32": {
+        "total": 1044,
+        "changed": 33,
+        "menus": 1043,
+        "increased": 825,
+        "decreased": 218,
+        "median_delta": 2.017447829246521,
+        "q25": 0.33416062593460083,
+        "q75": 3.805266857147217,
+        "to_skip": 13,
+        "to_card": 7
+      },
+      "V9.33": {
+        "total": 1044,
+        "changed": 34,
+        "menus": 1043,
+        "increased": 822,
+        "decreased": 221,
+        "median_delta": 1.982913613319397,
+        "q25": 0.30593037605285645,
+        "q75": 3.7676467895507812,
+        "to_skip": 11,
+        "to_card": 8
+      }
+    },
+    "source": {
+      "V9.32": {
+        "total": 1044,
+        "changed": 25,
+        "menus": 1043,
+        "increased": 826,
+        "decreased": 217,
+        "median_delta": 1.4340229034423828,
+        "q25": 0.2338605523109436,
+        "q75": 2.7343243062496185,
+        "to_skip": 11,
+        "to_card": 6
+      },
+      "V9.33": {
+        "total": 1044,
+        "changed": 26,
+        "menus": 1043,
+        "increased": 819,
+        "decreased": 224,
+        "median_delta": 1.378870964050293,
+        "q25": 0.20432725548744202,
+        "q75": 2.655456781387329,
+        "to_skip": 9,
+        "to_card": 7
+      }
+    },
+    "V9.31": {
+      "V9.32": {
+        "total": 1044,
+        "changed": 8,
+        "menus": 1043,
+        "increased": 979,
+        "decreased": 64,
+        "median_delta": 0.16001129150390625,
+        "q25": 0.06151518225669861,
+        "q75": 0.30563196539878845,
+        "to_skip": 6,
+        "to_card": 0
+      },
+      "V9.33": {
+        "total": 1044,
+        "changed": 4,
+        "menus": 1043,
+        "increased": 881,
+        "decreased": 162,
+        "median_delta": 0.10565662384033203,
+        "q25": 0.024851888418197632,
+        "q75": 0.23123812675476074,
+        "to_skip": 3,
+        "to_card": 0
+      }
+    },
+    "V9.32": {
+      "V9.33": {
+        "total": 1044,
+        "changed": 4,
+        "menus": 1043,
+        "increased": 88,
+        "decreased": 955,
+        "median_delta": -0.04853701591491699,
+        "q25": -0.08282019197940826,
+        "q75": -0.021548330783843994,
+        "to_skip": 0,
+        "to_card": 3
+      }
+    },
+    "overlap": {
+      "previous_changes": 8,
+      "reverted": 4,
+      "persisted": 4
+    }
+  },
+  "Silent": {
+    "V8-B": {
+      "V9.32": {
+        "total": 1010,
+        "changed": 28,
+        "menus": 1010,
+        "increased": 829,
+        "decreased": 181,
+        "median_delta": 2.662393569946289,
+        "q25": 0.6327691674232483,
+        "q75": 4.732266426086426,
+        "to_skip": 13,
+        "to_card": 6
+      },
+      "V9.33": {
+        "total": 1010,
+        "changed": 29,
+        "menus": 1010,
+        "increased": 822,
+        "decreased": 188,
+        "median_delta": 2.583509922027588,
+        "q25": 0.5422045812010765,
+        "q75": 4.587401509284973,
+        "to_skip": 12,
+        "to_card": 8
+      }
+    },
+    "source": {
+      "V9.32": {
+        "total": 1010,
+        "changed": 17,
+        "menus": 1010,
+        "increased": 836,
+        "decreased": 174,
+        "median_delta": 1.883453130722046,
+        "q25": 0.44224774837493896,
+        "q75": 3.3111316561698914,
+        "to_skip": 9,
+        "to_card": 3
+      },
+      "V9.33": {
+        "total": 1010,
+        "changed": 18,
+        "menus": 1010,
+        "increased": 827,
+        "decreased": 183,
+        "median_delta": 1.728092983365059,
+        "q25": 0.3397907391190529,
+        "q75": 3.1485190391540527,
+        "to_skip": 8,
+        "to_card": 5
+      }
+    },
+    "V9.31": {
+      "V9.32": {
+        "total": 1010,
+        "changed": 2,
+        "menus": 1010,
+        "increased": 947,
+        "decreased": 63,
+        "median_delta": 0.21069568395614624,
+        "q25": 0.08464305102825165,
+        "q75": 0.40253758430480957,
+        "to_skip": 1,
+        "to_card": 0
+      },
+      "V9.33": {
+        "total": 1010,
+        "changed": 5,
+        "menus": 1010,
+        "increased": 692,
+        "decreased": 318,
+        "median_delta": 0.07247447967529297,
+        "q25": -0.02282273769378662,
+        "q75": 0.23486697673797607,
+        "to_skip": 0,
+        "to_card": 2
+      }
+    },
+    "V9.32": {
+      "V9.33": {
+        "total": 1010,
+        "changed": 5,
+        "menus": 1010,
+        "increased": 7,
+        "decreased": 1003,
+        "median_delta": -0.13252735137939453,
+        "q25": -0.21305406093597412,
+        "q75": -0.07726675271987915,
+        "to_skip": 0,
+        "to_card": 3
+      }
+    },
+    "overlap": {
+      "previous_changes": 2,
+      "persisted": 1,
+      "new_changes": 4,
+      "reverted": 1
+    }
+  }
+}
