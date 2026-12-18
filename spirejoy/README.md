@@ -1,6 +1,6 @@
-# SpireJoy V9.22 · Reproduction
+# SpireJoy V9.23 · Reproduction
 
-[Model card](../README.md) · [Report](V922_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V923_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,19 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py
 ```
+
+## Joint training with persistent interaction credit
+
+Prepare the full-fight control below. For the separate credit audit, the two original training batches suffice. From this directory run
+
+```bash
+uv run --locked --with torch python -u v923_run.py
+uv run --locked --with torch python v923_credit.py
+```
+
+The comparison runner checks matched updates and natural panels. Use `runs/v923/effects.json` for paired scores under both reward definitions and `runs/v923/credit.json` for the direct PPO advantage audit. The older `boss.json` table uses eight turns only. The [specification](V923_REWARD.md) describes observation limits and score sensitivity. Checkpoints, raw replays and private observations stay local.
 
 ## Full-fight reward
 

@@ -48,7 +48,7 @@ $$
 s'=s+(1-s)\frac{1-2^{-n}}{4}.
 $$
 
-Each additional distinct interaction contributes half the preceding increment. The second interaction now earns less, and interactions beyond two can change the score. At $s=1$ the original saturation remains. The [relabeling table](results/v924-relabel.json) shows how often the new curve changes the same simulated outcomes. Both curves retain 144 stable comparisons, with 142 shared pairs and no reversed pairs.
+Each additional distinct interaction contributes half the preceding increment. The second interaction now earns less, and interactions beyond two can change the score. At $s=1$ the original saturation remains. The [relabeling table](results/v924-relabel.json) shows how often the new curve changes the same simulated outcomes. The hard cap produces 144 stable comparisons and the diminishing curve produces 145. They share 142 pairs with no reversals.
 
 Run `uv run --locked --with torch python -u v924_run.py` from this directory after the hard-cap arm has trained. The two experiments use independent directories. Before evaluating, the curve runner acquires a shared lock on the earlier fit and checks all evaluation markers. The checkpoint comparison covers the source, optimizer lineage, budget, trajectory counts and win targets. No training step reads the post-fit card usage observations.
 

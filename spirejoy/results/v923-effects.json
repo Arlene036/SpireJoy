@@ -1,0 +1,297 @@
+{
+  "training": {
+    "A": {
+      "Ironclad": {
+        "parents": {
+          "runs": 8,
+          "wins": 6,
+          "score_full_sum": 1.625,
+          "score_effect_sum": 1.8515625,
+          "increased": 2,
+          "evidence": 2,
+          "saturated": 0,
+          "repeated": 2,
+          "draw": 1,
+          "hit": 17
+        },
+        "suffixes": {
+          "runs": 384,
+          "wins": 320,
+          "score_full_sum": 120.8439716312056,
+          "score_effect_sum": 138.4084663120568,
+          "increased": 173,
+          "evidence": 196,
+          "saturated": 11,
+          "repeated": 175,
+          "hit": 1311,
+          "draw": 230,
+          "block": 25,
+          "gain": 23
+        },
+        "comparisons": {
+          "menus": 23,
+          "options": 96,
+          "pairs_full": 42,
+          "pairs_effect": 41,
+          "retained": 38,
+          "reversed": 0
+        }
+      },
+      "Silent": {
+        "parents": {
+          "runs": 8,
+          "wins": 5,
+          "score_full_sum": 2.2454545454545456,
+          "score_effect_sum": 2.540909090909091,
+          "increased": 2,
+          "evidence": 2,
+          "saturated": 0,
+          "repeated": 3,
+          "gen": 22
+        },
+        "suffixes": {
+          "runs": 360,
+          "wins": 268,
+          "score_full_sum": 131.08181818181814,
+          "score_effect_sum": 148.68863636363642,
+          "increased": 135,
+          "evidence": 150,
+          "saturated": 34,
+          "repeated": 249,
+          "gain": 32,
+          "block": 6,
+          "gen": 1661,
+          "draw": 1
+        },
+        "comparisons": {
+          "menus": 22,
+          "options": 90,
+          "pairs_full": 30,
+          "pairs_effect": 32,
+          "retained": 29,
+          "reversed": 0
+        }
+      }
+    },
+    "B": {
+      "Ironclad": {
+        "parents": {
+          "runs": 8,
+          "wins": 7,
+          "score_full_sum": 4.188829787234045,
+          "score_effect_sum": 4.313829787234045,
+          "increased": 2,
+          "evidence": 3,
+          "saturated": 0,
+          "repeated": 3,
+          "hit": 12,
+          "block": 5,
+          "draw": 3
+        },
+        "suffixes": {
+          "runs": 384,
+          "wins": 313,
+          "score_full_sum": 157.06826241134792,
+          "score_effect_sum": 167.59308510638337,
+          "increased": 116,
+          "evidence": 136,
+          "saturated": 23,
+          "repeated": 159,
+          "hit": 1150,
+          "draw": 102,
+          "block": 31,
+          "gain": 36,
+          "gen": 1
+        },
+        "comparisons": {
+          "menus": 24,
+          "options": 96,
+          "pairs_full": 36,
+          "pairs_effect": 38,
+          "retained": 33,
+          "reversed": 0
+        }
+      },
+      "Silent": {
+        "parents": {
+          "runs": 8,
+          "wins": 5,
+          "score_full_sum": 1.1818181818181819,
+          "score_effect_sum": 1.772727272727273,
+          "increased": 3,
+          "evidence": 3,
+          "saturated": 0,
+          "repeated": 5,
+          "gen": 22
+        },
+        "suffixes": {
+          "runs": 352,
+          "wins": 272,
+          "score_full_sum": 103.37272727272725,
+          "score_effect_sum": 131.08977272727276,
+          "increased": 174,
+          "evidence": 188,
+          "saturated": 34,
+          "repeated": 290,
+          "gain": 75,
+          "gen": 1860,
+          "block": 29
+        },
+        "comparisons": {
+          "menus": 22,
+          "options": 88,
+          "pairs_full": 34,
+          "pairs_effect": 33,
+          "retained": 31,
+          "reversed": 0
+        }
+      }
+    }
+  },
+  "evaluation": {
+    "Ironclad": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "wins": 78,
+          "score_full_sum": 34.3404255319149,
+          "score_effect_sum": 36.85920877659576,
+          "increased": 23,
+          "evidence": 30,
+          "saturated": 9,
+          "repeated": 29,
+          "draw": 23,
+          "hit": 147,
+          "block": 1,
+          "gen": 17,
+          "gain": 6
+        },
+        "V9.22": {
+          "runs": 96,
+          "wins": 82,
+          "score_full_sum": 40.718528368794345,
+          "score_effect_sum": 42.68256870567378,
+          "increased": 21,
+          "evidence": 27,
+          "saturated": 8,
+          "repeated": 33,
+          "draw": 32,
+          "hit": 156,
+          "block": 1,
+          "gen": 17,
+          "gain": 13
+        },
+        "V9.23": {
+          "runs": 96,
+          "wins": 80,
+          "score_full_sum": 38.044769503546114,
+          "score_effect_sum": 40.258366578014204,
+          "increased": 22,
+          "evidence": 29,
+          "saturated": 9,
+          "repeated": 31,
+          "draw": 28,
+          "hit": 156,
+          "block": 1,
+          "gen": 13,
+          "gain": 17
+        }
+      },
+      "full": {
+        "common_wins": 79,
+        "common_delta": -0.017146961127569808,
+        "delta_per_win_95": [
+          -0.06086591514682175,
+          0.016808380383184877
+        ],
+        "delta_per_start_95": [
+          -0.06601966515218671,
+          0.005721317228132439
+        ]
+      },
+      "effect": {
+        "common_wins": 79,
+        "common_delta": -0.013988015082143828,
+        "delta_per_win_95": [
+          -0.055455603149200346,
+          0.019029313174651362
+        ],
+        "delta_per_start_95": [
+          -0.06163964959182921,
+          0.00625608908650999
+        ]
+      }
+    },
+    "Silent": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "wins": 67,
+          "score_full_sum": 32.30909090909092,
+          "score_effect_sum": 38.77159090909091,
+          "increased": 45,
+          "evidence": 53,
+          "saturated": 12,
+          "repeated": 91,
+          "gen": 479,
+          "block": 26,
+          "gain": 27,
+          "hit": 1,
+          "status_with_paid_flow": 1
+        },
+        "V9.22": {
+          "runs": 96,
+          "wins": 66,
+          "score_full_sum": 38.018181818181816,
+          "score_effect_sum": 42.22272727272726,
+          "increased": 35,
+          "evidence": 46,
+          "saturated": 16,
+          "repeated": 82,
+          "gen": 454,
+          "block": 8,
+          "gain": 29,
+          "hit": 33
+        },
+        "V9.23": {
+          "runs": 96,
+          "wins": 64,
+          "score_full_sum": 35.86363636363637,
+          "score_effect_sum": 40.39886363636365,
+          "increased": 36,
+          "evidence": 46,
+          "saturated": 13,
+          "repeated": 81,
+          "gen": 468,
+          "block": 6,
+          "gain": 40,
+          "hit": 33
+        }
+      },
+      "full": {
+        "common_wins": 62,
+        "common_delta": -0.007771260997067452,
+        "delta_per_win_95": [
+          -0.06618038324358719,
+          0.02913269013306395
+        ],
+        "delta_per_start_95": [
+          -0.06932054924242415,
+          0.022353219696969715
+        ]
+      },
+      "effect": {
+        "common_wins": 62,
+        "common_delta": -0.005920087976539595,
+        "delta_per_win_95": [
+          -0.05149498638412494,
+          0.03061631175798603
+        ],
+        "delta_per_start_95": [
+          -0.06262547348484854,
+          0.02361624053030303
+        ]
+      }
+    }
+  }
+}
