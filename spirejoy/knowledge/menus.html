@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpireToy · 图谱与抓牌</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0c2021;color:#f7f0dc;margin:0 auto;max-width:1100px;padding:24px 4vw 72px;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.flex{justify-content:space-between}header{border-bottom:1px solid #395959;padding-bottom:12px;color:#ffc986;letter-spacing:.06em}
+h1{font-size:clamp(24px,4vw,36px);margin:24px 0 6px}h2{font-size:20px;margin:.3em 0}
+p{color:#b7d2cb;margin:.42em 0 1em}small{color:#bed4cc}button,input,select{font:inherit;color:inherit;background:#143332;border:1px solid #51716c;border-radius:9px;padding:6px 12px;max-width:100%}
+button,select{cursor:pointer}button:disabled{opacity:.4}button:hover,select:focus-visible{border-color:#f6be74}
+section{border-radius:15px;background:#153231;margin:16px 0;padding:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.chips span{background:#234944;padding:3px 9px;border-radius:7px}.up{color:#9aefbc}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:clamp(13px,1.7vw,16px)}
+th,td{text-align:center;padding:12px 4px;overflow-wrap:anywhere;border-bottom:1px solid #34514f}
+td:first-child,th:first-child{text-align:left;width:23%}tr:last-child td{border:0}
+.gold{color:#ffce88}td.win{background:#285549;color:#a7ffbf;font-weight:bold}
+nav>*{min-width:0}#search{width:185px}
+@media(max-width:540px){section{padding:12px}body{padding:15px 3vw}nav{gap:5px}nav>*{font-size:14px;padding:6px}#search{width:100%}td,th{padding:9px 1px}td:first-child,th:first-child{width:19%}}
+</style>
+<header><b>SPIRE TOY　/　A10</b><span>同局面抓牌对照</span></header>
+<h1>拿掉图谱，模型还会这么选吗？</h1>
+<p>每行是一套训练权重，绿色是首选。默认关闭推理图谱，切换后可看同一组权重被临时调整的幅度。百分比表示策略偏好，不能当作胜率。</p>
+<nav style="margin-bottom:14px"><small>看实例</small><button data-case="874">刀刃之舞与涂毒</button><button data-case="63">第二幕的铁斩波</button><button data-case="877">早有准备或预判</button></nav>
+<nav>
+<select id="hero" aria-label="角色"><option value="">全部角色</option><option value="0">战士</option><option value="1">猎人</option></select>
+<select id="mode" aria-label="筛选"><option value="learn">关图后有改选</option><option value="boost">推理图谱改变首选</option><option value="all">全部局面</option></select>
+<select id="where" aria-label="搜索范围"><option value="any">全部内容</option><option value="offered">只搜候选</option></select>
+<input id="search" type="search" placeholder="搜索已有牌、遗物、候选牌" aria-label="搜索">
+</nav>
+<section>
+<div class="flex"><span id="count"></span><nav><button id="prev">上一题</button><button id="next">下一题</button></nav></div>
+<div id="state"></div>
+</section>
+<section>
+<div class="flex"><h2>同一组候选</h2><select id="scale" aria-label="推理权重"><option value="0">推理图谱关闭</option><option value="1">推理权重 1</option><option value="2">推理权重 2</option><option value="3">权重 3 · 只重排牌</option></select></div>
+<div id="results"></div>
+<div id="evidence"></div>
+</section>
+<small>图谱分 K 根据现有牌、入手先后和缺口计算。四组策略都保留跳过。筛选“关图后有改选”比较四套权重的原始首选。“推理图谱改变首选”检查从关闭到权重 2 的变化。权重 3 保留原来的拿牌或跳过决定，再比较三张牌。百分比按评估分数用温度 1 展示，训练时则用温度 1.5 并精确保留跳过概率。部分牌可能以英文标识显示。</small>
+<script>
+const rows=__DATA__, el=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const win=z=>z.indexOf(Math.max(...z))
+function adjust(z,k,t){
+ const a=z.map((v,i)=>v+k[i]*t)
+ if(t===3){
+  const top=Math.max(...a.slice(0,3)),before=Math.max(...z.slice(0,3))
+  for(let i=0;i<3;i++)a[i]=(a[i]-top)+before
+ }
+ return a
+}
+function percent(v){return v>.999?'>99.9%':v<.001?'<0.1%':(v*100).toFixed(1)+'%'}
+let subset=[],n=0
+function filter(){
+ const query=el('search').value.trim().toLowerCase(),hero=el('hero').value,mode=el('mode').value
+ subset=rows.filter(([h,a,f,d,r,o,k,L])=>(!hero||String(h)==hero)&&JSON.stringify(el('where').value==='offered'?o:[d,r,o]).toLowerCase().includes(query)&&(mode=='all'||(mode=='learn'?new Set(L.map(win)).size>1:L.some(z=>win(adjust(z,k,2))!=win(z)))))
+ n=0;show()
+}
+function show(){
+ el('prev').disabled=n===0;el('next').disabled=n>=subset.length-1
+ el('count').textContent=subset.length?'第 '+(n+1)+' / '+subset.length+' 题':'没有匹配的局面，请切换筛选'
+ if(!subset.length){el('state').innerHTML=el('evidence').innerHTML=el('results').innerHTML='';return}
+ const [h,a,f,deck,relics,offers,k,L,sources]=subset[n]
+ const chips=xs=>'<div class="chips">'+xs.map(([v,m])=>'<span class="'+(v.endsWith('+')?'up':'')+'">'+esc(v)+(m>1?' ×'+m:'')+'</span>').join('')+'</div>'
+ el('state').innerHTML='<h2>'+(h?'猎人':'战士')+' · 第 '+a+' 幕 '+f+' 层　<span class="gold">'+deck.reduce((s,v)=>s+v[1],0)+' 张牌</span></h2>'+chips(deck)+'<small>现有遗物</small>'+chips(relics.map(v=>[v,1]))
+ const notes=sources.map((xs,i)=>xs.length?'<p><b class="gold">'+esc(offers[i])+'</b><br>'+xs.map(([name,need,n,w])=>esc(name)+' → '+esc(need)+'　<small>已有 '+n+' 张，支持分 '+(w/(1+n)).toFixed(2)+'</small>').join('<br>')+'</p>':'').join('')
+ el('evidence').innerHTML='<h2>哪些已有牌在支持候选？</h2>'+(notes||'<p>这组候选没有来自当前牌组的图谱支持。</p>')+'<small>只列出实际命中的图谱边。支持分合并时会递减，不能直接相加。这是图谱依据，模型自身没有生成文字解释。</small>'
+ const t=Number(el('scale').value),lines=L.map((raw,i)=>{
+  const z=adjust(raw,k,t),v=z.map(x=>Math.exp(x-Math.max(...z))),s=v.reduce((a,b)=>a+b),fav=win(z)
+  return '<tr><td>训练 '+(i===3?"3R":i)+'</td>'+v.map((p,j)=>'<td class="'+(j==fav?'win':'')+'">'+percent(p/s)+'</td>').join('')+'</tr>'
+ }).join('')
+ el('results').innerHTML='<table><thead><tr><th>图谱权重</th>'+offers.map(o=>'<th>'+esc(o)+'</th>').join('')+'</tr></thead><tbody><tr class="gold"><td>图谱分 K</td>'+k.map(x=>'<td>'+x.toFixed(2)+'</td>').join('')+'</tr>'+lines+'</tbody></table>'
+}
+function openExample(id){
+ if(!(id>=1&&id<=rows.length&&Number.isInteger(id)))return
+ el('mode').value='all';el('hero').value='';el('search').value='';el('scale').value='3'
+ filter();n=id-1;show()
+}
+for(const btn of document.querySelectorAll('[data-case]'))btn.onclick=()=>openExample(Number(btn.dataset.case))
+el('prev').onclick=()=>{if(n>0){n--;show()}}
+el('next').onclick=()=>{if(n<subset.length-1){n++;show()}}
+el('scale').onchange=show;el('where').onchange=el('hero').onchange=el('mode').onchange=el('search').oninput=filter
+filter()
+openExample(Number(location.hash.slice(1)))
+</script></html>
