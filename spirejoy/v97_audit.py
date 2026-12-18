@@ -46,6 +46,11 @@ def stats(items):
         if items
         else None,
         "became_first_choice": sum(i["flip"] for i in items),
+        "control_first_choice": sum(i["control_top"] for i in items),
+        "trial_first_choice": sum(i["trial_top"] for i in items),
+        "lost_first_choice": sum(
+            i["control_top"] and not i["trial_top"] for i in items
+        ),
     }
 
 
@@ -87,8 +92,10 @@ def inspect(
             p = (old / 4).softmax(-1)
             local = (1 - p) / 4
         cold = old.softmax(-1)
+        winners = torch.stack([z0.argmax(-1), z1.argmax(-1)], dim=1).tolist()
         for i, r in enumerate(rows):
             a = r["a"]
+            previous, current = winners[i]
             name = (
                 "SKIP"
                 if r["cls_kind"][a] == 18
@@ -112,7 +119,9 @@ def inspect(
                 "source_gain": float(vs_source[i, a]),
                 "gap": float(z1[i].max() - z1[i, a]),
                 "source_gap": float(source_z[i].max() - source_z[i, a]),
-                "flip": int(int(z0[i].argmax()) != a and int(z1[i].argmax()) == a),
+                "control_top": bool(previous == a),
+                "trial_top": bool(current == a),
+                "flip": int(previous != a and current == a),
                 "rare": bool(cold[i, a] < 0.001),
             }
             by_name[name].append(item)

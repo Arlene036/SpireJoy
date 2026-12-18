@@ -99,9 +99,12 @@ def train(
     build_block_scale=1.0,
     relative_rank=False,
     confirmed_only=False,
+    diagnostic_rank=False,
     rollout_folder=None,
 ):
-    if confirmed_only and (
+    if diagnostic_rank and confirmed_only:
+        raise ValueError("cannot combine confirmation and diagnostic ranking")
+    if (confirmed_only or diagnostic_rank) and (
         relative_rank
         or not fixed_bias
         or not fix_spread
@@ -110,7 +113,7 @@ def train(
         or alternate is None
         or alternate[1] is not None
     ):
-        raise ValueError("confirmation trial requires the unchanged fixed-bias control")
+        raise ValueError("rank ablation requires the unchanged fixed-bias control")
     if relative_rank and (
         not fixed_bias
         or not fix_spread
@@ -218,6 +221,7 @@ def train(
                 or info.get("fixed_bias", False) != fixed_bias
                 or info.get("reward_spread", False) != reward_spread
                 or info.get("relative_rank", False) != relative_rank
+                or info.get("diagnostic_rank", False) != diagnostic_rank
                 or info.get("confirmation_sha256") != confirmation
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
@@ -297,7 +301,12 @@ def train(
             ppo=stats,
             ranking=rank,
             gradient=merge(
-                model, opt, grad, head_scale=SCALE, block_scale=build_block_scale
+                model,
+                opt,
+                grad,
+                head_scale=SCALE,
+                block_scale=build_block_scale,
+                diagnostic_rank=diagnostic_rank,
             ),
             menu_after=post_menu(model, menus),
         )
@@ -312,6 +321,8 @@ def train(
             info["tail"] = True
         if fixed_bias:
             info["fixed_bias"] = True
+        if diagnostic_rank:
+            info["diagnostic_rank"] = True
         if confirmed_only:
             info["confirmation_sha256"] = confirmation
         if relative_rank:

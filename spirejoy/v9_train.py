@@ -463,7 +463,7 @@ def optimizer_step(model, opt, head_scale, *, block_scale=1.0):
         first["params"] = params
 
 
-def merge(model, opt, grad, *, head_scale=1.0, block_scale=1.0):
+def merge(model, opt, grad, *, head_scale=1.0, block_scale=1.0, diagnostic_rank=False):
     common = [
         (p, grad[k])
         for k, p in model.named_parameters()
@@ -473,8 +473,12 @@ def merge(model, opt, grad, *, head_scale=1.0, block_scale=1.0):
     b = math.sqrt(sum(float(g.square().sum()) for p, g in common))
     dot = sum(float((p.grad * g).sum()) for p, g in common)
     coef = min(0.2, a / (b + 1e-12)) if b else 0.0
-    for p, g in common:
-        p.grad.add_(g, alpha=coef)
+    # Still measure the unmodified ranking gradient in the no-rank ablation.
+    if diagnostic_rank:
+        coef = 0.0
+    else:
+        for p, g in common:
+            p.grad.add_(g, alpha=coef)
     norm = nn.utils.clip_grad_norm_(model.parameters(), 0.5, error_if_nonfinite=True)
     optimizer_step(model, opt, head_scale, block_scale=block_scale)
     return {

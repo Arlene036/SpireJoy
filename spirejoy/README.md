@@ -1,6 +1,6 @@
-# SpireJoy V9.18 · Reproduction
+# SpireJoy V9.19 · Reproduction
 
-[Model card](../README.md) · [Report](V918_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V919_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,22 +13,20 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py
 ```
 
-## Rechecking fork labels with fresh policy draws
+## Joint PPO with diagnostic fork comparisons
 
-Prepare the fixed exploration control below and preserve its original training directories. Run these commands from the spirejoy directory. Use a separate target directory so the confirmation build leaves the frozen evaluation and training binaries intact.
+Prepare the fixed exploration control below and preserve both frozen rollout batches. Run these commands from the spirejoy directory.
 
 ~~~bash
-cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v918/build
-uv run --locked python -u v918_collect.py
-uv run --locked --with torch python -u v918_run.py
-uv run --locked python v918_repeatability.py
-uv run --locked python v918_decks.py runs/v918 V9.18 Silent runs/v918/build/release/examples/v9
+uv run --locked --with torch python -u v919_run.py
+cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v919/observer
+uv run --locked python v918_decks.py runs/v919 V9.19 Silent runs/v919/observer/release/examples/v9
 ~~~
 
-The collector checks 32 natural runs, 91 original menus, 370 legal options and 364 disjoint action streams before writing `collected.json`. The runner uses the second sample only for a ranking mask. It verifies the mask checksum, original budget and checkpoint lineage, then writes `complete`, `usage.complete` and `gaps.json` after the respective audits. Rerunning resumes verified checkpoints. The repeatability audit bootstraps whole game seeds. The optional final command compares every greedy Silent replay with the frozen archive before aggregating all-floor deck changes and manual plays. All artifacts are under `runs/v918/`. Keep simulator traces and checkpoints local.
+The runner checks all four checkpoints against the matched control, verifies the first update before merging gradients, and enforces a zero ranking coefficient. It writes `complete`, `usage.complete` and `gaps.json` after the respective audits. Rerunning resumes verified checkpoints. The last two commands use an isolated observer, preserving the frozen training and evaluation executables. They verify each of 96 autonomous Silent runs against the archived result and aggregate net additions and manual plays across floors. Keep raw trajectories and checkpoints local under `runs/v919/`.
 
 ## Fixed exploration adjustment
 

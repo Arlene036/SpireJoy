@@ -1,0 +1,86 @@
+{
+  "training": {
+    "Ironclad": {
+      "pairs": 42,
+      "reference_correct": 20,
+      "abs_reference_median": 7.919823944568634,
+      "slope_below_one_percent": 15,
+      "slope_above_99_percent": 11,
+      "control_correct": 21,
+      "trial_correct": 20,
+      "trial_improved_vs_control": 6,
+      "median_trial_minus_control": -0.2165521830644903,
+      "control_positive_shift": 32,
+      "trial_positive_shift": 17
+    },
+    "Silent": {
+      "pairs": 29,
+      "reference_correct": 19,
+      "abs_reference_median": 13.695221900939941,
+      "slope_below_one_percent": 13,
+      "slope_above_99_percent": 9,
+      "control_correct": 19,
+      "trial_correct": 19,
+      "trial_improved_vs_control": 6,
+      "median_trial_minus_control": -0.2417795160110039,
+      "control_positive_shift": 26,
+      "trial_positive_shift": 18
+    }
+  },
+  "training_B": {
+    "Ironclad": {
+      "pairs": 38,
+      "reference_correct": 17,
+      "abs_reference_median": 7.331771552562714,
+      "slope_below_one_percent": 11,
+      "slope_above_99_percent": 13,
+      "control_correct": 18,
+      "trial_correct": 17,
+      "trial_improved_vs_control": 12,
+      "median_trial_minus_control": -0.09916123530869236,
+      "control_positive_shift": 26,
+      "trial_positive_shift": 25
+    },
+    "Silent": {
+      "pairs": 32,
+      "reference_correct": 13,
+      "abs_reference_median": 14.255315601825714,
+      "slope_below_one_percent": 12,
+      "slope_above_99_percent": 16,
+      "control_correct": 13,
+      "trial_correct": 13,
+      "trial_improved_vs_control": 9,
+      "median_trial_minus_control": -0.14699946893020188,
+      "control_positive_shift": 22,
+      "trial_positive_shift": 19
+    }
+  },
+  "historical_disjoint": {
+    "Ironclad": {
+      "pairs": 25,
+      "reference_correct": 14,
+      "abs_reference_median": 12.912559509277344,
+      "slope_below_one_percent": 8,
+      "slope_above_99_percent": 9,
+      "control_correct": 13,
+      "trial_correct": 13,
+      "trial_improved_vs_control": 11,
+      "median_trial_minus_control": -0.027558249967832182,
+      "control_positive_shift": 18,
+      "trial_positive_shift": 16
+    },
+    "Silent": {
+      "pairs": 29,
+      "reference_correct": 21,
+      "abs_reference_median": 23.441346168518066,
+      "slope_below_one_percent": 20,
+      "slope_above_99_percent": 7,
+      "control_correct": 21,
+      "trial_correct": 21,
+      "trial_improved_vs_control": 12,
+      "median_trial_minus_control": -0.07334065081100505,
+      "control_positive_shift": 14,
+      "trial_positive_shift": 16
+    }
+  }
+}

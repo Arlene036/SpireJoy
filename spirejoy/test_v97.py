@@ -48,6 +48,8 @@ def test_positive_advantage_is_distinct_from_winning_and_from_policy_change():
         "source_gap": 3.0,
         "gap": 2.9,
         "flip": 0,
+        "control_top": False,
+        "trial_top": False,
         "weight": 0.25,
         "behavior_p": 0.5,
     }
@@ -58,3 +60,14 @@ def test_positive_advantage_is_distinct_from_winning_and_from_policy_change():
     assert result["weight"] == 0.75
     assert result["policy_term"] == 0.03125
     assert stats([])["median_log_p_gain"] is None
+    # A retained winner is a top choice without being a new flip.
+    audit = stats(
+        [
+            row,
+            dict(row, control_top=True, trial_top=True),
+            dict(row, control_top=True),
+            dict(row, trial_top=True, flip=1),
+        ]
+    )
+    assert audit["control_first_choice"] == audit["trial_first_choice"] == 2
+    assert audit["became_first_choice"] == audit["lost_first_choice"] == 1
