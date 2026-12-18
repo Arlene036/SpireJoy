@@ -1,38 +1,43 @@
-# SpireJoy · Mesh and JoyRM 11
+# SpireJoy · Cadence and JoyRM 12
 
-**Mesh** learns to build a deck and play it in combat. Ironclad and Silent share the policy. **JoyRM 11** scores the final deck and both Act 3 boss fights, then makes one payment per run. It is an independent, deterministic program. Every action used for policy training comes from simulation.
+**Cadence** learns to build a deck and play it in combat. Ironclad and Silent share the policy. **JoyRM 12** scores the final deck and both Act 3 boss fights, then makes one payment per run. It is an independent, deterministic program. Every action used for policy training comes from simulation.
 
-[Model and evaluation report](spirejoy/MESH.md) · [Reward guide](spirejoy/JOYRM11.md) · [Scorer](spirejoy/joyrm/mesh.py) · [Training](spirejoy/mesh_fit.py) · [Aggregate data](spirejoy/results/mesh.json)
+[Model and evaluation report](spirejoy/CADENCE.md) · [Reward guide](spirejoy/JOYRM12.md) · [Scorer](spirejoy/joyrm/cadence.py) · [Training](spirejoy/cadence_fit.py) · [Aggregate data](spirejoy/results/cadence.json)
 
 ## Paired results
 
+| Policy | Wins | High / wins | High / starts | Ironclad boss fights | Pool ≤8 | Cycle | Sustained |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Win only | 371/512 (72.5%) | 103/371 (27.8%) | 103/512 (20.1%) | 400 | 2 | 0 | 0 |
+| Cadence | 381/512 (74.4%) | 106/381 (27.8%) | 106/512 (20.7%) | 396 | 1 | 0 | 0 |
+
+Each policy played 512 starts across two development panels. The last four columns count individual Ironclad boss fights on wins. The Pulse high-win fraction remains below the target of more than 70% of wins. No human ratings or learning-transfer tests have been collected for this policy.
+
 | Set | Role | Policy | Wins | High / wins | High / starts | Wins with J ≥ .70 | Mean R |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Ironclad | Win only | 107/128 (83.6%) | 34/107 (31.8%) | 34/128 (26.6%) | 2 | 0.2310 |
-| A | Ironclad | Mesh | 103/128 (80.5%) | 34/103 (33.0%) | 34/128 (26.6%) | 0 | 0.2200 |
-| B | Ironclad | Win only | 100/128 (78.1%) | 30/100 (30.0%) | 30/128 (23.4%) | 1 | 0.2258 |
-| B | Ironclad | Mesh | 102/128 (79.7%) | 28/102 (27.5%) | 28/128 (21.9%) | 1 | 0.2227 |
-| A | Silent | Win only | 90/128 (70.3%) | 22/90 (24.4%) | 22/128 (17.2%) | 0 | 0.1443 |
-| A | Silent | Mesh | 93/128 (72.7%) | 16/93 (17.2%) | 16/128 (12.5%) | 0 | 0.1500 |
-| B | Silent | Win only | 78/128 (60.9%) | 16/78 (20.5%) | 16/128 (12.5%) | 0 | 0.1196 |
-| B | Silent | Mesh | 71/128 (55.5%) | 18/71 (25.4%) | 18/128 (14.1%) | 0 | 0.1120 |
-| A | overall | Win only | 197/256 (77.0%) | 56/197 (28.4%) | 56/256 (21.9%) | 2 | 0.1877 |
-| A | overall | Mesh | 196/256 (76.6%) | 50/196 (25.5%) | 50/256 (19.5%) | 0 | 0.1850 |
-| B | overall | Win only | 178/256 (69.5%) | 46/178 (25.8%) | 46/256 (18.0%) | 1 | 0.1727 |
-| B | overall | Mesh | 173/256 (67.6%) | 46/173 (26.6%) | 46/256 (18.0%) | 1 | 0.1674 |
+| A | Ironclad | Win only | 107/128 (83.6%) | 34/107 (31.8%) | 34/128 (26.6%) | 34 | 0.3659 |
+| A | Ironclad | Cadence | 100/128 (78.1%) | 33/100 (33.0%) | 33/128 (25.8%) | 28 | 0.3375 |
+| B | Ironclad | Win only | 93/128 (72.7%) | 27/93 (29.0%) | 27/128 (21.1%) | 23 | 0.3062 |
+| B | Ironclad | Cadence | 98/128 (76.6%) | 27/98 (27.6%) | 27/128 (21.1%) | 25 | 0.3226 |
+| A | Silent | Win only | 90/128 (70.3%) | 22/90 (24.4%) | 22/128 (17.2%) | 10 | 0.2525 |
+| A | Silent | Cadence | 91/128 (71.1%) | 27/91 (29.7%) | 27/128 (21.1%) | 7 | 0.2538 |
+| B | Silent | Win only | 81/128 (63.3%) | 20/81 (24.7%) | 20/128 (15.6%) | 7 | 0.2284 |
+| B | Silent | Cadence | 92/128 (71.9%) | 19/92 (20.7%) | 19/128 (14.8%) | 10 | 0.2493 |
+| A | overall | Win only | 197/256 (77.0%) | 56/197 (28.4%) | 56/256 (21.9%) | 44 | 0.3092 |
+| A | overall | Cadence | 191/256 (74.6%) | 60/191 (31.4%) | 60/256 (23.4%) | 35 | 0.2957 |
+| B | overall | Win only | 174/256 (68.0%) | 47/174 (27.0%) | 47/256 (18.4%) | 30 | 0.2673 |
+| B | overall | Cadence | 190/256 (74.2%) | 46/190 (24.2%) | 46/256 (18.0%) | 35 | 0.2860 |
 
-A and B are disjoint development sets of 128 starts per character in the v0.111.0 A10 simulator. A is reused and B is fresh. Original Instinct on A won 202 of 256, including 56 high wins. Win only matches the data, initialization and update budget. High means a win meeting the fixed [Pulse](spirejoy/pulse_reward.py) threshold of 0.7694 for Ironclad or 0.7559 for Silent. This measure shares some evidence with the training judge. The target of over 70% high wins among wins remains unmet. Human enjoyment and learning transfer have yet to be measured. The formal panel of 1,000 starts per character remains reserved.
+Panels A and B each contain 128 A10 openings per character in simulator v0.111.0. Panel A is reused and B is fresh. The two policies use the same openings and make independent decisions. Original Instinct won 202 of 256 on A, with 56 high wins. Win only matches the training data, starting weights and update budget. A high win meets the fixed [Pulse](spirejoy/pulse_reward.py) threshold of 0.7694 for Ironclad or 0.7559 for Silent. Pulse shares event types with the training judge. The separate column for J ≥ .70 reports self-assessment by the training rules. The formal 1,000 starts per character remain reserved.
 
-Mesh minus Win only. Rate differences are in percentage points. Intervals use 5,000 paired opening bootstrap samples with both characters together. They exclude retraining variability.
+Cadence minus Win only, with 95% intervals from 5,000 paired resamples of openings. Both roles stay together. Rates are in percentage points.
 
 | Set | Win rate | High / wins | High / starts | Mean payment |
 | --- | --- | --- | --- | --- |
-| A | -0.39 [-5.08, +4.30] | -2.92 [-9.47, +4.11] | -2.34 [-7.81, +3.12] | -0.0026 [-0.0174, +0.0118] |
-| B | -1.95 [-6.26, +2.73] | +0.75 [-6.79, +8.19] | +0.00 [-5.09, +5.08] | -0.0053 [-0.0219, +0.0109] |
+| A | -2.34 [-7.42, +2.34] | +2.99 [-3.24, +9.40] | +1.56 [-3.12, +6.64] | -0.0135 [-0.0380, +0.0107] |
+| B | +6.25 [+0.78, +12.11] | -2.80 [-10.39, +4.67] | -0.39 [-6.25, +5.08] | +0.0186 [-0.0071, +0.0457] |
 
 ## Architecture
-
-Brackets represent public tokens. Equivalent copies can share a count. Card tokens include identity, upgrade, enchantment, visible values and partial structured priors. The attention block receives no future pile order or counterfactual outcomes. Three blocks are frozen. Each tower has its own fourth block, fusion and output parameters. Together the towers update 2,001,664 parameters.
 
 ```text
 MODEL 1   PUBLIC TOKENS    one bracket = one token
@@ -73,7 +78,7 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Training  ·  sample from softmax(logits / T)
                 Evaluation  ·  highest legal logit
 
-        MODEL 2    JoyRM 11 · independent terminal evaluator
+        MODEL 2    JoyRM 12 · independent terminal evaluator
 
              [final deck]    [boss 1 events]    [boss 2 events]
                   │           [Strength at each event]   │
@@ -90,8 +95,8 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                       B₀ = .35 P + .30 C + .35 U
                 B = 1 − (1−B₀)(1−.25 E)(1−.25 S) − .08 P D
                                  │
-              X link overlap   F repeated missed opportunities
-                   J = (.60 B + .40 X)(1 − .30 F)
+              X recurring pairs        Y rapid redraw / resource relay
+                   J = B + (1 − B)(.15 X + .80 Y)
                                  │
                [terminal win W]  →  R = W (.10 + .90 J²)
                                  │
@@ -101,22 +106,35 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                        then a constrained draft readout fit
 ```
 
-## Independent reward model
+The first three shared blocks are frozen. Both fourth blocks, their output norms, fusion and readouts train together. State and option tokens query the full visible sequence. The two characters share 2,001,664 trainable parameters. The policy sees public numerical features and entity IDs with partial structural information. The judge has a separate role catalog and uses the final simulator events only after the game.
 
-Core credit P counts observed triggers of the strongest engine. C measures direct and delayed damage from linked actions. U covers useful damage, peak output and consumed block from linked plays in the opening six turns. E requires productive redraws of the same permanent instance. S credits retained strength from a traced source used by a different permanent card. D marks a verified missing role with unused draws in both fights.
+## What earns reward
 
-X measures how much of the outcome was produced by the same pairs of distinct card identities in both fights. For each fight, attribute a packet of effective damage or consumed block to supported resource, strength or delayed-effect links. Split its amount among eligible pairs. Cap credited block at half the damage. Normalize by damage plus credited block. Sum each pair’s smaller share across fights and take the square root. This can favor repetitive lines and undercount unusual single-fight plays.
+Only a win earns a payment. A core combination must appear in the final deck and have observable support in a boss fight. P counts realized core use, C measures the effective damage associated with direct and delayed resource links, and U measures payoff in the first six turns. E measures damage after supported redraws. S credits retained strength used on later hits by another card. D flags a component missing a functional partner and unused in both fights. X measures overlap in the pairs of cards that delivered results across fights.
 
-F follows ordinary early draws, excluding the final turn, and tracks later play or deliberate discard and exhaust by instance. For each eligible card name take the smaller unused fraction across fights. Exempt verified partners and names already charged by D. If these fractions sum to z, F is z/(2+z). This rule charged 995 of 1,431 training wins and can mistake a sensible reserve for a dead draw. With identical simulated continuations, the judge agreed with Pulse on 61/109 comparisons between two wins with different Pulse outcomes. There are no direct payments for health, deck size, skipping, exhaust count or specific card identities.
+Y measures the better of a productive redraw of the same physical copy and a resource chain with at least two links. Take the best two-turn window per path in each fight, then average the two fight maxima. The window must have effective damage. Repeated use and the fraction of draws that contribute on the same turn improve its score. Marks for repeated idle cards are diagnostic. No direct points depend on a card name, final HP, skip, deck size, exhaust count or human actions. The finite set of recognized effects can still favor easier-to-detect play styles.
 
-A [human Ironclad run at 29:08](https://www.bilibili.com/video/BV1m4QcB5E1j/?t=1748) and [31:03](https://www.bilibili.com/video/BV1m4QcB5E1j/?t=1863) motivated checking whether the same combination can pay off twice. A video observation cannot establish a human preference label.
+| Term | Wins affected | Mean ΔR | Ironclad ΔR | Silent ΔR | Pair flips | Disjoint maxima | Advantage flips |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P Core realized | 1231 | +0.17828 | +0.16749 | +0.19174 | 79 | 19 | 90 |
+| C Linked damage | 1419 | +0.10033 | +0.08965 | +0.11365 | 34 | 17 | 46 |
+| U Early impact | 1172 | +0.06029 | +0.06167 | +0.05858 | 38 | 15 | 42 |
+| Y Fast flow | 1003 | +0.03325 | +0.04557 | +0.01790 | 35 | 17 | 38 |
+| E Supported hits | 1194 | +0.01860 | +0.02650 | +0.00877 | 13 | 7 | 24 |
+| S Strength used | 725 | +0.00925 | +0.01641 | +0.00033 | 8 | 0 | 8 |
+| X Recurring pairs | 1016 | +0.01607 | +0.02220 | +0.00844 | 12 | 2 | 14 |
+| D Missing support | 3 | -0.00008 | -0.00004 | -0.00013 | 0 | 0 | 0 |
+
+Mean ΔR is the average full payment minus payment with one field set to zero over 1,431 winning simulator trajectories. Effects overlap. The final three columns count strict preference reversals in 960 comparisons, changes to a disjoint set of best mean options in 160 menus, and advantage sign reversals in 1,056 continuations. These are fixed-trajectory sensitivity checks.
+
+[A human Ironclad recording](https://www.bilibili.com/video/BV1tWPnzwES2/?t=8) shows repeated 13-point changes within a single turn. That observation motivated a check for rapid reuse. The simulator can verify physical instance IDs which are ambiguous in footage. No creator actions or audience reactions enter training.
 
 ## Training
 
 The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We sample every reward-menu decision, one quarter of other build decisions and one sixteenth of combat decisions, independently of the terminal outcome. We also train on stochastic actions taken after each intervention at 88 selected menus. The forced option is excluded from PPO. This gives 19,858 natural and 40,398 post-intervention samples with all their legal alternatives. Each source contributes half the mass within each decision type. We check stored logits and states against the parent policies. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. Both characters contribute equal mass per type. For natural trajectories a four-fold ridge baseline uses states from other openings within each character and decision type. For interventions the baseline is the mean outcome of the other two random continuations with the same opening, decision index and forced action. Normalization is separate by source, character and decision type. The two towers share the resulting trajectory contrast before normalization. The residual still covers all subsequent decisions, so it cannot say which action made the difference.
 
 ```text
-y    = W for Win only, R for Mesh
+y    = W for Win only, R for Cadence
 b₀   = cross-fitted prediction for natural starts
        mean of the other two returns within a forced choice for forks
 A    = (y − b₀) / RMS(y − b₀)
@@ -148,65 +166,69 @@ Only changing the common scale of all logits cannot improve this menu loss. The 
 
 ## Combat deck compression
 
-| Policy | Fight | N | Initial | Exhaust events | Original copies exhausted | Last pool | Ever ≤8 | Extra draw after | Cycle | Sustained |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Win only | Boss 1 | 107 | 33.26 | 12.58 | 9.61 | 29.36 | 1 | 0 | 0 | 0 |
-| Win only | Boss 2 | 107 | 33.26 | 13.51 | 10.13 | 29.07 | 1 | 1 | 0 | 0 |
-| Mesh | Boss 1 | 103 | 33.88 | 13.17 | 10.08 | 30.87 | 0 | 0 | 0 | 0 |
-| Mesh | Boss 2 | 103 | 33.88 | 13.39 | 10.32 | 30.32 | 0 | 0 | 0 | 0 |
+| Set | Policy | Fight | N | Initial | Exhaust events | Original copies exhausted | Last pool | Ever ≤8 | Extra draw after | Cycle | Sustained |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | Win only | Boss 1 | 107 | 33.26 | 12.58 | 9.61 | 29.36 | 1 | 0 | 0 | 0 |
+| A | Win only | Boss 2 | 107 | 33.26 | 13.51 | 10.13 | 29.07 | 1 | 1 | 0 | 0 |
+| A | Cadence | Boss 1 | 100 | 33.84 | 13.42 | 10.41 | 29.89 | 0 | 0 | 0 | 0 |
+| A | Cadence | Boss 2 | 100 | 33.84 | 13.43 | 10.52 | 30.75 | 0 | 0 | 0 | 0 |
+| B | Win only | Boss 1 | 93 | 33.25 | 12.72 | 9.48 | 31.28 | 0 | 0 | 0 | 0 |
+| B | Win only | Boss 2 | 93 | 33.25 | 11.40 | 9.03 | 30.04 | 0 | 0 | 0 | 0 |
+| B | Cadence | Boss 1 | 98 | 33.95 | 13.50 | 10.03 | 29.56 | 1 | 0 | 0 | 0 |
+| B | Cadence | Boss 2 | 98 | 33.95 | 12.66 | 9.53 | 31.96 | 0 | 0 | 0 | 0 |
 
-Set A, winning Ironclad runs only. The first four measurements after N are per-fight means. The remaining columns count fights. Last pool sums hand, draw and discard at the last stable decision. A cycle requires a pool of 1–8 after exhausting an original card, then a productive play, an extra draw of that same original instance and another productive play while still in range. Sustained adds a productive return on a second turn. This is evidence of reuse. It cannot prove an infinite loop. [Zone observations](spirejoy/mesh_loop.py) and the [alternative score](spirejoy/mesh_shadow.py) are diagnostics only.
+The first four measurements after the fight count are means. The remaining columns count fights. The last pool sums the hand, draw pile and discard pile at the final stable decision. A cycle requires a pool of at most eight after an original card was exhausted, then two useful plays of the same original copy separated by an additional draw within that small pool. A sustained cycle requires useful returns across multiple turns, including an extra draw. This audit does not enter training.
+
+In 1588 Ironclad training fights, 914 scored for flow. Only 2 met the strict small-cycle test and 1 of those had a qualifying extra redraw inside the selected redraw window. Short chains can score in large decks. These continuations share opening histories.
 
 ## Build behavior
 
-| Set | Role | Policy | Deck | Skip | Used | Δ STR | Both | X | Shuffled | F |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Ironclad | Win only | 33.26 | 673/2888 (23.3%) | 60.8% | +14.8 | 75/107 | 0.358 | 0.154 | 0.282 |
-| A | Ironclad | Mesh | 33.88 | 583/2902 (20.1%) | 62.0% | +14.0 | 70/103 | 0.344 | 0.149 | 0.249 |
-| B | Ironclad | Win only | 33.39 | 643/2867 (22.4%) | 60.6% | +13.8 | 78/100 | 0.361 | 0.148 | 0.272 |
-| B | Ironclad | Mesh | 34.72 | 541/2886 (18.7%) | 60.9% | +13.4 | 75/102 | 0.336 | 0.144 | 0.238 |
-| A | Silent | Win only | 36.08 | 529/2673 (19.8%) | 65.9% | +3.3 | 57/90 | 0.139 | 0.079 | 0.233 |
-| A | Silent | Mesh | 36.35 | 517/2679 (19.3%) | 65.2% | +3.3 | 62/93 | 0.130 | 0.072 | 0.218 |
-| B | Silent | Win only | 36.54 | 531/2570 (20.7%) | 66.1% | +2.8 | 50/78 | 0.112 | 0.064 | 0.251 |
-| B | Silent | Mesh | 36.77 | 469/2518 (18.6%) | 66.7% | +3.3 | 48/71 | 0.126 | 0.067 | 0.270 |
+| Set | Role | Policy | Deck | Skip | Used | Δ STR | Both | X | Shuffled | F | Y |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | Ironclad | Win only | 33.26 | 673/2888 (23.3%) | 60.8% | +14.8 | 75/107 | 0.358 | 0.154 | 0.282 | 0.152 |
+| A | Ironclad | Cadence | 33.84 | 607/2865 (21.2%) | 62.8% | +14.8 | 65/100 | 0.339 | 0.150 | 0.243 | 0.151 |
+| B | Ironclad | Win only | 33.25 | 607/2803 (21.7%) | 58.8% | +15.3 | 58/93 | 0.350 | 0.155 | 0.294 | 0.137 |
+| B | Ironclad | Cadence | 33.95 | 557/2839 (19.6%) | 61.6% | +14.4 | 66/98 | 0.329 | 0.154 | 0.295 | 0.141 |
+| A | Silent | Win only | 36.08 | 529/2673 (19.8%) | 65.9% | +3.3 | 57/90 | 0.139 | 0.079 | 0.233 | 0.061 |
+| A | Silent | Cadence | 35.88 | 557/2674 (20.8%) | 64.2% | +3.2 | 60/91 | 0.128 | 0.068 | 0.235 | 0.046 |
+| B | Silent | Win only | 36.10 | 560/2657 (21.1%) | 65.3% | +3.6 | 54/81 | 0.112 | 0.067 | 0.269 | 0.049 |
+| B | Silent | Cadence | 35.83 | 541/2638 (20.5%) | 64.2% | +3.2 | 56/92 | 0.132 | 0.079 | 0.245 | 0.060 |
 
-Skip includes losses. Other statistics cover wins only. Used measures same-turn play, discard or exhaust. Both counts wins with the same leading core in both boss fights. Shuffled reports mean X across 64 permutations of linked identities in fight two with graph weights fixed.
-
-In 28 matched synthetic comparisons with denser discard and energy support, Mesh raised Master Planner probability in 23 cases, from 0.24% to 0.50% on average. It never selected that option first. The evidence does not establish mastery.
+Deck size, same-turn use, net Strength, repeated core and component means are conditional on a win. Skip uses all reward menus. Use includes play, discard and exhaust. Shuffled X permutes linked card names in the second encounter 64 times. F tracks repeated idle draws and has no price. In 28 paired tests of discard support, Master Planner rose in predicted probability 23 times and led zero menus. The policy has yet to demonstrate reliable use of this engine.
 
 ## Pick rates
 
-| Card | Community | Instinct A | Win only A | Mesh A | Win only B | Mesh B |
+| Card | Community | Instinct A | Win only A | Cadence A | Win only B | Cadence B |
 | --- | --- | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 1/83 (1.2%) | 7/82 (8.5%) | 6/85 (7.1%) | 10/71 (14.1%) | 7/82 (8.5%) |
-| Thrash | 2213/5572 (39.7%) | 1/31 (3.2%) | 3/25 (12.0%) | 1/29 (3.4%) | 5/42 (11.9%) | 7/41 (17.1%) |
-| Stoke | 2782/5602 (49.7%) | 42/55 (76.4%) | 37/50 (74.0%) | 42/57 (73.7%) | 34/43 (79.1%) | 35/44 (79.5%) |
-| Bloodletting | 7557/13184 (57.3%) | 16/82 (19.5%) | 10/83 (12.0%) | 12/76 (15.8%) | 20/64 (31.2%) | 26/75 (34.7%) |
-| Master Planner | 736/4847 (15.2%) | 0/28 (0.0%) | 0/33 (0.0%) | 0/35 (0.0%) | 0/40 (0.0%) | 0/39 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/40 (0.0%) | 0/45 (0.0%) | 0/41 (0.0%) | 0/36 (0.0%) | 0/36 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/43 (0.0%) | 0/42 (0.0%) | 0/45 (0.0%) | 0/31 (0.0%) | 0/39 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 36/42 (85.7%) | 39/45 (86.7%) | 34/43 (79.1%) | 25/33 (75.8%) | 18/29 (62.1%) |
-| Acrobatics | 4977/11060 (45.0%) | 30/78 (38.5%) | 28/82 (34.1%) | 25/73 (34.2%) | 31/68 (45.6%) | 31/63 (49.2%) |
-| Prepared | 12205/32390 (37.7%) | 75/220 (34.1%) | 92/221 (41.6%) | 90/213 (42.3%) | 86/187 (46.0%) | 82/178 (46.1%) |
-| Envenom | 1372/4886 (28.1%) | 18/41 (43.9%) | 17/42 (40.5%) | 18/37 (48.6%) | 13/32 (40.6%) | 14/32 (43.8%) |
+| Juggling | 1571/14151 (11.1%) | 1/83 (1.2%) | 7/82 (8.5%) | 4/78 (5.1%) | 9/88 (10.2%) | 6/91 (6.6%) |
+| Thrash | 2213/5572 (39.7%) | 1/31 (3.2%) | 3/25 (12.0%) | 3/29 (10.3%) | 5/50 (10.0%) | 6/50 (12.0%) |
+| Stoke | 2782/5602 (49.7%) | 42/55 (76.4%) | 37/50 (74.0%) | 42/55 (76.4%) | 36/43 (83.7%) | 41/47 (87.2%) |
+| Bloodletting | 7557/13184 (57.3%) | 16/82 (19.5%) | 10/83 (12.0%) | 17/75 (22.7%) | 14/83 (16.9%) | 20/78 (25.6%) |
+| Master Planner | 736/4847 (15.2%) | 0/28 (0.0%) | 0/33 (0.0%) | 0/32 (0.0%) | 0/43 (0.0%) | 0/39 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/40 (0.0%) | 0/45 (0.0%) | 1/48 (2.1%) | 0/34 (0.0%) | 0/39 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/43 (0.0%) | 0/42 (0.0%) | 0/42 (0.0%) | 0/42 (0.0%) | 1/41 (2.4%) |
+| Adrenaline | 3707/4877 (76.0%) | 36/42 (85.7%) | 39/45 (86.7%) | 36/44 (81.8%) | 28/36 (77.8%) | 29/33 (87.9%) |
+| Acrobatics | 4977/11060 (45.0%) | 30/78 (38.5%) | 28/82 (34.1%) | 27/76 (35.5%) | 33/76 (43.4%) | 28/71 (39.4%) |
+| Prepared | 12205/32390 (37.7%) | 75/220 (34.1%) | 92/221 (41.6%) | 91/211 (43.1%) | 84/207 (40.6%) | 82/196 (41.8%) |
+| Envenom | 1372/4886 (28.1%) | 18/41 (43.9%) | 17/42 (40.5%) | 15/37 (40.5%) | 15/34 (44.1%) | 15/35 (42.9%) |
 
-[Community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent A10 solo runs. Each rate divides picks by menus offering that card, excluding shops. Routes and survival can vary. On identical states Mesh changed the top pick from Win only in 143/1,044 Ironclad menus and 76/1,010 Silent menus. Community frequencies play no role in training.
+[Community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent A10 solo runs. Each rate divides picks by menus offering the card, excluding shops. Versions, routes and survival may differ. On shared states Cadence changed the top pick relative to Win only in 129/1,044 Ironclad menus and 75/1,010 Silent menus. Community frequencies play no role in training.
 
 ## Local evaluation
 
 Build the standalone scorer from the spirejoy directory. A deck alone provides structural diagnostics. To score a win, supply a complete trace including both boss fights.
 
 ```sh
-uv run --locked python -c "from mesh_rewards import build; build()"
-echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --no-project python -I -S runs/mesh/JoyRM-11.pyz --pretty
+uv run --locked python -c "from cadence_rewards import build; build()"
+echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --no-project python -I -S runs/cadence/JoyRM-12.pyz --pretty
 ```
 
-The separate Apple Silicon policy bundle includes both policies, the simulator, scorer, local viewers and sample inputs. From that extracted folder, run the following commands with fresh output paths.
+The separate Apple Silicon policy bundle includes both policies, the simulator, scorer, local viewers and sample inputs. Open rewards.html to change score components for a recorded run. The viewer keeps all actions fixed. From that extracted folder, run the following commands with fresh output paths.
 
 ```sh
-uv run --no-project python mesh_play.py Ironclad 97130010 --trace game.jsonl --loops loops.json
-uv run --no-project python mesh_play.py Silent 97130000 --policy binary
-uv run --no-project python -I -S JoyRM-11.pyz game.jsonl --pretty
+uv run --no-project python cadence_play.py Ironclad 97130010 --trace game.jsonl --loops loops.json
+uv run --no-project python cadence_play.py Silent 97130000 --policy binary
+uv run --no-project python -I -S JoyRM-12.pyz game.jsonl --pretty
 ```
 
-See the [reproduction notes](spirejoy/MESH.md) for required local simulation caches. Policy weights, playthrough logs and video clips remain local.
+See the [reproduction notes](spirejoy/CADENCE.md) for required local simulation caches. Policy weights, playthrough logs and video clips remain local.
