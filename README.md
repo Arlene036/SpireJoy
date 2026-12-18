@@ -1,22 +1,24 @@
-# SpireJoy · Proof and JoyRM 2
+# SpireJoy · Recur and JoyRM 3
 
-**Proof** plays Ironclad and Silent in the A10 simulator. **JoyRM 2** is a separate, rule-based model. It scores the final deck and checks whether an identified combination actually appeared in the last two boss fights. Proof receives one scalar after the run ends. Only Proof learns. Human clips inform the rules. No human moves, annotation labels, comments, target pick rates or explicit card preferences enter the training objective.
+**Recur** plays Ironclad and Silent in the A10 simulator. **JoyRM 3** runs independently. It receives the final deck, two boss event logs and a win flag. It measures whether the deck's complementary effects appeared in combat and returns a single scalar. Only Recur learns. Human footage informed diagnostics. The optimizer sees simulated play, with no human decisions, preference labels, comments or target pick rates.
 
-[中文报告](spirejoy/PROOF.md) · [Reward model](spirejoy/JOYRM2.md) · [Evidence rules](spirejoy/joyrm/realized.py) · [Policy training](spirejoy/judge_fit.py) · [Aggregate results](spirejoy/results/proof.json)
+[Chinese report](spirejoy/RECUR.md) · [Standalone evaluator](spirejoy/JOYRM3.md) · [Payout](spirejoy/joyrm/reuse.py) · [Policy training](spirejoy/judge_fit.py) · [Aggregate results](spirejoy/results/recur.json)
 
 ## Results
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
-| Instinct | 95/128 (74.2%) | 27/95 (28.4%) | 27/128 (21.1%) | 57 · 21 | 38 · 6 |
-| Win only | 101/128 (78.9%) | 26/101 (25.7%) | 26/128 (20.3%) | 55 · 16 | 46 · 10 |
-| Proof | 105/128 (82.0%) | 26/105 (24.8%) | 26/128 (20.3%) | 57 · 18 | 48 · 8 |
+| Instinct | 190/256 (74.2%) | 52/190 (27.4%) | 52/256 (20.3%) | 104 · 32 | 86 · 20 |
+| Win only | 186/256 (72.7%) | 39/186 (21.0%) | 39/256 (15.2%) | 105 · 27 | 81 · 12 |
+| Recur | 183/256 (71.5%) | 40/183 (21.9%) | 40/256 (15.6%) | 106 · 28 | 77 · 12 |
 
-Each agent played the same 64 development openings per character in simulator v0.111.0. The win-only control uses the same training data and update budget. Instinct is the original reference. H counts wins above the fixed [Pulse](spirejoy/pulse_reward.py) proxy cutoffs, 0.7694 for Ironclad and 0.7559 for Silent. Pulse and JoyRM both use combat logs. Neither establishes human enjoyment or learnability. The 1,000 evaluation openings per character remain separate.
+Each policy played the same 128 development openings per character in simulator v0.111.0. Win only uses the same training sample, initial policy and update budget. Instinct is the original reference. H counts wins above the fixed [Pulse](spirejoy/pulse_reward.py) thresholds of 0.7694 for Ironclad and 0.7559 for Silent. Pulse and JoyRM both use combat logs. Neither establishes human enjoyment or learnability. The 1,000 test openings per character remain separate.
 
-Relative to the win-only control, the changes in percentage points are +3.125 [-4.688, +10.938] for wins, -0.981 [-10.028, +8.083] for high scores per win and +0.000 [-7.812, +7.812] for high scores per start. The 95% paired intervals resample openings 5,000 times, keeping characters together. They exclude training variance.
+Relative to Win only, changes in percentage points are -1.172 [-6.250, +3.906] for wins, +0.890 [-5.721, +7.373] for high scores per win and +0.391 [-4.297, +5.078] for high scores per start. Paired 95% intervals resample openings 5,000 times, keeping characters together. These intervals exclude training variance.
 
-Using the training scorer itself, at J ≥ 0.70, Proof has 17/105 (16.2%) high scores per win and 17/128 (13.3%) per start. The corresponding control figures are 23/101 (22.8%) and 23/128 (18.0%). The 70% high-win share goal remains unmet. Proof recorded the same number of Pulse high wins as the control. Ironclad gained two and Silent lost two. The experiment does not justify replacing the control.
+Applying JoyRM 3 itself with J ≥ 0.70 gives Recur 58/183 (31.7%) per win and 58/256 (22.7%) per start. Win only records 73/186 (39.2%) and 73/256 (28.5%). The 70% high-win share target remains unmet.
+
+The experiment does not support replacing Win only. In the [matched analysis](spirejoy/results/recur_common.json), both policies won 94 Ironclad openings. Among those, Recur gained five JoyRM high wins and lost fifteen. Mean realized build credit fell by 0.069 while the mean combat component changed by +0.001. The 66 common Silent wins had six changes each way. These are descriptive comparisons conditioned on survival.
 
 ## Architecture
 
@@ -61,21 +63,23 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Training  ·  sample from softmax(logits / T)
                 Evaluation  ·  highest legal logit
 
-        MODEL 2    JoyRM 2 · standalone terminal evaluation
+        MODEL 2    JoyRM 3 · standalone rule-based terminal evaluator
 
-        [final deck]              [boss event log 1] [boss event log 2]
-              │                                  │
-       11 role profiles                trace plays and resources
-       per possible anchor                       │
-              │                   ┌──────────────┴──────────────┐
-              B_g ──────→ match same anchor + partners       resource graph
-                          per fight → evidence e_g,f        linked damage C
-              └─────────→ P = max_g(B_g × mean_f e_g,f)        │
-                                         └────────┬─────────────┘
-                                           J = (P + C) / 2
-        [victory W] ───────────────────→ R = W × (0.10 + 0.90 J)
+         [permanent deck]         [boss log 1]      [boss log 2]
+                │                       └─────────┬────────┘
+     11 complementary role checks                 │
+         eligible anchors ────────────┬───────────┴───────────────┐
+                                      │                           │
+                         match partner & result         same-turn resource graph
+                           by play index and               linked effective
+                            fight, count n                     damage
+                                      │                           │
+                       P = best mean(min(n,2)/2)                  C
+                                      └───────────┬───────────────┘
+                                            J = (P + C) / 2
+            [win W] ──────────────────→ R = W × (0.10 + 0.90 J)
                                                   │
-                         One scalar per complete trajectory
+                               One scalar per complete trajectory
                                   │
         Training only  ·  subtract a state baseline fit on other openings
                                 │
@@ -88,37 +92,30 @@ The fourth block in each tower uses the same self-attention and SwiGLU layout as
 
 ## Independent reward model
 
-The [offline scorer](spirejoy/joyrm) takes a deck, raw boss logs and a win flag. It has its own effect catalog, evidence rules, CLI and standalone distribution. It never reads policy logits or weights. The [training bridge](spirejoy/proof_score.py) binds the scalar payments to simulation data before the optimizer runs.
+The [offline scorer](spirejoy/joyrm) has its own effect catalog, evidence checks, CLI and distribution. It reads no policy parameters. The [training bridge](spirejoy/recur_score.py) binds scalar payments to simulator trajectories before policy optimization.
 
-Every candidate combination $g$ must include an anchor. Its support is 1. For each other required role, $s_i=1-2^{-n_i/k_i}$ where $n_i$ counts qualifying cards of a different identity from the anchor and $k_i$ is the half-saturation count. A missing role zeros the profile. The maximum potential is available for inspection.
-
-$$
-B_g=\sqrt{\min_{i\in g}s_i \cdot (\prod_{i\in g}s_i)^{1/|g|}},\qquad B=\max_g B_g
-$$
-
-The [evidence matcher](spirejoy/joyrm/realized.py) checks each candidate's own anchor and partners. The evidence weight $e_{gf}$ is 0, 0.75 or 1 for zero, one or multiple qualifying result plays in encounter $f$. A multi-hit play counts once. The same candidate must account for both encounters to earn full credit.
+For each candidate $g$ in the set $G$ of complete role profiles, the [matcher](spirejoy/joyrm/realized.py) checks the actual anchor, partner and result plays. Let $n_{gf}$ count distinct result plays in fight $f$. A multi-hit play counts once. One candidate must account for both encounters to earn full credit. An empty set gives zero. The number of spare copies does not increase the payment for identical play.
 
 $$
-P=\max_g B_g\,\frac{e_{g1}+e_{g2}}{2}
+P=\max_{g\in G}\frac{\min(2,n_{g1})+\min(2,n_{g2})}{4}
 $$
 
-The combat component also considers other productive chains. Let $p_f$ be the share of effective enemy damage attributed to same-turn transfers between distinct card instances before enemies act. These include extra draws, generation, automatic play after discard and spending earned energy. Count each hit once. Let $t_f$ count productive turns.
+For combat, $p_f$ is the share of effective damage linked to same-turn resource transfers between distinct card instances before enemies act. Eligible transfers include extra draws, generation, automatic play after discard and spending returned energy. Each hit counts once. Let $t_f$ be the number of productive turns.
 
 $$
-C=\frac{1}{2}\sum_{f=1}^2 \sqrt{p_f}(0.75+0.25\min(1,t_f/2)),\qquad
-J=\frac{P+C}{2},\qquad R=W(0.10+0.90J)
+C=\frac12\sum_{f=1}^2\sqrt{p_f}(0.75+0.25\min(1,t_f/2)),\qquad J=(P+C)/2,\qquad R=W(0.10+0.90J)
 $$
 
-A loss pays zero. There are no bonuses for a particular pick, player HP, deck length or skipping. Extra support copies can still inflate a qualifying profile. Matching event order is observational. Some effects are unique to one card, status expiration is imperfectly tracked, and relic, defensive and delayed contributions can be missed. On 432 held continuations, 233 of 251 wins had a complete structural profile. Only 197 showed corresponding execution and 158 had evidence for the credited combination in both fights.
+Losses pay zero. No pick, skip, deck length or player HP bonus applies. Some status tags are specific to one effect. Status expiration, relics, defense and delayed damage can be misattributed. The damage path can be separate from the best combination. The [audit](spirejoy/joyrm/review.py) reports how much linked damage passes through a matching play, without changing the score.
 
-A [spare-copy check](spirejoy/proof_audit.py) kept the fight logs fixed and added one unused copy of the partner with the highest structural gain. For all 117 held wins with full evidence weight, the score increased. The mean payment gain was 0.0255. An audit-only alternative requires role coverage and uses observed plays for intensity. It was unchanged on all 117 perturbations. This alternative did not train Proof.
+On 432 held continuations, 197 of 251 wins had a witnessed combination. Duplicating all existing cards with the combat logs fixed changed zero payments. The build component reached its maximum on 121 wins, limiting discrimination.
 
 ## Training
 
 The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We record all legal scores and reconstruct the chosen actions and hidden states. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each character and decision type. Both characters contribute equal mass per type.
 
 ```text
-y    = W for Win only, R for Proof
+y    = W for Win only, R for Recur
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
@@ -148,43 +145,43 @@ Only changing the common scale of all logits cannot improve this menu loss. The 
 
 ## Build behavior
 
-Ironclad winning decks averaged 32.3 cards with Proof and 32.4 with the binary objective.
-Silent winning decks averaged 34.6 cards with Proof and 34.2 with the binary objective.
+Ironclad winning decks averaged 33.3 cards with Recur and 32.9 with the binary objective.
+Silent winning decks averaged 36.2 cards with Recur and 35.9 with the binary objective.
 
-Proof and the matched control chose different top options on 162 of 2,054 identical menus. A separate inventory probe found higher Master Planner probability on 22 of 28 menu pairs after switching to higher discard, draw and energy support. Neither inventory group yielded a top choice for that card. This screen cannot establish effective use in combat.
+Recur and Win only chose different top options on 154 of 2,054 identical menus. A separate inventory probe found higher Master Planner probability on 22 of 28 pairs with greater discard, draw and energy support. Its top-choice count changed from 0 to 0. This measures sensitivity and cannot establish mastery.
 
-Ironclad wins showed a matched exhaust combination in 23 of 25 eligible cases, compared with 18 of 23 for the control. Silent wins showed a matched discard return in 6 of 13 eligible cases, compared with 4 of 7. These denominators depend on the decks each agent built. The small samples do not establish a causal improvement.
+Among wins with the corresponding deck roles, Ironclad recorded exhaust evidence in 29/33 cases versus 37/39 for Win only. Silent recorded discard-return evidence in 4/17 versus 3/14. Opportunity sets depend on the policy.
 
 ## Pick rates
 
-The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 games. Denominators count reward menus offering the card, excluding shops. Survival and route differences change exposure.
+The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 games. Denominators count reward menus offering the card, excluding shops. Route, survival and game version can affect comparisons.
 
-| Card | Community | Instinct | Win only | Proof |
+| Card | Community | Instinct | Win only | Recur |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 2/40 (5.0%) | 3/43 (7.0%) | 2/41 (4.9%) |
-| Thrash | 2213/5572 (39.7%) | 0/21 (0.0%) | 3/21 (14.3%) | 2/20 (10.0%) |
-| Stoke | 2782/5602 (49.7%) | 16/17 (94.1%) | 14/18 (77.8%) | 17/19 (89.5%) |
-| Bloodletting | 7557/13184 (57.3%) | 13/44 (29.5%) | 18/41 (43.9%) | 15/43 (34.9%) |
-| Master Planner | 736/4847 (15.2%) | 0/16 (0.0%) | 0/15 (0.0%) | 0/21 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/22 (0.0%) | 0/19 (0.0%) | 0/17 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/22 (0.0%) | 0/25 (0.0%) | 0/22 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 18/19 (94.7%) | 18/19 (94.7%) | 17/19 (89.5%) |
-| Acrobatics | 4977/11060 (45.0%) | 20/37 (54.1%) | 21/40 (52.5%) | 27/42 (64.3%) |
-| Prepared | 12205/32390 (37.7%) | 35/108 (32.4%) | 46/113 (40.7%) | 44/109 (40.4%) |
-| Envenom | 1372/4886 (28.1%) | 4/19 (21.1%) | 5/14 (35.7%) | 5/11 (45.5%) |
+| Juggling | 1571/14151 (11.1%) | 0/78 (0.0%) | 1/71 (1.4%) | 0/68 (0.0%) |
+| Thrash | 2213/5572 (39.7%) | 3/40 (7.5%) | 5/47 (10.6%) | 5/45 (11.1%) |
+| Stoke | 2782/5602 (49.7%) | 34/39 (87.2%) | 25/34 (73.5%) | 32/40 (80.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 24/69 (34.8%) | 25/74 (33.8%) | 21/75 (28.0%) |
+| Master Planner | 736/4847 (15.2%) | 0/47 (0.0%) | 0/45 (0.0%) | 0/43 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/44 (0.0%) | 0/39 (0.0%) | 0/42 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/35 (0.0%) | 0/39 (0.0%) | 0/37 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 30/37 (81.1%) | 27/32 (84.4%) | 29/34 (85.3%) |
+| Acrobatics | 4977/11060 (45.0%) | 27/68 (39.7%) | 25/62 (40.3%) | 21/59 (35.6%) |
+| Prepared | 12205/32390 (37.7%) | 74/207 (35.7%) | 77/205 (37.6%) | 74/209 (35.4%) |
+| Envenom | 1372/4886 (28.1%) | 22/45 (48.9%) | 21/46 (45.7%) | 17/43 (39.5%) |
 
 ## Local evaluation
 
-From `spirejoy`, inspect the reward model's structural output without any policy weights.
+From `spirejoy`, inspect the evaluator without any policy weights.
 
 ```sh
-echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --locked python -m joyrm --version 2 --audit --pretty
+echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --locked python -m joyrm --version 3 --audit --pretty
 ```
 
-The [standalone package](spirejoy/judge_pack.py) needs only Python 3.11+ and its standard library. For a simulated run, follow the [local setup](spirejoy/README.md#local-setup) and unpack the policy bundle in `spirejoy/runs/proof/unpacked`. Simulation logs, policy weights and video clips stay local.
+The [standalone package](spirejoy/judge_pack.py) needs Python 3.11+ and its standard library. For a simulated run, follow the [local setup](spirejoy/README.md#local-setup) and unpack the policy bundle in `spirejoy/runs/recur/unpacked`. Simulation logs, model weights and video clips stay local.
 
 ```sh
-uv run --locked python proof_views.py play Silent 97110000 --folder runs/proof/unpacked/proof --full > run.jsonl
-uv run --locked python -m joyrm --version 2 --pretty --audit run.jsonl
-uv run --locked python proof_views.py play Ironclad 97110000 --folder runs/proof/unpacked/binary
+uv run --locked python recur_views.py play Silent 97120000 --folder runs/recur/unpacked/recur --full > run.jsonl
+uv run --locked python -m joyrm --version 3 --pretty --audit run.jsonl
+uv run --locked python recur_views.py play Ironclad 97120000 --folder runs/recur/unpacked/binary
 ```

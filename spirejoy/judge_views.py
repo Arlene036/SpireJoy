@@ -167,11 +167,16 @@ def package(tag="judge"):
             "JOYRM.md",
             "../LICENSE",
             "../NOTICE",
+            *(["results/recur_common.json"] if number == 3 else []),
             f"results/{tag}.json",
         )
     ]
     if digest(docs[-1]) != digest(ROOT / "report.json"):
         raise ValueError("stale report")
+    if number == 3 and json.loads(docs[-2].read_text())["primary_sha256"] != digest(
+        docs[-1]
+    ):
+        raise ValueError("stale paired analysis")
     with TemporaryDirectory(dir=ROOT) as tmp:
         folder = Path(tmp)
         for label in LABELS:
@@ -198,6 +203,7 @@ def package(tag="judge"):
                 *docs,
                 ROOT / "choices.html",
                 ROOT / "rewards.html",
+                *([ROOT / "forks.html"] if number == 3 else []),
                 ROOT / f"JoyRM-{number}.zip",
             ],
         )

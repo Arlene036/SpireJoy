@@ -1,0 +1,66 @@
+{
+  "primary_sha256": "c5e1275f6fac68f77c07c087d15ac8c199749ac619dfb0f21721d02e15ca9c47",
+  "roles": {
+    "Ironclad": {
+      "changes": {
+        "binary_high_exclusive": 4,
+        "both_high": 16,
+        "gained_high": 5,
+        "lost_high": 15,
+        "recur_high_exclusive": 4
+      },
+      "high_by_family": {
+        "binary": {
+          "burn_engine": 16,
+          "guard_engine": 11,
+          "scaling_hits": 8
+        },
+        "recur": {
+          "burn_engine": 9,
+          "guard_engine": 9,
+          "scaling_hits": 7
+        }
+      },
+      "mean_difference": {
+        "build": 0.015191218065577522,
+        "combat": 0.0009052398846189606,
+        "joy": -0.0341218481427969,
+        "realized": -0.06914893617021277,
+        "size": 0.3723404255319149
+      },
+      "wins": 94
+    },
+    "Silent": {
+      "changes": {
+        "binary_high_exclusive": 8,
+        "both_high": 24,
+        "gained_high": 6,
+        "lost_high": 6,
+        "recur_high_exclusive": 3
+      },
+      "high_by_family": {
+        "binary": {
+          "discard_returns": 1,
+          "guard_engine": 2,
+          "hit_trigger": 7,
+          "repeat_plays": 5,
+          "tokens": 23
+        },
+        "recur": {
+          "guard_engine": 1,
+          "hit_trigger": 6,
+          "repeat_plays": 6,
+          "tokens": 20
+        }
+      },
+      "mean_difference": {
+        "build": 0.012045668303867484,
+        "combat": 0.0030695478118984154,
+        "joy": 0.014792349663524966,
+        "realized": 0.026515151515151516,
+        "size": 0.3333333333333333
+      },
+      "wins": 66
+    }
+  }
+}

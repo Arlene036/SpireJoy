@@ -134,3 +134,27 @@ def test_audit_is_separate_from_scoring():
     assert "alignment" not in audit(
         m, {"deck": game["deck"]}, m.evaluate({"deck": game["deck"]})
     )
+
+
+def test_common_wins_and_wins_unique_to_one_policy_do_not_mix():
+    from recur_common import matched_summary
+
+    low = {
+        "joy": 0.6,
+        "realized": 0.5,
+        "build": 0.5,
+        "combat": 0.7,
+        "won": True,
+        "size": 30,
+    }
+    high = dict(low, joy=0.7, combat=0.9, credited="engine")
+    loss = {"won": False}
+    out = matched_summary(
+        [(low, high), (loss, high), (low, loss), (high, high), (loss, loss)]
+    )
+    assert out["wins"] == 2
+    assert out["changes"]["gained_high"] == out["changes"]["recur_high_exclusive"] == 1
+    assert out["changes"]["both_high"] == 1
+    assert out["high_by_family"]["recur"]["engine"] == 3
+    assert out["mean_difference"]["joy"] == pytest.approx(0.05)
+    assert matched_summary([(low, loss)])["mean_difference"]["joy"] is None
