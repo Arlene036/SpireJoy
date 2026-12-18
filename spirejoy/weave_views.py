@@ -114,8 +114,11 @@ def report():
     (ROOT / "report.json").write_text(json.dumps(d, indent=2, allow_nan=False) + "\n")
 
 
-def review():
-    data = probes()
+def review(
+    *, root=ROOT, policies=POLICIES, check=verify, names=NAMES, tag="weave", data=None
+):
+    if data is None:
+        data = probes()
 
     def describe(g, role):
         row = axis_views.describe(g, role)
@@ -123,12 +126,12 @@ def review():
         return row
 
     axis_views.review(
-        root=ROOT,
+        root=root,
         dev=DEV,
-        policies=POLICIES,
-        check=verify,
-        names=NAMES,
-        tag="weave",
+        policies=policies,
+        check=check,
+        names=names,
+        tag=tag,
         describe_game=describe,
         extra=[
             ("won:a.won,", "won:a.won,delay:a.delay&&a.delay[2]>0,"),
@@ -147,7 +150,7 @@ def review():
             ),
         ],
     )
-    page = ROOT / "review.html"
+    page = root / "review.html"
     first, part = page.read_text().split('<script id="data" type="application/json">')
     payload, last = part.split("</script>", 1)
     d = json.loads(payload)

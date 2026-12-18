@@ -1,22 +1,22 @@
-# SpireJoy · Weave
+# SpireJoy · Junction
 
-A dual-tower Transformer policy for Ironclad and Silent on solo A10. Both towers train jointly with one rule-based return at the end of a run. Public human gameplay informed the measurement design. The policy learns from simulator trajectories. Neither human choices nor ratings, comments or specific card preferences enter the objective.
+Junction trains a shared A10 Ironclad and Silent policy to choose between different ways to win. It combines a single rule-based payment per complete run with comparisons of every legal action at selected reward screens. Both the build and combat towers learn from simulations. Public human gameplay informs the measurements. Training excludes human choices, ratings, comments and named-card targets.
 
-[中文报告](spirejoy/WEAVE.md) · [Player video evidence](spirejoy/WEAVE_METHODS.md) · [Aggregate results](spirejoy/results/weave.json) · [Optimizer](spirejoy/weave_fit.py) · [Evaluation](spirejoy/weave_views.py)
+[中文报告](spirejoy/JUNCTION.md) · [Player evidence and methods](spirejoy/JUNCTION_METHODS.md) · [Aggregate results](spirejoy/results/junction.json) · [Training](spirejoy/junction_fit.py) · [Evaluation](spirejoy/junction_views.py)
 
 ## Results
 
-Weave won **97/128 (75.8%)**. High scores accounted for **25/97 (25.8%)** of wins and **25/128 (19.5%)** of starts. This misses both the 70% target and the win-only agent’s high scores per start. Weave remains an experimental checkpoint. These measures overlap the training signal. Player satisfaction and learning after instruction remain unmeasured.
+Junction won **98/128 (76.6%)**. High scores represented **25/98 (25.5%)** of wins and **25/128 (19.5%)** of starts. The matched control won 99 times with the same 25 high-scoring wins. The slightly larger fraction among wins comes entirely from a smaller denominator. The policy falls short of the 70% target and provides no improvement in high scores per start. This is an experimental checkpoint.
 
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
 | Instinct | 104/128 (81.2%) | 29/104 (27.9%) | 29/128 (22.7%) | 55 · 18 | 49 · 11 |
-| Win only | 99/128 (77.3%) | 26/99 (26.3%) | 26/128 (20.3%) | 54 · 14 | 45 · 12 |
-| Weave | 97/128 (75.8%) | 25/97 (25.8%) | 25/128 (19.5%) | 50 · 12 | 47 · 13 |
+| Win + forks | 99/128 (77.3%) | 25/99 (25.3%) | 25/128 (19.5%) | 54 · 14 | 45 · 11 |
+| Junction | 98/128 (76.6%) | 25/98 (25.5%) | 25/128 (19.5%) | 50 · 13 | 48 · 12 |
 
-W and H denote wins and high-scoring wins in the table. All agents play the same 64 development openings per character greedily in simulator v0.111.0. The win-only baseline starts from the same checkpoint and uses the same training games and optimizer. The fixed thresholds are 0.7694 for Ironclad and 0.7559 for Silent, the 75th percentiles of independent calibration wins. The final 1,000 openings per character remain held out.
+W and H denote wins and high-scoring wins in the table. All agents play the same 64 development openings per character greedily in simulator v0.111.0. The matched win-only control uses identical initial weights, trajectories, menu comparisons and optimizer. It uses binary outcomes in both loss terms. Instinct is a separate original policy. Thresholds of 0.7694 for Ironclad and 0.7559 for Silent come from the 75th percentile of independent calibration wins. The threshold is excluded from training. The underlying continuous score overlaps the reward. These statistics cannot establish player enjoyment or learnability. The final 1,000 openings per character remain held out.
 
-Compared with win-only training, win rate changed by -1.562 [-6.250, +2.344] percentage points, high scores per win by -0.489 [-6.863, +6.218] and high scores per start by -0.781 [-5.469, +3.906]. Intervals use 5,000 paired bootstrap draws by opening, keeping both characters together. Training variability is excluded.
+Relative to the matched control, win rate changed by -0.781 [-4.688, +3.125] percentage points, high scores per win by +0.258 [-5.354, +5.990] and high scores per start by +0.000 [-4.688, +4.688]. Brackets give 95% intervals from 5,000 paired bootstrap draws by opening, keeping both characters together. They omit training variability and reuse of the development panel.
 
 ## Architecture
 
@@ -62,11 +62,12 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Evaluation  ·  highest legal logit
 
             ONE PAYOUT AFTER THE LAST DECISION OF THE RUN
-                   W (control)    or    R (Weave)
+                   W (control)    or    R (Junction)
                                 │
         Training only  ·  subtract a state baseline fit on other openings
                                 │
-                 Clipped PPO · no auxiliary pairwise loss
+                 Clipped PPO + KL   (both towers)
+          + 0.20 × relative comparison BCE   (draft head and build tower)
 ```
 
 The fourth block in each tower uses the same self-attention and SwiGLU layout as the shared blocks. Each option combines three linear maps of the state, option and action kind, followed by SiLU. A linear projection returns one scalar per option. The build tower has separate projections for reward menus and other decisions. The 2,001,664 trainable parameters include both fourth blocks, final norms, fusion maps and three readout vectors. Output biases cancel in the softmax. During training, we compute the last attention layer only at state and option query positions. Keys and values still include every visible token.
@@ -121,49 +122,68 @@ U_active measures effective damage downstream of a repeated resource supplier or
 The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We record all legal scores and reconstruct the chosen actions and hidden states. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each character and decision type. Both characters contribute equal mass per type.
 
 ```text
-y    = W for Win only, R for Weave
+y    = W for Win + forks, R for Junction
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
 G    = min(r A, clip(r, 0.8, 1.2) A)
-L    = sum over routes m E[−G + b KL(p_old || p)]
+PPO  = sum over routes m E[−G + b KL(p_old || p)]
 m    = (0.55, 0.20, 0.25)  for draft, other build, combat
 b    = (0.025, 0.10, 0.20)
+L    = PPO + 0.20 × mean menu loss
 ```
 
 Adam runs three full-batch updates. Learning rates are 0.003, 0.00016 and 0.00005 for the reward-menu readout, remaining build parameters and combat parameters. Per-route KL limits are 0.045, 0.005 and 0.0015 respectively.
 
-## Does it choose the better win?
+### Menu comparisons
 
-We replayed all 112 legal continuations from 28 Weave menus, the first optional card-only reward of Act III for each of 16 development openings per character that reached one. All four choices won at 21 menus. At 10 of these, only some wins scored high. Weave picked a high-scoring option 4 times. A uniform pick would yield 5 in expectation. These are small retrospective sets with one continuation per option. The actor cannot use the results at decision time.
+The [collector](spirejoy/junction_collect.py) selects 12 reward screens per character and act by a fixed ordinal schedule. Each comes from a different trajectory within the character. All 288 legal options at 72 screens get four matched stochastic continuations each. Three enter the comparison loss, and one is reserved for a consistency check on the same state. No forced action enters PPO.
 
-Across the full 128 starts, the number of wins with repeated resource transfers between the same two physical cards fell from 19 to 14, including qualified delayed damage. The average terminal score under greedy play changed by -0.008 [-0.025, +0.007] per start. No improvement is established. The [measurement notes](spirejoy/WEAVE_METHODS.md) document the limitations.
+The [comparison loss](spirejoy/junction_loss.py) measures how the margin of one option over another changes from the parent policy. A tie favors keeping the original margin. The three pairs of terminal payments for any two options supply a bounded mean target. All menus have equal weight, and every unordered pair has equal weight inside its menu. The label is a simulator-based training target. It has no human annotation.
 
-A separate batch of 256 runs from the same starting policy tested the first gradient on the reward-menu readout. We did not train on it. The initial rule-gradient cosine across batches was 0.916 for Ironclad and −0.623 for Silent. The two-character aggregate of 0.870 hides this discrepancy. These figures describe a single parameter vector before the optimizer step. They do not establish a cause.
+```text
+d      = return_i − return_j   (one continuation stream)
+target = 0.5 + 0.5 × mean over streams of d / (|d| + 0.25 × (return_i + return_j))
+         zero divided by zero contributes 0
+δ_i    = (current logit_i − parent logit_i) / 2.5
+menu   = mean over i < j of BCE(sigmoid(δ_i − δ_j), target)
+```
+
+At the same training screens, where both options won together at least once and also won on the reserved stream, rule rankings agreed in 95/173 (54.9%) of comparable pairs after excluding ties. Pairs from the same menu are dependent. The [diagnostic split](spirejoy/JUNCTION_METHODS.md#what-the-tests-establish) also checks first choices and unseen menus.
+
+### What did the lower loss buy?
+
+The mean menu loss fell from 0.693147 to 0.689968, yet Junction retained the initial top choice on all 72 training menus. Of 111 comparisons favoring that choice, 110 moved its margin in the expected direction. Among 79 favoring a challenger, only one moved toward that challenger. [A separate check](spirejoy/junction_export.py) reproduces the comparison loss with the exported policy. An aggregate decrease can conceal failure to learn alternatives.
+
+After centering the logits within each menu, a single scale of 1.095 accounts for 91.2% of the squared change in training-menu logits. On 1,343 separate development decisions, an independently fitted scale of 1.095 accounts for 92.9%. Junction changed only 9 first choices relative to the starting policy there. Scaling every score by the same positive constant preserves rank. This diagnostic explains why the margins can move substantially while first choices barely change.
+
+## One decision at a time
+
+Across 1,343 eligible decisions on fixed development paths, the matched control and Junction disagreed 15 times. We [replayed](spirejoy/junction_switch.py) all 60 legal choices at these menus. Continuing each branch with the original host policy isolates the effect of that single choice. Junction's pick gained 0 wins and lost 0. Among 15 decisions where both choices won, it gained 1 high scores and lost 1. Several decisions can come from one start. One ending per option gives no guarantee for another continuation.
 
 ## Pick rates
 
-The [community sample](spirejoy/V8_FORK_RESULTS.md) has 30,624 Ironclad and 25,772 Silent A10 solo games. Denominators count reward menus offering each card. Shops are excluded. The populations and routes differ. At 2,054 fixed reward menus, Weave and the win-only agent disagreed on 25 first choices. Of these, 18 switched from taking a card to skipping and 7 switched cards.
+The [community sample](spirejoy/V8_FORK_RESULTS.md) contains 30,624 Ironclad and 25,772 Silent solo A10 runs. Denominators count reward menus offering each card. Shops are excluded. Routes, encounters and survival differ. In a separate comparison on 2,054 common reward menus, Junction and the matched control disagreed on 21 first choices.
 
-| Card | Community | Instinct | Win only | Weave |
+| Card | Community | Instinct | Win + forks | Junction |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 1/53 (1.9%) | 0/44 (0.0%) | 0/39 (0.0%) |
-| Thrash | 2213/5572 (39.7%) | 3/23 (13.0%) | 1/21 (4.8%) | 1/23 (4.3%) |
-| Stoke | 2782/5602 (49.7%) | 16/18 (88.9%) | 18/20 (90.0%) | 19/21 (90.5%) |
-| Bloodletting | 7557/13184 (57.3%) | 12/50 (24.0%) | 10/48 (20.8%) | 10/44 (22.7%) |
-| Master Planner | 736/4847 (15.2%) | 0/23 (0.0%) | 0/26 (0.0%) | 0/24 (0.0%) |
+| Juggling | 1571/14151 (11.1%) | 1/53 (1.9%) | 0/45 (0.0%) | 0/43 (0.0%) |
+| Thrash | 2213/5572 (39.7%) | 3/23 (13.0%) | 1/22 (4.5%) | 1/25 (4.0%) |
+| Stoke | 2782/5602 (49.7%) | 16/18 (88.9%) | 18/20 (90.0%) | 18/20 (90.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 12/50 (24.0%) | 10/49 (20.4%) | 11/45 (24.4%) |
+| Master Planner | 736/4847 (15.2%) | 0/23 (0.0%) | 0/26 (0.0%) | 0/23 (0.0%) |
 | Corrosive Wave | 617/4748 (13.0%) | 0/18 (0.0%) | 0/18 (0.0%) | 0/18 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/15 (0.0%) | 0/16 (0.0%) | 0/14 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 18/22 (81.8%) | 18/22 (81.8%) | 17/22 (77.3%) |
-| Acrobatics | 4977/11060 (45.0%) | 15/38 (39.5%) | 14/39 (35.9%) | 13/39 (33.3%) |
-| Prepared | 12205/32390 (37.7%) | 39/99 (39.4%) | 42/99 (42.4%) | 41/101 (40.6%) |
-| Envenom | 1372/4886 (28.1%) | 2/15 (13.3%) | 4/14 (28.6%) | 4/14 (28.6%) |
+| Grand Finale | 183/4907 (3.7%) | 0/15 (0.0%) | 0/16 (0.0%) | 0/15 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 18/22 (81.8%) | 18/22 (81.8%) | 18/22 (81.8%) |
+| Acrobatics | 4977/11060 (45.0%) | 15/38 (39.5%) | 14/39 (35.9%) | 13/38 (34.2%) |
+| Prepared | 12205/32390 (37.7%) | 39/99 (39.4%) | 43/99 (43.4%) | 39/99 (39.4%) |
+| Envenom | 1372/4886 (28.1%) | 2/15 (13.3%) | 4/14 (28.6%) | 5/15 (33.3%) |
 
 ## Local evaluation
 
-Use the [local setup](spirejoy/README.md#local-setup) for solo A10 v0.111.0. From `spirejoy`, use a matching simulator build and an unpacked research bundle. The [methods](spirejoy/WEAVE_METHODS.md) cover the three inference files, optional terminal observer and reproduction checks. The training cache, weights, game content and interactive review stay local. In the bundle, open forks.html for full pre-choice decks, relics and alternative outcomes, choices.html for fixed menus and review.html for matched full runs.
+Use the [local setup](spirejoy/README.md#local-setup) with the matching simulator and the [unpacked research bundle](spirejoy/JUNCTION_METHODS.md#run-locally). Run from `spirejoy`. Raw simulations, video and weights are local artifacts.
 
 ```sh
-uv run --locked python weave_views.py play Silent 97070000 --folder runs/weave/unpacked/weave --full
-uv run --locked python weave_views.py play Ironclad 97070000 --folder runs/weave/unpacked/weave --full
+uv run --locked python junction_views.py play Silent 97070000 --folder runs/junction/unpacked/junction --full
+uv run --locked python junction_views.py play Ironclad 97070000 --folder runs/junction/unpacked/victory --full
 ```

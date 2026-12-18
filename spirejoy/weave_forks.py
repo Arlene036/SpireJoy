@@ -70,16 +70,18 @@ def menu(game):
     )
 
 
-def verify(games):
+def verify(games, *, index=None):
     g, *branches = games
     p = menu(g)
+    if index is not None:
+        (p,) = [x for x in g["picks"] if x[-1] == index]
     if p is None:
         if branches:
             raise ValueError("unexpected fork")
         return None
     _, _, options, chosen, index = p
     if len(branches) != len(options) or any(
-        b["fork"] != [index, 3, 0, i, len(options)] for i, b in enumerate(branches)
+        b["fork"] != [index, p[0], 0, i, len(options)] for i, b in enumerate(branches)
     ):
         raise ValueError("missing option")
     child = branches[chosen]

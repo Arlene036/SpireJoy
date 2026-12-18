@@ -91,7 +91,7 @@ def forks(tag):
     return table
 
 
-def context(tag):
+def context(tag, *, get_weights=weights):
     import torch
 
     from relay_context import compare, sample
@@ -100,7 +100,7 @@ def context(tag):
 
     torch.set_num_threads(2)
     rows, keys, info = sample()
-    actor = weights(tag)[-1]
+    actor = get_weights(tag)[-1]
     observed = compare(scores(read_policy(actor)[0].eval(), rows), keys)
     return {
         "actor": digest(actor),
