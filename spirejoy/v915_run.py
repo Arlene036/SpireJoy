@@ -51,7 +51,7 @@ def verify(out=OUT, check=compare):
         parent = trial
 
 
-def run(out, name, check, **treatment):
+def run(out, name, check, *, finalize=None, **treatment):
     model = out / "V9"
     torch.set_num_threads(4)
     out.mkdir(parents=True, exist_ok=True)
@@ -127,6 +127,10 @@ def run(out, name, check, **treatment):
                 json.dumps(layer_audit(PREV, out), indent=2, allow_nan=False) + "\n"
             )
             (out / "usage.complete").write_text("ok\n")
+        # Finish diagnostics before yielding the lock to queued replay readers.
+        # This also runs on resume after the evaluation markers were written.
+        if finalize is not None:
+            finalize(out)
 
 
 def main():

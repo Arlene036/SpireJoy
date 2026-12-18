@@ -1,0 +1,7 @@
+{
+  "other_matched": 54,
+  "other_different_from_opposite_arm": 31,
+  "private_build_matched": 14,
+  "private_build_different_from_opposite_arm": 13,
+  "blocked_squared_norm_fraction": 0.956753976085335
+}

@@ -100,11 +100,12 @@ def train(
     relative_rank=False,
     confirmed_only=False,
     diagnostic_rank=False,
+    private_rank=False,
     rollout_folder=None,
 ):
-    if diagnostic_rank and confirmed_only:
-        raise ValueError("cannot combine confirmation and diagnostic ranking")
-    if (confirmed_only or diagnostic_rank) and (
+    if sum((diagnostic_rank, confirmed_only, private_rank)) > 1:
+        raise ValueError("cannot combine ranking ablations")
+    if (confirmed_only or diagnostic_rank or private_rank) and (
         relative_rank
         or not fixed_bias
         or not fix_spread
@@ -222,6 +223,7 @@ def train(
                 or info.get("reward_spread", False) != reward_spread
                 or info.get("relative_rank", False) != relative_rank
                 or info.get("diagnostic_rank", False) != diagnostic_rank
+                or info.get("private_rank", False) != private_rank
                 or info.get("confirmation_sha256") != confirmation
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
@@ -307,6 +309,7 @@ def train(
                 head_scale=SCALE,
                 block_scale=build_block_scale,
                 diagnostic_rank=diagnostic_rank,
+                private_rank=private_rank,
             ),
             menu_after=post_menu(model, menus),
         )
@@ -323,6 +326,8 @@ def train(
             info["fixed_bias"] = True
         if diagnostic_rank:
             info["diagnostic_rank"] = True
+        if private_rank:
+            info["private_rank"] = True
         if confirmed_only:
             info["confirmation_sha256"] = confirmation
         if relative_rank:

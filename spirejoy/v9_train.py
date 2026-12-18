@@ -463,7 +463,18 @@ def optimizer_step(model, opt, head_scale, *, block_scale=1.0):
         first["params"] = params
 
 
-def merge(model, opt, grad, *, head_scale=1.0, block_scale=1.0, diagnostic_rank=False):
+def merge(
+    model,
+    opt,
+    grad,
+    *,
+    head_scale=1.0,
+    block_scale=1.0,
+    diagnostic_rank=False,
+    private_rank=False,
+):
+    if diagnostic_rank and private_rank:
+        raise ValueError("conflicting ranking routes")
     common = [
         (p, grad[k])
         for k, p in model.named_parameters()
@@ -473,6 +484,29 @@ def merge(model, opt, grad, *, head_scale=1.0, block_scale=1.0, diagnostic_rank=
     b = math.sqrt(sum(float(g.square().sum()) for p, g in common))
     dot = sum(float((p.grad * g).sum()) for p, g in common)
     coef = min(0.2, a / (b + 1e-12)) if b else 0.0
+    route = {}
+    if private_rank:
+        # Keep the global control coefficient. Recomputing the cap after
+        # routing would also change the update to the private Build tensors.
+        private = {
+            id(p)
+            for module in (model.build_last, model.build_norm, model.base.head_ooc)
+            for p in module.parameters()
+        }
+        retained = [(p, g) for p, g in common if id(p) in private]
+        if len(retained) != len(private) or not 0 < len(retained) < len(common):
+            raise ValueError("missing shared or private ranking gradient")
+        route = {
+            "private_rank_norm": math.sqrt(
+                sum(float(g.square().sum()) for _, g in retained)
+            ),
+            "blocked_rank_norm": math.sqrt(
+                sum(float(g.square().sum()) for p, g in common if id(p) not in private)
+            ),
+            "retained_tensors": len(retained),
+            "blocked_tensors": len(common) - len(retained),
+        }
+        common = retained
     # Still measure the unmodified ranking gradient in the no-rank ablation.
     if diagnostic_rank:
         coef = 0.0
@@ -487,6 +521,7 @@ def merge(model, opt, grad, *, head_scale=1.0, block_scale=1.0, diagnostic_rank=
         "fork_norm": b,
         "cosine": dot / (a * b) if a * b else None,
         "pre_clip": float(norm),
+        **route,
     }
 
 
