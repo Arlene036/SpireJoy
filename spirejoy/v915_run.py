@@ -38,10 +38,10 @@ def compare(a, b):
     check_matched(a, b)
 
 
-def verify(out=OUT, check=compare):
+def verify(out=OUT, check=compare, prev=PREV):
     parent = SOURCE
     for i, sub in enumerate(("epoch1", "epoch2", "epoch3", "V9"), 1):
-        control, trial = PREV / sub, out / sub
+        control, trial = prev / sub, out / sub
         if not done(control) or not done(trial):
             raise ValueError("unfinished checkpoint")
         a, b = [json.loads((m / "summary.json").read_text()) for m in (control, trial)]
@@ -51,17 +51,33 @@ def verify(out=OUT, check=compare):
         parent = trial
 
 
-def run(out, name, check, *, finalize=None, boss_pool="mean", **treatment):
-    if boss_pool not in ("mean", "mean_full"):
-        raise ValueError("expected a two-boss mean")
+def run(
+    out, name, check, *, finalize=None, boss_pool="mean", previous=None, **treatment
+):
+    if previous is None:
+        prev, anchor, control_pool, check_previous = (
+            PREV,
+            "V9.14",
+            "mean",
+            verify_control,
+        )
+    else:
+        prev, anchor, control_pool, check_previous = previous
+    if (control_pool, boss_pool) not in {
+        ("mean", "mean"),
+        ("mean", "mean_full"),
+        ("mean_full", "mean_effect"),
+    }:
+        raise ValueError("expected a matched two-boss control")
+    control = CONTROL if prev == PREV else prev / "V9"
     model = out / "V9"
     torch.set_num_threads(4)
     out.mkdir(parents=True, exist_ok=True)
     with (out / "fit.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if not (PREV / "complete").is_file():
+        if not (prev / "complete").is_file():
             raise ValueError("missing control")
-        verify_control()
+        check_previous()
         if not (out / "complete").is_file():
             print("Checking frozen ABAB data", flush=True)
             check_data()
@@ -79,54 +95,54 @@ def run(out, name, check, *, finalize=None, boss_pool="mean", **treatment):
                     rollout_folder=ROLLS,
                 )
                 print("training seconds", monotonic() - start, flush=True)
-            verify(out, check)
+            verify(out, check, prev)
             start = monotonic()
-            if not (out / "mean-draft.json").exists():
+            if not (out / f"{control_pool}-draft.json").exists():
                 transfer(
-                    CONTROL,
+                    control,
                     model,
                     out,
                     second=SECOND,
                     second_folder=ROLLS / "B",
                     first_folder=ROLLS / "A",
-                    boss_pool="mean",
+                    boss_pool=control_pool,
                     tail=True,
                 )
             if not (out / "audit.json").exists():
                 assess(
                     out=out,
-                    prev=PREV,
+                    prev=prev,
                     name=name,
-                    anchor="V9.14",
+                    anchor=anchor,
                     rollout_folder=ROLLS,
                 )
             if not (out / "scale.json").exists():
-                scale(CONTROL, model, out, name)
-            pooled(out, CONTROL, model, "V9.14", name)
+                scale(control, model, out, name)
+            pooled(out, control, model, anchor, name)
             bosses(
                 out,
                 model,
-                CONTROL,
+                control,
                 name,
-                "V9.14",
+                anchor,
                 first=ROLLS / "A",
                 second=ROLLS / "B",
             )
             dest = out / "blockB"
             dest.mkdir(exist_ok=True)
-            audit(model, CONTROL, dest, folder=ROLLS / "B", block=SECOND)
-            motion(out, CONTROL, model, name)
+            audit(model, control, dest, folder=ROLLS / "B", block=SECOND)
+            motion(out, control, model, name)
             print("assessment seconds", monotonic() - start, flush=True)
             (out / "complete").write_text("ok\n")
-        verify(out, check)
+        verify(out, check, prev)
         if not (out / "usage.complete").exists():
             from v9_usage import run as report_usage
 
-            report_usage(out, name, PREV, "V9.14")
+            report_usage(out, name, prev, anchor)
             from v915_layers import run as layer_audit
 
             (out / "layers.json").write_text(
-                json.dumps(layer_audit(PREV, out), indent=2, allow_nan=False) + "\n"
+                json.dumps(layer_audit(prev, out), indent=2, allow_nan=False) + "\n"
             )
             (out / "usage.complete").write_text("ok\n")
         # Finish diagnostics before yielding the lock to queued replay readers.

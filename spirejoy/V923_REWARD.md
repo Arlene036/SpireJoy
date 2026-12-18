@@ -1,0 +1,41 @@
+# Crediting persistent effects in joint training
+
+A setup paid for now can help later actions. A scorer that only follows cards, energy and block directly between plays can lose this connection. The [interaction tracer](v923_effect.py) adds a bounded contribution to the full-fight score of **each** Act III boss. The two-boss mean replaces the terminal target for both towers and every legal branch in the ranking grid. An unsuccessful run still returns zero.
+
+## Evidence
+
+1. Observe a positive status received by the player in a completed play. Exclude prior sightings, competing attributions, repeated grants, opposing owners, and grants directly following another flash or potion.
+2. Find a later flash of the same type, immediately followed by a compatible outcome in the same turn and play scope. A distinct card instance must participate.
+3. For a hit, check for positive settled damage to a monster within a player play. For block, check actual consumption. For extra draws, generated cards and energy, trace the resource to a play that reached an actual hit or absorbed block. A resource supplied outside a play needs a distinct, observed consumer. Passive hits and unspent resources do not qualify.
+4. For an opposing status application, require that the other play also supplied a traceable resource that reached a settled outcome. This is evidence of co-activation. The archive lacks the original source identifier on a flash and the individual monster identifier on a status application. No incremental status damage can be inferred.
+5. Count a source and partner instance pair once per turn even if an action produces many hits or flashes. Let $n$ be the largest combined count in any two adjacent turns. Additional idle turns have no value.
+
+The code compares opaque status types for equality. It does not consult card names, hand-coded preferences, community rates, human decisions, ratings or the amount of a positive damage or status stack as a bonus. A card in the deck, a repeated manual play, or a flash without a verified follow-up earns nothing by itself.
+
+## Matched ablation
+
+With full-fight score $s$, the hard-cap version uses
+
+$$
+s'=s+(1-s)\frac{\min(n,2)}{8},\qquad
+J=W\frac{s'_1+s'_2}{2},\qquad R=0.2W+0.8J.
+$$
+
+The remaining score factor bounds the contribution to at most a quarter of the unused score. It cannot distinguish interactions when the base score is already one. The policy, both value heads and ranking retain their loss definitions. The trainer restores the same original weights and Adam state for each arm and checks A, B, A, B checkpoints against the full-fight control.
+
+Run from the project directory with the full-fight control available. The sensitivity audit also uses the two original sealed reserve batches C and D, which do not enter this fit.
+
+```bash
+uv run --locked --with torch python v923_audit.py
+uv run --locked --with torch python -u v923_run.py
+```
+
+The sensitivity check censors the status amounts and the flash types separately on fixed logs. It tests dependence on those fields. It does not re-simulate altered gameplay. The post-fit comparison evaluates both scoring rules on each policy's same natural starts. The score is an automatic proxy. Human enjoyment and transfer require separate evaluation.
+
+## Frozen training data
+
+The [matched relabeling audit](results/v923-relabel.json) checks the saved parent returns and the comparison count at all four checkpoints. The score increased in 289 of 633 winning Ironclad suffixes and 309 of 540 winning Silent suffixes. The number of eligible comparison pairs changed from 142 to 144. There were 131 shared orientations and no direct reversals. These are correlated branches from 32 unbranched starts.
+
+In the [sensitivity audit](results/v923-sensitivity.json), 1,139 of 2,346 boss encounters from winning training suffixes contained qualifying evidence. Removing either signal independently eliminated the extra credit on each of the 1,139. In 265 encounters the observed two-turn peak exceeded the cap. In 214 of those the original encounter score had room to increase. The same limitation appeared in 308 of 2,112 encounters in the two reserve batches, including 249 with remaining room.
+
+The exposure counts are strongly imbalanced. Generated-card consumption dominates Silent. The opposing-status channel paired with verified resource consumption occurred zero times among winning continuations in A through D. A synthetic test exercises it. The training sample cannot show that this particular interaction was learned.

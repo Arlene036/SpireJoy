@@ -15,9 +15,9 @@ OUT = Path("runs/v922")
 NAME = "V9.22"
 
 
-def compare(before, after):
+def compare(before, after, *, modes=("mean", "mean_full")):
     """The outcome labels and derived ranks can change, the samples cannot."""
-    if (before["boss_pool"], after["boss_pool"]) != ("mean", "mean_full"):
+    if (before["boss_pool"], after["boss_pool"]) != modes:
         raise ValueError("wrong scoring windows")
     for key in (
         "alpha",
@@ -69,11 +69,17 @@ def compare(before, after):
                 raise ValueError("changed source policy or win targets")
 
 
-def check_counts(stats, control, trial):
+def check_counts(
+    stats,
+    control,
+    trial,
+    *,
+    keys=(("score8_sum", "pairs8"), ("score_full_sum", "pairs_full")),
+):
     for label, rows in stats.items():
         for folder, score_key, rank_key in (
-            (control, "score8_sum", "pairs8"),
-            (trial, "score_full_sum", "pairs_full"),
+            (control, *keys[0]),
+            (trial, *keys[1]),
         ):
             for sub in ("epoch1", "epoch3") if label == "A" else ("epoch2", "V9"):
                 data = json.loads((folder / sub / "summary.json").read_text())

@@ -44,7 +44,7 @@ def measure(game, table, role, counts):
     return before, after
 
 
-def training(table):
+def training(table, *, observe=measure, pair_keys=("pairs8", "pairs_full")):
     result = {}
     for label, seeds in (("A", BLOCK), ("B", SECOND)):
         result[label] = {}
@@ -52,7 +52,7 @@ def training(table):
             parents, suffixes, comparisons = Counter(), Counter(), Counter()
             for seed in seeds:
                 parent, *branches = read(ROLLS / label / "train" / f"{role}-{seed}.gz")
-                measure(parent, table, role, parents)
+                observe(parent, table, role, parents)
                 grids = {}
                 for game in branches:
                     ix, _, rep, choice, n = game["fork"]
@@ -60,7 +60,7 @@ def training(table):
                     if grid.shape[2] != n or np.isfinite(grid[0, rep, choice, 0]):
                         raise ValueError("inconsistent or repeated intervention")
                     grid[:, rep, choice, 0] = int(game["won"])
-                    grid[:, rep, choice, 1] = measure(game, table, role, suffixes)
+                    grid[:, rep, choice, 1] = observe(game, table, role, suffixes)
                 for grid in grids.values():
                     if not np.isfinite(grid).all():
                         raise ValueError("missing branch")
@@ -68,8 +68,7 @@ def training(table):
                     comparisons.update(
                         menus=1,
                         options=grid.shape[2],
-                        pairs8=len(a),
-                        pairs_full=len(b),
+                        **{pair_keys[0]: len(a), pair_keys[1]: len(b)},
                         retained=len(a & b),
                         reversed=sum((j, i) in b for i, j in a),
                     )
