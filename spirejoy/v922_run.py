@@ -15,10 +15,12 @@ OUT = Path("runs/v922")
 NAME = "V9.22"
 
 
-def compare(before, after, *, modes=("mean", "mean_full")):
+def compare(before, after, *, modes=("mean", "mean_full"), combat_lams=(0.95, 0.95)):
     """The outcome labels and derived ranks can change, the samples cannot."""
     if (before["boss_pool"], after["boss_pool"]) != modes:
         raise ValueError("wrong scoring windows")
+    if tuple(x.get("combat_lam", 0.95) for x in (before, after)) != combat_lams:
+        raise ValueError("unexpected Combat GAE lambda")
     for key in (
         "alpha",
         "rank_alpha",
@@ -64,7 +66,11 @@ def compare(before, after, *, modes=("mean", "mean_full")):
         if before["ppo"][key] != after["ppo"][key]:
             raise ValueError("changed sample budget")
     if after["epoch"] == 1:
-        for key in ("entropy", "mse_W"):
+        # A different Combat trace decay changes both bootstrapped value targets.
+        keys = (
+            ("entropy", "mse_W") if combat_lams[0] == combat_lams[1] else ("entropy",)
+        )
+        for key in keys:
             if not math.isclose(before["ppo"][key], after["ppo"][key], abs_tol=1e-6):
                 raise ValueError("changed source policy or win targets")
 

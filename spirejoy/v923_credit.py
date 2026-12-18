@@ -36,7 +36,7 @@ def compare(before, after):
     }
 
 
-def panel(model, table, folder, block, pool):
+def panel(model, table, folder, block, pool, *, combat_lam=0.95):
     from v9_train import prepare
     from v97_sampling import expand
 
@@ -48,6 +48,7 @@ def panel(model, table, folder, block, pool):
         table,
         block.start,
         build_lam=1.0,
+        combat_lam=combat_lam,
         all_rewards=dense,
         boss_pool=pool,
     )
@@ -61,7 +62,7 @@ def panel(model, table, folder, block, pool):
     return result
 
 
-def run():
+def run(*, combat_lam=0.95):
     import torch
 
     from v9_train import restore
@@ -74,10 +75,10 @@ def run():
     table = json.loads((ROOT / "calibration.json").read_text())
     result = {}
     for label, block in (("A", BLOCK), ("B", SECOND)):
-        a = panel(model, table, OUT / label, block, "mean_full")
+        a = panel(model, table, OUT / label, block, "mean_full", combat_lam=combat_lam)
         result[label] = {}
         for pool in ("mean_effect", "mean_curve"):
-            b = panel(model, table, OUT / label, block, pool)
+            b = panel(model, table, OUT / label, block, pool, combat_lam=combat_lam)
             audit = {
                 r: {t: compare(a[r, t], b[r, t]) for t in ("combat", "build")}
                 for r in ROLES

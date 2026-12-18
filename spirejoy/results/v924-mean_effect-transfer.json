@@ -1,0 +1,92 @@
+{
+  "training": {
+    "Ironclad": {
+      "pairs": 41,
+      "menus": 19,
+      "before_correct": 21,
+      "after_correct": 21,
+      "flips_to_right": 0,
+      "flips_to_wrong": 0,
+      "margin_increased": 28,
+      "median_delta": 0.04013478755950928,
+      "loss_before_after": [
+        4.136819185752017,
+        4.11780820499938
+      ]
+    },
+    "Silent": {
+      "pairs": 32,
+      "menus": 10,
+      "before_correct": 18,
+      "after_correct": 18,
+      "flips_to_right": 0,
+      "flips_to_wrong": 0,
+      "margin_increased": 15,
+      "median_delta": -0.004587292671203613,
+      "loss_before_after": [
+        6.171351496347902,
+        6.178632086788476
+      ]
+    }
+  },
+  "historical_disjoint": {
+    "Ironclad": {
+      "pairs": 24,
+      "menus": 12,
+      "before_correct": 15,
+      "after_correct": 15,
+      "flips_to_right": 0,
+      "flips_to_wrong": 0,
+      "margin_increased": 12,
+      "median_delta": -0.003575563430786133,
+      "loss_before_after": [
+        8.800615740799314,
+        8.803671063017102
+      ]
+    },
+    "Silent": {
+      "pairs": 27,
+      "menus": 12,
+      "before_correct": 22,
+      "after_correct": 22,
+      "flips_to_right": 0,
+      "flips_to_wrong": 0,
+      "margin_increased": 16,
+      "median_delta": 0.048165321350097656,
+      "loss_before_after": [
+        3.190974648532727,
+        3.1855020389812245
+      ]
+    }
+  },
+  "training_B": {
+    "Ironclad": {
+      "pairs": 38,
+      "menus": 16,
+      "before_correct": 20,
+      "after_correct": 20,
+      "flips_to_right": 0,
+      "flips_to_wrong": 0,
+      "margin_increased": 31,
+      "median_delta": 0.02769780158996582,
+      "loss_before_after": [
+        4.652345428627157,
+        4.663011141461248
+      ]
+    },
+    "Silent": {
+      "pairs": 33,
+      "menus": 14,
+      "before_correct": 16,
+      "after_correct": 16,
+      "flips_to_right": 0,
+      "flips_to_wrong": 0,
+      "margin_increased": 12,
+      "median_delta": -0.007321834564208984,
+      "loss_before_after": [
+        7.648169372433979,
+        7.647287294970228
+      ]
+    }
+  }
+}

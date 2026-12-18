@@ -61,9 +61,11 @@ def restore(where):
 
 
 @torch.no_grad()
-def targets(model, states, episodes, lam=0.97):
+def targets(model, states, episodes, lam=0.97, *, combat_lam=0.95):
     from ppo.e2e import algo
 
+    if not 0 <= combat_lam <= 1:
+        raise ValueError("invalid Combat GAE lambda")
     # Full chains use h_0 from the exact Rust forward that selected each action.
     n = len(states)
     done = np.zeros(n, bool)
@@ -91,7 +93,7 @@ def targets(model, states, episodes, lam=0.97):
             mask = combat == t
             values[mask] = head(torch.from_numpy(states["h"][mask])).flatten().numpy()
         ret = algo.compute_returns(
-            dict(table, reward=reward[:, d]), values, lam_c=0.95, lam_r=lam
+            dict(table, reward=reward[:, d]), values, lam_c=combat_lam, lam_r=lam
         )
         if not ret.trained.all() or not ret.pi.all():
             raise ValueError("lost GAE rows")
@@ -107,6 +109,7 @@ def prepare(
     budget=BUDGET,
     *,
     build_lam=0.97,
+    combat_lam=0.95,
     all_rewards=None,
     boss_pool="peak",
 ):
@@ -124,7 +127,7 @@ def prepare(
         log["suffixes"] += len(eps) - 1
         log["menus"] += len(roots)
         log["options"] += sum(g.shape[1] for g in roots.values())
-        y, adv = targets(model, states, eps, lam=build_lam)
+        y, adv = targets(model, states, eps, lam=build_lam, combat_lam=combat_lam)
         for i, grid in roots.items():
             menus.append((role, rows[i], grid))
         bins = strata(eps, rows)

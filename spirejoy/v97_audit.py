@@ -143,6 +143,7 @@ def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
         json.loads((ROOT / "calibration.json").read_text()),
         block.start,
         build_lam=1.0,
+        combat_lam=checkpoint.get("combat_lam", 0.95),
         all_rewards=dense,
         boss_pool=checkpoint.get("boss_pool", "peak"),
     )

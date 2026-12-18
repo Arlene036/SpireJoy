@@ -26,7 +26,9 @@ EPOCHS = 4
 
 
 @torch.no_grad()
-def sample(control, *, folder=PREV, block=BLOCK, boss_pool="peak", tail=False):
+def sample(
+    control, *, folder=PREV, block=BLOCK, boss_pool="peak", tail=False, combat_lam=0.95
+):
     """Always use rollout-time hidden states, critics and action distributions."""
     initial, _ = restore(SOURCE)
     dense = defaultdict(list)
@@ -44,6 +46,7 @@ def sample(control, *, folder=PREV, block=BLOCK, boss_pool="peak", tail=False):
         json.loads((ROOT / "calibration.json").read_text()),
         block.start,
         build_lam=1.0,
+        combat_lam=combat_lam,
         all_rewards=dense,
         boss_pool=boss_pool,
     )
@@ -107,7 +110,10 @@ def train(
     private_rank=False,
     rollout_folder=None,
     fresh_batches=None,
+    combat_lam=0.95,
 ):
+    if combat_lam != 0.95 and (combat_lam != 1.0 or boss_pool != "mean_curve"):
+        raise ValueError("Combat GAE ablation requires the curve control")
     if boss_pool in ("mean_full", "mean_effect", "mean_curve") and (
         not (tail and fixed_bias and fix_spread)
         or fresh_batches is not None
@@ -207,6 +213,7 @@ def train(
         "A": sample(
             control,
             folder=rollouts / "A" if tail else PREV,
+            combat_lam=combat_lam,
             boss_pool=boss_pool,
             tail=tail,
         )
@@ -234,6 +241,7 @@ def train(
         batches["B"] = sample(
             control,
             folder=second_folder or out,
+            combat_lam=combat_lam,
             block=block,
             boss_pool=boss_pool,
             tail=tail,
@@ -267,6 +275,7 @@ def train(
             info = json.loads((dest / "summary.json").read_text())
             if (
                 info["epoch"] != epoch
+                or info.get("combat_lam", 0.95) != combat_lam
                 or info.get("batch", "A") != batch
                 or info.get("boss_pool", "peak") != boss_pool
                 or info.get("reset_build_momentum", False) != reset_build_momentum
@@ -377,6 +386,8 @@ def train(
                 training_A=totals_by_block["A"],
                 pairs_A=counts["A"],
             )
+        if combat_lam != 0.95:
+            info["combat_lam"] = combat_lam
         if fresh and epoch > 2:
             info["training_blocks"] = totals_by_block.copy()
         if tail:

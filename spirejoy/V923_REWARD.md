@@ -64,3 +64,16 @@ The [credit audit](v923_credit.py) reconstructs the actual sampled PPO rows, inc
 | Hard cap to diminishing | Silent | 34.2% | 10.0% | 0.01294 | 0.00042 |
 
 The threshold for a changed row is an absolute difference above $10^{-9}$. Combat advantages stop propagating through the next non-combat decision and use a trace parameter of 0.95 within combat. Build advantages use complete returns. Normalization, shared gradients and later policy updates can influence additional decisions. These figures cannot measure how much a particular action improved.
+
+## Testing Combat trace length
+
+Keeping the diminishing reward, all samples and the Build chain fixed, the [Combat trace test](v926_run.py) changes only the Combat GAE coefficient from 0.95 to 1.0. A terminal score perturbation reaches a Combat decision $d$ steps earlier in the same continuous segment with multiplier $\lambda_C^d$. At a Build boundary, the Combat chain uses the frozen Build value. A longer trace cannot carry the direct score perturbation across that boundary.
+
+Run the following after the matched curve evaluation. The credit script compares both score changes on the same weighted rows and checks Build parity separately. The training runner reconstructs the original optimizer and performs four updates.
+
+```bash
+uv run --locked --with torch python v926_credit.py
+uv run --locked --with torch python -u v926_run.py
+```
+
+For the change from a hard cap to diminishing credit, the [longer-trace audit](results/v926-credit.json) found mean absolute changes of 0.00067 for Ironclad and 0.00373 for Silent, up from 0.00013 and 0.00042. The number of affected Combat rows stayed at 113 and 205 out of 2,048 per character. All Build aggregates were identical. The audit measures how the same reward change reaches sampled actions. It cannot establish better play. The trace change also affects the bootstrapped win targets and may increase variance.
