@@ -1,0 +1,9543 @@
+{
+  "version": "1.0",
+  "build": "v0.115.0",
+  "schema": "spirejoy.directed.v1",
+  "pools": {
+    "I": "IroncladCardPool",
+    "S": "SilentCardPool"
+  },
+  "provenance": "v0.115.0 · human-authored directional priors. Clip references are qualitative and do not label acquisition order.",
+  "clips": {
+    "BV1veg46cEGW": {
+      "player": "李日月轩",
+      "seconds": 1037,
+      "url": "https://www.bilibili.com/video/BV1veg46cEGW/?t=1037",
+      "detail": "17:17 后能量增加，飞剑回旋镖+ 出现，敌人血量从 418 降到 370。",
+      "observed": [
+        "SWORD_BOOMERANG"
+      ]
+    },
+    "BV1b7eS6CExL": {
+      "player": "李日月轩",
+      "seconds": 783,
+      "url": "https://www.bilibili.com/video/BV1b7eS6CExL/?t=783",
+      "detail": "连续出现零费攻击和小额伤害。作者字幕提到缺力量。"
+    },
+    "BV1moYE6QEpG": {
+      "player": "李日月轩",
+      "seconds": 955,
+      "url": "https://www.bilibili.com/video/BV1moYE6QEpG/?t=955",
+      "detail": "能量一度达到 6/3，随后旋风斩出现，两个目标都跳出伤害。",
+      "observed": [
+        "WHIRLWIND"
+      ]
+    },
+    "BV1Z6QMBUETt": {
+      "player": "CS青木",
+      "seconds": 1941,
+      "url": "https://www.bilibili.com/video/BV1Z6QMBUETt/?t=1941",
+      "detail": "连续出现两次消耗选择，期间多张牌移回手牌，两次出现 102。"
+    },
+    "BV12f5v6SEBo": {
+      "player": "CS青木",
+      "seconds": 1736,
+      "url": "https://www.bilibili.com/video/BV12f5v6SEBo/?t=1736",
+      "detail": "烧牌过程中可见右下角计数从 19 到 27，手牌先减少后补入，敌人血量下降。"
+    },
+    "BV1XGRQBqE5Y": {
+      "player": "CS青木",
+      "seconds": 1835,
+      "url": "https://www.bilibili.com/video/BV1XGRQBqE5Y/?t=1835",
+      "detail": "出现消耗选择后，画面同时有格挡和连续伤害，不能仅凭画面归因。"
+    },
+    "BV1YwYt6HEiA": {
+      "player": "李日月轩",
+      "seconds": 676,
+      "url": "https://www.bilibili.com/video/BV1YwYt6HEiA/?t=676",
+      "detail": "字幕讨论杂耍和攻击先后，之后出现多张零费牌与连续命中。"
+    },
+    "BV1JuQtBrERj": {
+      "player": "CS青木",
+      "seconds": 2021,
+      "url": "https://www.bilibili.com/video/BV1JuQtBrERj/?t=2021",
+      "detail": "第 3 回合内手牌增加且敌方掉血，提示同时关注补牌和进攻。"
+    },
+    "BV14aQZBMEED": {
+      "player": "Redoner红一",
+      "seconds": 1199,
+      "url": "https://www.bilibili.com/video/BV14aQZBMEED/?t=1199",
+      "detail": "相同图案的攻击在同回合反复出现，不能确认是哪一张实体牌。"
+    },
+    "BV1EYPxzhEhg": {
+      "player": "物理魔法使哈娜酱",
+      "seconds": 279,
+      "url": "https://www.bilibili.com/video/BV1EYPxzhEhg/?t=279",
+      "detail": "04:41 浮出腐蚀波，随后打出后空翻+。05:21 再见腐蚀波，手中有杂技+。",
+      "observed": [
+        "CORROSIVE_WAVE",
+        "BACKFLIP",
+        "ACROBATICS"
+      ]
+    },
+    "BV1EZMh6VEGZ": {
+      "player": "烟花律",
+      "seconds": 1770,
+      "url": "https://www.bilibili.com/video/BV1EZMh6VEGZ/?t=1770",
+      "detail": "弃牌选择后手牌多次变化，画面连续出现中毒提示。"
+    },
+    "BV1zbXhBEENZ": {
+      "player": "YI块姓杨的深井冰",
+      "seconds": 2397,
+      "url": "https://www.bilibili.com/video/BV1zbXhBEENZ/?t=2397",
+      "detail": "多次选择弃牌，费用上升，回合交界出现腐蚀波与伤害数字。",
+      "observed": [
+        "CORROSIVE_WAVE"
+      ]
+    },
+    "BV1ZRPfzsEu7": {
+      "player": "御风云翼",
+      "seconds": 1765,
+      "url": "https://www.bilibili.com/video/BV1ZRPfzsEu7/?t=1765",
+      "detail": "多次弃牌后出现奇巧提示。后续弃牌选择后，所选牌再次出现在中央。"
+    },
+    "BV1NSdoBrEpT": {
+      "player": "0X2C1F0",
+      "seconds": 54,
+      "url": "https://www.bilibili.com/video/BV1NSdoBrEpT/?t=54",
+      "detail": "刀刃陷阱实况中，多张同图手牌后出现连续小额伤害，再进入保留选择。"
+    },
+    "BV1R9QdB5EhM": {
+      "player": "弗兰力",
+      "seconds": 255,
+      "url": "https://www.bilibili.com/video/BV1R9QdB5EhM/?t=255",
+      "detail": "手中有多把小刀，出现连续飘字，随后出现早有准备。",
+      "observed": [
+        "SHIV",
+        "PREPARED"
+      ]
+    },
+    "BV1yNNGzKEFC": {
+      "player": "叫我缩影就好",
+      "seconds": 2701,
+      "url": "https://www.bilibili.com/video/BV1yNNGzKEFC/?t=2701",
+      "detail": "弃牌和保留选择之后，毒猎的伤害在回合交界集中出现。"
+    },
+    "BV1uNwRzxEkt": {
+      "player": "晶忆_Syouoku",
+      "seconds": 3419,
+      "url": "https://www.bilibili.com/video/BV1uNwRzxEkt/?t=3419",
+      "detail": "保留一张牌后，回合切换时连续出现多段数值。无法只凭画面确定来源。"
+    },
+    "BV1teAnzhEcu": {
+      "player": "CS青木",
+      "seconds": 1711,
+      "url": "https://www.bilibili.com/video/BV1teAnzhEcu/?t=1711",
+      "detail": "同图案的两张牌接连打出，费用由 4 到 2 到 0。"
+    },
+    "BV12hoFBnEiU": {
+      "player": "让你吃顿好的",
+      "seconds": 320,
+      "url": "https://www.bilibili.com/video/BV12hoFBnEiU/?t=320",
+      "detail": "旧版本记录。5:20 零费时悬停计算下注，随后牌堆减少，能量上升。不能单独归因给这一张牌。",
+      "observed": [
+        "CALCULATED_GAMBLE"
+      ]
+    },
+    "BV1KQ7f6sExo": {
+      "player": "小蹄髈丶",
+      "seconds": 310,
+      "url": "https://www.bilibili.com/video/BV1KQ7f6sExo/?t=310",
+      "detail": "旧版本记录。第 11 层能见生存者、带毒刺击、杂技同时在牌组里，无法确认拿牌先后。",
+      "observed": [
+        "SURVIVOR",
+        "POISONED_STAB",
+        "ACROBATICS"
+      ]
+    },
+    "BV1dyNV67Eo8": {
+      "player": "烟花律",
+      "seconds": 2208,
+      "url": "https://www.bilibili.com/video/BV1dyNV67Eo8/?t=2208",
+      "detail": "杂技+ 进入弃牌选择，悬停的牌带有奇巧。36:59 再次出现杂技+。",
+      "observed": [
+        "ACROBATICS"
+      ]
+    },
+    "BV147QKBdEQx": {
+      "player": "叫我缩影就好",
+      "seconds": 2003,
+      "url": "https://www.bilibili.com/video/BV147QKBdEQx/?t=2003",
+      "detail": "画面出现腐蚀波和一整排手牌，随后出现中毒提示，两次分别要求弃 1 张和 2 张牌。",
+      "observed": [
+        "CORROSIVE_WAVE"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "AGGRESSION",
+      "name": "好勇斗狠",
+      "hero": "I",
+      "role": "回合初捞攻击",
+      "source": "Cards/Aggression.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV14aQZBMEED"
+      ],
+      "groups": [
+        {
+          "need": "让强力攻击回手",
+          "targets": [
+            "BLUDGEON",
+            "RAMPAGE",
+            "SWORD_BOOMERANG"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "压缩无关攻击",
+          "targets": [
+            "BURNING_PACT",
+            "TRUE_GRIT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "再利用回手牌",
+          "targets": [
+            "ONE_TWO_PUNCH",
+            "UNRELENTING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ANGER",
+      "name": "愤怒",
+      "hero": "I",
+      "role": "零费攻击复制",
+      "source": "Cards/Anger.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1b7eS6CExL",
+        "BV1YwYt6HEiA"
+      ],
+      "groups": [
+        {
+          "need": "用攻击次数换收益",
+          "targets": [
+            "RAGE",
+            "STOMP",
+            "JUGGLING"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "把复制品变资源",
+          "targets": [
+            "FIEND_FIRE",
+            "BRAND"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "补齐手牌",
+          "targets": [
+            "POMMEL_STRIKE",
+            "BATTLE_TRANCE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "零费攻击能填补前期伤害。复制品也会挤占后面的抽牌，后续可以找消耗手段来控制数量。"
+    },
+    {
+      "id": "ARMAMENTS",
+      "name": "武装",
+      "hero": "I",
+      "role": "手牌升级",
+      "source": "Cards/Armaments.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先扩充可升级手牌",
+          "targets": [
+            "BATTLE_TRANCE",
+            "SHRUG_IT_OFF",
+            "BURNING_PACT"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "升级多段或核心",
+          "targets": [
+            "SWORD_BOOMERANG",
+            "RUPTURE",
+            "TAUNT"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ASHEN_STRIKE",
+      "name": "灰烬打击",
+      "hero": "I",
+      "role": "消耗堆增伤",
+      "source": "Cards/AshenStrike.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1Z6QMBUETt"
+      ],
+      "groups": [
+        {
+          "need": "批量消耗",
+          "targets": [
+            "SECOND_WIND",
+            "FIEND_FIRE",
+            "STOKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "补单次消耗",
+          "targets": [
+            "CINDER",
+            "TRUE_GRIT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "消耗时补牌防御",
+          "targets": [
+            "DARK_EMBRACE",
+            "FEEL_NO_PAIN"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "复用打击",
+          "targets": [
+            "HEADBUTT",
+            "HELLRAISER"
+          ],
+          "prior": [
+            0.62,
+            0.585
+          ]
+        }
+      ],
+      "note": "先让消耗堆变厚，再考虑用头槌找回灰烬打击。已经能批量消耗时，重复抓单次消耗的价值会下降。"
+    },
+    {
+      "id": "BARRICADE",
+      "name": "壁垒",
+      "hero": "I",
+      "role": "保留格挡",
+      "source": "Cards/Barricade.cs",
+      "type": "Power",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1XGRQBqE5Y"
+      ],
+      "groups": [
+        {
+          "need": "积累高额格挡",
+          "targets": [
+            "IMPERVIOUS",
+            "SECOND_WIND",
+            "BLOOD_WALL",
+            "STONE_ARMOR"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "把格挡转成伤害",
+          "targets": [
+            "BODY_SLAM",
+            "JUGGERNAUT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "提高启动速度",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "用累积格挡支援队友",
+          "targets": [
+            "DEMONIC_SHIELD"
+          ],
+          "prior": [
+            0.71
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BASH",
+      "name": "痛击",
+      "hero": "I",
+      "role": "施加易伤",
+      "source": "Cards/Bash.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Basic",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "利用易伤",
+          "targets": [
+            "DISMANTLE",
+            "DOMINATE",
+            "VICIOUS",
+            "BULLY"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "减轻费用压力",
+          "targets": [
+            "BLOODLETTING",
+            "UNRELENTING"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "持续给易伤",
+          "targets": [
+            "UPPERCUT",
+            "TAUNT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BATTLE_TRANCE",
+      "name": "战斗专注",
+      "hero": "I",
+      "role": "零费补牌后禁抽",
+      "source": "Cards/BattleTrance.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1JuQtBrERj"
+      ],
+      "groups": [
+        {
+          "need": "把手牌转为输出",
+          "targets": [
+            "FIEND_FIRE",
+            "EXPECT_A_FIGHT"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "回费继续出牌",
+          "targets": [
+            "BLOODLETTING",
+            "FORGOTTEN_RITUAL"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "先用其他抽牌",
+          "targets": [
+            "SHRUG_IT_OFF",
+            "BURNING_PACT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "其他抽牌应先用。战斗专注之后，这个回合不能再抽牌。"
+    },
+    {
+      "id": "BLAZE",
+      "name": "炽焰",
+      "hero": "I",
+      "role": "联机支援力量",
+      "source": "Cards/Blaze.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "支付支援费用",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "为队友挂易伤",
+          "targets": [
+            "THUNDERCLAP",
+            "UPPERCUT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "守住防线",
+          "targets": [
+            "SHRUG_IT_OFF",
+            "FLAME_BARRIER"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "多次出手或分担防御",
+          "targets": [
+            "OUTRAGE",
+            "TANK"
+          ],
+          "prior": [
+            0.65,
+            0.6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BLOOD_WALL",
+      "name": "血墙",
+      "hero": "I",
+      "role": "自伤换格挡",
+      "source": "Cards/BloodWall.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1XGRQBqE5Y"
+      ],
+      "groups": [
+        {
+          "need": "将失血转成收益",
+          "targets": [
+            "RUPTURE",
+            "INFERNO",
+            "SPITE",
+            "TEAR_ASUNDER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "把格挡转伤害",
+          "targets": [
+            "BODY_SLAM",
+            "JUGGERNAUT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "保留或放大格挡",
+          "targets": [
+            "BARRICADE",
+            "UNMOVABLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BLOODLETTING",
+      "name": "放血",
+      "hero": "I",
+      "role": "自伤回费",
+      "source": "Cards/Bloodletting.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1moYE6QEpG"
+      ],
+      "groups": [
+        {
+          "need": "把能量转成牌",
+          "targets": [
+            "BURNING_PACT",
+            "BATTLE_TRANCE",
+            "POMMEL_STRIKE"
+          ],
+          "prior": [
+            0.84,
+            0.82,
+            0.8
+          ]
+        },
+        {
+          "need": "把能量转成伤害",
+          "targets": [
+            "WHIRLWIND",
+            "BLUDGEON",
+            "CASCADE"
+          ],
+          "prior": [
+            0.83,
+            0.8,
+            0.77
+          ]
+        },
+        {
+          "need": "将失血转成收益",
+          "targets": [
+            "RUPTURE",
+            "TEAR_ASUNDER",
+            "SPITE",
+            "INFERNO"
+          ],
+          "prior": [
+            0.45,
+            0.42,
+            0.41,
+            0.4
+          ]
+        }
+      ],
+      "note": "只拿了放血，优先找能花掉能量的牌。再拿到其他失血牌，撕裂的优先级会上升。"
+    },
+    {
+      "id": "BLUDGEON",
+      "name": "重锤",
+      "hero": "I",
+      "role": "高费单击",
+      "source": "Cards/Bludgeon.cs",
+      "type": "Attack",
+      "cost": "3",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "减费或回费",
+          "targets": [
+            "UNRELENTING",
+            "BLOODLETTING",
+            "OFFERING",
+            "EXPECT_A_FIGHT"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "放大单击",
+          "targets": [
+            "TAUNT",
+            "TREMBLE",
+            "ONE_TWO_PUNCH"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "反复打出",
+          "targets": [
+            "HEADBUTT",
+            "AGGRESSION"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "处理手里高费攻击",
+          "targets": [
+            "STAMPEDE",
+            "THRASH"
+          ],
+          "prior": [
+            0.62,
+            0.585
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BODY_SLAM",
+      "name": "全身撞击",
+      "hero": "I",
+      "role": "格挡转伤害",
+      "source": "Cards/BodySlam.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1XGRQBqE5Y"
+      ],
+      "groups": [
+        {
+          "need": "单次大额格挡",
+          "targets": [
+            "IMPERVIOUS",
+            "BLOOD_WALL",
+            "SECOND_WIND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "积累或放大格挡",
+          "targets": [
+            "BARRICADE",
+            "UNMOVABLE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "降低启动成本",
+          "targets": [
+            "BLOODLETTING",
+            "SHRUG_IT_OFF"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BRAND",
+      "name": "烙印",
+      "hero": "I",
+      "role": "自伤消耗叠力量",
+      "source": "Cards/Brand.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW",
+        "BV12f5v6SEBo"
+      ],
+      "groups": [
+        {
+          "need": "放大失血收益",
+          "targets": [
+            "RUPTURE",
+            "TEAR_ASUNDER",
+            "SPITE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "让消耗有回报",
+          "targets": [
+            "DRUM_OF_BATTLE",
+            "DARK_EMBRACE",
+            "FEEL_NO_PAIN"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "力量转多段",
+          "targets": [
+            "SWORD_BOOMERANG",
+            "TWIN_STRIKE",
+            "WHIRLWIND"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "一张牌同时承担失血、消耗和力量成长。若需保留关键牌，先确认有合适的消耗对象。"
+    },
+    {
+      "id": "BREAK",
+      "name": "破击",
+      "hero": "I",
+      "role": "易伤攻击",
+      "source": "Cards/Break.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Ancient",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "把易伤转成力量",
+          "targets": [
+            "DOMINATE",
+            "MOLTEN_FIST"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "把易伤转成牌或伤害",
+          "targets": [
+            "VICIOUS",
+            "DISMANTLE",
+            "BULLY",
+            "CRUELTY"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74,
+            0.705
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BREAKTHROUGH",
+      "name": "突破",
+      "hero": "I",
+      "role": "自伤群攻",
+      "source": "Cards/Breakthrough.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "将失血转成收益",
+          "targets": [
+            "RUPTURE",
+            "SPITE",
+            "TEAR_ASUNDER",
+            "INFERNO"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "扩大群体伤害",
+          "targets": [
+            "THUNDERCLAP",
+            "ONE_TWO_PUNCH"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "对单补强",
+          "targets": [
+            "BLUDGEON",
+            "TWIN_STRIKE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "自伤能触发撕裂。由该牌触发的新增力量在结算后获得，留给后续攻击。"
+    },
+    {
+      "id": "BULLY",
+      "name": "欺凌",
+      "hero": "I",
+      "role": "按易伤层数增伤",
+      "source": "Cards/Bully.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "叠加易伤",
+          "targets": [
+            "TAUNT",
+            "UPPERCUT",
+            "TREMBLE",
+            "DOMINATE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "翻倍已有易伤",
+          "targets": [
+            "MOLTEN_FIST"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "持续打出",
+          "targets": [
+            "VICIOUS",
+            "HEADBUTT",
+            "AGGRESSION"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BURNING_PACT",
+      "name": "燃烧契约",
+      "hero": "I",
+      "role": "选择消耗并抽牌",
+      "source": "Cards/BurningPact.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1Z6QMBUETt"
+      ],
+      "groups": [
+        {
+          "need": "优先消耗这些牌",
+          "targets": [
+            "DRUM_OF_BATTLE",
+            "HOWL_FROM_BEYOND"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "让消耗有回报",
+          "targets": [
+            "DARK_EMBRACE",
+            "FEEL_NO_PAIN",
+            "FORGOTTEN_RITUAL"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "持续压缩牌堆",
+          "targets": [
+            "SECOND_WIND",
+            "TRUE_GRIT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "消耗后防守",
+          "targets": [
+            "EVIL_EYE"
+          ],
+          "prior": [
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CASCADE",
+      "name": "倾泻",
+      "hero": "I",
+      "role": "按能量打出牌顶",
+      "source": "Cards/Cascade.cs",
+      "type": "Skill",
+      "cost": "X",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1moYE6QEpG"
+      ],
+      "groups": [
+        {
+          "need": "扩大可用能量",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING",
+            "PYRE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "安排抽牌堆顶部",
+          "targets": [
+            "HEADBUTT"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "把高费牌放上去",
+          "targets": [
+            "BLUDGEON",
+            "IMPERVIOUS"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CINDER",
+      "name": "余烬",
+      "hero": "I",
+      "role": "随机消耗手牌",
+      "source": "Cards/Cinder.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "利用消耗事件",
+          "targets": [
+            "FEEL_NO_PAIN",
+            "DARK_EMBRACE",
+            "ASHEN_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "准备可消耗手牌",
+          "targets": [
+            "DRUM_OF_BATTLE",
+            "HOWL_FROM_BEYOND",
+            "ANGER"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "COLOSSUS",
+      "name": "巨像",
+      "hero": "I",
+      "role": "易伤联动防御",
+      "source": "Cards/Colossus.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "让多个敌人易伤",
+          "targets": [
+            "THUNDERCLAP"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "稳定施加易伤",
+          "targets": [
+            "TAUNT",
+            "UPPERCUT",
+            "TREMBLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "让易伤兼顾输出",
+          "targets": [
+            "DOMINATE",
+            "DISMANTLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CONFLAGRATION",
+      "name": "焚烧",
+      "hero": "I",
+      "role": "群体多段",
+      "source": "Cards/Conflagration.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "提高每段伤害",
+          "targets": [
+            "INFLAME",
+            "FIGHT_ME",
+            "BRAND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "强化群体爆发",
+          "targets": [
+            "THUNDERCLAP",
+            "ONE_TWO_PUNCH"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "多轮兑现",
+          "targets": [
+            "HEADBUTT",
+            "AGGRESSION"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CORRUPTION",
+      "name": "腐化",
+      "hero": "I",
+      "role": "技能免费并消耗",
+      "source": "Cards/Corruption.cs",
+      "type": "Power",
+      "cost": "3",
+      "rarity": "Ancient",
+      "coop": false,
+      "clips": [
+        "BV12f5v6SEBo"
+      ],
+      "groups": [
+        {
+          "need": "消耗触发抽牌防御",
+          "targets": [
+            "DARK_EMBRACE",
+            "FEEL_NO_PAIN"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "补优质技能",
+          "targets": [
+            "SHRUG_IT_OFF",
+            "DRUM_OF_BATTLE",
+            "BURNING_PACT",
+            "IMPERVIOUS"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74,
+            0.705
+          ]
+        },
+        {
+          "need": "消耗堆转输出",
+          "targets": [
+            "ASHEN_STRIKE",
+            "MIDNIGHT",
+            "PACTS_END"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CRIMSON_MANTLE",
+      "name": "绯红披风",
+      "hero": "I",
+      "role": "每回合自伤与格挡",
+      "source": "Cards/CrimsonMantle.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "利用持续失血",
+          "targets": [
+            "RUPTURE",
+            "INFERNO",
+            "SPITE",
+            "TEAR_ASUNDER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "格挡转伤害",
+          "targets": [
+            "JUGGERNAUT",
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "留住格挡",
+          "targets": [
+            "BARRICADE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CRUELTY",
+      "name": "残酷",
+      "hero": "I",
+      "role": "增强易伤收益",
+      "source": "Cards/Cruelty.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "维持易伤",
+          "targets": [
+            "UPPERCUT",
+            "TAUNT",
+            "THUNDERCLAP",
+            "TREMBLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "易伤期爆发",
+          "targets": [
+            "BLUDGEON",
+            "DISMANTLE",
+            "CONFLAGRATION"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DARK_EMBRACE",
+      "name": "黑暗之拥",
+      "hero": "I",
+      "role": "消耗时补牌",
+      "source": "Cards/DarkEmbrace.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1Z6QMBUETt",
+        "BV12f5v6SEBo"
+      ],
+      "groups": [
+        {
+          "need": "批量消耗",
+          "targets": [
+            "SECOND_WIND",
+            "FIEND_FIRE",
+            "STOKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "定向消耗",
+          "targets": [
+            "BURNING_PACT",
+            "BRAND",
+            "TRUE_GRIT"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "回费继续运转",
+          "targets": [
+            "FORGOTTEN_RITUAL",
+            "DRUM_OF_BATTLE",
+            "BLOODLETTING"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "先启动黑暗之拥，再用重振精神或添柴批量消耗。只靠少数一次性消耗，很难连续补手牌。"
+    },
+    {
+      "id": "DEFEND_IRONCLAD",
+      "name": "防御",
+      "hero": "I",
+      "role": "基础格挡",
+      "source": "Cards/DefendIronclad.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Basic",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "用基础牌作消耗材料",
+          "targets": [
+            "SECOND_WIND",
+            "BURNING_PACT",
+            "BRAND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "提高格挡效率",
+          "targets": [
+            "ARMAMENTS",
+            "UNMOVABLE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMON_FORM",
+      "name": "恶魔形态",
+      "hero": "I",
+      "role": "逐回合叠力量",
+      "source": "Cards/DemonForm.cs",
+      "type": "Power",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW"
+      ],
+      "groups": [
+        {
+          "need": "加速启动",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "撑过成长阶段",
+          "targets": [
+            "FLAME_BARRIER",
+            "IMPERVIOUS"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "多段兑现",
+          "targets": [
+            "SWORD_BOOMERANG",
+            "TWIN_STRIKE",
+            "WHIRLWIND"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMONIC_SHIELD",
+      "name": "恶魔护盾",
+      "hero": "I",
+      "role": "自伤后按自身格挡保护队友",
+      "source": "Cards/DemonicShield.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先积累格挡",
+          "targets": [
+            "IMPERVIOUS",
+            "BLOOD_WALL",
+            "SECOND_WIND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "失血触发",
+          "targets": [
+            "RUPTURE",
+            "SPITE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "留住格挡",
+          "targets": [
+            "BARRICADE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DISMANTLE",
+      "name": "拆卸",
+      "hero": "I",
+      "role": "易伤时多段",
+      "source": "Cards/Dismantle.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先施加易伤",
+          "targets": [
+            "TAUNT",
+            "TREMBLE",
+            "UPPERCUT",
+            "THUNDERCLAP"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "叠力量再攻击",
+          "targets": [
+            "DOMINATE",
+            "INFLAME",
+            "FIGHT_ME"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DOMINATE",
+      "name": "主宰",
+      "hero": "I",
+      "role": "易伤层数转力量",
+      "source": "Cards/Dominate.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW"
+      ],
+      "groups": [
+        {
+          "need": "先叠易伤",
+          "targets": [
+            "UPPERCUT",
+            "TAUNT",
+            "TREMBLE",
+            "THUNDERCLAP"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "放大已有易伤",
+          "targets": [
+            "MOLTEN_FIST",
+            "BULLY"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "兑现力量",
+          "targets": [
+            "SWORD_BOOMERANG",
+            "TWIN_STRIKE",
+            "DISMANTLE",
+            "WHIRLWIND"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62,
+            0.585
+          ]
+        }
+      ],
+      "note": "先叠同一目标的易伤。主宰自身也挂易伤，再按总层数加力量。它本身不会触发撕裂。"
+    },
+    {
+      "id": "DRUM_OF_BATTLE",
+      "name": "战鼓",
+      "hero": "I",
+      "role": "被消耗时回费",
+      "source": "Cards/DrumOfBattle.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1Z6QMBUETt"
+      ],
+      "groups": [
+        {
+          "need": "选择消耗战鼓",
+          "targets": [
+            "BURNING_PACT",
+            "BRAND",
+            "TRUE_GRIT"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "批量消耗手牌",
+          "targets": [
+            "SECOND_WIND",
+            "FIEND_FIRE",
+            "STOKE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "消耗时补牌",
+          "targets": [
+            "DARK_EMBRACE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EVIL_EYE",
+      "name": "邪眼",
+      "hero": "I",
+      "role": "消耗后补格挡",
+      "source": "Cards/EvilEye.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1XGRQBqE5Y"
+      ],
+      "groups": [
+        {
+          "need": "当回合先消耗",
+          "targets": [
+            "BRAND",
+            "BURNING_PACT",
+            "TRUE_GRIT"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "格挡转输出",
+          "targets": [
+            "JUGGERNAUT",
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EXPECT_A_FIGHT",
+      "name": "跃跃欲试",
+      "hero": "I",
+      "role": "手中攻击减费",
+      "source": "Cards/ExpectAFight.cs",
+      "type": "Skill",
+      "cost": "3",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先补充攻击牌",
+          "targets": [
+            "PILLAGE",
+            "BATTLE_TRANCE",
+            "POMMEL_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "把减费转输出",
+          "targets": [
+            "BLUDGEON",
+            "FIGHT_ME",
+            "STOMP"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "补启动费用",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FEED",
+      "name": "狂宴",
+      "hero": "I",
+      "role": "斩杀成长",
+      "source": "Cards/Feed.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "控制斩杀线",
+          "targets": [
+            "TAUNT",
+            "TREMBLE",
+            "INFLAME"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "找回斩杀机会",
+          "targets": [
+            "HEADBUTT",
+            "BATTLE_TRANCE",
+            "POMMEL_STRIKE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FEEL_NO_PAIN",
+      "name": "无惧疼痛",
+      "hero": "I",
+      "role": "消耗转格挡",
+      "source": "Cards/FeelNoPain.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV12f5v6SEBo",
+        "BV1XGRQBqE5Y"
+      ],
+      "groups": [
+        {
+          "need": "成批消耗",
+          "targets": [
+            "SECOND_WIND",
+            "FIEND_FIRE",
+            "STOKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "定向消耗并过牌",
+          "targets": [
+            "BURNING_PACT",
+            "BRAND"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "格挡转伤害",
+          "targets": [
+            "JUGGERNAUT",
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FIEND_FIRE",
+      "name": "恶魔之焰",
+      "hero": "I",
+      "role": "消耗手牌多段输出",
+      "source": "Cards/FiendFire.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1Z6QMBUETt"
+      ],
+      "groups": [
+        {
+          "need": "先扩充手牌",
+          "targets": [
+            "BATTLE_TRANCE",
+            "OFFERING",
+            "POMMEL_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "消耗后恢复资源",
+          "targets": [
+            "DARK_EMBRACE",
+            "DRUM_OF_BATTLE",
+            "FEEL_NO_PAIN"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "提高每段伤害",
+          "targets": [
+            "INFLAME",
+            "FIGHT_ME",
+            "BRAND"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FIGHT_ME",
+      "name": "与我一战！",
+      "hero": "I",
+      "role": "先多段后加力量",
+      "source": "Cards/FightMe.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW",
+        "BV1b7eS6CExL"
+      ],
+      "groups": [
+        {
+          "need": "后续多段吃力量",
+          "targets": [
+            "SWORD_BOOMERANG",
+            "TWIN_STRIKE",
+            "WHIRLWIND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "应对敌方力量",
+          "targets": [
+            "UPPERCUT",
+            "MANGLE",
+            "FLAME_BARRIER"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "复用该攻击",
+          "targets": [
+            "ONE_TWO_PUNCH",
+            "HEADBUTT",
+            "AGGRESSION"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "两段攻击在加力量之前结算。后面的多段牌才能吃到这次成长，还要留意敌人同时加力量。"
+    },
+    {
+      "id": "FLAME_BARRIER",
+      "name": "火焰屏障",
+      "hero": "I",
+      "role": "受击反伤",
+      "source": "Cards/FlameBarrier.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "减少实际掉血",
+          "targets": [
+            "UPPERCUT",
+            "MANGLE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "利用格挡",
+          "targets": [
+            "BODY_SLAM",
+            "BARRICADE",
+            "UNMOVABLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FORGOTTEN_RITUAL",
+      "name": "被遗忘的仪式",
+      "hero": "I",
+      "role": "消耗后回费",
+      "source": "Cards/ForgottenRitual.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先触发消耗",
+          "targets": [
+            "BRAND",
+            "BURNING_PACT",
+            "SECOND_WIND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "回费后补牌",
+          "targets": [
+            "DARK_EMBRACE",
+            "BATTLE_TRANCE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "消耗可用能量",
+          "targets": [
+            "WHIRLWIND",
+            "CASCADE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HAVOC",
+      "name": "破灭",
+      "hero": "I",
+      "role": "自动打出并消耗牌顶",
+      "source": "Cards/Havoc.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV14aQZBMEED"
+      ],
+      "groups": [
+        {
+          "need": "控制牌顶",
+          "targets": [
+            "HEADBUTT"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "利用消耗",
+          "targets": [
+            "DARK_EMBRACE",
+            "FEEL_NO_PAIN",
+            "FORGOTTEN_RITUAL"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "安排高费牌",
+          "targets": [
+            "BLUDGEON",
+            "IMPERVIOUS"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HEADBUTT",
+      "name": "头槌",
+      "hero": "I",
+      "role": "弃牌置顶",
+      "source": "Cards/Headbutt.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1JuQtBrERj",
+        "BV14aQZBMEED"
+      ],
+      "groups": [
+        {
+          "need": "立刻取回",
+          "targets": [
+            "POMMEL_STRIKE",
+            "SHRUG_IT_OFF",
+            "BATTLE_TRANCE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "自动打出牌顶",
+          "targets": [
+            "HAVOC",
+            "CASCADE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "反复使用成长攻击",
+          "targets": [
+            "RAMPAGE",
+            "FIGHT_ME"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HELLRAISER",
+      "name": "地狱狂徒",
+      "hero": "I",
+      "role": "抽到打击时自动打出",
+      "source": "Cards/Hellraiser.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "补打击牌",
+          "targets": [
+            "POMMEL_STRIKE",
+            "TWIN_STRIKE",
+            "PERFECTED_STRIKE",
+            "SETUP_STRIKE",
+            "ASHEN_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845,
+            0.81
+          ]
+        },
+        {
+          "need": "增加抽牌",
+          "targets": [
+            "BATTLE_TRANCE",
+            "SHRUG_IT_OFF",
+            "PILLAGE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "将打击置顶",
+          "targets": [
+            "HEADBUTT"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HEMOKINESIS",
+      "name": "御血术",
+      "hero": "I",
+      "role": "失血换单体输出",
+      "source": "Cards/Hemokinesis.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "利用自伤",
+          "targets": [
+            "RUPTURE",
+            "INFERNO",
+            "SPITE",
+            "TEAR_ASUNDER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "放大攻击",
+          "targets": [
+            "ONE_TWO_PUNCH",
+            "TAUNT",
+            "TREMBLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HOWL_FROM_BEYOND",
+      "name": "彼岸咆哮",
+      "hero": "I",
+      "role": "从消耗堆出击",
+      "source": "Cards/HowlFromBeyond.cs",
+      "type": "Attack",
+      "cost": "3",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV12f5v6SEBo"
+      ],
+      "groups": [
+        {
+          "need": "定向送进消耗堆",
+          "targets": [
+            "BURNING_PACT",
+            "BRAND",
+            "TRUE_GRIT"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "消耗整手",
+          "targets": [
+            "FIEND_FIRE",
+            "STOKE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "扩大群体伤害",
+          "targets": [
+            "THUNDERCLAP",
+            "INFLAME"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IMPERVIOUS",
+      "name": "岿然不动",
+      "hero": "I",
+      "role": "一次大额格挡",
+      "source": "Cards/Impervious.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "格挡转伤害",
+          "targets": [
+            "BODY_SLAM",
+            "JUGGERNAUT"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "保留或翻倍格挡",
+          "targets": [
+            "BARRICADE",
+            "UNMOVABLE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "利用自身消耗",
+          "targets": [
+            "FEEL_NO_PAIN",
+            "DARK_EMBRACE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "INFERNAL_BLADE",
+      "name": "地狱之刃",
+      "hero": "I",
+      "role": "补随机免费攻击",
+      "source": "Cards/InfernalBlade.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1YwYt6HEiA"
+      ],
+      "groups": [
+        {
+          "need": "叠加攻击次数",
+          "targets": [
+            "RAGE",
+            "STOMP",
+            "JUGGLING"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "提高攻击底伤",
+          "targets": [
+            "INFLAME",
+            "FIGHT_ME"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "处理不合适的牌",
+          "targets": [
+            "BRAND",
+            "BURNING_PACT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "INFERNO",
+      "name": "狱火",
+      "hero": "I",
+      "role": "己方回合失血造成群伤",
+      "source": "Cards/Inferno.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "主动失血",
+          "targets": [
+            "BLOODLETTING",
+            "BRAND",
+            "BREAKTHROUGH",
+            "BLOOD_WALL"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "多次承接失血",
+          "targets": [
+            "RUPTURE",
+            "TEAR_ASUNDER",
+            "CRIMSON_MANTLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "弥补血量",
+          "targets": [
+            "NOT_YET",
+            "FEED"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "INFLAME",
+      "name": "燃烧",
+      "hero": "I",
+      "role": "直接叠力量",
+      "source": "Cards/Inflame.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW",
+        "BV1b7eS6CExL"
+      ],
+      "groups": [
+        {
+          "need": "提高命中段数",
+          "targets": [
+            "SWORD_BOOMERANG",
+            "TWIN_STRIKE",
+            "CONFLAGRATION",
+            "WHIRLWIND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "缩短启动",
+          "targets": [
+            "BATTLE_TRANCE",
+            "OFFERING"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "IRON_WAVE",
+      "name": "铁斩波",
+      "hero": "I",
+      "role": "攻防兼备",
+      "source": "Cards/IronWave.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "攻击转更多格挡",
+          "targets": [
+            "RAGE"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "格挡转输出",
+          "targets": [
+            "JUGGERNAUT",
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "加速连续出牌",
+          "targets": [
+            "BLOODLETTING",
+            "POMMEL_STRIKE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JUGGERNAUT",
+      "name": "势不可当",
+      "hero": "I",
+      "role": "多次格挡转输出",
+      "source": "Cards/Juggernaut.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1XGRQBqE5Y"
+      ],
+      "groups": [
+        {
+          "need": "反复获得格挡",
+          "targets": [
+            "RAGE",
+            "CRIMSON_MANTLE",
+            "SECOND_WIND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "消耗驱动格挡",
+          "targets": [
+            "FEEL_NO_PAIN",
+            "FIEND_FIRE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "兼顾格挡与抽牌",
+          "targets": [
+            "SHRUG_IT_OFF"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JUGGLING",
+      "name": "杂耍",
+      "hero": "I",
+      "role": "复制每回合第三张攻击",
+      "source": "Cards/Juggling.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1b7eS6CExL",
+        "BV1YwYt6HEiA"
+      ],
+      "groups": [
+        {
+          "need": "低费垫攻击",
+          "targets": [
+            "ANGER",
+            "BULLY",
+            "INFERNAL_BLADE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "第三张追求复用",
+          "targets": [
+            "FIGHT_ME",
+            "SWORD_BOOMERANG",
+            "POMMEL_STRIKE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "支付复制品费用",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "联机低费攻击",
+          "targets": [
+            "OUTRAGE"
+          ],
+          "prior": [
+            0.73
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MANGLE",
+      "name": "凌虐",
+      "hero": "I",
+      "role": "单回合削弱敌人",
+      "source": "Cards/Mangle.cs",
+      "type": "Attack",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "解决高费",
+          "targets": [
+            "UNRELENTING",
+            "EXPECT_A_FIGHT",
+            "BLOODLETTING"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "多轮压制",
+          "targets": [
+            "HEADBUTT",
+            "AGGRESSION"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "减轻长战压力",
+          "targets": [
+            "UPPERCUT",
+            "FLAME_BARRIER"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MIDNIGHT",
+      "name": "午夜",
+      "hero": "I",
+      "role": "消耗越多费用越低",
+      "source": "Cards/Midnight.cs",
+      "type": "Attack",
+      "cost": "12",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1Z6QMBUETt"
+      ],
+      "groups": [
+        {
+          "need": "快速累计消耗",
+          "targets": [
+            "SECOND_WIND",
+            "FIEND_FIRE",
+            "STOKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "消耗时过牌",
+          "targets": [
+            "DARK_EMBRACE",
+            "BURNING_PACT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "反复使用降费攻击",
+          "targets": [
+            "AGGRESSION",
+            "HEADBUTT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MOLTEN_FIST",
+      "name": "熔融之拳",
+      "hero": "I",
+      "role": "翻倍已有易伤",
+      "source": "Cards/MoltenFist.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先叠易伤",
+          "targets": [
+            "UPPERCUT",
+            "TAUNT",
+            "TREMBLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "按层数兑现",
+          "targets": [
+            "DOMINATE",
+            "BULLY"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "扩大后续伤害",
+          "targets": [
+            "CRUELTY",
+            "DISMANTLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NOT_YET",
+      "name": "时候未到",
+      "hero": "I",
+      "role": "恢复生命",
+      "source": "Cards/NotYet.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "支持主动失血",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING",
+            "BLOOD_WALL",
+            "BRAND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "争取回血费用",
+          "targets": [
+            "PYRE",
+            "FORGOTTEN_RITUAL"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OFFERING",
+      "name": "祭品",
+      "hero": "I",
+      "role": "消耗自身换费换牌",
+      "source": "Cards/Offering.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1moYE6QEpG"
+      ],
+      "groups": [
+        {
+          "need": "利用失血",
+          "targets": [
+            "RUPTURE",
+            "INFERNO",
+            "SPITE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "整手转伤害",
+          "targets": [
+            "FIEND_FIRE",
+            "CASCADE",
+            "WHIRLWIND"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "补充消耗收益",
+          "targets": [
+            "FEEL_NO_PAIN",
+            "FORGOTTEN_RITUAL"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ONE_TWO_PUNCH",
+      "name": "连环拳",
+      "hero": "I",
+      "role": "复制攻击",
+      "source": "Cards/OneTwoPunch.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV14aQZBMEED"
+      ],
+      "groups": [
+        {
+          "need": "重复高收益攻击",
+          "targets": [
+            "FIGHT_ME",
+            "BLUDGEON",
+            "SWORD_BOOMERANG"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "加速爆发",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "在易伤期出手",
+          "targets": [
+            "TREMBLE",
+            "TAUNT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OUTRAGE",
+      "name": "群情激愤",
+      "hero": "I",
+      "role": "联机复制零费攻击",
+      "source": "Cards/Outrage.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "反复出攻击",
+          "targets": [
+            "RAGE",
+            "JUGGLING",
+            "STOMP"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "强化低费攻击",
+          "targets": [
+            "INFLAME",
+            "FIGHT_ME"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "消化多余副本",
+          "targets": [
+            "BURNING_PACT",
+            "FIEND_FIRE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "联机支援队友",
+          "targets": [
+            "BLAZE"
+          ],
+          "prior": [
+            0.61
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PACTS_END",
+      "name": "契约终结",
+      "hero": "I",
+      "role": "消耗达到门槛后群攻",
+      "source": "Cards/PactsEnd.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1Z6QMBUETt"
+      ],
+      "groups": [
+        {
+          "need": "快速填满消耗堆",
+          "targets": [
+            "SECOND_WIND",
+            "FIEND_FIRE",
+            "STOKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "补充循环",
+          "targets": [
+            "DARK_EMBRACE",
+            "BURNING_PACT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "达标后再拿回",
+          "targets": [
+            "AGGRESSION",
+            "HEADBUTT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PERFECTED_STRIKE",
+      "name": "完美打击",
+      "hero": "I",
+      "role": "按打击密度增伤",
+      "source": "Cards/PerfectedStrike.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "补优质打击",
+          "targets": [
+            "POMMEL_STRIKE",
+            "TWIN_STRIKE",
+            "SETUP_STRIKE",
+            "ASHEN_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "让打击自动出手",
+          "targets": [
+            "HELLRAISER"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "集中爆发",
+          "targets": [
+            "TAUNT",
+            "ONE_TWO_PUNCH"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PILLAGE",
+      "name": "劫掠",
+      "hero": "I",
+      "role": "按攻击密度补牌",
+      "source": "Cards/Pillage.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1JuQtBrERj"
+      ],
+      "groups": [
+        {
+          "need": "补低费攻击",
+          "targets": [
+            "ANGER",
+            "POMMEL_STRIKE",
+            "IRON_WAVE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "压缩非攻击",
+          "targets": [
+            "SECOND_WIND"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "支付后续攻击",
+          "targets": [
+            "EXPECT_A_FIGHT",
+            "BLOODLETTING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "POMMEL_STRIKE",
+      "name": "剑柄打击",
+      "hero": "I",
+      "role": "攻击兼过牌",
+      "source": "Cards/PommelStrike.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1JuQtBrERj"
+      ],
+      "groups": [
+        {
+          "need": "强化打击联动",
+          "targets": [
+            "HELLRAISER",
+            "PERFECTED_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "把关键牌置顶再抽",
+          "targets": [
+            "HEADBUTT"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "加速攻击链",
+          "targets": [
+            "RAGE",
+            "BLOODLETTING",
+            "STOMP"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PRIMAL_FORCE",
+      "name": "原始力量",
+      "hero": "I",
+      "role": "手牌攻击变巨石",
+      "source": "Cards/PrimalForce.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先填攻击牌",
+          "targets": [
+            "PILLAGE",
+            "ANGER",
+            "INFERNAL_BLADE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "支付转化后费用",
+          "targets": [
+            "BLOODLETTING",
+            "EXPECT_A_FIGHT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "放大打击",
+          "targets": [
+            "TREMBLE",
+            "TAUNT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PYRE",
+      "name": "薪火之源",
+      "hero": "I",
+      "role": "持续提供费用",
+      "source": "Cards/Pyre.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1moYE6QEpG"
+      ],
+      "groups": [
+        {
+          "need": "增加手牌供给",
+          "targets": [
+            "BATTLE_TRANCE",
+            "BURNING_PACT",
+            "SHRUG_IT_OFF"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "消化每回合额外费用",
+          "targets": [
+            "WHIRLWIND",
+            "CASCADE",
+            "BLUDGEON"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAGE",
+      "name": "狂怒",
+      "hero": "I",
+      "role": "按攻击次数叠格挡",
+      "source": "Cards/Rage.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1YwYt6HEiA"
+      ],
+      "groups": [
+        {
+          "need": "连续打廉价攻击",
+          "targets": [
+            "ANGER",
+            "BULLY",
+            "INFERNAL_BLADE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "攻击兼过牌",
+          "targets": [
+            "POMMEL_STRIKE",
+            "PILLAGE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "格挡转伤害",
+          "targets": [
+            "JUGGERNAUT",
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAMPAGE",
+      "name": "暴走",
+      "hero": "I",
+      "role": "复用自身成长",
+      "source": "Cards/Rampage.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV14aQZBMEED"
+      ],
+      "groups": [
+        {
+          "need": "加速回手",
+          "targets": [
+            "HEADBUTT",
+            "AGGRESSION"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "同回合重复打出",
+          "targets": [
+            "ONE_TWO_PUNCH"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "压缩后重抽",
+          "targets": [
+            "SECOND_WIND",
+            "BURNING_PACT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RUPTURE",
+      "name": "撕裂",
+      "hero": "I",
+      "role": "己方回合失血叠力量",
+      "source": "Cards/Rupture.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW",
+        "BV1b7eS6CExL"
+      ],
+      "groups": [
+        {
+          "need": "主动触发撕裂",
+          "targets": [
+            "BLOODLETTING",
+            "BRAND",
+            "BREAKTHROUGH",
+            "BLOOD_WALL",
+            "HEMOKINESIS",
+            "OFFERING"
+          ],
+          "prior": [
+            0.98,
+            0.96,
+            0.92,
+            0.87,
+            0.83,
+            0.81
+          ]
+        },
+        {
+          "need": "逐回合触发",
+          "targets": [
+            "CRIMSON_MANTLE",
+            "INFERNO"
+          ],
+          "prior": [
+            0.89,
+            0.86
+          ]
+        },
+        {
+          "need": "增加力量来源",
+          "targets": [
+            "FIGHT_ME",
+            "DOMINATE",
+            "INFLAME"
+          ],
+          "prior": [
+            0.76,
+            0.71,
+            0.68
+          ]
+        },
+        {
+          "need": "把力量变成多段伤害",
+          "targets": [
+            "SWORD_BOOMERANG",
+            "TWIN_STRIKE",
+            "WHIRLWIND",
+            "TEAR_ASUNDER",
+            "CONFLAGRATION"
+          ],
+          "prior": [
+            0.81,
+            0.78,
+            0.73,
+            0.77,
+            0.71
+          ]
+        },
+        {
+          "need": "联机失血支援",
+          "targets": [
+            "DEMONIC_SHIELD"
+          ],
+          "prior": [
+            0.61
+          ]
+        }
+      ],
+      "note": "先打出撕裂，再在己方回合主动失血。放血同时补能量，烙印还会加力量。与我一战和主宰可补力量，但无法单独触发撕裂。"
+    },
+    {
+      "id": "SECOND_WIND",
+      "name": "重振精神",
+      "hero": "I",
+      "role": "批量消耗非攻击牌",
+      "source": "Cards/SecondWind.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV12f5v6SEBo",
+        "BV1XGRQBqE5Y"
+      ],
+      "groups": [
+        {
+          "need": "让消耗补牌回费",
+          "targets": [
+            "DARK_EMBRACE",
+            "DRUM_OF_BATTLE",
+            "FORGOTTEN_RITUAL"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "利用消耗堆",
+          "targets": [
+            "ASHEN_STRIKE",
+            "PACTS_END",
+            "MIDNIGHT"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "把格挡变伤害",
+          "targets": [
+            "JUGGERNAUT",
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "一次消耗几张非攻击牌要看当时的手牌。小规模消耗和大量精简不能等量评价。"
+    },
+    {
+      "id": "SETUP_STRIKE",
+      "name": "预备打击",
+      "hero": "I",
+      "role": "本回合临时力量",
+      "source": "Cards/SetupStrike.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW",
+        "BV1b7eS6CExL"
+      ],
+      "groups": [
+        {
+          "need": "本回合接多段",
+          "targets": [
+            "SWORD_BOOMERANG",
+            "TWIN_STRIKE",
+            "WHIRLWIND",
+            "CONFLAGRATION"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "同回合补费用",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "叠加打击收益",
+          "targets": [
+            "HELLRAISER",
+            "PERFECTED_STRIKE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SHRUG_IT_OFF",
+      "name": "耸肩无视",
+      "hero": "I",
+      "role": "防守兼过牌",
+      "source": "Cards/ShrugItOff.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1JuQtBrERj"
+      ],
+      "groups": [
+        {
+          "need": "抽取置顶牌",
+          "targets": [
+            "HEADBUTT"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "利用格挡",
+          "targets": [
+            "JUGGERNAUT",
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "过牌后补费用",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SPITE",
+      "name": "怨恨",
+      "hero": "I",
+      "role": "当回合失血后多段",
+      "source": "Cards/Spite.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "当回合先失血",
+          "targets": [
+            "BLOODLETTING",
+            "BRAND",
+            "BLOOD_WALL",
+            "BREAKTHROUGH"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "回合初失血",
+          "targets": [
+            "CRIMSON_MANTLE",
+            "INFERNO"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "提高每段伤害",
+          "targets": [
+            "RUPTURE",
+            "INFLAME"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "STAMPEDE",
+      "name": "惊逃",
+      "hero": "I",
+      "role": "回合末自动攻击",
+      "source": "Cards/Stampede.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "多留高费攻击",
+          "targets": [
+            "BLUDGEON",
+            "MANGLE",
+            "FIGHT_ME"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "补攻击牌到手",
+          "targets": [
+            "PILLAGE",
+            "BATTLE_TRANCE",
+            "AGGRESSION"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "STOKE",
+      "name": "添柴",
+      "hero": "I",
+      "role": "消耗整手再补新牌",
+      "source": "Cards/Stoke.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1Z6QMBUETt",
+        "BV12f5v6SEBo"
+      ],
+      "groups": [
+        {
+          "need": "累计消耗转输出",
+          "targets": [
+            "ASHEN_STRIKE",
+            "PACTS_END",
+            "MIDNIGHT"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "消耗时防守回费",
+          "targets": [
+            "FEEL_NO_PAIN",
+            "DRUM_OF_BATTLE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "先把手牌填足",
+          "targets": [
+            "BATTLE_TRANCE",
+            "OFFERING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "STOMP",
+      "name": "踩踏",
+      "hero": "I",
+      "role": "攻击次数转减费",
+      "source": "Cards/Stomp.cs",
+      "type": "Attack",
+      "cost": "3",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1YwYt6HEiA"
+      ],
+      "groups": [
+        {
+          "need": "先打廉价攻击",
+          "targets": [
+            "ANGER",
+            "BULLY",
+            "INFERNAL_BLADE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "连续攻击补牌",
+          "targets": [
+            "POMMEL_STRIKE",
+            "PILLAGE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "同回合攻防",
+          "targets": [
+            "RAGE",
+            "JUGGLING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "STONE_ARMOR",
+      "name": "岩石铠甲",
+      "hero": "I",
+      "role": "持续覆甲",
+      "source": "Cards/StoneArmor.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "稳定防守",
+          "targets": [
+            "CRIMSON_MANTLE",
+            "BARRICADE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "利用格挡输出",
+          "targets": [
+            "BODY_SLAM",
+            "JUGGERNAUT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "为成长争取回合",
+          "targets": [
+            "DEMON_FORM"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "STRIKE_IRONCLAD",
+      "name": "打击",
+      "hero": "I",
+      "role": "基础攻击",
+      "source": "Cards/StrikeIronclad.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Basic",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "打击牌专属收益",
+          "targets": [
+            "HELLRAISER",
+            "PERFECTED_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "补基础易伤",
+          "targets": [
+            "TAUNT",
+            "UPPERCUT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "处理多余打击",
+          "targets": [
+            "BURNING_PACT",
+            "BRAND"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SWORD_BOOMERANG",
+      "name": "飞剑回旋镖",
+      "hero": "I",
+      "role": "低费多段攻击",
+      "source": "Cards/SwordBoomerang.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW"
+      ],
+      "groups": [
+        {
+          "need": "直接供给力量",
+          "targets": [
+            "FIGHT_ME",
+            "INFLAME",
+            "BRAND",
+            "SETUP_STRIKE"
+          ],
+          "prior": [
+            0.94,
+            0.91,
+            0.87,
+            0.8
+          ]
+        },
+        {
+          "need": "条件力量",
+          "targets": [
+            "DOMINATE",
+            "RUPTURE"
+          ],
+          "prior": [
+            0.65,
+            0.35
+          ]
+        },
+        {
+          "need": "再次打出",
+          "targets": [
+            "ONE_TWO_PUNCH",
+            "AGGRESSION",
+            "HEADBUTT"
+          ],
+          "prior": [
+            0.75,
+            0.69,
+            0.65
+          ]
+        }
+      ],
+      "note": "升级多一段，力量收益随段数增加。多目标时留意随机分散伤害。"
+    },
+    {
+      "id": "TANK",
+      "name": "肉盾",
+      "hero": "I",
+      "role": "联机分担风险",
+      "source": "Cards/Tank.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "优先自保",
+          "targets": [
+            "IMPERVIOUS",
+            "FLAME_BARRIER",
+            "BLOOD_WALL"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "削减敌方压力",
+          "targets": [
+            "MANGLE",
+            "UPPERCUT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "延长防线",
+          "targets": [
+            "BARRICADE",
+            "NOT_YET"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "格挡兼顾队友",
+          "targets": [
+            "DEMONIC_SHIELD"
+          ],
+          "prior": [
+            0.72
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TAUNT",
+      "name": "挑衅",
+      "hero": "I",
+      "role": "易伤兼格挡",
+      "source": "Cards/Taunt.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "易伤驱动过牌",
+          "targets": [
+            "VICIOUS"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "叠易伤再兑现",
+          "targets": [
+            "DOMINATE",
+            "BULLY",
+            "DISMANTLE",
+            "MOLTEN_FIST"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74,
+            0.705
+          ]
+        },
+        {
+          "need": "既防又攻",
+          "targets": [
+            "COLOSSUS",
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "想要过牌可考虑凶恶，想让易伤转成力量可考虑主宰。两条路依赖的后续配套不同。"
+    },
+    {
+      "id": "TEAR_ASUNDER",
+      "name": "扯碎",
+      "hero": "I",
+      "role": "按失血次数追加攻击",
+      "source": "Cards/TearAsunder.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW"
+      ],
+      "groups": [
+        {
+          "need": "多次失血",
+          "targets": [
+            "CRIMSON_MANTLE",
+            "INFERNO",
+            "BLOODLETTING",
+            "BRAND"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "让失血同时加力量",
+          "targets": [
+            "RUPTURE"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "多段输出补强",
+          "targets": [
+            "INFLAME",
+            "ONE_TWO_PUNCH"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "看本场累计受到伤害的次数。撕裂则只看己方回合，两张牌的计数条件不同。"
+    },
+    {
+      "id": "THRASH",
+      "name": "痛殴",
+      "hero": "I",
+      "role": "消耗攻击吸收伤害",
+      "source": "Cards/Thrash.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "备选高伤材料",
+          "targets": [
+            "BLUDGEON",
+            "MANGLE",
+            "HEMOKINESIS"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "利用消耗事件",
+          "targets": [
+            "FEEL_NO_PAIN",
+            "DARK_EMBRACE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "提高多段伤害",
+          "targets": [
+            "INFLAME",
+            "FIGHT_ME"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "THUNDERCLAP",
+      "name": "闪电霹雳",
+      "hero": "I",
+      "role": "群体易伤",
+      "source": "Cards/Thunderclap.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "多目标易伤收益",
+          "targets": [
+            "VICIOUS",
+            "COLOSSUS",
+            "CRUELTY"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "接群体输出",
+          "targets": [
+            "WHIRLWIND",
+            "BREAKTHROUGH",
+            "CONFLAGRATION"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "转单体爆发",
+          "targets": [
+            "DOMINATE",
+            "DISMANTLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TREMBLE",
+      "name": "战栗",
+      "hero": "I",
+      "role": "零费易伤",
+      "source": "Cards/Tremble.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "易伤层数兑现",
+          "targets": [
+            "DOMINATE",
+            "BULLY",
+            "MOLTEN_FIST"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "用易伤补牌",
+          "targets": [
+            "VICIOUS"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "接爆发",
+          "targets": [
+            "BLUDGEON",
+            "DISMANTLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TRUE_GRIT",
+      "name": "坚毅",
+      "hero": "I",
+      "role": "格挡兼消耗",
+      "source": "Cards/TrueGrit.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1XGRQBqE5Y"
+      ],
+      "groups": [
+        {
+          "need": "消耗后获益",
+          "targets": [
+            "FEEL_NO_PAIN",
+            "DARK_EMBRACE",
+            "FORGOTTEN_RITUAL"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "可供消耗的牌",
+          "targets": [
+            "DRUM_OF_BATTLE",
+            "HOWL_FROM_BEYOND"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "强化消耗密度",
+          "targets": [
+            "SECOND_WIND"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TWIN_STRIKE",
+      "name": "双重打击",
+      "hero": "I",
+      "role": "双段打击",
+      "source": "Cards/TwinStrike.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW",
+        "BV1b7eS6CExL"
+      ],
+      "groups": [
+        {
+          "need": "提高每段伤害",
+          "targets": [
+            "FIGHT_ME",
+            "INFLAME",
+            "BRAND",
+            "SETUP_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "补打击联动",
+          "targets": [
+            "HELLRAISER",
+            "PERFECTED_STRIKE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "放大易伤窗口",
+          "targets": [
+            "TAUNT",
+            "TREMBLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UNMOVABLE",
+      "name": "坚定不移",
+      "hero": "I",
+      "role": "放大首张格挡",
+      "source": "Cards/Unmovable.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "首张选大额格挡",
+          "targets": [
+            "IMPERVIOUS",
+            "BLOOD_WALL",
+            "FLAME_BARRIER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "将格挡转输出",
+          "targets": [
+            "BODY_SLAM"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "延续优势",
+          "targets": [
+            "BARRICADE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UNRELENTING",
+      "name": "无情猛攻",
+      "hero": "I",
+      "role": "下次攻击免费",
+      "source": "Cards/Unrelenting.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "接高费攻击",
+          "targets": [
+            "BLUDGEON",
+            "MANGLE",
+            "FIGHT_ME"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "对齐两张攻击",
+          "targets": [
+            "PILLAGE",
+            "AGGRESSION",
+            "BATTLE_TRANCE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UPPERCUT",
+      "name": "上勾拳",
+      "hero": "I",
+      "role": "易伤兼虚弱",
+      "source": "Cards/Uppercut.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "易伤转成优势",
+          "targets": [
+            "DOMINATE",
+            "VICIOUS",
+            "BULLY",
+            "DISMANTLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "延长易伤窗口",
+          "targets": [
+            "MOLTEN_FIST",
+            "TREMBLE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "加速打出",
+          "targets": [
+            "BLOODLETTING",
+            "UNRELENTING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "VICIOUS",
+      "name": "凶恶",
+      "hero": "I",
+      "role": "施加易伤时抽牌",
+      "source": "Cards/Vicious.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1JuQtBrERj"
+      ],
+      "groups": [
+        {
+          "need": "低费施加易伤",
+          "targets": [
+            "TREMBLE",
+            "TAUNT",
+            "THUNDERCLAP"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "易伤转输出",
+          "targets": [
+            "DOMINATE",
+            "BULLY",
+            "DISMANTLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "为抽到的牌回费",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "先打凶恶，再给敌人易伤才能抽牌。已有挑衅时，可以把防守和补手牌接在一起。"
+    },
+    {
+      "id": "WHIRLWIND",
+      "name": "旋风斩",
+      "hero": "I",
+      "role": "按能量群体多段",
+      "source": "Cards/Whirlwind.cs",
+      "type": "Attack",
+      "cost": "X",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1veg46cEGW",
+        "BV1moYE6QEpG"
+      ],
+      "groups": [
+        {
+          "need": "提高可用费用",
+          "targets": [
+            "BLOODLETTING",
+            "OFFERING",
+            "PYRE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "提高每段伤害",
+          "targets": [
+            "INFLAME",
+            "FIGHT_ME",
+            "BRAND"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "先给群体易伤",
+          "targets": [
+            "THUNDERCLAP"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ],
+      "note": "用放血补能量可以增加旋风斩的段数。若撕裂已启动，随后每一段还可以享受新获得的力量。"
+    },
+    {
+      "id": "GIANT_ROCK",
+      "name": "巨石",
+      "hero": "I",
+      "role": "战斗生成攻击",
+      "source": "Cards/GiantRock.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Token",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "获取生成来源",
+          "targets": [
+            "PRIMAL_FORCE"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "支付攻击费用",
+          "targets": [
+            "BLOODLETTING",
+            "EXPECT_A_FIGHT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "放大单击",
+          "targets": [
+            "TAUNT",
+            "TREMBLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "由原始力量在战斗中生成，不列入常规选牌。"
+    },
+    {
+      "id": "ABRASIVE",
+      "name": "磨蚀",
+      "hero": "S",
+      "role": "奇巧敏捷与荆棘",
+      "source": "Cards/Abrasive.cs",
+      "type": "Power",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "用弃牌启动奇巧",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED",
+            "CALCULATED_GAMBLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "放大频繁格挡",
+          "targets": [
+            "BACKFLIP",
+            "DEFLECT",
+            "DODGE_AND_ROLL"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ACCELERANT",
+      "name": "触媒",
+      "hero": "S",
+      "role": "增加中毒触发次数",
+      "source": "Cards/Accelerant.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1yNNGzKEFC"
+      ],
+      "groups": [
+        {
+          "need": "稳定铺毒",
+          "targets": [
+            "NOXIOUS_FUMES",
+            "BOUNCING_FLASK",
+            "SNAKEBITE",
+            "HAZE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "抽牌转群毒",
+          "targets": [
+            "CORROSIVE_WAVE"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "高毒后利用",
+          "targets": [
+            "OUTBREAK",
+            "MIRAGE",
+            "BUBBLE_BUBBLE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "提高中毒结算次数。尚未能稳定施毒时，优先找到毒源。"
+    },
+    {
+      "id": "ACCURACY",
+      "name": "精准",
+      "hero": "S",
+      "role": "提高每把小刀的伤害",
+      "source": "Cards/Accuracy.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT"
+      ],
+      "groups": [
+        {
+          "need": "高密度供刀",
+          "targets": [
+            "BLADE_DANCE",
+            "BLADE_OF_INK",
+            "UP_MY_SLEEVE",
+            "STORM_OF_STEEL"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "持续供刀",
+          "targets": [
+            "INFINITE_BLADES",
+            "CLOAK_AND_DAGGER",
+            "LEADING_STRIKE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "重复兑现小刀",
+          "targets": [
+            "KNIFE_TRAP",
+            "FAN_OF_KNIVES",
+            "PHANTOM_BLADES"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        },
+        {
+          "need": "联机补充刀量",
+          "targets": [
+            "BLADE_SYMPHONY"
+          ],
+          "prior": [
+            0.73
+          ]
+        }
+      ],
+      "note": "小刀没有来源时先补产刀。已经能连续打刀时，再考虑刀刃陷阱。"
+    },
+    {
+      "id": "ACROBATICS",
+      "name": "杂技",
+      "hero": "S",
+      "role": "抽多张再弃一张",
+      "source": "Cards/Acrobatics.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1dyNV67Eo8",
+        "BV1KQ7f6sExo",
+        "BV1EYPxzhEhg",
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "弃牌触发奇巧",
+          "targets": [
+            "TACTICIAN",
+            "REFLEX",
+            "UNTOUCHABLE",
+            "RICOCHET"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "把抽牌转输出",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER",
+            "MURDER"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "提高循环能力",
+          "targets": [
+            "MASTER_PLANNER",
+            "PREPARED",
+            "CALCULATED_GAMBLE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "抽牌可以给腐蚀波叠毒，弃牌能让战术大师回费。有抽有弃时，先检查有没有值得丢掉的牌。"
+    },
+    {
+      "id": "ADRENALINE",
+      "name": "肾上腺素",
+      "hero": "S",
+      "role": "零费补牌回费",
+      "source": "Cards/Adrenaline.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1teAnzhEcu"
+      ],
+      "groups": [
+        {
+          "need": "抽牌时输出",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "消化额外能量",
+          "targets": [
+            "SKEWER",
+            "OUTBREAK",
+            "MALAISE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "再次打出技能",
+          "targets": [
+            "BURST",
+            "NIGHTMARE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AFTERIMAGE",
+      "name": "余像",
+      "hero": "S",
+      "role": "按出牌次数格挡",
+      "source": "Cards/Afterimage.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1R9QdB5EhM"
+      ],
+      "groups": [
+        {
+          "need": "一张变多张",
+          "targets": [
+            "BLADE_DANCE",
+            "BLADE_OF_INK",
+            "UP_MY_SLEEVE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "低费循环",
+          "targets": [
+            "PREPARED",
+            "ESCAPE_PLAN",
+            "ACROBATICS",
+            "ADRENALINE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74,
+            0.705
+          ]
+        },
+        {
+          "need": "连打同步出伤",
+          "targets": [
+            "STRANGLE",
+            "SERPENT_FORM"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ANTICIPATE",
+      "name": "预判",
+      "hero": "S",
+      "role": "本回合临时敏捷",
+      "source": "Cards/Anticipate.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "同回合多次格挡",
+          "targets": [
+            "DEFLECT",
+            "BACKFLIP",
+            "CLOAK_AND_DAGGER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "放大并延续格挡",
+          "targets": [
+            "SHADOWMELD",
+            "BLUR",
+            "DODGE_AND_ROLL"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ASSASSINATE",
+      "name": "刺杀",
+      "hero": "S",
+      "role": "零费易伤",
+      "source": "Cards/Assassinate.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "首轮爆发",
+          "targets": [
+            "BACKSTAB",
+            "BLADE_DANCE",
+            "FINISHER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "延长爆发链",
+          "targets": [
+            "ADRENALINE",
+            "ACROBATICS"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BACKFLIP",
+      "name": "后空翻",
+      "hero": "S",
+      "role": "抽两张兼防御",
+      "source": "Cards/Backflip.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1EYPxzhEhg"
+      ],
+      "groups": [
+        {
+          "need": "抽牌转输出",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER",
+            "MURDER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "提高格挡收益",
+          "targets": [
+            "FOOTWORK",
+            "ANTICIPATE",
+            "BLUR"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "扩充手牌后再换",
+          "targets": [
+            "CALCULATED_GAMBLE",
+            "STORM_OF_STEEL"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "腐蚀波已生效时，后空翻能在防御的同时用两次抽牌叠毒。遇到较大的攻击时可优先考虑。"
+    },
+    {
+      "id": "BACKSTAB",
+      "name": "背刺",
+      "hero": "S",
+      "role": "开场免费攻击",
+      "source": "Cards/Backstab.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先施加易伤",
+          "targets": [
+            "ASSASSINATE",
+            "EXPOSE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "增加攻击次数收益",
+          "targets": [
+            "FINISHER",
+            "STRANGLE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "首回合铺牌",
+          "targets": [
+            "BLADE_DANCE",
+            "ADRENALINE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BLADE_OF_INK",
+      "name": "墨之刃",
+      "hero": "S",
+      "role": "生成墨影小刀",
+      "source": "Cards/BladeOfInk.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT"
+      ],
+      "groups": [
+        {
+          "need": "让每把小刀更强",
+          "targets": [
+            "ACCURACY",
+            "FAN_OF_KNIVES",
+            "PHANTOM_BLADES"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "消耗后集中再打",
+          "targets": [
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "连打收益",
+          "targets": [
+            "AFTERIMAGE",
+            "FINISHER",
+            "STRANGLE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BLADE_DANCE",
+      "name": "刀刃之舞",
+      "hero": "S",
+      "role": "一次生成多把小刀",
+      "source": "Cards/BladeDance.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT",
+        "BV1R9QdB5EhM"
+      ],
+      "groups": [
+        {
+          "need": "增强每把刀",
+          "targets": [
+            "ACCURACY",
+            "FAN_OF_KNIVES",
+            "PHANTOM_BLADES"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "消耗后集中再打",
+          "targets": [
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "利用连续出牌",
+          "targets": [
+            "FINISHER",
+            "AFTERIMAGE",
+            "ENVENOM",
+            "STRANGLE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62,
+            0.585
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BLADE_SYMPHONY",
+      "name": "刀刃交响曲",
+      "hero": "S",
+      "role": "联机全队供刀",
+      "source": "Cards/BladeSymphony.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "提高自己的小刀输出",
+          "targets": [
+            "ACCURACY",
+            "PHANTOM_BLADES",
+            "FAN_OF_KNIVES"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "多刀连打",
+          "targets": [
+            "KNIFE_TRAP",
+            "FINISHER",
+            "AFTERIMAGE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "队友出刀时配合攻防",
+          "targets": [
+            "SNEAKY",
+            "FLANKING",
+            "CONCOCT"
+          ],
+          "prior": [
+            0.84,
+            0.78,
+            0.71
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BLUR",
+      "name": "残影",
+      "hero": "S",
+      "role": "保留一轮格挡",
+      "source": "Cards/Blur.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "增加当回合格挡",
+          "targets": [
+            "SHADOWMELD",
+            "LEG_SWEEP",
+            "BACKFLIP",
+            "DASH"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "提高每张格挡",
+          "targets": [
+            "FOOTWORK",
+            "ABRASIVE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "找回防御节奏",
+          "targets": [
+            "ACROBATICS",
+            "WELL_LAID_PLANS"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BOUNCING_FLASK",
+      "name": "弹跳药瓶",
+      "hero": "S",
+      "role": "多次随机施毒",
+      "source": "Cards/BouncingFlask.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1yNNGzKEFC"
+      ],
+      "groups": [
+        {
+          "need": "增加中毒结算",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "扩大毒层收益",
+          "targets": [
+            "BUBBLE_BUBBLE",
+            "MIRAGE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "复制或减费",
+          "targets": [
+            "BURST",
+            "POUNCE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BUBBLE_BUBBLE",
+      "name": "咕嘟冒泡",
+      "hero": "S",
+      "role": "对已有中毒目标加毒",
+      "source": "Cards/BubbleBubble.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1yNNGzKEFC"
+      ],
+      "groups": [
+        {
+          "need": "先稳定施毒",
+          "targets": [
+            "NOXIOUS_FUMES",
+            "DEADLY_POISON",
+            "HAZE",
+            "SNAKEBITE",
+            "POISONED_STAB"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845,
+            0.81
+          ]
+        },
+        {
+          "need": "加快毒伤",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "用毒换防御",
+          "targets": [
+            "MIRAGE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "BULLET_TIME",
+      "name": "子弹时间",
+      "hero": "S",
+      "role": "先囤手牌再免费打出",
+      "source": "Cards/BulletTime.cs",
+      "type": "Skill",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "启动前先抽",
+          "targets": [
+            "ACROBATICS",
+            "BACKFLIP",
+            "EXPERTISE",
+            "ADRENALINE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "打出高费非抽牌",
+          "targets": [
+            "SERPENT_FORM",
+            "OUTBREAK",
+            "BOUNCING_FLASK"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "减免启动费",
+          "targets": [
+            "POUNCE",
+            "HAND_TRICK"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "打出后本回合不能再抽。要配合腐蚀波，就把抽牌安排在子弹时间前。"
+    },
+    {
+      "id": "BURST",
+      "name": "爆发",
+      "hero": "S",
+      "role": "下个技能额外打出",
+      "source": "Cards/Burst.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1teAnzhEcu"
+      ],
+      "groups": [
+        {
+          "need": "放大过牌回费",
+          "targets": [
+            "ADRENALINE",
+            "ACROBATICS",
+            "BACKFLIP"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "复制毒或小刀技能",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "BOUNCING_FLASK",
+            "BLADE_DANCE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "安排两牌相遇",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CALCULATED_GAMBLE",
+      "name": "计算下注",
+      "hero": "S",
+      "role": "弃整手后等量重抽",
+      "source": "Cards/CalculatedGamble.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV12hoFBnEiU",
+        "BV1EZMh6VEGZ",
+        "BV1zbXhBEENZ",
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "让重抽产生伤害",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER",
+            "MURDER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "弃牌触发奇巧",
+          "targets": [
+            "TACTICIAN",
+            "REFLEX",
+            "MASTER_PLANNER",
+            "UNTOUCHABLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74,
+            0.705
+          ]
+        },
+        {
+          "need": "先扩大换牌规模",
+          "targets": [
+            "ACROBATICS",
+            "BACKFLIP",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "先考虑换掉的手牌数。手里只剩一两张牌时，换牌对腐蚀波的收益也会变小。"
+    },
+    {
+      "id": "CLOAK_AND_DAGGER",
+      "name": "斗篷与匕首",
+      "hero": "S",
+      "role": "防御兼产刀",
+      "source": "Cards/CloakAndDagger.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1R9QdB5EhM"
+      ],
+      "groups": [
+        {
+          "need": "提高小刀价值",
+          "targets": [
+            "ACCURACY",
+            "PHANTOM_BLADES",
+            "FAN_OF_KNIVES"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "累计后再打",
+          "targets": [
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "强化防守",
+          "targets": [
+            "FOOTWORK",
+            "AFTERIMAGE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CORROSIVE_WAVE",
+      "name": "腐蚀波",
+      "hero": "S",
+      "role": "本回合每抽一张就施加群毒",
+      "source": "Cards/CorrosiveWave.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1EYPxzhEhg",
+        "BV147QKBdEQx",
+        "BV1EZMh6VEGZ",
+        "BV1zbXhBEENZ",
+        "BV1uNwRzxEkt"
+      ],
+      "groups": [
+        {
+          "need": "同回合大量抽牌",
+          "targets": [
+            "CALCULATED_GAMBLE",
+            "ACROBATICS",
+            "BACKFLIP",
+            "PREPARED"
+          ],
+          "prior": [
+            0.99,
+            0.97,
+            0.94,
+            0.91
+          ]
+        },
+        {
+          "need": "过牌后还能出牌",
+          "targets": [
+            "ADRENALINE",
+            "TACTICIAN",
+            "REFLEX"
+          ],
+          "prior": [
+            0.89,
+            0.78,
+            0.77
+          ]
+        },
+        {
+          "need": "把毒层变成伤害或格挡",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK",
+            "MIRAGE"
+          ],
+          "prior": [
+            0.75,
+            0.72,
+            0.68
+          ]
+        },
+        {
+          "need": "保留关键组合",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.65,
+            0.63
+          ]
+        },
+        {
+          "need": "用奇巧让弃牌也能打出腐蚀波",
+          "targets": [
+            "MASTER_PLANNER",
+            "HAND_TRICK"
+          ],
+          "prior": [
+            0.59,
+            0.55
+          ]
+        }
+      ],
+      "note": "先打腐蚀波，再在同回合抽牌。计算下注看换掉几张，杂技和后空翻能直接补牌，早有准备适合低费衔接。生成小刀不算抽牌。"
+    },
+    {
+      "id": "CONCOCT",
+      "name": "调制",
+      "hero": "S",
+      "role": "联机队友攻击施毒",
+      "source": "Cards/Concoct.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先破防",
+          "targets": [
+            "EXPOSE"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "放大毒层收益",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK",
+            "MIRAGE",
+            "BUBBLE_BUBBLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74,
+            0.705
+          ]
+        },
+        {
+          "need": "队友爆发辅助",
+          "targets": [
+            "FLANKING"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DAGGER_SPRAY",
+      "name": "匕首雨",
+      "hero": "S",
+      "role": "群体多段攻击",
+      "source": "Cards/DaggerSpray.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "每次穿透叠毒",
+          "targets": [
+            "ENVENOM",
+            "EXPOSE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "攻击前削弱增伤",
+          "targets": [
+            "HAZE",
+            "TRACKING"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "安排收割",
+          "targets": [
+            "ECHOING_SLASH",
+            "MEMENTO_MORI",
+            "THE_HUNT"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DAGGER_THROW",
+      "name": "投掷匕首",
+      "hero": "S",
+      "role": "攻击兼抽弃",
+      "source": "Cards/DaggerThrow.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "弃牌兑现奇巧",
+          "targets": [
+            "REFLEX",
+            "TACTICIAN",
+            "UNTOUCHABLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "抽牌触发输出",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "连续攻击",
+          "targets": [
+            "FINISHER",
+            "STRANGLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DASH",
+      "name": "冲刺",
+      "hero": "S",
+      "role": "攻击同时格挡",
+      "source": "Cards/Dash.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "提高格挡收益",
+          "targets": [
+            "FOOTWORK",
+            "SHADOWMELD",
+            "BLUR"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "把高费攻击打出去",
+          "targets": [
+            "ADRENALINE",
+            "BULLET_TIME"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEADLY_POISON",
+      "name": "致命毒药",
+      "hero": "S",
+      "role": "低费单体施毒",
+      "source": "Cards/DeadlyPoison.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1yNNGzKEFC"
+      ],
+      "groups": [
+        {
+          "need": "追加更多中毒",
+          "targets": [
+            "BUBBLE_BUBBLE",
+            "NOXIOUS_FUMES"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "增加中毒结算",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "高毒转防守",
+          "targets": [
+            "MIRAGE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEFEND_SILENT",
+      "name": "防御",
+      "hero": "S",
+      "role": "基础格挡",
+      "source": "Cards/DefendSilent.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Basic",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "提升每张格挡",
+          "targets": [
+            "FOOTWORK",
+            "ABRASIVE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "把技能手牌转输出",
+          "targets": [
+            "FLECHETTES",
+            "PINPOINT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "替换不需要的手牌",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEFLECT",
+      "name": "偏折",
+      "hero": "S",
+      "role": "零费格挡",
+      "source": "Cards/Deflect.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "放大单次格挡",
+          "targets": [
+            "FOOTWORK",
+            "ANTICIPATE",
+            "SHADOWMELD"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "低费技能计数",
+          "targets": [
+            "PINPOINT",
+            "AFTERIMAGE",
+            "SERPENT_FORM"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DODGE_AND_ROLL",
+      "name": "闪躲翻滚",
+      "hero": "S",
+      "role": "跨两回合格挡",
+      "source": "Cards/DodgeAndRoll.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "提高格挡",
+          "targets": [
+            "FOOTWORK",
+            "ABRASIVE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "延长防线",
+          "targets": [
+            "BLUR",
+            "LEG_SWEEP"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "争取毒伤时间",
+          "targets": [
+            "NOXIOUS_FUMES"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ECHOING_SLASH",
+      "name": "回响斩击",
+      "hero": "S",
+      "role": "击杀后重复群攻",
+      "source": "Cards/EchoingSlash.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "先压低群体血线",
+          "targets": [
+            "DAGGER_SPRAY",
+            "SPEEDSTER",
+            "HAZE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "多次穿透施毒",
+          "targets": [
+            "ENVENOM"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "清理格挡",
+          "targets": [
+            "EXPOSE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ENVENOM",
+      "name": "涂毒",
+      "hero": "S",
+      "role": "攻击穿透后施毒",
+      "source": "Cards/Envenom.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "创造多次命中",
+          "targets": [
+            "DAGGER_SPRAY",
+            "BLADE_DANCE",
+            "RICOCHET",
+            "SKEWER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "清除格挡",
+          "targets": [
+            "EXPOSE"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "兑现毒层",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK",
+            "MIRAGE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ESCAPE_PLAN",
+      "name": "逃脱计划",
+      "hero": "S",
+      "role": "抽到技能兼获格挡",
+      "source": "Cards/EscapePlan.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "高技能密度与过牌",
+          "targets": [
+            "ACROBATICS",
+            "BACKFLIP",
+            "PREPARED"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "抽牌触发输出",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "连续打技能",
+          "targets": [
+            "PINPOINT",
+            "AFTERIMAGE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EXPERTISE",
+      "name": "独门技术",
+      "hero": "S",
+      "role": "过牌与保留手牌",
+      "source": "Cards/Expertise.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "囤牌转收益",
+          "targets": [
+            "CALCULATED_GAMBLE",
+            "STORM_OF_STEEL",
+            "FLECHETTES"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "对齐启动次序",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "GRAND_FINALE",
+            "BULLET_TIME"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EXPOSE",
+      "name": "暴露",
+      "hero": "S",
+      "role": "移除格挡与人工制品",
+      "source": "Cards/Expose.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "穿透后上毒",
+          "targets": [
+            "ENVENOM",
+            "POISONED_STAB"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "接重要减益",
+          "targets": [
+            "MALAISE",
+            "HAZE",
+            "BOUNCING_FLASK"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "爆发攻击",
+          "targets": [
+            "SKEWER",
+            "FINISHER"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FADE",
+      "name": "消影",
+      "hero": "S",
+      "role": "联机支援敏捷",
+      "source": "Cards/Fade.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "给队友争取防线",
+          "targets": [
+            "PIERCING_WAIL",
+            "HAZE",
+            "LEG_SWEEP"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "留住支援牌",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FAN_OF_KNIVES",
+      "name": "刀扇",
+      "hero": "S",
+      "role": "产刀并让小刀群攻",
+      "source": "Cards/FanOfKnives.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT"
+      ],
+      "groups": [
+        {
+          "need": "大量生产小刀",
+          "targets": [
+            "BLADE_DANCE",
+            "BLADE_OF_INK",
+            "STORM_OF_STEEL",
+            "UP_MY_SLEEVE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "提高每把刀伤害",
+          "targets": [
+            "ACCURACY",
+            "PHANTOM_BLADES"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "放大累计刀量",
+          "targets": [
+            "KNIFE_TRAP",
+            "ENVENOM"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "刀扇同时提供小刀和群攻效果。还要看其他产刀牌是否足够。"
+    },
+    {
+      "id": "FINISHER",
+      "name": "终结技",
+      "hero": "S",
+      "role": "按当回合攻击次数追击",
+      "source": "Cards/Finisher.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1R9QdB5EhM"
+      ],
+      "groups": [
+        {
+          "need": "连打小刀",
+          "targets": [
+            "BLADE_DANCE",
+            "HIDDEN_DAGGERS",
+            "UP_MY_SLEEVE",
+            "BLADE_OF_INK"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "补低费攻击",
+          "targets": [
+            "BACKSTAB",
+            "SLICE",
+            "DAGGER_THROW"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "留到同一回合",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FLANKING",
+      "name": "夹击",
+      "hero": "S",
+      "role": "联机放大队友攻击",
+      "source": "Cards/Flanking.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "为队友先破防",
+          "targets": [
+            "EXPOSE",
+            "ASSASSINATE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "提供小刀或毒配合",
+          "targets": [
+            "BLADE_SYMPHONY",
+            "CONCOCT"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "补启动能量",
+          "targets": [
+            "ADRENALINE",
+            "SIDESTEP"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "利用队友的多次攻击",
+          "targets": [
+            "SNEAKY"
+          ],
+          "prior": [
+            0.79
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FLECHETTES",
+      "name": "飞镖",
+      "hero": "S",
+      "role": "按手中技能牌数打多段",
+      "source": "Cards/Flechettes.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "扩充技能手牌",
+          "targets": [
+            "ACROBATICS",
+            "BACKFLIP",
+            "EXPERTISE",
+            "WELL_LAID_PLANS"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "多段穿透施毒",
+          "targets": [
+            "ENVENOM",
+            "EXPOSE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "先放大攻击",
+          "targets": [
+            "ASSASSINATE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FLICK_FLACK",
+      "name": "翻越撑击",
+      "hero": "S",
+      "role": "奇巧群攻",
+      "source": "Cards/FlickFlack.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "主动弃掉触发",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED",
+            "CALCULATED_GAMBLE",
+            "DAGGER_THROW"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "多目标穿透收益",
+          "targets": [
+            "ENVENOM"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "追加群伤",
+          "targets": [
+            "ECHOING_SLASH"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SIDESTEP",
+      "name": "侧步",
+      "hero": "S",
+      "role": "下回合回费",
+      "source": "Cards/Sidestep.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1teAnzhEcu"
+      ],
+      "groups": [
+        {
+          "need": "下回合多抽牌",
+          "targets": [
+            "PREDATOR",
+            "TOOLS_OF_THE_TRADE"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "保存高费目标",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "下回合集中用费",
+          "targets": [
+            "SKEWER",
+            "MALAISE",
+            "OUTBREAK"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FOOTWORK",
+      "name": "灵动步法",
+      "hero": "S",
+      "role": "提高每张格挡",
+      "source": "Cards/Footwork.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "多次低费格挡",
+          "targets": [
+            "DEFLECT",
+            "BACKFLIP",
+            "CLOAK_AND_DAGGER",
+            "DODGE_AND_ROLL"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "保留或放大",
+          "targets": [
+            "BLUR",
+            "SHADOWMELD"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GRAND_FINALE",
+      "name": "华丽收场",
+      "hero": "S",
+      "role": "抽牌堆空时群体爆发",
+      "source": "Cards/GrandFinale.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "精确抽一张",
+          "targets": [
+            "PREPARED",
+            "ESCAPE_PLAN",
+            "DAGGER_THROW"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "调整抽牌数",
+          "targets": [
+            "BACKFLIP",
+            "ACROBATICS"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "保留到空堆时机",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "抽牌堆恰好为空才可打出。留住收场，准备不同抽牌数来对齐最后几张。"
+    },
+    {
+      "id": "HAND_TRICK",
+      "name": "手上技法",
+      "hero": "S",
+      "role": "临时赋予技能奇巧",
+      "source": "Cards/HandTrick.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "准备手动弃牌",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED",
+            "CALCULATED_GAMBLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "赋予高费技能奇巧",
+          "targets": [
+            "OUTBREAK",
+            "BOUNCING_FLASK",
+            "LEG_SWEEP"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "转长期奇巧",
+          "targets": [
+            "MASTER_PLANNER"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ],
+      "note": "先让手中的技能临时获得奇巧，还要在同一回合把它弃掉，才能利用这次配合。"
+    },
+    {
+      "id": "HAZE",
+      "name": "迷雾",
+      "hero": "S",
+      "role": "群体中毒与虚弱",
+      "source": "Cards/Haze.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1yNNGzKEFC"
+      ],
+      "groups": [
+        {
+          "need": "放大毒层收益",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK",
+            "MIRAGE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "用虚弱放大攻击",
+          "targets": [
+            "TRACKING",
+            "DAGGER_SPRAY"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "复制或减费",
+          "targets": [
+            "BURST",
+            "POUNCE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HIDDEN_DAGGERS",
+      "name": "隐秘匕首",
+      "hero": "S",
+      "role": "弃牌同时产刀",
+      "source": "Cards/HiddenDaggers.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "弃奇巧获得资源",
+          "targets": [
+            "TACTICIAN",
+            "REFLEX",
+            "UNTOUCHABLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "小刀伤害",
+          "targets": [
+            "ACCURACY",
+            "PHANTOM_BLADES",
+            "FAN_OF_KNIVES"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "重复兑现",
+          "targets": [
+            "KNIFE_TRAP",
+            "FINISHER"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "INFINITE_BLADES",
+      "name": "无尽刀刃",
+      "hero": "S",
+      "role": "每回合稳定供刀",
+      "source": "Cards/InfiniteBlades.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT"
+      ],
+      "groups": [
+        {
+          "need": "提高每把刀的收益",
+          "targets": [
+            "PHANTOM_BLADES",
+            "ACCURACY",
+            "FAN_OF_KNIVES"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "多回合积累再打",
+          "targets": [
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "连续出牌回报",
+          "targets": [
+            "AFTERIMAGE",
+            "ENVENOM"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "KNIFE_TRAP",
+      "name": "刀刃陷阱",
+      "hero": "S",
+      "role": "重打消耗堆的小刀",
+      "source": "Cards/KnifeTrap.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT"
+      ],
+      "groups": [
+        {
+          "need": "快速打出大量小刀",
+          "targets": [
+            "BLADE_DANCE",
+            "BLADE_OF_INK",
+            "STORM_OF_STEEL",
+            "UP_MY_SLEEVE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "延续小刀来源",
+          "targets": [
+            "INFINITE_BLADES",
+            "HIDDEN_DAGGERS",
+            "CLOAK_AND_DAGGER"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "放大每次兑现",
+          "targets": [
+            "ACCURACY",
+            "FAN_OF_KNIVES",
+            "ENVENOM"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "先把小刀打进消耗堆，再用刀刃陷阱集中重打。能稳定供刀时，就可以优先找精准来提高每刀的伤害。"
+    },
+    {
+      "id": "LEADING_STRIKE",
+      "name": "先制打击",
+      "hero": "S",
+      "role": "攻击兼产刀",
+      "source": "Cards/LeadingStrike.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "加强小刀",
+          "targets": [
+            "ACCURACY",
+            "PHANTOM_BLADES"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "增加攻击次数回报",
+          "targets": [
+            "FINISHER",
+            "ENVENOM",
+            "STRANGLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "积累小刀再用",
+          "targets": [
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LEG_SWEEP",
+      "name": "扫腿",
+      "hero": "S",
+      "role": "高额格挡与虚弱",
+      "source": "Cards/LegSweep.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "延续格挡",
+          "targets": [
+            "BLUR",
+            "FOOTWORK"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "用虚弱强化输出",
+          "targets": [
+            "TRACKING"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "减免技能费用",
+          "targets": [
+            "POUNCE",
+            "HAND_TRICK"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MALAISE",
+      "name": "萎靡",
+      "hero": "S",
+      "role": "投入能量降低敌方攻击",
+      "source": "Cards/Malaise.cs",
+      "type": "Skill",
+      "cost": "X",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "提高可用能量",
+          "targets": [
+            "ADRENALINE",
+            "SIDESTEP"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "虚弱转输出",
+          "targets": [
+            "TRACKING"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "拖长毒伤窗口",
+          "targets": [
+            "NOXIOUS_FUMES",
+            "ACCELERANT"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MASTER_PLANNER",
+      "name": "谋划专家",
+      "hero": "S",
+      "role": "打出的技能获得奇巧",
+      "source": "Cards/MasterPlanner.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "反复弃技能",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED",
+            "CALCULATED_GAMBLE",
+            "TOOLS_OF_THE_TRADE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "让技能尽快重回手中",
+          "targets": [
+            "BACKFLIP",
+            "ESCAPE_PLAN"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "重复技能的输出",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER",
+            "PINPOINT"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "先打出技能赋予奇巧，再让它回手并主动弃掉。只有弃牌手段时，还缺可利用的目标。"
+    },
+    {
+      "id": "MEMENTO_MORI",
+      "name": "铭记死亡",
+      "hero": "S",
+      "role": "奇巧斩低血目标",
+      "source": "Cards/MementoMori.cs",
+      "type": "Attack",
+      "cost": "3",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "主动弃牌出击",
+          "targets": [
+            "ACROBATICS",
+            "DAGGER_THROW",
+            "PREPARED",
+            "CALCULATED_GAMBLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "制造低血目标",
+          "targets": [
+            "DAGGER_SPRAY",
+            "HAZE",
+            "ECHOING_SLASH"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MIRAGE",
+      "name": "蜃景",
+      "hero": "S",
+      "role": "把毒层转成格挡",
+      "source": "Cards/Mirage.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1yNNGzKEFC"
+      ],
+      "groups": [
+        {
+          "need": "群体铺毒",
+          "targets": [
+            "HAZE",
+            "NOXIOUS_FUMES",
+            "CORROSIVE_WAVE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "集中堆毒",
+          "targets": [
+            "SNAKEBITE",
+            "BUBBLE_BUBBLE",
+            "BOUNCING_FLASK"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "放大并保留格挡",
+          "targets": [
+            "SHADOWMELD",
+            "BLUR"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MURDER",
+      "name": "谋杀",
+      "hero": "S",
+      "role": "累积全场抽牌增伤",
+      "source": "Cards/Murder.cs",
+      "type": "Attack",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "高频抽牌",
+          "targets": [
+            "CALCULATED_GAMBLE",
+            "ACROBATICS",
+            "BACKFLIP",
+            "PREPARED"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "支付高费",
+          "targets": [
+            "ADRENALINE",
+            "BULLET_TIME",
+            "SIDESTEP"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "重复高伤牌",
+          "targets": [
+            "NIGHTMARE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NEUTRALIZE",
+      "name": "中和",
+      "hero": "S",
+      "role": "零费攻击与虚弱",
+      "source": "Cards/Neutralize.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Basic",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "放大虚弱收益",
+          "targets": [
+            "TRACKING"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "低费攻击链",
+          "targets": [
+            "FINISHER",
+            "STRANGLE",
+            "AFTERIMAGE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "持续控制",
+          "targets": [
+            "LEG_SWEEP",
+            "SUCKER_PUNCH"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NIGHTMARE",
+      "name": "夜魇",
+      "hero": "S",
+      "role": "下回合复制三张",
+      "source": "Cards/Nightmare.cs",
+      "type": "Skill",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1teAnzhEcu"
+      ],
+      "groups": [
+        {
+          "need": "复制低费资源",
+          "targets": [
+            "ADRENALINE",
+            "CALCULATED_GAMBLE",
+            "BLADE_DANCE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "复制核心收益",
+          "targets": [
+            "ACCURACY",
+            "ACCELERANT",
+            "AFTERIMAGE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "减免启动费用",
+          "targets": [
+            "POUNCE",
+            "HAND_TRICK"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NOXIOUS_FUMES",
+      "name": "毒雾",
+      "hero": "S",
+      "role": "回合初群体铺毒",
+      "source": "Cards/NoxiousFumes.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1yNNGzKEFC"
+      ],
+      "groups": [
+        {
+          "need": "增加毒结算",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "利用已有中毒",
+          "targets": [
+            "BUBBLE_BUBBLE",
+            "MIRAGE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "稳住成长回合",
+          "targets": [
+            "LEG_SWEEP",
+            "BLUR"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        },
+        {
+          "need": "等毒生效时挡多段伤害",
+          "targets": [
+            "PIERCING_WAIL"
+          ],
+          "prior": [
+            0.7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OUTBREAK",
+      "name": "毒性爆发",
+      "hero": "S",
+      "role": "群体施毒并立刻结算",
+      "source": "Cards/Outbreak.cs",
+      "type": "Skill",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1EZMh6VEGZ",
+        "BV1yNNGzKEFC"
+      ],
+      "groups": [
+        {
+          "need": "先叠大量毒",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SNAKEBITE",
+            "BOUNCING_FLASK",
+            "BUBBLE_BUBBLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "额外毒触发",
+          "targets": [
+            "ACCELERANT"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "解决高费用",
+          "targets": [
+            "POUNCE",
+            "ADRENALINE",
+            "HAND_TRICK"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PHANTOM_BLADES",
+      "name": "幻影之刃",
+      "hero": "S",
+      "role": "留刀并强化首刀",
+      "source": "Cards/PhantomBlades.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT"
+      ],
+      "groups": [
+        {
+          "need": "每回合稳定供刀",
+          "targets": [
+            "INFINITE_BLADES",
+            "CLOAK_AND_DAGGER",
+            "LEADING_STRIKE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "集中产刀",
+          "targets": [
+            "UP_MY_SLEEVE",
+            "BLADE_DANCE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "提高整批刀收益",
+          "targets": [
+            "ACCURACY",
+            "FAN_OF_KNIVES",
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PIERCING_WAIL",
+      "name": "尖啸",
+      "hero": "S",
+      "role": "本回合群体降力量",
+      "source": "Cards/PiercingWail.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "守住毒伤回合",
+          "targets": [
+            "NOXIOUS_FUMES",
+            "ACCELERANT"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "留到敌方爆发",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "延长减伤",
+          "targets": [
+            "LEG_SWEEP",
+            "HAZE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PINPOINT",
+      "name": "精密瞄准",
+      "hero": "S",
+      "role": "本回合出技能减费",
+      "source": "Cards/Pinpoint.cs",
+      "type": "Attack",
+      "cost": "3",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "低费技能连打",
+          "targets": [
+            "PREPARED",
+            "ESCAPE_PLAN",
+            "DEFLECT",
+            "ADRENALINE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "弃牌触发技能",
+          "targets": [
+            "MASTER_PLANNER",
+            "REFLEX",
+            "TACTICIAN"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "放大免费攻击",
+          "targets": [
+            "EXPOSE",
+            "ASSASSINATE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "POISONED_STAB",
+      "name": "带毒刺击",
+      "hero": "S",
+      "role": "攻击兼单体施毒",
+      "source": "Cards/PoisonedStab.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1KQ7f6sExo"
+      ],
+      "groups": [
+        {
+          "need": "承接已有中毒",
+          "targets": [
+            "BUBBLE_BUBBLE",
+            "ACCELERANT",
+            "OUTBREAK"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "增加毒源",
+          "targets": [
+            "ENVENOM",
+            "DEADLY_POISON"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        }
+      ]
+    },
+    {
+      "id": "POUNCE",
+      "name": "猛扑",
+      "hero": "S",
+      "role": "下一张技能免费",
+      "source": "Cards/Pounce.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "免除高费技能",
+          "targets": [
+            "OUTBREAK",
+            "BOUNCING_FLASK",
+            "BULLET_TIME",
+            "NIGHTMARE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "安排攻击和技能",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "ACROBATICS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PRECISE_CUT",
+      "name": "精确切击",
+      "hero": "S",
+      "role": "手牌越少伤害越高",
+      "source": "Cards/PreciseCut.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "主动减少手牌",
+          "targets": [
+            "HIDDEN_DAGGERS",
+            "PREPARED"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "先打零费牌",
+          "targets": [
+            "SLICE",
+            "DEFLECT",
+            "BACKSTAB"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "接攻击计数收益",
+          "targets": [
+            "FINISHER",
+            "STRANGLE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PREDATOR",
+      "name": "猎杀者",
+      "hero": "S",
+      "role": "下回合多抽两张",
+      "source": "Cards/Predator.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "下回合多给费用",
+          "targets": [
+            "SIDESTEP"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "扩大手牌价值",
+          "targets": [
+            "CALCULATED_GAMBLE",
+            "STORM_OF_STEEL",
+            "FLECHETTES"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "累积抽牌输出",
+          "targets": [
+            "MURDER"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PREPARED",
+      "name": "早有准备",
+      "hero": "S",
+      "role": "低费抽弃",
+      "source": "Cards/Prepared.cs",
+      "type": "Skill",
+      "cost": "0",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1EZMh6VEGZ",
+        "BV1ZRPfzsEu7",
+        "BV1R9QdB5EhM"
+      ],
+      "groups": [
+        {
+          "need": "奇巧免付费用",
+          "targets": [
+            "TACTICIAN",
+            "REFLEX",
+            "UNTOUCHABLE",
+            "FLICK_FLACK",
+            "MEMENTO_MORI"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845,
+            0.81
+          ]
+        },
+        {
+          "need": "让抽牌产生伤害",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER",
+            "MURDER"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "扩展奇巧循环",
+          "targets": [
+            "MASTER_PLANNER",
+            "HAND_TRICK"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ],
+      "note": "能触发抽牌和弃牌两条路径。已有奇巧目标时，丢弃才更有收益。"
+    },
+    {
+      "id": "REFLEX",
+      "name": "本能反应",
+      "hero": "S",
+      "role": "奇巧补牌",
+      "source": "Cards/Reflex.cs",
+      "type": "Skill",
+      "cost": "3",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1zbXhBEENZ",
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "主动弃掉启动",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED",
+            "CALCULATED_GAMBLE",
+            "DAGGER_THROW"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "抽牌转输出",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "SPEEDSTER",
+            "MURDER"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "同次弃牌兼回费",
+          "targets": [
+            "TACTICIAN"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RICOCHET",
+      "name": "连续反弹",
+      "hero": "S",
+      "role": "奇巧随机多段",
+      "source": "Cards/Ricochet.cs",
+      "type": "Attack",
+      "cost": "2",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "弃牌触发奇巧",
+          "targets": [
+            "PREPARED",
+            "ACROBATICS",
+            "CALCULATED_GAMBLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "多段穿透施毒",
+          "targets": [
+            "ENVENOM",
+            "EXPOSE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "提高连击收益",
+          "targets": [
+            "TRACKING",
+            "HAZE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SERPENT_FORM",
+      "name": "群蛇形态",
+      "hero": "S",
+      "role": "按出牌次数出伤",
+      "source": "Cards/SerpentForm.cs",
+      "type": "Power",
+      "cost": "3",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "一张变多次出牌",
+          "targets": [
+            "BLADE_DANCE",
+            "STORM_OF_STEEL",
+            "BLADE_OF_INK"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "低费循环",
+          "targets": [
+            "PREPARED",
+            "ESCAPE_PLAN",
+            "CALCULATED_GAMBLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "缓解高费启动",
+          "targets": [
+            "ADRENALINE",
+            "SIDESTEP"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SHADOW_STEP",
+      "name": "暗影步",
+      "hero": "S",
+      "role": "弃整手换下轮爆发",
+      "source": "Cards/ShadowStep.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "弃牌兑现奇巧",
+          "targets": [
+            "TACTICIAN",
+            "REFLEX",
+            "UNTOUCHABLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "准备下回合牌费",
+          "targets": [
+            "PREDATOR",
+            "SIDESTEP"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "下一回合爆发",
+          "targets": [
+            "BLADE_DANCE",
+            "SKEWER",
+            "UP_MY_SLEEVE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SHADOWMELD",
+      "name": "融入暗影",
+      "hero": "S",
+      "role": "放大本回合格挡",
+      "source": "Cards/Shadowmeld.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "密集打出格挡",
+          "targets": [
+            "DEFLECT",
+            "BACKFLIP",
+            "LEG_SWEEP"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "增加格挡基础",
+          "targets": [
+            "FOOTWORK",
+            "ANTICIPATE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "把格挡留到下轮",
+          "targets": [
+            "BLUR"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SKEWER",
+      "name": "串刺",
+      "hero": "S",
+      "role": "按能量多段攻击",
+      "source": "Cards/Skewer.cs",
+      "type": "Attack",
+      "cost": "X",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "补足费用",
+          "targets": [
+            "ADRENALINE",
+            "SIDESTEP"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "多段穿透施毒",
+          "targets": [
+            "ENVENOM",
+            "EXPOSE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "先叠攻击增益",
+          "targets": [
+            "SHADOW_STEP",
+            "ASSASSINATE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SLICE",
+      "name": "切割",
+      "hero": "S",
+      "role": "零费攻击",
+      "source": "Cards/Slice.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "增加攻击次数收益",
+          "targets": [
+            "FINISHER",
+            "ENVENOM",
+            "STRANGLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "出牌时防守",
+          "targets": [
+            "AFTERIMAGE"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "打空手牌后收尾",
+          "targets": [
+            "PRECISE_CUT"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SNAKEBITE",
+      "name": "蛇咬",
+      "hero": "S",
+      "role": "保留后集中施毒",
+      "source": "Cards/Snakebite.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1yNNGzKEFC",
+        "BV1uNwRzxEkt"
+      ],
+      "groups": [
+        {
+          "need": "增加毒结算次数",
+          "targets": [
+            "ACCELERANT",
+            "OUTBREAK"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "追加强毒",
+          "targets": [
+            "BUBBLE_BUBBLE",
+            "BURST"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "支付高费",
+          "targets": [
+            "POUNCE",
+            "ADRENALINE"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SNEAKY",
+      "name": "鬼祟",
+      "hero": "S",
+      "role": "联机队友攻击获格挡",
+      "source": "Cards/Sneaky.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": true,
+      "clips": [],
+      "groups": [
+        {
+          "need": "弃牌触发奇巧",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED",
+            "CALCULATED_GAMBLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "队友供刀",
+          "targets": [
+            "BLADE_SYMPHONY"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "保留过量格挡",
+          "targets": [
+            "BLUR"
+          ],
+          "prior": [
+            0.69
+          ]
+        },
+        {
+          "need": "联机支援队友防守",
+          "targets": [
+            "FADE"
+          ],
+          "prior": [
+            0.61
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SPEEDSTER",
+      "name": "速行者",
+      "hero": "S",
+      "role": "回合中抽牌群攻",
+      "source": "Cards/Speedster.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "同回合大量过牌",
+          "targets": [
+            "CALCULATED_GAMBLE",
+            "ACROBATICS",
+            "BACKFLIP",
+            "PREPARED"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "补资源继续过牌",
+          "targets": [
+            "ADRENALINE",
+            "REFLEX",
+            "TACTICIAN"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "叠加抽牌收益",
+          "targets": [
+            "CORROSIVE_WAVE",
+            "MURDER"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "STORM_OF_STEEL",
+      "name": "钢铁风暴",
+      "hero": "S",
+      "role": "整手弃牌转小刀",
+      "source": "Cards/StormOfSteel.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1R9QdB5EhM"
+      ],
+      "groups": [
+        {
+          "need": "先扩充手牌",
+          "targets": [
+            "ACROBATICS",
+            "EXPERTISE",
+            "BACKFLIP"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "弃奇巧产生收益",
+          "targets": [
+            "REFLEX",
+            "TACTICIAN",
+            "UNTOUCHABLE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "提高小刀回报",
+          "targets": [
+            "ACCURACY",
+            "FAN_OF_KNIVES",
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "STRANGLE",
+      "name": "紧勒",
+      "hero": "S",
+      "role": "本回合后续出牌触发",
+      "source": "Cards/Strangle.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "一次生成多把刀",
+          "targets": [
+            "BLADE_DANCE",
+            "BLADE_OF_INK",
+            "HIDDEN_DAGGERS"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "补牌延长连锁",
+          "targets": [
+            "ADRENALINE",
+            "ACROBATICS",
+            "PREPARED"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "低费延续",
+          "targets": [
+            "ESCAPE_PLAN",
+            "DEFLECT",
+            "SLICE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "STRIKE_SILENT",
+      "name": "打击",
+      "hero": "S",
+      "role": "基础攻击",
+      "source": "Cards/StrikeSilent.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Basic",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "提高攻击收益",
+          "targets": [
+            "FINISHER",
+            "ENVENOM"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "易伤增伤",
+          "targets": [
+            "EXPOSE",
+            "ASSASSINATE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "用抽弃过滤基础牌",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SUCKER_PUNCH",
+      "name": "突然一拳",
+      "hero": "S",
+      "role": "攻击兼虚弱",
+      "source": "Cards/SuckerPunch.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "用虚弱放大攻击",
+          "targets": [
+            "TRACKING"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "继续施加虚弱",
+          "targets": [
+            "LEG_SWEEP",
+            "HAZE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "追加攻击",
+          "targets": [
+            "FINISHER",
+            "ENVENOM"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SUPPRESS",
+      "name": "压制",
+      "hero": "S",
+      "role": "开局零费虚弱",
+      "source": "Cards/Suppress.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Ancient",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "用虚弱放大伤害",
+          "targets": [
+            "TRACKING"
+          ],
+          "prior": [
+            0.95
+          ]
+        },
+        {
+          "need": "开局连续进攻",
+          "targets": [
+            "BACKSTAB",
+            "BLADE_DANCE",
+            "FINISHER"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SURVIVOR",
+      "name": "生存者",
+      "hero": "S",
+      "role": "格挡兼弃牌",
+      "source": "Cards/Survivor.cs",
+      "type": "Skill",
+      "cost": "1",
+      "rarity": "Basic",
+      "coop": false,
+      "clips": [
+        "BV1KQ7f6sExo"
+      ],
+      "groups": [
+        {
+          "need": "主动弃奇巧",
+          "targets": [
+            "TACTICIAN",
+            "REFLEX",
+            "UNTOUCHABLE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "扩展技能奇巧",
+          "targets": [
+            "MASTER_PLANNER",
+            "HAND_TRICK"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "稳定防御",
+          "targets": [
+            "FOOTWORK"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TACTICIAN",
+      "name": "战术大师",
+      "hero": "S",
+      "role": "弃牌触发回费",
+      "source": "Cards/Tactician.cs",
+      "type": "Skill",
+      "cost": "3",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1zbXhBEENZ",
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "用抽弃拿到费用",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED",
+            "CALCULATED_GAMBLE",
+            "DAGGER_THROW"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "持续弃牌",
+          "targets": [
+            "TOOLS_OF_THE_TRADE",
+            "HIDDEN_DAGGERS"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "让额外费用有用",
+          "targets": [
+            "SKEWER",
+            "MALAISE",
+            "OUTBREAK"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ],
+      "note": "先有稳定的主动弃牌，再考虑增加回费。费用有剩余时，补过牌或能集中花费的输出更合适。"
+    },
+    {
+      "id": "THE_HUNT",
+      "name": "狩猎",
+      "hero": "S",
+      "role": "斩杀增加卡牌选择",
+      "source": "Cards/TheHunt.cs",
+      "type": "Attack",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "控制斩杀线",
+          "targets": [
+            "ASSASSINATE",
+            "EXPOSE",
+            "DAGGER_SPRAY"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "留住斩杀牌",
+          "targets": [
+            "WELL_LAID_PLANS",
+            "EXPERTISE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "找关键牌",
+          "targets": [
+            "ACROBATICS",
+            "BACKFLIP"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TOOLS_OF_THE_TRADE",
+      "name": "必备工具",
+      "hero": "S",
+      "role": "每回合自动抽弃",
+      "source": "Cards/ToolsOfTheTrade.cs",
+      "type": "Power",
+      "cost": "1",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1zbXhBEENZ"
+      ],
+      "groups": [
+        {
+          "need": "稳定触发奇巧",
+          "targets": [
+            "REFLEX",
+            "TACTICIAN",
+            "UNTOUCHABLE",
+            "RICOCHET"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "给更多技能奇巧",
+          "targets": [
+            "MASTER_PLANNER"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "利用抽牌积累",
+          "targets": [
+            "MURDER"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TRACKING",
+      "name": "跟踪",
+      "hero": "S",
+      "role": "攻击虚弱目标时增伤",
+      "source": "Cards/Tracking.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "稳定施加虚弱",
+          "targets": [
+            "LEG_SWEEP",
+            "SUCKER_PUNCH",
+            "HAZE",
+            "MALAISE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "多段或群攻兑现",
+          "targets": [
+            "SKEWER",
+            "DAGGER_SPRAY",
+            "BLADE_DANCE"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "破防叠易伤",
+          "targets": [
+            "EXPOSE"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UNTOUCHABLE",
+      "name": "触不可及",
+      "hero": "S",
+      "role": "奇巧格挡",
+      "source": "Cards/Untouchable.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Common",
+      "coop": false,
+      "clips": [
+        "BV1ZRPfzsEu7"
+      ],
+      "groups": [
+        {
+          "need": "弃牌获得格挡",
+          "targets": [
+            "ACROBATICS",
+            "PREPARED",
+            "CALCULATED_GAMBLE",
+            "HIDDEN_DAGGERS"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88,
+            0.845
+          ]
+        },
+        {
+          "need": "放大防御",
+          "targets": [
+            "FOOTWORK",
+            "SHADOWMELD",
+            "BLUR"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        }
+      ]
+    },
+    {
+      "id": "UP_MY_SLEEVE",
+      "name": "袖里乾坤",
+      "hero": "S",
+      "role": "反复供刀并降低自身费用",
+      "source": "Cards/UpMySleeve.cs",
+      "type": "Skill",
+      "cost": "2",
+      "rarity": "Uncommon",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT"
+      ],
+      "groups": [
+        {
+          "need": "放大每把小刀",
+          "targets": [
+            "ACCURACY",
+            "PHANTOM_BLADES",
+            "FAN_OF_KNIVES"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "重用消耗堆",
+          "targets": [
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.81
+          ]
+        },
+        {
+          "need": "加快回手",
+          "targets": [
+            "ACROBATICS",
+            "BACKFLIP",
+            "CALCULATED_GAMBLE"
+          ],
+          "prior": [
+            0.69,
+            0.655,
+            0.62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "WELL_LAID_PLANS",
+      "name": "计划妥当",
+      "hero": "S",
+      "role": "手牌跨回合保留",
+      "source": "Cards/WellLaidPlans.cs",
+      "type": "Power",
+      "cost": "2",
+      "rarity": "Rare",
+      "coop": false,
+      "clips": [
+        "BV1uNwRzxEkt"
+      ],
+      "groups": [
+        {
+          "need": "保留到合适时机",
+          "targets": [
+            "GRAND_FINALE",
+            "FINISHER",
+            "CORROSIVE_WAVE"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "大手牌收益",
+          "targets": [
+            "CALCULATED_GAMBLE",
+            "STORM_OF_STEEL",
+            "FLECHETTES"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "主动腾出空间",
+          "targets": [
+            "PREPARED",
+            "HIDDEN_DAGGERS"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "WRAITH_FORM",
+      "name": "幽魂形态",
+      "hero": "S",
+      "role": "短期无实体与敏捷下降",
+      "source": "Cards/WraithForm.cs",
+      "type": "Power",
+      "cost": "3",
+      "rarity": "Ancient",
+      "coop": false,
+      "clips": [],
+      "groups": [
+        {
+          "need": "保护启动阶段",
+          "targets": [
+            "NOXIOUS_FUMES",
+            "SERPENT_FORM"
+          ],
+          "prior": [
+            0.95,
+            0.915
+          ]
+        },
+        {
+          "need": "补充敏捷",
+          "targets": [
+            "FOOTWORK",
+            "ABRASIVE"
+          ],
+          "prior": [
+            0.81,
+            0.775
+          ]
+        },
+        {
+          "need": "解决高费用",
+          "targets": [
+            "ADRENALINE",
+            "BULLET_TIME"
+          ],
+          "prior": [
+            0.69,
+            0.655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SHIV",
+      "name": "小刀",
+      "hero": "S",
+      "role": "战斗中生成的零费攻击",
+      "source": "Cards/Shiv.cs",
+      "type": "Attack",
+      "cost": "0",
+      "rarity": "Token",
+      "coop": false,
+      "clips": [
+        "BV1NSdoBrEpT",
+        "BV1R9QdB5EhM"
+      ],
+      "groups": [
+        {
+          "need": "增加小刀来源",
+          "targets": [
+            "BLADE_DANCE",
+            "BLADE_OF_INK",
+            "CLOAK_AND_DAGGER"
+          ],
+          "prior": [
+            0.95,
+            0.915,
+            0.88
+          ]
+        },
+        {
+          "need": "放大每把刀",
+          "targets": [
+            "ACCURACY",
+            "PHANTOM_BLADES",
+            "FAN_OF_KNIVES"
+          ],
+          "prior": [
+            0.81,
+            0.775,
+            0.74
+          ]
+        },
+        {
+          "need": "打出后再利用",
+          "targets": [
+            "KNIFE_TRAP"
+          ],
+          "prior": [
+            0.69
+          ]
+        }
+      ],
+      "note": "这是战斗中生成的牌。可以先找产刀牌，再考虑精准和刀刃陷阱。"
+    }
+  ],
+  "roles": {
+    "loss": [
+      "BLOODLETTING",
+      "BRAND",
+      "BREAKTHROUGH",
+      "BLOOD_WALL",
+      "HEMOKINESIS",
+      "OFFERING",
+      "CRIMSON_MANTLE",
+      "INFERNO",
+      "DEMONIC_SHIELD"
+    ],
+    "strength": [
+      "BRAND",
+      "INFLAME",
+      "FIGHT_ME",
+      "DOMINATE",
+      "DEMON_FORM",
+      "SETUP_STRIKE"
+    ],
+    "multi": [
+      "SWORD_BOOMERANG",
+      "TWIN_STRIKE",
+      "CONFLAGRATION",
+      "WHIRLWIND",
+      "FIGHT_ME",
+      "SPITE",
+      "TEAR_ASUNDER",
+      "FIEND_FIRE",
+      "DISMANTLE",
+      "THRASH"
+    ],
+    "vulnerable": [
+      "UPPERCUT",
+      "TAUNT",
+      "TREMBLE",
+      "BASH",
+      "BREAK",
+      "THUNDERCLAP"
+    ],
+    "mass": [
+      "SECOND_WIND",
+      "FIEND_FIRE",
+      "STOKE",
+      "CORRUPTION"
+    ],
+    "burn": [
+      "TRUE_GRIT",
+      "BRAND",
+      "BURNING_PACT",
+      "HAVOC",
+      "CINDER",
+      "THRASH"
+    ],
+    "exhaustPay": [
+      "FEEL_NO_PAIN",
+      "DARK_EMBRACE",
+      "ASHEN_STRIKE",
+      "MIDNIGHT",
+      "PACTS_END",
+      "HOWL_FROM_BEYOND"
+    ],
+    "draw": [
+      "CALCULATED_GAMBLE",
+      "ACROBATICS",
+      "BACKFLIP",
+      "PREPARED",
+      "ESCAPE_PLAN",
+      "ADRENALINE",
+      "EXPERTISE",
+      "DAGGER_THROW"
+    ],
+    "discard": [
+      "CALCULATED_GAMBLE",
+      "ACROBATICS",
+      "PREPARED",
+      "DAGGER_THROW",
+      "HIDDEN_DAGGERS",
+      "SURVIVOR",
+      "TOOLS_OF_THE_TRADE",
+      "STORM_OF_STEEL",
+      "SHADOW_STEP"
+    ],
+    "sly": [
+      "MASTER_PLANNER",
+      "HAND_TRICK",
+      "TACTICIAN",
+      "REFLEX",
+      "UNTOUCHABLE",
+      "RICOCHET",
+      "FLICK_FLACK",
+      "ABRASIVE",
+      "MEMENTO_MORI",
+      "SNEAKY"
+    ],
+    "poison": [
+      "NOXIOUS_FUMES",
+      "HAZE",
+      "SNAKEBITE",
+      "POISONED_STAB",
+      "BOUNCING_FLASK",
+      "DEADLY_POISON",
+      "CORROSIVE_WAVE",
+      "ENVENOM",
+      "OUTBREAK"
+    ],
+    "knives": [
+      "BLADE_DANCE",
+      "BLADE_OF_INK",
+      "STORM_OF_STEEL",
+      "UP_MY_SLEEVE",
+      "LEADING_STRIKE",
+      "INFINITE_BLADES",
+      "CLOAK_AND_DAGGER",
+      "HIDDEN_DAGGERS",
+      "FAN_OF_KNIVES",
+      "BLADE_SYMPHONY"
+    ],
+    "knifePay": [
+      "ACCURACY",
+      "PHANTOM_BLADES",
+      "KNIFE_TRAP",
+      "FAN_OF_KNIVES"
+    ],
+    "poisonPay": [
+      "ACCELERANT",
+      "OUTBREAK",
+      "MIRAGE",
+      "BUBBLE_BUBBLE"
+    ],
+    "weak": [
+      "HAZE",
+      "LEG_SWEEP",
+      "NEUTRALIZE",
+      "MALAISE",
+      "SUCKER_PUNCH",
+      "SUPPRESS"
+    ]
+  },
+  "generated": {
+    "SHIV": [
+      "BLADE_DANCE",
+      "BLADE_OF_INK",
+      "STORM_OF_STEEL",
+      "UP_MY_SLEEVE",
+      "LEADING_STRIKE",
+      "INFINITE_BLADES",
+      "CLOAK_AND_DAGGER",
+      "HIDDEN_DAGGERS",
+      "FAN_OF_KNIVES",
+      "BLADE_SYMPHONY"
+    ],
+    "GIANT_ROCK": [
+      "PRIMAL_FORCE"
+    ]
+  },
+  "evidence": [
+    {
+      "from": "CORROSIVE_WAVE",
+      "to": "BACKFLIP",
+      "clip": "BV1EYPxzhEhg",
+      "kind": "play_sequence",
+      "why": "04:41 浮出腐蚀波，04:43 后空翻+ 出现在中央。"
+    },
+    {
+      "from": "CORROSIVE_WAVE",
+      "to": "ACROBATICS",
+      "clip": "BV1EYPxzhEhg",
+      "kind": "seen_together",
+      "why": "05:21 腐蚀波出现时能看到杂技+，没有据此推断出牌顺序。"
+    }
+  ]
+}
