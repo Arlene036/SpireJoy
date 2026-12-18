@@ -1,0 +1,66 @@
+"""Render terminal receipts from the independent evaluator. Local use only."""
+
+import json
+from pathlib import Path
+
+from joyrm import RewardModel
+from joyrm.evidence import audit
+from judge_trial import DEV, NAMES, POLICIES, ROOT, verify
+from v2_blind import LABELS, name
+from v9_collect import ROLES, read
+
+
+def describe(game, model):
+    receipt = model.evaluate(game)
+    pile = game["deck"]
+    cards = []
+    report = audit(model, game, receipt)
+    for after in report["without_one"]:
+        key, upgrade = after["removed"]
+        copies = after["copies"]
+        cards.append(
+            [
+                name(key) + ("+" if upgrade else ""),
+                copies,
+                after["build"],
+                after["strongest"],
+            ]
+        )
+    logs = list(game["bosses"].values())
+    for fight, log in zip(receipt["fights"], logs, strict=True):
+        key = log["boss"]
+        fight["title"] = LABELS["encounter"].get(key + ".title", key)
+        fight["links"] = [[name(a), name(b), v] for a, b, v in fight["links"]]
+    for theme, profile in receipt["profiles"].items():
+        anchor = profile["anchor"]
+        profile["seen"] = report["profiles"][theme]["anchor_fights"]
+        profile["together"] = report["profiles"][theme]["all_roles_fights"]
+        profile["anchor"] = name(anchor)
+        profile["partners"] = {
+            role: [name(k) + (f" ×{v}" if v > 1 else "") for k, v in partners.items()]
+            for role, partners in profile["partners"].items()
+        }
+    return dict(
+        receipt, cards=cards, won=game["won"], floor=game["floor"], size=len(pile)
+    )
+
+
+def generate():
+    model = RewardModel()
+    data = {"games": {}, "ids": list(DEV), "labels": {}}
+    for tag in reversed(POLICIES):
+        folder, _ = verify(tag)
+        data["labels"][tag] = NAMES["rules" if tag == "judge" else tag]
+        data["games"][tag] = {
+            r: [describe(read(folder / f"{r}-{s}.gz")[0], model) for s in DEV]
+            for r in ROLES
+        }
+    template = Path(__file__).with_suffix(".html").read_text()
+    payload = json.dumps(
+        data, allow_nan=False, ensure_ascii=False, separators=(",", ":")
+    ).replace("<", r"\u003c")
+    (ROOT / "rewards.html").write_text(template.replace("{{payload}}", payload))
+
+
+if __name__ == "__main__":
+    generate()

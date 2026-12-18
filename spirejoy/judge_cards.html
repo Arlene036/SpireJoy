@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JoyRM · 终局评分对照</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ed;color:#152f2d;margin:auto;font:16px/1.6 system-ui,"PingFang SC",sans-serif;padding:30px 4vw 70px;max-width:1650px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,42px);line-height:1.32}h2{font-size:22px}h3{font-size:17px}small,.muted{color:#526863;font-size:14px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}label{font-size:14px}select,button,input{background:#fff;border:1px solid #bacbc4;padding:.45em .72em;min-height:40px;color:inherit;border-radius:7px;font:inherit;max-width:100%}button,summary,select{cursor:pointer}button:hover,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #b7780a;outline-offset:1px}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:22px auto 12px}input{width:10em}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:12px}
+article{background:white;border:1px solid #dce3dd;border-radius:14px;overflow:hidden}
+section{padding:16px 21px;border-bottom:1px solid #e1e9e6}
+.hero{background:#123c38;color:white;border:none}.hero small{color:#b7dbcd}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.grid b{display:block;font-size:clamp(20px,2vw,30px);font-variant-numeric:tabular-nums;letter-spacing:-.03em}.grid div:last-child b{color:#ffd68e}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.flag{color:#9b4013;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tags button{background:#eef3ee;color:#244e44;border:0;font-size:14px;min-height:32px;padding:4px 9px}.tags button.hot{background:#fae8c2;color:#663f0e}.tags button.chosen{background:#194a43;color:white}
+.note{padding:10px 12px;background:#faf4e4;border-radius:6px;font-size:14px}
+details{border-top:1px solid #e3eae7;padding:9px 0}details:first-of-type{margin-top:10px}summary{font-weight:600}summary span{float:right;font-variant-numeric:tabular-nums}details p,details small{font-size:14px;display:block;margin:5px 0}.bar{background:#e5eee9;height:5px;border-radius:9px;margin:6px 0 10px}.bar div{height:100%;background:#378975;border-radius:9px}footer{margin-top:24px}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr)}section{padding:14px}nav{gap:6px}body{padding:18px 12px 40px}}
+</style>
+<header><div><small>SPIREJOY　 /　 JOYRM 1　 /　 A10</small><h1>一副牌，两个问题</h1></div>
+<p>终局有哪些牌能配合？<br>最后两战实际打出了多少联动？</p></header>
+<nav>
+<select id="hero" aria-label="角色"><option value="Silent">猎人</option><option value="Ironclad">战士</option></select>
+<label>左侧 <select id="left"></select></label><label>右侧 <select id="right"></select></label>
+<select id="filter" aria-label="筛选"><option value="both">双方通关</option><option value="all">全部开局</option><option value="one">左侧通关</option><option value="diff">左侧构筑高、实战低</option><option value="unseen">左侧核心未打出</option></select>
+<input id="find" type="search" aria-label="按左侧卡名或开局号筛选" placeholder="左侧卡名 / 开局号">
+<button id="prev" aria-label="上一局">←</button><button id="next" aria-label="下一局">→</button></nav>
+<div id="status" aria-live="polite"></div><main id="board"></main>
+<footer><p>所有策略都由同一个 JoyRM 复算。只有 Judge 用此奖励训练。每个角色 64 个开发开局，双方起点相同，后续路径可以不同。</p>
+<small>构筑 B 取配套最完整的一项，实战 C 看最后两战的资源联动和有效伤害。两项各占一半。通关时 R = 0.1 + 0.9 × 综合分，落败时 R = 0。此处没有真人打分。高构筑低实战的筛选条件为 B ≥ 0.7 且 C &lt; 0.3。<br>实战记录不能证明是哪套构筑造成了伤害，可能遗漏格挡、状态、跨回合联动和遗物贡献。仅在本地展示。</small></footer>
+<script id="data" type="application/json">{{payload}}</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const names={discard_returns:'弃牌获益',skill_reuse:'技能再利用',draw_trigger:'补牌触发',turnover:'费用周转',repeat_plays:'连续出牌',burn_engine:'消耗联动',scaling_hits:'力量多段',attack_chain:'攻击复制',tokens:'衍生牌',hit_trigger:'命中触发',guard_engine:'格挡联动',draw:'补牌',discard:'主动弃牌',skill:'技能',energy:'回费',spender:'费用出口',free:'免费牌',burn:'主动消耗',multihit:'多段攻击',rapid_attack:'快攻',token:'衍生牌来源','rapid_attack|token':'快攻或衍生牌',guard:'格挡'};
+const score=x=>x==null?'—':x.toFixed(3);
+const add=(p,t,s='',c='')=>{const el=document.createElement(t);el.className=c;el.textContent=s;p.append(el);return el};
+const line=(p,a,b)=>{let r=add(p,'div','','line');add(r,'span',a);add(r,'b',b)};
+const bar=(p,n)=>{const r=add(p,'div','','bar');add(r,'div').style.width=n*100+'%'};
+const group=(p,title,v,show=false)=>{const d=add(p,'details');d.open=show;const s=add(d,'summary',title);add(s,'span',score(v));bar(d,v);return d};
+function panel(tag,g){
+ const box=add($('board'),'article'), head=add(box,'section','','hero');
+ line(head,data.labels[tag]+'　·　'+g.size+' 张',g.won?'通关':'止步第 '+g.floor+' 层');
+ const row=add(head,'div','','grid');
+ for(const [label,k] of [['构筑 B','build'],['实战 C','combat'],['综合 J','joy'],['奖励 R','reward']]){
+  const node=add(row,'div');add(node,'small',label);add(node,'b',score(g[k]));
+ }
+ add(head,'small',g.won?'两场末幕首领战均有记录':'败局无奖励，缺失的分项留空');
+ const s=add(box,'section'),best=g.profiles[g.strongest];
+ add(s,'h2',best?names[g.strongest]+'　·　'+best.anchor:'未识别到配套齐全的方向');
+ if(best)add(s,'p',best.seen?'有 '+best.seen+' 场首领战打出了这张核心牌':'注意，首领战未记录这张核心牌打出',best.seen?'muted':'flag');
+ const t=add(s,'div','','tags'),note=add(s,'p','点一张牌，查看少一张时的构筑分。只重算牌组，不重演战斗。','note');
+ let last;
+ for(const [card,n,v,theme] of g.cards){
+  const b=add(t,'button',card+(n>1?' ×'+n:''),best&&card.replace(/\+$/,'')===best.anchor?'hot':'');
+  b.onclick=()=>{if(last)last.className=last.className.replace(' chosen','');last=b;b.className+=' chosen';
+   note.textContent='假设少一张「'+card+'」，B 从 '+score(g.build)+' 变成 '+score(v)+'。最强方向为'+(names[theme]||'未成型')+'。仅用于诊断。'};
+ }
+ const a=add(box,'section');add(a,'h3','构筑分是怎么来的');add(a,'small','下列方向中取最高分。展开查看各项配套和缺口。');
+ let i=0;
+ for(const [k,v] of Object.entries(g.profiles)){
+  const d=group(a,names[k]+' · '+v.anchor,v.score,i++===0);
+  for(const [role,list] of Object.entries(v.partners))add(d,'p',names[role]+'　'+(list.join('、')||'缺少'),list.length?'':'flag');
+  add(d,'small','核心出现于 '+v.seen+' 场首领战，各类配套同战打出 '+v.together+' 场　·　'+(v.missing.length?'缺 '+v.missing.map(r=>names[r]).join('、'):'支撑最弱项为'+names[v.weakest]));
+ }
+ if(!i)add(a,'p','当前词表里没有找到核心功能。');
+ const combat=add(box,'section');add(combat,'h3','实战分是怎么来的');
+ add(combat,'small','箭头表示资源流向，右侧数字是沿此路径分摊的有效伤害。同一击只计一次。');
+ for(const [j,f] of g.fights.entries()){
+  const d=group(combat,'第 '+(j+1)+' 战 · '+f.title,f.score,true);
+  add(d,'p','关联伤害 '+f.linked_damage+' / '+f.effective_damage+'　·　有效联动 '+f.productive_turns+' 回合');
+  for(const [a,b,v] of f.links)line(d,a+' → '+b,v.toFixed(1));
+  if(!f.links.length)add(d,'small','未记录到可归因的资源链。');
+ }
+ if(!g.fights.length)add(combat,'p','没有可结算的末幕首领战。');
+}
+for(const id of ['left','right'])for(const [k,v] of Object.entries(data.labels))add($(id),'option',v).value=k;
+$('left').value='judge';$('right').value='binary';
+let pos=0;
+function render(delta=0){
+ const hero=$('hero').value,l=$('left').value,r=$('right').value,mode=$('filter').value,q=$('find').value.trim();
+ const a=data.games[l][hero],b=data.games[r][hero],matches=a.map((g,i)=>i).filter(i=>{
+  const x=a[i],y=b[i];return (!q||String(data.ids[i]).includes(q)||x.cards.some(v=>v[0].includes(q)))&&
+  (mode==='all'||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
+ });
+ $('board').replaceChildren();$('prev').disabled=$('next').disabled=matches.length<2;
+ if(!matches.length){$('status').textContent='暂无匹配开局。可切换筛选条件。';return}
+ pos=(pos+matches.length+delta)%matches.length;const i=matches[pos];
+ $('status').textContent='第 '+(pos+1)+' / '+matches.length+' 局　·　同开局 '+data.ids[i];
+ panel(l,a[i]);panel(r,b[i]);
+}
+for(const id of ['hero','left','right','filter','find'])$(id)[id==='find'?'oninput':'onchange']=()=>{pos=0;render()};
+$('next').onclick=()=>render(1);$('prev').onclick=()=>render(-1);render();
+</script></html>

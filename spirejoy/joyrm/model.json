@@ -1,0 +1,4901 @@
+{
+ "anchors": {
+  "attack_chain": "attack_copy",
+  "burn_engine": "burn_payoff",
+  "discard_returns": "on_discard",
+  "draw_trigger": "draw_payload",
+  "guard_engine": "guard_payoff",
+  "hit_trigger": "hit_payload",
+  "repeat_plays": "play_payoff",
+  "scaling_hits": "strength",
+  "skill_reuse": "skill_reuse",
+  "tokens": "token_payoff",
+  "turnover": "energy"
+ },
+ "catalog": {
+  "ABRASIVE": [
+   [
+    "on_discard"
+   ],
+   [
+    "on_discard"
+   ]
+  ],
+  "ABUNDANCE": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "ACCELERANT": [
+   [],
+   []
+  ],
+  "ACCURACY_CARD": [
+   [
+    "token_payoff"
+   ],
+   [
+    "token_payoff"
+   ]
+  ],
+  "ACROBATICS": [
+   [
+    "discard",
+    "draw",
+    "skill"
+   ],
+   [
+    "discard",
+    "draw",
+    "skill"
+   ]
+  ],
+  "ADAPTIVE_STRIKE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "ADRENALINE": [
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "AFTERIMAGE_CARD": [
+   [
+    "play_payoff"
+   ],
+   [
+    "play_payoff"
+   ]
+  ],
+  "AFTERLIFE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "AGGRESSION_CARD": [
+   [],
+   []
+  ],
+  "ALCHEMIZE": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "ALIGNMENT": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "ALL_FOR_ONE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "ANGER": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "ANOINTED": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "ANTICIPATE": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "APOTHEOSIS": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "APPARITION": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "ARMAMENTS": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "ARSENAL": [
+   [],
+   []
+  ],
+  "ASCENDERS_BANE": [
+   [],
+   []
+  ],
+  "ASHEN_STRIKE": [
+   [],
+   []
+  ],
+  "ASSASSINATE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "ASTRAL_PULSE": [
+   [
+    "free",
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "AUTOMATION": [
+   [
+    "energy"
+   ],
+   [
+    "energy"
+   ]
+  ],
+  "BACKFLIP": [
+   [
+    "draw",
+    "guard",
+    "skill"
+   ],
+   [
+    "draw",
+    "guard",
+    "skill"
+   ]
+  ],
+  "BACKSTAB": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "BAD_LUCK": [
+   [],
+   []
+  ],
+  "BALL_LIGHTNING": [
+   [],
+   []
+  ],
+  "BANSHEES_CRY": [
+   [
+    "energy",
+    "spender"
+   ],
+   [
+    "energy",
+    "spender"
+   ]
+  ],
+  "BARRAGE": [
+   [],
+   []
+  ],
+  "BARRICADE_CARD": [
+   [
+    "guard_payoff"
+   ],
+   [
+    "guard_payoff"
+   ]
+  ],
+  "BASH": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "BATTLE_TRANCE": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "BEACON_OF_HOPE": [
+   [],
+   []
+  ],
+  "BEAM_CELL": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "BEAT_DOWN": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "BEAT_INTO_SHAPE": [
+   [],
+   []
+  ],
+  "BECKON": [
+   [],
+   []
+  ],
+  "BEGONE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "BELIEVE_IN_YOU": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "BIASED_COGNITION_CARD": [
+   [],
+   []
+  ],
+  "BIG_BANG": [
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "BLACK_HOLE": [
+   [],
+   []
+  ],
+  "BLADE_DANCE": [
+   [
+    "draw",
+    "skill",
+    "token"
+   ],
+   [
+    "draw",
+    "skill",
+    "token"
+   ]
+  ],
+  "BLADE_OF_INK": [
+   [
+    "draw",
+    "skill",
+    "token"
+   ],
+   [
+    "draw",
+    "skill",
+    "token"
+   ]
+  ],
+  "BLADE_SYMPHONY": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "BLAZE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "BLIGHT_STRIKE": [
+   [],
+   []
+  ],
+  "BLOODLETTING": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "BLOOD_WALL": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "BLUDGEON": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "BLUR_CARD": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "BODYGUARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "BODY_SLAM": [
+   [],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "BOLAS": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "BOMBARDMENT": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "BONE_SHARDS": [
+   [
+    "guard"
+   ],
+   [
+    "guard"
+   ]
+  ],
+  "BOOST_AWAY": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "BOOT_SEQUENCE": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "BORROWED_TIME": [
+   [
+    "energy",
+    "skill"
+   ],
+   [
+    "energy",
+    "skill"
+   ]
+  ],
+  "BOUNCING_FLASK": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "BRAND": [
+   [
+    "burn",
+    "free",
+    "skill",
+    "strength"
+   ],
+   [
+    "burn",
+    "free",
+    "skill",
+    "strength"
+   ]
+  ],
+  "BREAK": [
+   [],
+   []
+  ],
+  "BREAKTHROUGH": [
+   [],
+   []
+  ],
+  "BRIGHTEST_FLAME": [
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "BUBBLE_BUBBLE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "BUFFER_CARD": [
+   [],
+   []
+  ],
+  "BULK_UP": [
+   [
+    "strength"
+   ],
+   [
+    "strength"
+   ]
+  ],
+  "BULLET_TIME": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "BULLY": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "BULWARK": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "BUNDLE_OF_JOY": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "BURN": [
+   [],
+   []
+  ],
+  "BURNING_PACT": [
+   [
+    "burn",
+    "draw",
+    "skill"
+   ],
+   [
+    "burn",
+    "draw",
+    "skill"
+   ]
+  ],
+  "BURST": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "BURY": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "BYRDONIS_EGG": [
+   [],
+   []
+  ],
+  "BYRD_SWOOP": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "CACOPHONY_CARD": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "CALAMITY_CARD": [
+   [],
+   []
+  ],
+  "CALCIFY_CARD": [
+   [],
+   []
+  ],
+  "CALCULATED_GAMBLE": [
+   [
+    "discard",
+    "free",
+    "skill"
+   ],
+   [
+    "discard",
+    "free",
+    "skill"
+   ]
+  ],
+  "CALL_OF_THE_VOID": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "CALTROPS": [
+   [],
+   []
+  ],
+  "CAPACITOR": [
+   [],
+   []
+  ],
+  "CAPTURE_SPIRIT": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "CASCADE": [
+   [
+    "skill",
+    "spender"
+   ],
+   [
+    "skill",
+    "spender"
+   ]
+  ],
+  "CATASTROPHE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "CELESTIAL_MIGHT": [
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "CHAOS": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "CHARGE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "CHARGE_BATTERY": [
+   [
+    "energy",
+    "guard",
+    "skill"
+   ],
+   [
+    "energy",
+    "guard",
+    "skill"
+   ]
+  ],
+  "CHILD_OF_THE_STARS": [
+   [],
+   []
+  ],
+  "CHILL": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "CINDER": [
+   [
+    "burn",
+    "spender"
+   ],
+   [
+    "burn",
+    "spender"
+   ]
+  ],
+  "CLASH": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "CLAW": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "CLEANSE": [
+   [
+    "burn",
+    "skill"
+   ],
+   [
+    "burn",
+    "skill"
+   ]
+  ],
+  "CLOAK_AND_DAGGER": [
+   [
+    "draw",
+    "guard",
+    "skill",
+    "token"
+   ],
+   [
+    "draw",
+    "guard",
+    "skill",
+    "token"
+   ]
+  ],
+  "CLOAK_OF_STARS": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "CLUMSY": [
+   [],
+   []
+  ],
+  "COLD_SNAP": [
+   [],
+   []
+  ],
+  "COLLISION_COURSE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "COLOSSUS_CARD": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "COMET": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "COMPACT": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "COMPILE_DRIVER": [
+   [],
+   []
+  ],
+  "CONCOCT_CARD": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "CONFLAGRATION": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "CONQUEROR": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "CONSTELLATION": [
+   [
+    "draw",
+    "energy",
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "draw",
+    "energy",
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "CONSUMING_SHADOW": [
+   [],
+   []
+  ],
+  "CONVERGENCE": [
+   [
+    "energy",
+    "skill"
+   ],
+   [
+    "energy",
+    "skill"
+   ]
+  ],
+  "COOLANT": [
+   [],
+   []
+  ],
+  "COOLHEADED": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "COORDINATE_CARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "CORROSIVE_WAVE": [
+   [
+    "draw_payload",
+    "skill"
+   ],
+   [
+    "draw_payload",
+    "skill"
+   ]
+  ],
+  "CORRUPTION_CARD": [
+   [],
+   []
+  ],
+  "COSMIC_INDIFFERENCE": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "COUNTDOWN_CARD": [
+   [],
+   []
+  ],
+  "CRASH_LANDING": [
+   [],
+   []
+  ],
+  "CREATIVE_AI_CARD": [
+   [],
+   []
+  ],
+  "CRESCENT_SPEAR": [
+   [],
+   []
+  ],
+  "CRIMSON_MANTLE": [
+   [],
+   []
+  ],
+  "CRUELTY_CARD": [
+   [],
+   []
+  ],
+  "CRUSH_UNDER": [
+   [],
+   []
+  ],
+  "CURSE_OF_THE_BELL": [
+   [],
+   []
+  ],
+  "DAGGER_SPRAY": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "DAGGER_THROW": [
+   [
+    "discard"
+   ],
+   [
+    "discard"
+   ]
+  ],
+  "DANSE_MACABRE": [
+   [
+    "energy"
+   ],
+   [
+    "energy"
+   ]
+  ],
+  "DARKNESS_CARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "DARK_EMBRACE_CARD": [
+   [
+    "burn_payoff"
+   ],
+   [
+    "burn_payoff"
+   ]
+  ],
+  "DARK_SHACKLES": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "DASH": [
+   [
+    "guard",
+    "spender"
+   ],
+   [
+    "guard",
+    "spender"
+   ]
+  ],
+  "DAZED": [
+   [],
+   []
+  ],
+  "DEADLY_POISON": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "DEATHBRINGER": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "DEATHS_DOOR": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "DEATH_MARCH": [
+   [],
+   []
+  ],
+  "DEBILITATE_CARD": [
+   [],
+   []
+  ],
+  "DEBRIS": [
+   [],
+   []
+  ],
+  "DEBT": [
+   [],
+   []
+  ],
+  "DECAY": [
+   [],
+   []
+  ],
+  "DECISIONS_DECISIONS": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "DEFEND_DEFECT": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "DEFEND_IRONCLAD": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "DEFEND_NECROBINDER": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "DEFEND_REGENT": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "DEFEND_SILENT": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "DEFILE": [
+   [],
+   []
+  ],
+  "DEFLECT": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "DEFRAGMENT": [
+   [],
+   []
+  ],
+  "DEFY": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "DELAY": [
+   [
+    "energy",
+    "guard",
+    "skill"
+   ],
+   [
+    "energy",
+    "guard",
+    "skill"
+   ]
+  ],
+  "DEMESNE": [
+   [
+    "draw",
+    "energy"
+   ],
+   [
+    "draw",
+    "energy"
+   ]
+  ],
+  "DEMONIC_SHIELD": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "DEMON_FORM_CARD": [
+   [],
+   []
+  ],
+  "DEVASTATE": [
+   [],
+   []
+  ],
+  "DEVOUR_LIFE_CARD": [
+   [],
+   []
+  ],
+  "DIRGE": [
+   [
+    "skill",
+    "spender"
+   ],
+   [
+    "skill",
+    "spender"
+   ]
+  ],
+  "DISCOVERY": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "DISINTEGRATION": [
+   [],
+   []
+  ],
+  "DISMANTLE": [
+   [],
+   []
+  ],
+  "DISTRACTION": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "DODGE_AND_ROLL": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "DOMINATE": [
+   [
+    "skill",
+    "strength"
+   ],
+   [
+    "skill",
+    "strength"
+   ]
+  ],
+  "DOUBLE_ENERGY": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "DOUBT": [
+   [],
+   []
+  ],
+  "DOWSING": [
+   [],
+   []
+  ],
+  "DRAIN_POWER": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "DRAMATIC_ENTRANCE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "DREDGE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "DRUM_OF_BATTLE_CARD": [
+   [
+    "draw",
+    "energy",
+    "skill"
+   ],
+   [
+    "draw",
+    "energy",
+    "skill"
+   ]
+  ],
+  "DUALCAST": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "DUAL_WIELD": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "DYING_STAR": [
+   [],
+   []
+  ],
+  "ECHOING_SLASH": [
+   [],
+   []
+  ],
+  "ECHO_FORM_CARD": [
+   [],
+   []
+  ],
+  "EIDOLON": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "END_OF_DAYS": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "ENERGY_SURGE": [
+   [
+    "energy",
+    "skill"
+   ],
+   [
+    "energy",
+    "skill"
+   ]
+  ],
+  "ENFEEBLING_TOUCH": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "ENLIGHTENMENT": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "ENTHRALLED": [
+   [],
+   []
+  ],
+  "ENTRENCH": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "ENTROPY": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "ENVENOM_CARD": [
+   [
+    "hit_payload"
+   ],
+   [
+    "hit_payload"
+   ]
+  ],
+  "EQUILIBRIUM": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "ERADICATE": [
+   [
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "ESCAPE_PLAN": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "ETERNAL_ARMOR": [
+   [],
+   []
+  ],
+  "EVIL_EYE": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "EXPECT_A_FIGHT": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "EXPERTISE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "EXPOSE": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "EXTERMINATE": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "FADE_CARD": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "FALLING_STAR": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "FAN_OF_KNIVES_CARD": [
+   [
+    "draw",
+    "token"
+   ],
+   [
+    "draw",
+    "token"
+   ]
+  ],
+  "FASTEN": [
+   [],
+   []
+  ],
+  "FEAR": [
+   [],
+   []
+  ],
+  "FEED": [
+   [],
+   []
+  ],
+  "FEEDING_FRENZY_CARD": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "FEEL_NO_PAIN_CARD": [
+   [
+    "burn_payoff"
+   ],
+   [
+    "burn_payoff"
+   ]
+  ],
+  "FERAL": [
+   [],
+   []
+  ],
+  "FETCH": [
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "FIEND_FIRE": [
+   [
+    "burn",
+    "spender"
+   ],
+   [
+    "burn",
+    "spender"
+   ]
+  ],
+  "FIGHT_ME": [
+   [
+    "multihit",
+    "rapid_attack",
+    "spender",
+    "strength"
+   ],
+   [
+    "multihit",
+    "rapid_attack",
+    "spender",
+    "strength"
+   ]
+  ],
+  "FIGHT_THROUGH": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "FINESSE": [
+   [
+    "draw",
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "FINISHER": [
+   [],
+   []
+  ],
+  "FISTICUFFS": [
+   [],
+   []
+  ],
+  "FLAK_CANNON": [
+   [
+    "burn",
+    "spender"
+   ],
+   [
+    "burn",
+    "spender"
+   ]
+  ],
+  "FLAME_BARRIER_CARD": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "FLANKING": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "FLASH_OF_STEEL": [
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "FLATTEN": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "FLECHETTES": [
+   [],
+   []
+  ],
+  "FLICK_FLACK": [
+   [
+    "on_discard"
+   ],
+   [
+    "on_discard"
+   ]
+  ],
+  "FOCUSED_STRIKE_CARD": [
+   [],
+   []
+  ],
+  "FOLLY": [
+   [],
+   []
+  ],
+  "FOOTWORK": [
+   [],
+   []
+  ],
+  "FORBIDDEN_GRIMOIRE": [
+   [],
+   []
+  ],
+  "FOREGONE_CONCLUSION": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "FORGOTTEN_RITUAL": [
+   [
+    "energy",
+    "skill"
+   ],
+   [
+    "energy",
+    "skill"
+   ]
+  ],
+  "FRANTIC_ESCAPE": [
+   [],
+   []
+  ],
+  "FRIENDSHIP": [
+   [
+    "energy",
+    "strength"
+   ],
+   [
+    "energy",
+    "strength"
+   ]
+  ],
+  "FTL": [
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "FUEL": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "FURNACE": [
+   [],
+   []
+  ],
+  "FUSION": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "GAMMA_BLAST": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "GANG_UP": [
+   [],
+   []
+  ],
+  "GATHER_LIGHT": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "GENESIS": [
+   [],
+   []
+  ],
+  "GENETIC_ALGORITHM": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "GIANT_ROCK": [
+   [],
+   []
+  ],
+  "GLACIER": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "GLASSWORK": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "GLIMMER": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "GLIMPSE_BEYOND": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "GLITTERSTREAM": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "GLOW": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "GOLD_AXE": [
+   [],
+   []
+  ],
+  "GO_FOR_THE_EYES": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "GRAND_FINALE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "GRAVEBLAST": [
+   [],
+   []
+  ],
+  "GRAVE_WARDEN": [
+   [
+    "draw",
+    "guard",
+    "skill"
+   ],
+   [
+    "draw",
+    "guard",
+    "skill"
+   ]
+  ],
+  "GREED": [
+   [],
+   []
+  ],
+  "GUARDS": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "GUIDING_STAR": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "GUILTY": [
+   [],
+   []
+  ],
+  "GUNK_UP": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "HAILSTORM": [
+   [],
+   []
+  ],
+  "HAMMER_TIME": [
+   [],
+   []
+  ],
+  "HAND_OF_GREED": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "HAND_TRICK": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "HANG": [
+   [],
+   []
+  ],
+  "HAUNT": [
+   [],
+   []
+  ],
+  "HAVOC": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "HAZE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "HEADBUTT": [
+   [],
+   []
+  ],
+  "HEAVENLY_DRILL": [
+   [
+    "energy",
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "energy",
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "HEGEMONY": [
+   [
+    "energy",
+    "spender"
+   ],
+   [
+    "energy",
+    "spender"
+   ]
+  ],
+  "HEIRLOOM_HAMMER": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "HELIX_DRILL": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "HELLO_WORLD_CARD": [
+   [],
+   []
+  ],
+  "HELLRAISER_CARD": [
+   [],
+   []
+  ],
+  "HEMOKINESIS": [
+   [],
+   []
+  ],
+  "HIBERNATE_CARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "HIDDEN_CACHE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "HIDDEN_DAGGERS": [
+   [
+    "discard",
+    "draw",
+    "free",
+    "skill",
+    "token"
+   ],
+   [
+    "discard",
+    "draw",
+    "free",
+    "skill",
+    "token"
+   ]
+  ],
+  "HIDDEN_GEM": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "HIGH_FIVE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "HOLOGRAM": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "HOTFIX": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "HOWL_FROM_BEYOND": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "HUDDLE_UP": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "HYPERBEAM": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "ICE_LANCE": [
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "IGNITION": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "IMITATION_LEARNING_CARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "IMPATIENCE": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "IMPERVIOUS": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "INFECTION": [
+   [],
+   []
+  ],
+  "INFERNAL_BLADE": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "INFERNO_CARD": [
+   [],
+   []
+  ],
+  "INFINITE_BLADES_CARD": [
+   [],
+   []
+  ],
+  "INFLAME": [
+   [
+    "strength"
+   ],
+   [
+    "strength"
+   ]
+  ],
+  "INJURY": [
+   [],
+   []
+  ],
+  "INTERCEPT_CARD": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "INVOKE": [
+   [
+    "energy",
+    "skill"
+   ],
+   [
+    "energy",
+    "skill"
+   ]
+  ],
+  "IRON_WAVE": [
+   [
+    "guard"
+   ],
+   [
+    "guard"
+   ]
+  ],
+  "ITERATION_CARD": [
+   [],
+   []
+  ],
+  "I_AM_INVINCIBLE": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "JACKPOT": [
+   [
+    "draw",
+    "spender"
+   ],
+   [
+    "draw",
+    "spender"
+   ]
+  ],
+  "JACK_OF_ALL_TRADES": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "JUGGERNAUT_CARD": [
+   [
+    "guard_payoff"
+   ],
+   [
+    "guard_payoff"
+   ]
+  ],
+  "JUGGLING_CARD": [
+   [
+    "attack_copy"
+   ],
+   [
+    "attack_copy"
+   ]
+  ],
+  "KINGLY_KICK": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "KINGLY_PUNCH": [
+   [],
+   []
+  ],
+  "KNIFE_TRAP": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "KNOCKDOWN": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "KNOCKOUT_BLOW": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "KNOW_THY_PLACE": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "LANTERN_KEY": [
+   [],
+   []
+  ],
+  "LARGESSE": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "LEADING_STRIKE": [
+   [
+    "draw",
+    "token"
+   ],
+   [
+    "draw",
+    "token"
+   ]
+  ],
+  "LEAP": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "LEGION_OF_BONE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "LEG_SWEEP": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "LETHALITY_CARD": [
+   [],
+   []
+  ],
+  "LIFT": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "LIGHTNING_ROD": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "LOOP_CARD": [
+   [],
+   []
+  ],
+  "LUMINESCE": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "LUNAR_BLAST": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "MACHINE_LEARNING_CARD": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "MAD_SCIENCE": [
+   [
+    "draw",
+    "energy",
+    "guard"
+   ],
+   [
+    "draw",
+    "energy",
+    "guard"
+   ]
+  ],
+  "MAKE_IT_SO": [
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "MALAISE": [
+   [
+    "skill",
+    "spender"
+   ],
+   [
+    "skill",
+    "spender"
+   ]
+  ],
+  "MANGLE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "MANIFEST_AUTHORITY": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "MASTER_OF_STRATEGY": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "MASTER_PLANNER": [
+   [
+    "skill_reuse"
+   ],
+   [
+    "skill_reuse"
+   ]
+  ],
+  "MAUL": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "MAYHEM_CARD": [
+   [],
+   []
+  ],
+  "MELANCHOLY": [
+   [
+    "energy",
+    "guard",
+    "skill"
+   ],
+   [
+    "energy",
+    "guard",
+    "skill"
+   ]
+  ],
+  "MEMENTO_MORI": [
+   [],
+   []
+  ],
+  "METAMORPHOSIS": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "METEOR_SHOWER": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "METEOR_STRIKE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "MIDNIGHT": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "MIMIC": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "MIND_BLAST": [
+   [],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "MIND_ROT": [
+   [],
+   []
+  ],
+  "MINION_DIVE_BOMB": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "MINION_SACRIFICE": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "MINION_STRIKE": [
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "MIRAGE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "MISERY": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "MODDED": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "MOLTEN_FIST": [
+   [],
+   []
+  ],
+  "MOMENTUM_STRIKE": [
+   [],
+   []
+  ],
+  "MONARCHS_GAZE_CARD": [
+   [],
+   []
+  ],
+  "MONOLOGUE_CARD": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "MULTI_CAST": [
+   [
+    "skill",
+    "spender"
+   ],
+   [
+    "skill",
+    "spender"
+   ]
+  ],
+  "MURDER": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "NECRO_MASTERY_CARD": [
+   [],
+   []
+  ],
+  "NEGATIVE_PULSE": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "NEOWS_FURY": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "NEUROSURGE": [
+   [
+    "draw",
+    "energy"
+   ],
+   [
+    "draw",
+    "energy"
+   ]
+  ],
+  "NEUTRALIZE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "NEUTRON_AEGIS": [
+   [],
+   []
+  ],
+  "NIGHTMARE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "NORMALITY": [
+   [],
+   []
+  ],
+  "NOSTALGIA_CARD": [
+   [],
+   []
+  ],
+  "NOT_YET": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "NOXIOUS_FUMES_CARD": [
+   [],
+   []
+  ],
+  "NO_ESCAPE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "NULL_CARD": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "OBLIVION": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "OFFERING": [
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "OMNISLICE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "ONE_FOR_ALL_CARD": [
+   [],
+   []
+  ],
+  "ONE_TWO_PUNCH_CARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "ORBIT": [
+   [
+    "energy"
+   ],
+   [
+    "energy"
+   ]
+  ],
+  "OUTBREAK_CARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "OUTMANEUVER": [
+   [
+    "energy",
+    "skill"
+   ],
+   [
+    "energy",
+    "skill"
+   ]
+  ],
+  "OUTRAGE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "OVERCLOCK": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "PACTS_END": [
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "draw",
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "PAGESTORM": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "PALE_BLUE_DOT": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "PANACHE_CARD": [
+   [],
+   []
+  ],
+  "PANIC_BUTTON": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "PARRY_CARD": [
+   [],
+   []
+  ],
+  "PARSE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "PARTICLE_WALL": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "PATTER": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "PECK": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "PERFECTED_STRIKE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "PHANTOM_BLADES_CARD": [
+   [],
+   []
+  ],
+  "PHOTON_CUT": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "PIERCING_WAIL": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "PILLAGE": [
+   [],
+   []
+  ],
+  "PILLAR_OF_CREATION": [
+   [
+    "guard"
+   ],
+   [
+    "guard"
+   ]
+  ],
+  "PINPOINT": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "PLOT": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "POISONED_STAB": [
+   [],
+   []
+  ],
+  "POKE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "POMMEL_STRIKE": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "POOR_SLEEP": [
+   [],
+   []
+  ],
+  "POUNCE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "PRECISE_CUT": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "PREDATOR": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "PREPARED": [
+   [
+    "discard",
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "discard",
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "PREP_TIME": [
+   [],
+   []
+  ],
+  "PRIMAL_FORCE": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "PRODUCTION": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "PROLONG": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "PROPHESIZE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "PROTECTOR": [
+   [],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "PROWESS": [
+   [
+    "strength"
+   ],
+   [
+    "strength"
+   ]
+  ],
+  "PULL_AGGRO": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "PULL_FROM_BELOW": [
+   [],
+   []
+  ],
+  "PURITY": [
+   [
+    "burn",
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "burn",
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "PUTREFY": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "PYRE": [
+   [
+    "energy"
+   ],
+   [
+    "energy"
+   ]
+  ],
+  "QUADCAST": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "QUASAR": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "RADIATE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "RAGE_CARD": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "RAINBOW": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "RALLY": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "RAMPAGE": [
+   [],
+   []
+  ],
+  "RATTLE": [
+   [],
+   []
+  ],
+  "REANIMATE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "REAP": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "REAPER_FORM": [
+   [],
+   []
+  ],
+  "REAVE": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "REBOOT": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "REBOUND": [
+   [],
+   []
+  ],
+  "REFINE_BLADE": [
+   [
+    "energy",
+    "skill"
+   ],
+   [
+    "energy",
+    "skill"
+   ]
+  ],
+  "REFLECT_CARD": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "REFLEX": [
+   [
+    "draw",
+    "on_discard",
+    "skill"
+   ],
+   [
+    "draw",
+    "on_discard",
+    "skill"
+   ]
+  ],
+  "REFRACT": [
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "REGRET": [
+   [],
+   []
+  ],
+  "RELAX": [
+   [
+    "draw",
+    "energy",
+    "guard",
+    "skill"
+   ],
+   [
+    "draw",
+    "energy",
+    "guard",
+    "skill"
+   ]
+  ],
+  "REND": [
+   [],
+   []
+  ],
+  "RESONANCE": [
+   [
+    "skill",
+    "strength"
+   ],
+   [
+    "skill",
+    "strength"
+   ]
+  ],
+  "RESTLESSNESS": [
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "RICOCHET": [
+   [
+    "multihit",
+    "on_discard",
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "multihit",
+    "on_discard",
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "RIGHT_HAND_HAND": [
+   [
+    "energy",
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "energy",
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "RIP_AND_TEAR": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "ROCKET_PUNCH": [
+   [
+    "draw",
+    "spender"
+   ],
+   [
+    "draw",
+    "spender"
+   ]
+  ],
+  "ROLLING_BOULDER": [
+   [],
+   []
+  ],
+  "ROYALTIES_CARD": [
+   [],
+   []
+  ],
+  "ROYAL_GAMBLE": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "RUPTURE_CARD": [
+   [],
+   []
+  ],
+  "SACRIFICE": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "SALVO": [
+   [],
+   []
+  ],
+  "SCAVENGE": [
+   [
+    "burn",
+    "energy",
+    "skill"
+   ],
+   [
+    "burn",
+    "energy",
+    "skill"
+   ]
+  ],
+  "SCOURGE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "SCRAPE": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "SCRAWL": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "SCULPTING_STRIKE": [
+   [],
+   []
+  ],
+  "SEANCE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "SECOND_WIND": [
+   [
+    "burn",
+    "guard",
+    "skill"
+   ],
+   [
+    "burn",
+    "guard",
+    "skill"
+   ]
+  ],
+  "SECRET_TECHNIQUE": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "SECRET_WEAPON": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "SEEKER_STRIKE": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "SEEKING_EDGE": [
+   [],
+   []
+  ],
+  "SENTRY_MODE": [
+   [],
+   []
+  ],
+  "SERPENT_FORM_CARD": [
+   [],
+   []
+  ],
+  "SETUP_STRIKE_CARD": [
+   [],
+   []
+  ],
+  "SEVEN_STARS": [
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "SEVERANCE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "SHADOWMELD": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "SHADOW_SHIELD": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "SHADOW_STEP": [
+   [
+    "discard",
+    "draw",
+    "skill"
+   ],
+   [
+    "discard",
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "SHAME": [
+   [],
+   []
+  ],
+  "SHARED_FATE": [
+   [
+    "free",
+    "skill",
+    "strength"
+   ],
+   [
+    "free",
+    "skill",
+    "strength"
+   ]
+  ],
+  "SHATTER": [
+   [],
+   []
+  ],
+  "SHINING_STRIKE": [
+   [],
+   []
+  ],
+  "SHIV": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "SHOCKWAVE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "SHROUD": [
+   [
+    "guard"
+   ],
+   [
+    "guard"
+   ]
+  ],
+  "SHRUG_IT_OFF": [
+   [
+    "draw",
+    "guard",
+    "skill"
+   ],
+   [
+    "draw",
+    "guard",
+    "skill"
+   ]
+  ],
+  "SIC_EM": [
+   [],
+   []
+  ],
+  "SIDESTEP": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "SIGNAL_BOOST": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "SKEWER": [
+   [
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "SKIM": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "SLEIGHT_OF_FLESH": [
+   [],
+   []
+  ],
+  "SLICE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "SLIMED": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "SLOTH_STATUS": [
+   [],
+   []
+  ],
+  "SMOKESTACK": [
+   [],
+   []
+  ],
+  "SNAKEBITE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "SNAP": [
+   [],
+   []
+  ],
+  "SNEAKY_CARD": [
+   [
+    "on_discard"
+   ],
+   [
+    "on_discard"
+   ]
+  ],
+  "SOLAR_STRIKE": [
+   [],
+   []
+  ],
+  "SOOT": [
+   [],
+   []
+  ],
+  "SOUL": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "SOULBOUND_CARD": [
+   [],
+   []
+  ],
+  "SOUL_STORM": [
+   [],
+   []
+  ],
+  "SOVEREIGN_BLADE": [
+   [
+    "spender"
+   ],
+   []
+  ],
+  "SOW": [
+   [],
+   []
+  ],
+  "SPECTRUM_SHIFT": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "SPEEDSTER_CARD": [
+   [],
+   []
+  ],
+  "SPINNER_CARD": [
+   [],
+   []
+  ],
+  "SPIRIT_OF_ASH": [
+   [],
+   []
+  ],
+  "SPITE": [
+   [
+    "free",
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "SPLASH": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "SPOILS_MAP": [
+   [],
+   []
+  ],
+  "SPOILS_OF_BATTLE": [
+   [
+    "draw",
+    "skill"
+   ],
+   [
+    "draw",
+    "skill"
+   ]
+  ],
+  "SPORE_MIND": [
+   [],
+   []
+  ],
+  "SPUR": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "SQUASH": [
+   [],
+   []
+  ],
+  "SQUEEZE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "STACK": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "STAMPEDE_CARD": [
+   [],
+   []
+  ],
+  "STARDUST": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "STOKE": [
+   [
+    "burn",
+    "skill"
+   ],
+   [
+    "burn",
+    "skill"
+   ]
+  ],
+  "STOMP": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "STONE_ARMOR": [
+   [],
+   []
+  ],
+  "STORM_CARD": [
+   [],
+   []
+  ],
+  "STORM_OF_STEEL": [
+   [
+    "discard",
+    "skill",
+    "token"
+   ],
+   [
+    "discard",
+    "skill",
+    "token"
+   ]
+  ],
+  "STRANGLE": [
+   [],
+   []
+  ],
+  "STRATAGEM": [
+   [],
+   []
+  ],
+  "STRIKE_DEFECT": [
+   [],
+   []
+  ],
+  "STRIKE_IRONCLAD": [
+   [],
+   []
+  ],
+  "STRIKE_NECROBINDER": [
+   [],
+   []
+  ],
+  "STRIKE_REGENT": [
+   [],
+   []
+  ],
+  "STRIKE_SILENT": [
+   [],
+   []
+  ],
+  "SUBROUTINE": [
+   [],
+   []
+  ],
+  "SUCKER_PUNCH": [
+   [],
+   []
+  ],
+  "SUMMON_FORTH": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "SUNDER": [
+   [
+    "energy",
+    "spender"
+   ],
+   [
+    "energy",
+    "spender"
+   ]
+  ],
+  "SUPERCRITICAL": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "SUPERMASSIVE": [
+   [],
+   []
+  ],
+  "SUPPRESS": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "SURVIVOR": [
+   [
+    "discard",
+    "guard",
+    "skill"
+   ],
+   [
+    "discard",
+    "guard",
+    "skill"
+   ]
+  ],
+  "SWEEPING_BEAM": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "SWEEPING_GAZE": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "SWORD_BOOMERANG": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "SWORD_SAGE": [
+   [],
+   []
+  ],
+  "SYNCHRONIZE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "SYNTHESIS": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "TACTICIAN": [
+   [
+    "energy",
+    "on_discard",
+    "skill"
+   ],
+   [
+    "energy",
+    "on_discard",
+    "skill"
+   ]
+  ],
+  "TAG_TEAM": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "TANK_CARD": [
+   [],
+   []
+  ],
+  "TAUNT": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "TEAR_ASUNDER": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "TEMPEST": [
+   [
+    "skill",
+    "spender"
+   ],
+   [
+    "skill",
+    "spender"
+   ]
+  ],
+  "TERRAFORMING": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "TESLA_COIL": [
+   [
+    "free",
+    "rapid_attack"
+   ],
+   [
+    "free",
+    "rapid_attack"
+   ]
+  ],
+  "THE_BALL": [
+   [],
+   []
+  ],
+  "THE_BOMB_CARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "THE_GAMBIT": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "THE_HUNT": [
+   [],
+   []
+  ],
+  "THE_SCYTHE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "THE_SEALED_THRONE": [
+   [],
+   []
+  ],
+  "THE_SMITH": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "THINKING_AHEAD": [
+   [
+    "draw",
+    "free",
+    "skill"
+   ],
+   [
+    "draw",
+    "free",
+    "skill"
+   ]
+  ],
+  "THRASH": [
+   [
+    "burn",
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "burn",
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "THRUMMING_HATCHET": [
+   [],
+   []
+  ],
+  "THUNDERCLAP": [
+   [],
+   []
+  ],
+  "THUNDER_CARD": [
+   [],
+   []
+  ],
+  "TIMES_UP": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "TOOLS_OF_THE_TRADE": [
+   [],
+   []
+  ],
+  "TORIC_TOUGHNESS": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "TOXIC": [
+   [],
+   []
+  ],
+  "TRACKING": [
+   [],
+   []
+  ],
+  "TRANSFIGURE": [
+   [
+    "energy",
+    "skill"
+   ],
+   [
+    "energy",
+    "skill"
+   ]
+  ],
+  "TRASH_TO_TREASURE": [
+   [],
+   []
+  ],
+  "TREMBLE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "TRUE_GRIT": [
+   [
+    "burn",
+    "guard",
+    "skill"
+   ],
+   [
+    "burn",
+    "guard",
+    "skill"
+   ]
+  ],
+  "TURBO": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "TUTOR": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "TWIN_STRIKE": [
+   [
+    "multihit",
+    "rapid_attack"
+   ],
+   [
+    "multihit",
+    "rapid_attack"
+   ]
+  ],
+  "TYRANNY_CARD": [
+   [],
+   []
+  ],
+  "ULTIMATE_DEFEND": [
+   [
+    "guard",
+    "skill"
+   ],
+   [
+    "guard",
+    "skill"
+   ]
+  ],
+  "ULTIMATE_STRIKE": [
+   [],
+   []
+  ],
+  "UNDEATH": [
+   [
+    "free",
+    "guard",
+    "skill"
+   ],
+   [
+    "free",
+    "guard",
+    "skill"
+   ]
+  ],
+  "UNDERWORLD_CARD": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "UNLEASH": [
+   [],
+   []
+  ],
+  "UNMOVABLE": [
+   [],
+   []
+  ],
+  "UNRELENTING": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "UNTOUCHABLE": [
+   [
+    "guard",
+    "on_discard",
+    "skill"
+   ],
+   [
+    "guard",
+    "on_discard",
+    "skill"
+   ]
+  ],
+  "UPPERCUT": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "UPROAR": [
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "multihit",
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "UP_MY_SLEEVE": [
+   [
+    "draw",
+    "skill",
+    "token"
+   ],
+   [
+    "draw",
+    "skill",
+    "token"
+   ]
+  ],
+  "VEILPIERCER": [
+   [],
+   []
+  ],
+  "VENERATE": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "VICIOUS_CARD": [
+   [
+    "draw"
+   ],
+   [
+    "draw"
+   ]
+  ],
+  "VOID": [
+   [
+    "energy"
+   ],
+   [
+    "energy"
+   ]
+  ],
+  "VOID_FORM": [
+   [],
+   []
+  ],
+  "VOLLEY": [
+   [
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "VOLTAIC": [
+   [
+    "skill"
+   ],
+   [
+    "skill"
+   ]
+  ],
+  "WASTE_AWAY": [
+   [],
+   []
+  ],
+  "WELL_LAID_PLANS": [
+   [],
+   []
+  ],
+  "WHIRLWIND": [
+   [
+    "rapid_attack",
+    "spender"
+   ],
+   [
+    "rapid_attack",
+    "spender"
+   ]
+  ],
+  "WHISTLE": [
+   [
+    "spender"
+   ],
+   [
+    "spender"
+   ]
+  ],
+  "WHITE_NOISE": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "WISH": [
+   [
+    "free",
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ],
+  "WISP": [
+   [
+    "energy",
+    "free",
+    "skill"
+   ],
+   [
+    "energy",
+    "free",
+    "skill"
+   ]
+  ],
+  "WITHER": [
+   [],
+   []
+  ],
+  "WOUND": [
+   [],
+   []
+  ],
+  "WRAITH_FORM": [
+   [],
+   []
+  ],
+  "WRITHE": [
+   [],
+   []
+  ],
+  "WROUGHT_IN_WAR": [
+   [],
+   []
+  ],
+  "ZAP": [
+   [
+    "skill"
+   ],
+   [
+    "free",
+    "skill"
+   ]
+  ]
+ },
+ "lane": "v0.111.0",
+ "prior": "d306fe6b0f071396606200a8dd65c028ea6ac60c7646f97c526a2e226653afdd",
+ "recipes": {
+  "attack_chain": {
+   "attack_copy": 1,
+   "draw": 2,
+   "rapid_attack": 2
+  },
+  "burn_engine": {
+   "burn": 2,
+   "burn_payoff": 1
+  },
+  "discard_returns": {
+   "discard": 2,
+   "draw": 2,
+   "on_discard": 1
+  },
+  "draw_trigger": {
+   "draw": 3,
+   "draw_payload": 1
+  },
+  "guard_engine": {
+   "guard": 3,
+   "guard_payoff": 1
+  },
+  "hit_trigger": {
+   "hit_payload": 1,
+   "rapid_attack|token": 2
+  },
+  "repeat_plays": {
+   "draw": 2,
+   "free": 2,
+   "play_payoff": 1
+  },
+  "scaling_hits": {
+   "multihit": 2,
+   "strength": 1
+  },
+  "skill_reuse": {
+   "discard": 3,
+   "draw": 3,
+   "energy": 1,
+   "skill": 4,
+   "skill_reuse": 1
+  },
+  "tokens": {
+   "token": 2,
+   "token_payoff": 1
+  },
+  "turnover": {
+   "draw": 3,
+   "energy": 1,
+   "spender": 1
+  }
+ },
+ "schema": "JoyRM/1",
+ "support": {
+  "ACCURACY_CARD": {
+   "token_payoff": 542,
+   "uses": 542
+  },
+  "ACROBATICS": {
+   "discard": 366,
+   "uses": 366
+  },
+  "AFTERIMAGE_CARD": {
+   "play_payoff": 357,
+   "uses": 357
+  },
+  "BARRICADE_CARD": {
+   "guard_payoff": 109,
+   "uses": 109
+  },
+  "BLADE_DANCE": {
+   "token": 668,
+   "uses": 668
+  },
+  "BLADE_OF_INK": {
+   "token": 378,
+   "uses": 378
+  },
+  "CALCULATED_GAMBLE": {
+   "discard": 326,
+   "uses": 332
+  },
+  "CLOAK_AND_DAGGER": {
+   "token": 3013,
+   "uses": 3013
+  },
+  "CORROSIVE_WAVE": {
+   "draw_payload": 23,
+   "uses": 23
+  },
+  "DAGGER_THROW": {
+   "discard": 592,
+   "uses": 617
+  },
+  "DARK_EMBRACE_CARD": {
+   "burn_payoff": 100,
+   "uses": 100
+  },
+  "ENVENOM_CARD": {
+   "hit_payload": 89,
+   "uses": 89
+  },
+  "FAN_OF_KNIVES_CARD": {
+   "token": 36,
+   "uses": 36
+  },
+  "FEEL_NO_PAIN_CARD": {
+   "burn_payoff": 378,
+   "uses": 378
+  },
+  "HIDDEN_DAGGERS": {
+   "discard": 793,
+   "token": 866,
+   "uses": 866
+  },
+  "JUGGERNAUT_CARD": {
+   "guard_payoff": 120,
+   "uses": 120
+  },
+  "JUGGLING_CARD": {
+   "attack_copy": 55,
+   "uses": 55
+  },
+  "LEADING_STRIKE": {
+   "token": 1839,
+   "uses": 1839
+  },
+  "MASTER_PLANNER": {
+   "skill_reuse": 2,
+   "uses": 2
+  },
+  "PREPARED": {
+   "discard": 1331,
+   "uses": 1331
+  },
+  "SHADOW_STEP": {
+   "discard": 40,
+   "uses": 41
+  },
+  "STORM_OF_STEEL": {
+   "discard": 40,
+   "token": 40,
+   "uses": 40
+  },
+  "SURVIVOR": {
+   "discard": 3025,
+   "uses": 3099
+  },
+  "UP_MY_SLEEVE": {
+   "token": 39,
+   "uses": 39
+  }
+ }
+}

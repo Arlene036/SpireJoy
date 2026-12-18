@@ -1,29 +1,29 @@
-# SpireJoy · Chord
+# SpireJoy · Judge and JoyRM
 
-Chord is a shared A10 Ironclad and Silent policy. It learns from both the result of a run and how a winning build delivers damage through interacting resources. A rule-based scorer pays once, after the final decision. A separate comparison of complete simulated continuations teaches the build tower about alternatives. Human gameplay informs the design. Training excludes human actions, annotations, comments, named-card targets and community frequencies.
+Two separate models share a single terminal signal. **Judge** plays A10 Ironclad and Silent. **JoyRM** is a standalone rule-based evaluator that scores the final inventory and the execution observed in the last two boss fights. Only the policy learns. Human gameplay motivates the design. No human moves, annotations, comment sentiment, card pick targets or community frequencies enter this experiment's training data.
 
-[中文报告](spirejoy/CHORD.md) · [Methods and human gameplay](spirejoy/CHORD_METHODS.md) · [Aggregate results](spirejoy/results/chord.json) · [Joint training](spirejoy/chord_fit.py) · [Evaluation](spirejoy/chord_views.py)
+[中文报告](spirejoy/JUDGE.md) · [Reward model](spirejoy/JOYRM.md) · [Rule implementation](spirejoy/joyrm/__init__.py) · [Policy training](spirejoy/judge_fit.py) · [Results](spirejoy/results/judge.json)
 
 ## Results
 
-Chord won **98/128 (76.6%)**. The fixed rule classified **23/98 (23.5%)** of wins and **23/128 (18.0%)** of starts as high. The matched win-only policy won 97 with 23 high scores. The difference in high scores per start is zero. Chord falls short of the 70% conditional target. This is an experimental checkpoint.
-
 | Agent | Wins | High / wins | High / starts | Ironclad W · H | Silent W · H |
 | --- | --- | --- | --- | --- | --- |
-| Instinct | 102/128 (79.7%) | 18/102 (17.6%) | 18/128 (14.1%) | 56 · 10 | 46 · 8 |
-| Win only | 97/128 (75.8%) | 23/97 (23.7%) | 23/128 (18.0%) | 54 · 13 | 43 · 10 |
-| Chord | 98/128 (76.6%) | 23/98 (23.5%) | 23/128 (18.0%) | 53 · 14 | 45 · 9 |
+| Instinct | 97/128 (75.8%) | 25/97 (25.8%) | 25/128 (19.5%) | 54 · 19 | 43 · 6 |
+| Win only | 91/128 (71.1%) | 29/91 (31.9%) | 29/128 (22.7%) | 53 · 20 | 38 · 9 |
+| Judge | 89/128 (69.5%) | 23/89 (25.8%) | 23/128 (18.0%) | 49 · 17 | 40 · 6 |
 
-W counts wins and H counts wins above the fixed rule threshold. All policies play the same 64 new development openings per character greedily in simulator v0.111.0. The matched control trains on the same data and budget using binary victory in all objectives. Instinct is an original policy reference. The thresholds are 0.7694 for Ironclad and 0.7559 for Silent, the 75th percentiles of independent calibration wins. The underlying continuous score overlaps the training reward. These measurements do not demonstrate human enjoyment or learnability. The final 1,000 openings per character remain held out.
+W counts wins and H counts high-scoring wins under the fixed [Pulse](spirejoy/pulse_reward.py) proxy. All actors played the same 64 development openings per hero in simulator v0.111.0. The matched control trains on the same sample and budget with binary victory only. Instinct is the original reference. Fixed thresholds of 0.7694 and 0.7559 come from independently calibrated Ironclad and Silent wins. The proxy and the training objective both use combat logs. Neither measures human satisfaction directly. The 1,000 evaluation openings per character remain separate.
 
-Relative to the matched control, the changes in percentage points were +0.781 [-6.250, +7.812] for win rate, -0.242 [-9.513, +8.844] for high scores per win and +0.000 [-7.031, +7.031] for high scores per start. Brackets give 95% intervals from 5,000 paired bootstrap draws by opening with both characters together. They omit training variance.
+Relative to the matched control, the changes in percentage points are -1.562 [-8.594, +4.688] for wins, -6.025 [-14.424, +2.923] for high scores per win and -4.688 [-10.938, +1.562] for high scores per start. Intervals are 95% paired bootstrap intervals over openings with the two characters kept together, from 5,000 resamples. They exclude training variance.
+
+Applying JoyRM to both panels gives mean build scores of 0.692 versus 0.706 and combat scores of 0.472 versus 0.445 among wins. At the illustrative cutoff J ≥ 0.70, Judge has 26 high wins and the control has 22. The fixed proxy moves in the opposite direction. The checkpoint misses the 70% share target. We have no evidence of improved human enjoyment or learnability.
 
 ## Architecture
 
 Brackets show individual public tokens. The encoder includes card identity, upgrade, enchantment, visible numbers and partial structured priors. Equivalent copies can share a count. It has no access to future draws or branch outcomes. Characters share parameters. Each decision uses one tower.
 
 ```text
-PUBLIC TOKENS    one bracket = one token
+MODEL 1   PUBLIC TOKENS    one bracket = one token
 
 Build    [run] [boss] [deck A ×2] [deck B+] [relic] [potion] [map] ...
          [offer A] [offer B+] [offer C] [skip]
@@ -61,8 +61,17 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Training  ·  sample from softmax(logits / T)
                 Evaluation  ·  highest legal logit
 
-            ONE PAYOUT AFTER THE LAST DECISION OF THE RUN
-                   W (control)    or    R (Chord)
+            MODEL 2    JoyRM  ·  after the final action only
+                 [final deck]        [boss 1] [boss 2]
+                      │                     │
+              role lookup + 11       event attribution
+              support profiles        per encounter
+                      │                     │
+                 build B            mean execution C
+                      └───────┬─────────────┘
+                      J = 0.5 B + 0.5 C
+                      R = W × (0.1 + 0.9 J)
+                   W (control)    or    R (JoyRM)
                                 │
         Training only  ·  subtract a state baseline fit on other openings
                                 │
@@ -73,57 +82,34 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
 
 The fourth block in each tower uses the same self-attention and SwiGLU layout as the shared blocks. Each option combines three linear maps of the state, option and action kind, followed by SiLU. A linear projection returns one scalar per option. The build tower has separate projections for reward menus and other decisions. The 2,001,664 trainable parameters include both fourth blocks, final norms, fusion maps and three readout vectors. Output biases cancel in the softmax. During training, we compute the last attention layer only at state and option query positions. Keys and values still include every visible token.
 
-## Terminal score
+## Independent reward model
 
-Each Act III boss fight yields seven signals on [0,1]. B is peak damage, L is linked damage, U is productive reuse of a redrawn card instance, A is early linked damage, F is consecutive linked damage, P is the strongest two-turn conversion of resources into damage and spent block, and D requires a second non-overlapping conversion window. The scorer combines 65% of the higher fight and 35% of the lower fight on each axis.
+The [scorer](spirejoy/joyrm) has its own effect catalog, rules, command line and read-only checks. It accepts one JSON object per line. A deck alone returns B with anchors, partners and missing roles. A full run adds combat evidence, J and R. No policy logits, weights or predictions from a value head are inputs. The [offline bridge](spirejoy/judge_score.py) binds terminal payments to trajectories before training.
 
-```text
-burst = 0.80 B + 0.20 P
-cycle = 0.45 U + 0.35 P + 0.20 D
-combo = 0.50 P + 0.25 L + 0.15 F + 0.10 A
-s     = calibrate(character, [burst, cycle, combo])
-S     = 0.70 max(s) + 0.10 sum(s)
-```
+For each of eleven role combinations, an anchor supplies 1 and each supporting role supplies $s_i=1-2^{-n_i/k_i}$. Here $n_i$ counts qualifying partners of a different card type from the anchor and $k_i$ is a role-specific half-saturation count. A missing required role zeros that combination. The best combination determines the build score.
 
-[Pulse](spirejoy/pulse_reward.py) maps independent calibration percentiles 10, 50 and 90 to 0.15, 0.50 and 0.85 separately for each style. Cascade adds a fourth measure C. An extra draw that gets played or an active discard that triggers automatic play qualifies once per replenishment. Follow logged links to same-turn effective hits, including linked draw, discard, generation and energy transfers. A multi-hit play counts once toward k. A hit with multiple suppliers contributes its damage once.
+$$
+B=\max_{g}\sqrt{\min_{i\in g}s_i \cdot (\prod_{i\in g}s_i)^{1/|g|}}
+$$
 
-```text
-k   = number of qualifying play events linked to damage on the turn
-d   = actual enemy HP loss linked to those events
-b   = spent block linked to any qualifying event on the turn
-D   = all enemy HP loss in the fight
-u   = sqrt(min(1, (d + min(b, d)) / D) × k / (k + 2))
-F   = 0.75 × best turn u + 0.25 × second-best turn u  (missing values = 0)
-C   = calibrate(0.65 max(F₁, F₂) + 0.35 min(F₁, F₂))
-M   = sum over instances of 2 sqrt(largest turn credit × runner-up credit)
-T   = sqrt((M_supply + M_output) / (2D))
-I   = calibrate(0.65 max(T₁, T₂) + 0.35 min(T₁, T₂))
-Eᵢ  = sqrt(effective damage on multi-resource paths / total enemy HP loss)
-E   = 0.65 max(E₁, E₂) + 0.35 min(E₁, E₂)
-J   = W × (2 max(S, C) + I + E) / 4
-Q   = 0.5 W (S² + J)
-Vᵢ  = sqrt(effective damage on productive replay paths / total enemy HP loss)
-V   = 0.65 max(V₁, V₂) + 0.35 min(V₁, V₂)
-R   = W × (0.04 + 0.96 × (0.50 Q³ + 0.50 max(V, U_active)))
-```
+The combat score measures the share $p_f$ of effective enemy damage associated with same-turn resource transfers between distinct physical cards before the enemy acts. We track extra draws, generation, automatic play after discard and spending attributed energy. Each hit contributes once. Let $t_f$ count productive turns in fight $f$.
 
-V follows the same physical card on two damage paths within a turn. After the first path inflicts damage, the card must be drawn again through an extra draw and played again. It may supply resources or directly attack. Only damage downstream of the second play counts, once per hit, before the first enemy action. A fresh duplicate or one multi-hit play cannot qualify alone. This is deliberately narrow. The exponent and weights are design choices, without player calibration.
+$$
+C=\frac{1}{2}\sum_{f=1}^2 \sqrt{p_f}(0.75+0.25\min(1,t_f/2))
+$$
 
-E requires evidence of at least two distinct events on the same damage path before the first enemy action of the turn. These are playing an extra draw, automatic play after a discard, spending regenerated energy attributed to a supplier, and exhausting a different card during a play. Count each effective hit once, without retroactive credit. The linkage is an observational proxy. It undercounts delayed and defensive payoffs.
+$$
+J=\frac{B+C}{2},\qquad R=W(0.10+0.90J)
+$$
 
-For I, take damage before the first enemy action each turn. Require a same-turn traced input or replenishment. Give the output instance full damage credit and divide supply credit evenly among distinct upstream instances other than the output. Sum by physical instance and turn within a fight. Missing turns contribute zero. The same hit can be seen from two roles, each capped by the damage budget. Hits within one turn cannot establish recurrence. This measure can miss delayed or passive effects.
-
-[Within-turn calibration](spirejoy/results/cascade-knots.json) and [recurrence calibration](spirejoy/results/reprise-knots.json) each map the median and 90th percentile to 0.50 and 0.85 on 135 Ironclad and 117 Silent baseline wins, fixing zero and one. Both trained arms pay once at run end. Losing gives zero. There are no bonuses for a particular card, pick, skip, deck size, player HP or agreement with the community.
-
-U_active measures effective damage downstream of a repeated resource supplier or recipient on different turns. Each transfer must connect two distinct physical instances without a recorded creation event. Delayed damage can count up to the current turn's verified new contribution, once per hit. Taking square roots of damage shares, the better fight contributes 65% and the other 35%. The two cycling terms share a 0.48 budget. [Matching rules and limitations](spirejoy/WEAVE_METHODS.md#which-damage-qualifies) explain what is missed.
-
+Losing pays zero. There is no direct bonus for any particular pick, player HP, deck length or skipping. Extra supporting copies can still inflate B. The static feature prior is partial, some registered status effects map to only one card, and the combat ledger misses passive, delayed and defensive outcomes. B and C can refer to different combinations. In 432 held-back continuations, 29 of 251 wins had B ≥ 0.70 and C < 0.30. One of 53 wins with J ≥ 0.70 never played the identified anchor in either fight. The optional audit reports these cases and structural sensitivity to removing one card. It does not alter the frozen payment.
 
 ## Training
 
 The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We record all legal scores and reconstruct the chosen actions and hidden states. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each character and decision type. Both characters contribute equal mass per type.
 
 ```text
-y    = W for Win only, R for Chord
+y    = W for Win only, R for Judge
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
@@ -151,35 +137,42 @@ menu   = mean over i < j of BCE(sigmoid(u_i − u_j), target)
 
 Only changing the common scale of all logits cannot improve this menu loss. The [final readout fit](spirejoy/CHORD_METHODS.md#final-constrained-fit) targets the original margin plus twice the log odds of the comparison. It fixes the pooled old-logit slope at one over the 5,435 natural menus and constrains KL. The deployed architecture is unchanged by this training step.
 
-On training menus 45/70 (64.3%) of the comparisons favoring a challenger moved toward it. Chord changed 9 first choices out of 72. On separate development paths it changed 302 of 1343 decisions relative to the common parent. A change alone has no assigned value.
-
 ## Build behavior
 
-In Act III, Ironclad skipped 179/387 menus (46.3%) versus 142/392 (36.2%) in the matched control. Its winning decks averaged 32.8 versus 33.6 cards. Silent averaged 34.6 versus 34.5. In the inventory probe, increased discard, draw and energy support raised Master Planner probability on 21 of 28 matched inputs. It was never the top legal option. The matched control showed a similar average response, so this does not establish a learned advantage.
+Ironclad winning decks averaged 33.6 cards with Judge and 33.3 with the binary objective.
+Silent winning decks averaged 35.2 cards with Judge and 35.3 with the binary objective.
+Judge and the binary control chose different top options on 100 of 2,054 identical menus. In a small inventory probe, increasing discard, draw and energy support raised the probability of Master Planner on 23 of 28 comparisons. It was never the top legal option. Greater probability alone gives no evidence of competent execution.
 
 ## Pick rates
 
-The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 games. Denominators count reward menus offering the card. Shops are excluded. Routes and survival differ. In a separate comparison on 2,054 fixed menus, Chord and the matched control disagreed on 234 top choices.
+The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 games. Denominators count reward menus offering the card, excluding shops. Survival and route differences change exposure.
 
-| Card | Community | Instinct | Win only | Chord |
+| Card | Community | Instinct | Win only | Judge |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 0/52 (0.0%) | 5/51 (9.8%) | 3/48 (6.2%) |
-| Thrash | 2213/5572 (39.7%) | 1/31 (3.2%) | 1/25 (4.0%) | 2/26 (7.7%) |
-| Stoke | 2782/5602 (49.7%) | 14/15 (93.3%) | 16/19 (84.2%) | 14/17 (82.4%) |
-| Bloodletting | 7557/13184 (57.3%) | 6/46 (13.0%) | 13/47 (27.7%) | 8/50 (16.0%) |
-| Master Planner | 736/4847 (15.2%) | 0/22 (0.0%) | 0/22 (0.0%) | 0/24 (0.0%) |
-| Corrosive Wave | 617/4748 (13.0%) | 0/13 (0.0%) | 0/12 (0.0%) | 0/11 (0.0%) |
-| Grand Finale | 183/4907 (3.7%) | 0/13 (0.0%) | 0/17 (0.0%) | 0/19 (0.0%) |
-| Adrenaline | 3707/4877 (76.0%) | 13/17 (76.5%) | 14/18 (77.8%) | 16/18 (88.9%) |
-| Acrobatics | 4977/11060 (45.0%) | 20/36 (55.6%) | 17/32 (53.1%) | 15/36 (41.7%) |
-| Prepared | 12205/32390 (37.7%) | 49/104 (47.1%) | 49/105 (46.7%) | 38/100 (38.0%) |
-| Envenom | 1372/4886 (28.1%) | 16/22 (72.7%) | 20/26 (76.9%) | 13/21 (61.9%) |
+| Juggling | 1571/14151 (11.1%) | 6/51 (11.8%) | 5/48 (10.4%) | 5/40 (12.5%) |
+| Thrash | 2213/5572 (39.7%) | 2/21 (9.5%) | 2/21 (9.5%) | 1/21 (4.8%) |
+| Stoke | 2782/5602 (49.7%) | 26/31 (83.9%) | 15/22 (68.2%) | 16/22 (72.7%) |
+| Bloodletting | 7557/13184 (57.3%) | 11/35 (31.4%) | 10/37 (27.0%) | 8/40 (20.0%) |
+| Master Planner | 736/4847 (15.2%) | 0/16 (0.0%) | 0/20 (0.0%) | 0/19 (0.0%) |
+| Corrosive Wave | 617/4748 (13.0%) | 0/17 (0.0%) | 0/16 (0.0%) | 0/17 (0.0%) |
+| Grand Finale | 183/4907 (3.7%) | 0/21 (0.0%) | 0/18 (0.0%) | 0/15 (0.0%) |
+| Adrenaline | 3707/4877 (76.0%) | 18/22 (81.8%) | 17/19 (89.5%) | 17/19 (89.5%) |
+| Acrobatics | 4977/11060 (45.0%) | 21/32 (65.6%) | 21/36 (58.3%) | 19/34 (55.9%) |
+| Prepared | 12205/32390 (37.7%) | 41/89 (46.1%) | 38/85 (44.7%) | 32/77 (41.6%) |
+| Envenom | 1372/4886 (28.1%) | 9/17 (52.9%) | 10/17 (58.8%) | 10/19 (52.6%) |
 
 ## Local evaluation
 
-Use the [setup](spirejoy/README.md#local-setup) and [unpacked model bundle](spirejoy/CHORD_METHODS.md#run-locally) with the matching simulator. Run from `spirejoy`. Videos, weights and raw trajectories remain local.
+From `spirejoy`, try the reward model by itself using the checked-in rules and effect table.
 
 ```sh
-uv run --locked python chord_views.py play Silent 97090000 --folder runs/chord/unpacked/chord --full
-uv run --locked python chord_views.py play Ironclad 97090000 --folder runs/chord/unpacked/binary --full
+echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --locked python -m joyrm --audit --pretty
+```
+
+The [standalone package](spirejoy/judge_pack.py) runs with Python 3.11+ and the standard library alone. To play a run, use the [local setup](spirejoy/README.md#local-setup) and unpack the policy bundle in `spirejoy/runs/judge/unpacked`. Simulated traces, policy weights and video clips stay local.
+
+```sh
+uv run --locked python judge_views.py play Silent 97100000 --folder runs/judge/unpacked/judge --full > run.jsonl
+uv run --locked python -m joyrm --pretty --audit run.jsonl
+uv run --locked python judge_views.py play Ironclad 97100000 --folder runs/judge/unpacked/binary
 ```
