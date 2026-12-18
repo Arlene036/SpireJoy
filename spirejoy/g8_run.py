@@ -82,17 +82,17 @@ def policy(k):
     return r
 
 
-def validate(k):
-    path = OUT / k
+def validate(k, *, folder=OUT, panel=TEST, actor=label_for, config=policy):
+    path = folder / k
     path.mkdir(exist_ok=True)
-    write(path / "relation.json", policy(k))
+    write(path / "relation.json", config(k))
     write(
         path / "lock.json",
         {
-            "actors": list(map(digest, weights(label_for(k)))),
+            "actors": list(map(digest, weights(actor(k)))),
             "sim": digest(BIN),
             "head": digest(path / "relation.json"),
-            "starts": TEST,
+            "starts": panel,
             "graph": digest(WORK / "examples/solo.json"),
             "T": 1,
         },
@@ -100,15 +100,15 @@ def validate(k):
     return path
 
 
-def episode(job):
+def episode(job, *, folder=OUT, actor=label_for):
     k, h, s = job
-    path = OUT / k
+    path = folder / k
     f = path / f"{h}-{s}.gz"
     r = json.loads((path / "relation.json").read_text())
     if f.exists():
         audit(read(f)[0], r)
         return
-    a, b, d = weights(label_for(k))
+    a, b, d = weights(actor(k))
     raw = subprocess.check_output(
         [BIN, a, b, h, str(s), "trace-eval", "-", "--draft", d],
         env=dict(os.environ, SPIRE_RELATION=str(path / "relation.json")),

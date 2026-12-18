@@ -1,8 +1,8 @@
-# SpireJoy · Graph 8
+# SpireJoy · Graph 9
 
 SpireJoy trains one joint A10 policy for the Ironclad and Silent. The build tower reads directed card relationships before its final attention layer. A separate rule model scores combat evidence at the end of each run. There is no payout for following the graph.
 
-**The ramped policy won 54 of 80 matched starts, with 16 proxy highlights.** Highlights accounted for 29.6% of wins, below the 70% target. The win-only update produced 51 wins with 15 highlights. The ramp's difference in highlights per start was +1.25 percentage points with a paired 95% interval from −7.50 to +10.00. The data do not establish an improvement.
+**Increasing graph gain changed more choices without improving the highlight rate.** The ordinary and stronger suffix policies both produced 9 proxy highlights per 96 starts. Their paired difference had a 95% interval of −5.21 to +5.21 percentage points. The stronger policy won 72 times, leaving highlights at 12.5% of wins, below the 70% target. The matched ordinary win-only update produced 14 highlights in 69 wins.
 
 ## Policy architecture
 
@@ -62,32 +62,39 @@ Skip and unmapped cards have no direct increment. The final attention layer can 
 
 ## Training and evaluation
 
-All actors start from the same checkpoint with prior exposure to JoyRM and the graph. Each update uses the same 64 fresh simulator runs, 32 per role. On each of 64 menus, two matched continuations cover every legal action including skip, for 512 suffixes. The sampler prioritizes menus with a low-probability supported offer. The training distribution mixes a temperature-1.5 draft softmax with 16% uniform exploration. PPO recomputes that mixture exactly. Four full-batch updates optimize clipped PPO with a KL penalty and a 0.05-weighted pairwise loss over continuation returns.
+The training batch contains 64 starts across both characters. Four draft menus per run produce 256 forks and 1,030 legal options. Every option gets two rollouts on paired policy RNG streams. The 2,060 branches share their starting runs. Coverage sampling uses anonymous offer identities and current support to allocate simulation effort.
+
+All actors train for four full-batch Adam steps from one graph-exposed parent. The two win controls use binary rewards during this update. PPO uses the actual draft sampler with temperature 1.5 and a 16% uniform mixture. Each tower has a KL budget. The auxiliary ranking loss compares mean terminal returns for all options at the same fork and has weight 0.05.
+
+The suffix update uses the earliest added fork in each run. Half the PPO weight goes to decisions after an intervention. Their advantages compare two continuations after the *same* forced pick. The intervention itself receives no PPO gradient from these branches. Ranking still covers all four forks. The graph gain starts at 4 and proposes increments of 1 or 3, subject to joint KL backtracking. The double-at-inference row uses the ordinary suffix weights unchanged.
+
+## Matched A10 results
+
+Each actor plays the same 48 seeds per character with greedy actions. H is a win above a fixed, role-specific [Pulse](spirejoy/pulse_reward.py) threshold. This simulator proxy shares evidence with the training reward. There are no human judgments on these runs.
 
 | Policy | Wins | Highlights / wins | Highlights / starts | Ironclad W · H | Silent W · H | Capped |
 | --- | --- | --- | --- | --- | --- | --- |
-| Initial 4× | 54/80 (67.50%) | 11/54 (20.37%) | 11/80 (13.75%) | 31 · 7 | 23 · 4 | 0 |
-| Win reward 4× | 51/80 (63.75%) | 15/51 (29.41%) | 15/80 (18.75%) | 30 · 9 | 21 · 6 | 0 |
-| JoyRM fixed 4× | 52/80 (65.00%) | 12/52 (23.08%) | 12/80 (15.00%) | 30 · 7 | 22 · 5 | 0 |
-| Fixed actor off | 49/80 (61.25%) | 11/49 (22.45%) | 11/80 (13.75%) | 31 · 7 | 18 · 4 | 0 |
-| Adaptive 4× | 54/80 (67.50%) | 14/54 (25.93%) | 14/80 (17.50%) | 32 · 8 | 22 · 6 | 0 |
-| Adaptive actor off | 50/80 (62.50%) | 10/50 (20.00%) | 10/80 (12.50%) | 30 · 6 | 20 · 4 | 0 |
-| Inference only 8× | 54/80 (67.50%) | 13/54 (24.07%) | 13/80 (16.25%) | 32 · 8 | 22 · 5 | 0 |
-| Ramp to 8× | 54/80 (67.50%) | 16/54 (29.63%) | 16/80 (20.00%) | 33 · 10 | 21 · 6 | 0 |
-| Ramp actor off | 50/80 (62.50%) | 10/50 (20.00%) | 10/80 (12.50%) | 30 · 6 | 20 · 4 | 0 |
+| One fork per run | 73/96 (76.04%) | 12/73 (16.44%) | 12/96 (12.50%) | 42 · 10 | 31 · 2 | 0 |
+| Four forks · win only | 78/96 (81.25%) | 9/78 (11.54%) | 9/96 (9.38%) | 43 · 8 | 35 · 1 | 0 |
+| Four forks | 70/96 (72.92%) | 12/70 (17.14%) | 12/96 (12.50%) | 41 · 10 | 29 · 2 | 0 |
+| Four forks · off | 73/96 (76.04%) | 18/73 (24.66%) | 18/96 (18.75%) | 42 · 15 | 31 · 3 | 0 |
+| Suffix · win only | 69/96 (71.88%) | 14/69 (20.29%) | 14/96 (14.58%) | 40 · 11 | 29 · 3 | 0 |
+| Suffix · JoyRM | 71/96 (73.96%) | 9/71 (12.68%) | 9/96 (9.38%) | 43 · 9 | 28 · 0 | 0 |
+| Suffix · off | 68/96 (70.83%) | 13/68 (19.12%) | 13/96 (13.54%) | 41 · 11 | 27 · 2 | 0 |
+| Suffix · double at inference | 71/96 (73.96%) | 11/71 (15.49%) | 11/96 (11.46%) | 44 · 11 | 27 · 0 | 0 |
+| Larger training steps | 72/96 (75.00%) | 9/72 (12.50%) | 9/96 (9.38%) | 44 · 7 | 28 · 2 | 0 |
+| Larger steps · off | 69/96 (71.88%) | 13/69 (18.84%) | 13/96 (13.54%) | 41 · 11 | 28 · 2 | 0 |
 
-Every row uses the same 40 starts per character and greedy actions. H denotes a winning run above a frozen simulator highlight threshold. Human enjoyment was not measured. The win-only control uses binary rewards for this update. Graph-off rows retain their trained weights. The 8× inference and ramp arms are exploratory.
+## Does the model use graph information?
 
-## Graph dependence
+The training log measures top-choice changes with the graph switched off at every step. Separate interventions remove queries, rotate relations between actions, and vary gain on 941 fixed menus. A second probe changes only the deck history presented to the graph on 425 pairs. A third probe disables all queries and measures how the learned policy reacts to the full visible state.
 
-On 941 identical menus the adaptive policy changed 48, 96 and 162 first choices at base gains 2, 4 and 8 relative to the same network with graph input disabled. With all queries disabled, the adaptive and ramp models differed from the starting network on 12 and 11 menus. The ramp reached a base gain of 8 with a median effective gain of 5.33 among connected candidates during training.
+The combat audit checks whether an altered pick relates to a held card, whether the pair survives to the final deck and whether a resource transfer reaches a play that deals damage or absorbs a hit. This narrow test misses some indirect effects. The all-action audit keeps the continuation actor fixed at 33 historical disagreement points, so its results describe the draft intervention in isolation.
 
-On 1,584 connected offers the median RMS of the injected vector relative to its token rose from 15.7% to 18.5% during the ramp comparison. Inference-only doubling produced 31.4%. Across 425 matched changes to the graph-side deck alone, the adaptive margin moved toward the new gap 327 times and the miswired control did so 129 times. With a single choice replaced at 33 first disagreements and all subsequent decisions held to the same policy, both graph-on and graph-off recommendations yielded 24 wins.
-
-The adaptive actor recorded 31 wins with a traced resource transfer between early picks and subsequent complements. The ramp recorded 22. Its additional highlights came from the Ironclad. Recorded combat links are incomplete. [Training coverage](spirejoy/results/graph8-coverage.json) and [effective residual size](spirejoy/results/graph8-strength.json) distinguish underexplored actions from weak graph injection.
+Removing queries changed 100 of 941 choices after ordinary suffix training and 118 after stronger training. In the stronger model, 95 of those changes occurred where the original lead was below one logit. On the 425 paired inputs, the ordinary policy moved scores toward the changed need 333 times, compared with 137 when relation features were assigned to the wrong offers. With queries disabled, the stronger actor changed only 27 of the parent’s 941 choices. These tests demonstrate input sensitivity. Durable knowledge transfer remains unproven.
 
 ## Reproduction
 
-[Research report and commands](spirejoy/GRAPH8.md) · [Policy training](spirejoy/g8_fit.py) · [Ramp](spirejoy/g8_ramp.py) · [Knowledge graph](spirejoy/knowledge/README.md) · [Matched results](spirejoy/results/graph8.json) · [Graph input tests](spirejoy/results/graph8-probe.json) · [Query-free tests](spirejoy/results/graph8-context.json) · [First disagreements](spirejoy/results/graph8-fork.json) · [All candidate continuations](spirejoy/results/graph8-credit.json) · [Per-card margins](spirejoy/results/graph8-margins.json)
+[Research report and commands](spirejoy/GRAPH9.md) · [Training](spirejoy/g9_fit.py) · [Graph encoder](spirejoy/knowledge/README.md) · [Results](spirejoy/results/graph9.json) · [Coverage](spirejoy/results/graph9-coverage.json) · [Graph interventions](spirejoy/results/graph9-probe.json) · [Query-free tests](spirejoy/results/graph9-context.json) · [Combat audit](spirejoy/results/graph9-use.json) · [All-action audit](spirejoy/results/graph9-credit.json) · [Fixed-menu gaps](spirejoy/results/graph9-gaps.json) · [Card margins](spirejoy/results/graph9-margins.json)
 
-The local Apple Silicon bundle contains the offline simulator, tower weights, scorer and a searchable decision viewer. This repository contains the code and aggregate reports. Reproduction requires the local simulator build, parent checkpoint and evaluation fixtures. The in-game assistant is unchanged.
+The local Apple Silicon bundle contains the offline simulator, weights, independent scorer and a searchable draft viewer. The public repository contains code and aggregate results. Reproduction requires the local simulator build, parent checkpoint and evaluation fixtures. The in-game assistant is unchanged.
