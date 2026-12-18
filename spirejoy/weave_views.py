@@ -115,7 +115,14 @@ def report():
 
 
 def review(
-    *, root=ROOT, policies=POLICIES, check=verify, names=NAMES, tag="weave", data=None
+    *,
+    root=ROOT,
+    policies=POLICIES,
+    check=verify,
+    names=NAMES,
+    tag="weave",
+    data=None,
+    dev=DEV,
 ):
     if data is None:
         data = probes()
@@ -127,7 +134,7 @@ def review(
 
     axis_views.review(
         root=root,
-        dev=DEV,
+        dev=dev,
         policies=policies,
         check=check,
         names=names,
@@ -154,7 +161,7 @@ def review(
     first, part = page.read_text().split('<script id="data" type="application/json">')
     payload, last = part.split("</script>", 1)
     d = json.loads(payload)
-    if d["seeds"] != list(DEV):
+    if d["seeds"] != list(dev):
         raise ValueError("wrong panel")
     for k, x in data.items():
         for role in ROLES:

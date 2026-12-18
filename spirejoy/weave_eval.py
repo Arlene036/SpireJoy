@@ -86,10 +86,14 @@ def summarize(rows):
     }
 
 
-def collect(label, jobs, *, checker=verify, root=ROOT):
+def collect(label, jobs, *, checker=verify, root=ROOT, dev=DEV):
     folder, files = checker(label)
     # Prior cached traces are checked against the complete ordinary game, too.
-    cache = PRIOR / "linked" / label if label in LABELS[:3] else root / "linked" / label
+    cache = (
+        PRIOR / "linked" / label
+        if label in LABELS[:3] and dev is DEV
+        else root / "linked" / label
+    )
     cache.mkdir(parents=True, exist_ok=True)
     result = {
         "roles": {},
@@ -104,7 +108,7 @@ def collect(label, jobs, *, checker=verify, root=ROOT):
             return assess(role, s, files, g, cache / f"{role}-{s}.json.gz")
 
         with ThreadPoolExecutor(jobs) as pool:
-            rows = list(pool.map(one, DEV))
+            rows = list(pool.map(one, dev))
         result["roles"][role] = summarize(rows)
         result["rows"][role] = rows
     return result

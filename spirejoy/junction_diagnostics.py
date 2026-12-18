@@ -194,7 +194,7 @@ def reserved():
     return out
 
 
-def fixed():
+def fixed(*, other=None):
     """Different weights select from the same post-training Act III menu."""
     from v9_collect import read
     from weave_forks import SAMPLE, folder, identity, verify
@@ -217,6 +217,11 @@ def fixed():
                 inputs.append(x)
                 cases.append(example)
     preds = forecast(inputs, POLICIES)
+    if other is not None:
+        extra = other(inputs)
+        if preds.keys() & extra.keys():
+            raise ValueError("duplicate policy label")
+        preds.update(extra)
     tables = {src: {tag: Counter() for tag in preds} for src in ("binary", "weave")}
     for j, m in enumerate(cases):
         src = m["policy"]
@@ -238,15 +243,17 @@ def fixed():
     return tables, cases
 
 
-def page(cases):
+def page(cases, *, root=ROOT, extra=None, title="JUNCTION", fixed_only=False):
     from pathlib import Path
 
     from junction_trial import NAMES
 
     names = {("junction" if k == "rules" else k): v for k, v in NAMES.items()}
+    if extra:
+        names.update(extra)
     template = Path("weave_review.html").read_text()
     for a, b in [
-        ("SPIREJOY　 /　 WEAVE", "SPIREJOY　 /　 JUNCTION"),
+        ("SPIREJOY　 /　 WEAVE", "SPIREJOY　 /　 " + title),
         ("第三幕分叉复盘", "抓牌分叉复盘"),
         ("A10　·　第三幕", "A10　·　分叉复盘"),
         (
@@ -255,11 +262,15 @@ def page(cases):
         ),
         (
             "先看抓牌前的牌组与遗物。",
-            "「分歧」列出两种分叉模型选择不同的抓牌局面。「固定」列出按顺序抽取的第三幕局面。先看抓牌前的牌组与遗物。",
+            "各模型按相同的第三幕局面选择。先看抓牌前的牌组与遗物。"
+            if fixed_only
+            else "「分歧」列出两种分叉模型选择不同的抓牌局面。「固定」列出按顺序抽取的第三幕局面。先看抓牌前的牌组与遗物。",
         ),
         (
             "展示实际遇到的首个可跳过的第三幕纯抓牌菜单。",
-            "覆盖全部分歧和每局首个可跳过的第三幕纯抓牌菜单。两个集合可能重叠。",
+            "展示实际遇到的首个可跳过的第三幕纯抓牌菜单。"
+            if fixed_only
+            else "覆盖全部分歧和每局首个可跳过的第三幕纯抓牌菜单。两个集合可能重叠。",
         ),
         ("选择复盘局面", "选择续局执行策略与复盘局面"),
         ('<select id="tag"', '<span class="label">续局模型</span><select id="tag"'),
@@ -296,7 +307,7 @@ def page(cases):
         if template.count(a) != 1:
             raise ValueError(a)
         template = template.replace(a, b)
-    (ROOT / "forks.html").write_text(template)
+    (root / "forks.html").write_text(template)
 
 
 if __name__ == "__main__":

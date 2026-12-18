@@ -51,13 +51,13 @@ def window(events):
     return out
 
 
-def collect(tag):
-    p, _ = verify(tag)
+def collect(tag, *, check=verify, dev=DEV):
+    p, _ = check(tag)
     groups = {}
     for role in ROLES:
         rule = Pulse(role)
         total = Counter()
-        for s in DEV:
+        for s in dev:
             (g,) = read(p / f"{role}-{s}.gz")
             if not g["won"]:
                 continue
