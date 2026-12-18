@@ -67,9 +67,9 @@ def observe(start, values, role, logs):
     values["reward_model"] = summary(pairs)
 
 
-def held():
+def held(rm=None, aggregate=summary):
     # Each comparison holds the menu and simulator stream fixed.
-    rm = RewardModel()
+    rm = rm or RewardModel()
     data = load(check=True)
     more = repeat.more(load(), held=True)
     games = []
@@ -108,13 +108,15 @@ def held():
                 stats["multiple_wins"] += len(group) > 1
                 for a, b in combinations(group, 2):
                     stats["joint_wins"] += 1
-                    for field in ("build", "combat", "joy"):
+                    for field in ("build", "combat", "joy", "realized"):
+                        if field not in a:
+                            continue
                         gap = abs(a[field] - b[field])
                         stats[field + "_different"] += gap > 1e-9
                         stats[field + "_gap_01"] += gap >= 0.1
     if len(games) != 432 or stats["streams"] != 108:
         raise ValueError("incomplete held panel")
-    return {"branches": len(games), "comparisons": stats, "audit": summary(games)}
+    return {"branches": len(games), "comparisons": stats, "audit": aggregate(games)}
 
 
 if __name__ == "__main__":

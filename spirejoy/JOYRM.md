@@ -7,9 +7,9 @@
 解压 `JoyRM-1.zip` 后进入解压目录。Python 3.11+ 即可，不需要主策略、游戏、PyTorch 或网络。项目内可在 `spirejoy` 目录使用同一接口。
 
 ```sh
-uv run --no-project python -m joyrm --pretty example_deck.json
-uv run --no-project python -m joyrm --pretty example_run.json
-echo '{"deck":["MASTER_PLANNER","PREPARED","SURVIVOR"]}' | uv run --no-project python -m joyrm --pretty
+uv run --no-project python -m joyrm --version 1 --pretty example_deck.json
+uv run --no-project python -m joyrm --version 1 --pretty example_run.json
+echo '{"deck":["MASTER_PLANNER","PREPARED","SURVIVOR"]}' | uv run --no-project python -m joyrm --version 1 --pretty
 ```
 
 `example_deck.json` 是两张牌的单元测试。`example_run.json` 来自纯胜负策略的一场模拟胜局，只有终局永久牌组、两战记录和胜负。两个 `*_score.json` 给出期望结果。每行一个 JSON 对象，可读标准输入、文件和 gzip。每张牌填 ID 或 `[ID, 是否已升级]`，重复牌逐张列出，未知 ID 报错。只有牌组时只给构筑分。局内记录沿用 SpireJoy v0.111.0 的事件格式，按序号保存回合、能量、格挡和事件载荷。`bosses` 是按战斗编号索引的对象，每战含 `boss` 和 `events`。缺失战斗记录的胜局拒绝结算。
@@ -67,7 +67,7 @@ $$
 ## 查错模式
 
 ```sh
-uv run --no-project python -m joyrm --audit --pretty example_run.json
+uv run --no-project python -m joyrm --version 1 --audit --pretty example_run.json
 ```
 
 `audit.profiles` 记录核心牌在几场首领战打出，以及有几场同时打出了各类配套的至少一张。这里按牌名统计，不能证明同一实体或因果。`warnings` 标出没有完整配套、缺少首领记录、核心未打出、配套未同战出现、构筑高而实战低等情况。`without_one` 逐种去掉一张牌，重算构筑分和最强方向。没有虚构删牌后的战斗或胜率。这些检查在独立评分完成后进行，对本次训练分数没有影响。

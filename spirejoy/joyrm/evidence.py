@@ -56,5 +56,22 @@ def remove_one(model, pile):
     return out
 
 
+def reuse_only(sheet):
+    """Untrained audit alternative. No marginal credit for unused extra copies."""
+
+    def support(m):
+        return sum(
+            min(2, len({p["result_play"] for p in fight})) / 2 for fight in m["proofs"]
+        ) / len(m["proofs"])
+
+    return max(
+        (support(m) for m in sheet["matches"] if m["potential"] and m["proofs"]),
+        default=0.0,
+    )
+
+
 def audit(model, game, sheet):
-    return {**checks(game, sheet), "without_one": remove_one(model, game["deck"])}
+    out = {**checks(game, sheet), "without_one": remove_one(model, game["deck"])}
+    if sheet.get("version") == "JoyRM/2" and sheet.get("realized") is not None:
+        out["reuse_only_diagnostic"] = reuse_only(sheet)
+    return out

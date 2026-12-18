@@ -15,9 +15,10 @@ section{padding:16px 21px;border-bottom:1px solid #e1e9e6}
 .note{padding:10px 12px;background:#faf4e4;border-radius:6px;font-size:14px}
 details{border-top:1px solid #e3eae7;padding:9px 0}details:first-of-type{margin-top:10px}summary{font-weight:600}summary span{float:right;font-variant-numeric:tabular-nums}details p,details small{font-size:14px;display:block;margin:5px 0}.bar{background:#e5eee9;height:5px;border-radius:9px;margin:6px 0 10px}.bar div{height:100%;background:#378975;border-radius:9px}footer{margin-top:24px}
 @media(max-width:850px){main{grid-template-columns:minmax(0,1fr)}section{padding:14px}nav{gap:6px}body{padding:18px 12px 40px}}
+.five{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:520px),(min-width:851px) and (max-width:1050px){.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<header><div><small>SPIREJOY　 /　 JOYRM 1　 /　 A10</small><h1>一副牌，两个问题</h1></div>
-<p>终局有哪些牌能配合？<br>最后两战实际打出了多少联动？</p></header>
+<header><div><small><span id="edition">SPIREJOY　 /　 JOYRM 1　 /　 A10</span></small><h1>哪些联动打出来了？</h1></div>
+<p>点牌查看构筑变化<br>展开战斗记录，核对出牌和收益</p></header>
 <nav>
 <select id="hero" aria-label="角色"><option value="Silent">猎人</option><option value="Ironclad">战士</option></select>
 <label>左侧 <select id="left"></select></label><label>右侧 <select id="right"></select></label>
@@ -25,27 +26,64 @@ details{border-top:1px solid #e3eae7;padding:9px 0}details:first-of-type{margin-
 <input id="find" type="search" aria-label="按左侧卡名或开局号筛选" placeholder="左侧卡名 / 开局号">
 <button id="prev" aria-label="上一局">←</button><button id="next" aria-label="下一局">→</button></nav>
 <div id="status" aria-live="polite"></div><main id="board"></main>
-<footer><p>所有策略都由同一个 JoyRM 复算。只有 Judge 用此奖励训练。每个角色 64 个开发开局，双方起点相同，后续路径可以不同。</p>
-<small>构筑 B 取配套最完整的一项，实战 C 看最后两战的资源联动和有效伤害。两项各占一半。通关时 R = 0.1 + 0.9 × 综合分，落败时 R = 0。此处没有真人打分。高构筑低实战的筛选条件为 B ≥ 0.7 且 C &lt; 0.3。<br>实战记录不能证明是哪套构筑造成了伤害，可能遗漏格挡、状态、跨回合联动和遗物贡献。仅在本地展示。</small></footer>
+<footer><p><span id="scope">所有策略都由同一个 JoyRM 复算。只有 Judge 用此奖励训练。每个角色 64 个开发开局，双方起点相同，后续路径可以不同。</span></p>
+<small id="method">构筑 B 取配套最完整的一项，实战 C 看最后两战的资源联动和有效伤害。两项各占一半。通关时 R = 0.1 + 0.9 × 综合分，落败时 R = 0。此处没有真人打分。高构筑低实战的筛选条件为 B ≥ 0.7 且 C &lt; 0.3。<br>实战记录不能证明是哪套构筑造成了伤害，可能遗漏格挡、状态、跨回合联动和遗物贡献。仅在本地展示。</small></footer>
 <script id="data" type="application/json">{{payload}}</script>
 <script>
 const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const proof=data.version===2;
+if(proof){
+ $('edition').textContent='SPIREJOY　 /　 JOYRM 2　 /　 A10';
+ $('scope').textContent='四种策略均由独立评分器 JoyRM 2 复算。只有 Proof 用这个版本的奖励训练。每个角色 64 个开发开局，后续路径可能分叉。';
+ $('method').textContent='B 是纸面潜力。P 是同一个核心和配套在最后两战实际配合后的得分。C 是同回合资源链打出的有效伤害分。J = (P + C) / 2。R 为通关时的 0.1 + 0.9 × J，失败为 0。仅规则估计，状态、遗物、被动和延迟收益可能误判。构筑高、实战低按 B ≥ 0.7 且 C < 0.3 筛选。';
+ for (const [v,n] of [['miss','左侧有配套，没兑现'],['paid','左侧两战都兑现'],['marked','左侧综合分 ≥ 0.70']]) {
+  const o=document.createElement('option');o.value=v;o.textContent=n;$('filter').append(o);
+ }
+}
 const names={discard_returns:'弃牌获益',skill_reuse:'技能再利用',draw_trigger:'补牌触发',turnover:'费用周转',repeat_plays:'连续出牌',burn_engine:'消耗联动',scaling_hits:'力量多段',attack_chain:'攻击复制',tokens:'衍生牌',hit_trigger:'命中触发',guard_engine:'格挡联动',draw:'补牌',discard:'主动弃牌',skill:'技能',energy:'回费',spender:'费用出口',free:'免费牌',burn:'主动消耗',multihit:'多段攻击',rapid_attack:'快攻',token:'衍生牌来源','rapid_attack|token':'快攻或衍生牌',guard:'格挡'};
 const score=x=>x==null?'—':x.toFixed(3);
 const add=(p,t,s='',c='')=>{const el=document.createElement(t);el.className=c;el.textContent=s;p.append(el);return el};
 const line=(p,a,b)=>{let r=add(p,'div','','line');add(r,'span',a);add(r,'b',b)};
 const bar=(p,n)=>{const r=add(p,'div','','bar');add(r,'div').style.width=n*100+'%'};
 const group=(p,title,v,show=false)=>{const d=add(p,'details');d.open=show;const s=add(d,'summary',title);add(s,'span',score(v));bar(d,v);return d};
+const kinds={
+ discard_auto:'弃牌后同一实体自动出牌', paid_hit:'新增费用支付了造成伤害的出牌', post_strength_hits:'力量出现后多次命中',
+ guard_flash_hit:'格挡后触发并命中',guard_carry_spent:'格挡保留到下一轮并承伤', burn_refill:'消耗其他牌后补牌',
+ burn_guard:'消耗其他牌后获得格挡',made_hit:'生成的牌随后打出伤害',hit_debuff:'命中后敌方获得状态',
+ draw_debuff:'补牌后敌方获得状态',free_then_guard:'免费出牌紧接格挡',funded_skill_auto:'弃牌自动出牌，同回合补牌回费',
+ flashed_repeat:'触发后再次打出同名牌并命中'
+};
+function evidence(box,g){
+ const section=add(box,'section');add(section,'h3','构筑兑现 P');
+ const rows=g.matches.filter(x=>x.potential>0);
+ if(!rows.length){add(section,'p','没有找到功能配套完整的组合。');return}
+ add(section,'p',g.credited?'计分方向为'+names[g.credited]+' · '+rows[0].anchor:'未找到配套兑现证据，可能缺少记录。',g.credited?'muted':'flag');
+ add(section,'small','取兑现分最高的一组。每战 0 / 1 / ≥2 次有效出牌分别记 0 / 0.75 / 1，跨战取平均。# 是该战的事件序号。');
+ for (const [j,m] of rows.entries()){
+  const d=group(section,names[m.family]+' · '+m.anchor,m.credit,!j);
+  add(d,'p','纸面 '+score(m.potential)+' × 兑现系数 '+score(m.gate));
+  for(const [i,list] of m.proofs.entries()){
+   add(d,'b',g.fights[i].title+'　·　'+list.length+' 次');
+   for(const p of list){
+    add(d,'p','第 '+p.turn+' 回合　'+kinds[p.kind]);
+    const ids=new Map([[p.anchor_play,m.anchor],[p.partner_play,p.partner],[p.result_play,p.result],...p.additional_plays.map((id,n)=>[id,p.also[n]])]);
+    add(d,'small',[...ids].sort((a,b)=>a[0]-b[0]).map(([id,card])=>card+' #'+id).join('　→　'));
+   }
+   if(!list.length)add(d,'small','没有符合条件的出牌记录。');
+  }
+ }
+}
 function panel(tag,g){
  const box=add($('board'),'article'), head=add(box,'section','','hero');
  line(head,data.labels[tag]+'　·　'+g.size+' 张',g.won?'通关':'止步第 '+g.floor+' 层');
  const row=add(head,'div','','grid');
- for(const [label,k] of [['构筑 B','build'],['实战 C','combat'],['综合 J','joy'],['奖励 R','reward']]){
+ if(proof) row.className+=' five';
+ for(const [label,k] of [['潜力 B','build'],...(proof?[['兑现 P','realized']]:[]),['实战 C','combat'],['综合 J','joy'],['奖励 R','reward']]){
   const node=add(row,'div');add(node,'small',label);add(node,'b',score(g[k]));
  }
  add(head,'small',g.won?'两场末幕首领战均有记录':'败局无奖励，缺失的分项留空');
  const s=add(box,'section'),best=g.profiles[g.strongest];
- add(s,'h2',best?names[g.strongest]+'　·　'+best.anchor:'未识别到配套齐全的方向');
+ add(s,'h2',best?'纸面 · '+names[g.strongest]+'　·　'+best.anchor:'未识别到配套齐全的方向');
  if(best)add(s,'p',best.seen?'有 '+best.seen+' 场首领战打出了这张核心牌':'注意，首领战未记录这张核心牌打出',best.seen?'muted':'flag');
  const t=add(s,'div','','tags'),note=add(s,'p','点一张牌，查看少一张时的构筑分。只重算牌组，不重演战斗。','note');
  let last;
@@ -54,7 +92,8 @@ function panel(tag,g){
   b.onclick=()=>{if(last)last.className=last.className.replace(' chosen','');last=b;b.className+=' chosen';
    note.textContent='假设少一张「'+card+'」，B 从 '+score(g.build)+' 变成 '+score(v)+'。最强方向为'+(names[theme]||'未成型')+'。仅用于诊断。'};
  }
- const a=add(box,'section');add(a,'h3','构筑分是怎么来的');add(a,'small','下列方向中取最高分。展开查看各项配套和缺口。');
+ if(proof)evidence(box,g);
+ const a=add(box,'section');add(a,'h3','纸面潜力 B');add(a,'small','下列方向中取最高分。展开查看各项配套和缺口。');
  let i=0;
  for(const [k,v] of Object.entries(g.profiles)){
   const d=group(a,names[k]+' · '+v.anchor,v.score,i++===0);
@@ -62,7 +101,7 @@ function panel(tag,g){
   add(d,'small','核心出现于 '+v.seen+' 场首领战，各类配套同战打出 '+v.together+' 场　·　'+(v.missing.length?'缺 '+v.missing.map(r=>names[r]).join('、'):'支撑最弱项为'+names[v.weakest]));
  }
  if(!i)add(a,'p','当前词表里没有找到核心功能。');
- const combat=add(box,'section');add(combat,'h3','实战分是怎么来的');
+ const combat=add(box,'section');add(combat,'h3','实战联动 C');
  add(combat,'small','箭头表示资源流向，右侧数字是沿此路径分摊的有效伤害。同一击只计一次。');
  for(const [j,f] of g.fights.entries()){
   const d=group(combat,'第 '+(j+1)+' 战 · '+f.title,f.score,true);
@@ -73,13 +112,13 @@ function panel(tag,g){
  if(!g.fights.length)add(combat,'p','没有可结算的末幕首领战。');
 }
 for(const id of ['left','right'])for(const [k,v] of Object.entries(data.labels))add($(id),'option',v).value=k;
-$('left').value='judge';$('right').value='binary';
+$('left').value=data.primary;$('right').value='binary';
 let pos=0;
 function render(delta=0){
  const hero=$('hero').value,l=$('left').value,r=$('right').value,mode=$('filter').value,q=$('find').value.trim();
  const a=data.games[l][hero],b=data.games[r][hero],matches=a.map((g,i)=>i).filter(i=>{
   const x=a[i],y=b[i];return (!q||String(data.ids[i]).includes(q)||x.cards.some(v=>v[0].includes(q)))&&
-  (mode==='all'||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
+  (mode==='all'||mode==='miss'&&x.won&&x.build>0&&!x.realized||mode==='paid'&&x.won&&x.credited&&x.matches[0].proofs.every(t=>t.length)||mode==='marked'&&x.won&&x.joy>=.7||mode==='both'&&x.won&&y.won||mode==='one'&&x.won||mode==='diff'&&x.won&&x.build>=.7&&x.combat<.3||mode==='unseen'&&x.won&&x.strongest&&!x.profiles[x.strongest].seen);
  });
  $('board').replaceChildren();$('prev').disabled=$('next').disabled=matches.length<2;
  if(!matches.length){$('status').textContent='暂无匹配开局。可切换筛选条件。';return}

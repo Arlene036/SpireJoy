@@ -236,7 +236,7 @@ J 的均分按胜场计算。把败局记 0 后，Judge 相对纯胜负的每开
 
 ```sh
 uv run --locked python judge_views.py play Silent 97100000 --folder runs/judge/unpacked/judge --full > run.jsonl
-uv run --locked python -m joyrm --pretty --audit run.jsonl
+uv run --locked python -m joyrm --version 1 --pretty --audit run.jsonl
 uv run --locked python judge_views.py play Ironclad 97100000 --folder runs/judge/unpacked/binary
 ```
 

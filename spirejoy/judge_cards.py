@@ -1,11 +1,11 @@
 """Render terminal receipts from the independent evaluator. Local use only."""
 
+import argparse
 import json
 from pathlib import Path
 
-from joyrm import RewardModel
 from joyrm.evidence import audit
-from judge_trial import DEV, NAMES, POLICIES, ROOT, verify
+from judge_views import version
 from v2_blind import LABELS, name
 from v9_collect import ROLES, read
 
@@ -40,17 +40,40 @@ def describe(game, model):
             role: [name(k) + (f" ×{v}" if v > 1 else "") for k, v in partners.items()]
             for role, partners in profile["partners"].items()
         }
+    for m in receipt.get("matches", []):
+        m["anchor"] = name(m["anchor"])
+        for b, proofs in zip(logs, m["proofs"], strict=True):
+            for row in proofs:
+                row["partner"] = name(row["partner"])
+                row["result"] = name(b["events"][row["result_play"]][1][3][2])
+                row["also"] = [
+                    name(b["events"][j][1][3][2]) for j in row["additional_plays"]
+                ]
     return dict(
         receipt, cards=cards, won=game["won"], floor=game["floor"], size=len(pile)
     )
 
 
-def generate():
-    model = RewardModel()
-    data = {"games": {}, "ids": list(DEV), "labels": {}}
+def generate(label="judge"):
+    trial, _, cls, number = version(label)
+    model = cls()
+    DEV, NAMES, POLICIES, ROOT, verify = (
+        trial.DEV,
+        trial.NAMES,
+        trial.POLICIES,
+        trial.ROOT,
+        trial.verify,
+    )
+    data = {
+        "version": number,
+        "primary": label,
+        "games": {},
+        "ids": list(DEV),
+        "labels": {},
+    }
     for tag in reversed(POLICIES):
         folder, _ = verify(tag)
-        data["labels"][tag] = NAMES["rules" if tag == "judge" else tag]
+        data["labels"][tag] = NAMES["rules" if tag == label else tag]
         data["games"][tag] = {
             r: [describe(read(folder / f"{r}-{s}.gz")[0], model) for s in DEV]
             for r in ROLES
@@ -63,4 +86,6 @@ def generate():
 
 
 if __name__ == "__main__":
-    generate()
+    cli = argparse.ArgumentParser()
+    cli.add_argument("label", nargs="?", choices=["judge", "proof"], default="judge")
+    generate(cli.parse_args().label)

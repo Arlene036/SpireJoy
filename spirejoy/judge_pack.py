@@ -1,5 +1,6 @@
 """Build a policy-free, stdlib-only JoyRM distribution and test it in isolation."""
 
+import argparse
 import json
 import os
 import subprocess
@@ -9,18 +10,22 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from joyrm import MODEL, RewardModel
+from joyrm.evidence import audit
+from joyrm.realized import RealizedRewardModel
 from judge_trial import ROOT
+from proof_trial import ROOT as PROOF
 from v9_collect import digest, read
 
 
-def pack():
-    model = RewardModel()
+def pack(version=1):
+    model = RealizedRewardModel() if version == 2 else RewardModel()
+    root = PROOF if version == 2 else ROOT
     # Use exactly the producer's resource ledger, without its NumPy calibration code.
     src = Path("v9_score.py").read_text()
     ledger = src[src.index("class Lots:") : src.index("def fights(")]
     example = next(
         g
-        for path in sorted((ROOT / "eval-binary").glob("Silent-*.gz"))
+        for path in sorted((root / "eval-binary").glob("Silent-*.gz"))
         for g in read(path)
         if g["won"]
     )
@@ -28,19 +33,35 @@ def pack():
         "example_deck": {"deck": ["INFLAME", "TWIN_STRIKE"]},
         "example_run": {k: example[k] for k in ("deck", "bosses", "won")},
     }
-    dest = ROOT / "JoyRM-1.zip"
-    with TemporaryDirectory() as tmp:
+    if version == 2:
+        paid = next(
+            g
+            for path in sorted((root / "eval-binary").glob("Ironclad-*.gz"))
+            for g in read(path)
+            if g["won"] and model.evaluate(g)["realized"] > 0
+        )
+        cases["example_paid"] = {k: paid[k] for k in ("deck", "bosses", "won")}
+    dest = root / f"JoyRM-{version}.zip"
+    with TemporaryDirectory(dir=root) as tmp:
         folder = Path(tmp)
-        with ZipFile(dest, "w", ZIP_DEFLATED) as z:
+        candidate = folder / dest.name
+        with ZipFile(candidate, "w", ZIP_DEFLATED) as z:
+            if version == 2:
+                z.write("JOYRM2.md")
             for f in ["../LICENSE", "../NOTICE", "JOYRM.md"]:
                 z.write(f, Path(f).name)
             for p in [
                 MODEL,
                 MODEL.with_name("__init__.py"),
-                MODEL.with_name("__main__.py"),
+                MODEL.with_name("realized.py"),
                 MODEL.with_name("evidence.py"),
             ]:
                 z.write(p, "joyrm/" + p.name)
+            entry = MODEL.with_name("__main__.py").read_text()
+            z.writestr(
+                "joyrm/__main__.py",
+                entry.replace("DEFAULT_VERSION = 2", f"DEFAULT_VERSION = {version}"),
+            )
             z.writestr(
                 "v9_score.py",
                 "from collections import Counter, defaultdict, deque\n\n" + ledger,
@@ -51,7 +72,7 @@ def pack():
                     name + "_score.json",
                     json.dumps(model.evaluate(case), allow_nan=False, indent=2) + "\n",
                 )
-        with ZipFile(dest) as z:
+        with ZipFile(candidate) as z:
             if z.testzip():
                 raise ValueError("invalid model package")
             z.extractall(folder)
@@ -63,9 +84,30 @@ def pack():
             )
             if json.loads(raw) != model.evaluate(case):
                 raise ValueError("unexpected score outside repository")
+            report = json.loads(
+                subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-E",
+                        "-S",
+                        "-m",
+                        "joyrm",
+                        "--audit",
+                        name + ".json",
+                    ],
+                    cwd=folder,
+                    env={"PATH": os.defpath},
+                )
+            )
+            expected = model.evaluate(case)
+            if report != {**expected, "audit": audit(model, case, expected)}:
+                raise ValueError("unexpected audit outside repository")
             print(name, "isolated OK", json.loads(raw)["build"])
+        candidate.replace(dest)
     print(dest, dest.stat().st_size, digest(dest))
 
 
 if __name__ == "__main__":
-    pack()
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--version", type=int, choices=[1, 2], default=1)
+    pack(cli.parse_args().version)

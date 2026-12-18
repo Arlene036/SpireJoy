@@ -3,26 +3,36 @@
 import argparse
 import json
 import sys
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import chord_fit
 import horizon_choices
+import judge_audit
 import judge_fit
+import judge_trial
 import loom_views
 import prism_package
 import prism_report
+import proof_audit
+import proof_trial
 from axis_rollout import OPENINGS
 from duet_play import main
 from horizon_report import public_training
 from joyrm import RewardModel
-from judge_audit import held, observe
-from judge_trial import DEV, NAMES, POLICIES, ROOT, files, verify, weights
+from joyrm.realized import RealizedRewardModel
 from pulse_reward import Pulse
 from v9_collect import digest
 from weave_checks import context
 
-LABELS = ("judge", "binary")
+
+def version(tag):
+    if tag == "proof":
+        return proof_trial, proof_audit, RealizedRewardModel, 2
+    if tag == "judge":
+        return judge_trial, judge_audit, RewardModel, 1
+    raise ValueError("unknown trial")
 
 
 def portable(sources):
@@ -38,19 +48,24 @@ def portable(sources):
     return result
 
 
-def run(folder, role, opening, *, full=False):
+def run(folder, role, opening, *, full=False, tag="judge"):
+    _, _, backend, number = version(tag)
+    LABELS = (tag, "binary")
     g = loom_views.run(folder, role, opening, full=True, allowed=LABELS)
     if full:
         return g
     meta = json.loads((folder / "summary.json").read_text())
-    if meta["label"] == "judge":
-        for p in ("joyrm/model.json", "joyrm/__init__.py", "v9_score.py"):
+    if meta["label"] == tag:
+        paths = ["joyrm/model.json", "joyrm/__init__.py", "v9_score.py"]
+        if number == 2:
+            paths.append("joyrm/realized.py")
+        for p in paths:
             if (
                 digest(Path(__file__).parent / p)
                 != portable(meta["config"]["scorer"])[p]
             ):
                 raise ValueError("scorer changed")
-    receipt = RewardModel().evaluate(g)
+    receipt = backend().evaluate(g)
     pulse = Pulse(role)
     return {
         "policy": meta["label"],
@@ -59,37 +74,43 @@ def run(folder, role, opening, *, full=False):
         "cards": len(g["deck"]),
         "proxy_high": pulse.target(g) >= pulse.reference["cut"],
         "joyrm": receipt,
-        "terminal_reward": receipt["reward"]
-        if meta["label"] == "judge"
-        else int(g["won"]),
+        "terminal_reward": receipt["reward"] if meta["label"] == tag else int(g["won"]),
     }
 
 
-def menus():
-    horizon_choices.generate(root=ROOT, policies=files, labels=NAMES)
-    for tag in LABELS:
-        result = context(tag, get_weights=weights)
-        (ROOT / f"context-{tag}.json").write_text(
+def menus(tag="judge"):
+    trial = version(tag)[0]
+    LABELS = (tag, "binary")
+    horizon_choices.generate(root=trial.ROOT, policies=trial.files, labels=trial.NAMES)
+    for label in LABELS:
+        result = context(label, get_weights=trial.weights)
+        (trial.ROOT / f"context-{label}.json").write_text(
             json.dumps(result, allow_nan=False, indent=2) + "\n"
         )
 
 
-def report():
+def report(tag="judge"):
+    trial, audit, _, number = version(tag)
+    ROOT, DEV, POLICIES = trial.ROOT, trial.DEV, trial.POLICIES
+    LABELS = (tag, "binary")
+    fields = ("build_win", "combat_win", "joy_win", "payout")
+    if number == 2:
+        fields += ("realized_win", "marked")
     d = prism_report.report(
         root=ROOT,
         dev=DEV,
-        tag="judge",
+        tag=tag,
         labels=POLICIES[1:],
         policies_to_run=POLICIES,
         validated=lambda k: (
-            judge_fit.validate() if k == "judge" else chord_fit.validate(k)
+            judge_fit.validate(k) if k in ("judge", "proof") else chord_fit.validate(k)
         ),
-        check=verify,
-        menu_files=files,
-        observe=observe,
-        fields=("build_win", "combat_win", "joy_win", "payout"),
+        check=trial.verify,
+        menu_files=trial.files,
+        observe=audit.observe,
+        fields=fields,
         source_panel=OPENINGS,
-        extra_comparisons=(("judge", "chord"),),
+        extra_comparisons=((tag, POLICIES[-2]),),
     )
     if any(
         x["training"] != d["training"]["binary"]["training"]
@@ -97,29 +118,41 @@ def report():
     ):
         raise ValueError("different training samples")
     d["training"] = public_training(d["training"])
-    cfg = d["training"]["judge"]["config"]
-    cfg["scorer"] = portable(cfg["scorer"])
-    d["held_reward_check"] = held()
+    for entry in d["training"].values():
+        cfg = entry["config"]
+        if "scorer" in cfg:
+            cfg["scorer"] = portable(cfg["scorer"])
+    d["held_reward_check"] = audit.held()
+    if number == 2:
+        d["fit_coverage"] = json.loads((ROOT / "fit_coverage.json").read_text())
+        d["audit_sha256"] = {
+            k: digest(Path(k))
+            for k in ("joyrm/evidence.py", "proof_audit.py", "judge_audit.py")
+        }
     d["context"] = {}
-    for tag in LABELS:
-        x = json.loads((ROOT / f"context-{tag}.json").read_text())
-        if x["actor"] != d["actors"][tag][-1]:
+    for label in LABELS:
+        x = json.loads((ROOT / f"context-{label}.json").read_text())
+        if x["actor"] != d["actors"][label][-1]:
             raise ValueError("context mismatch")
-        d["context"][tag] = x
+        d["context"][label] = x
     (ROOT / "report.json").write_text(
         json.dumps(d, indent=2, sort_keys=True, allow_nan=False) + "\n"
     )
 
 
-def package():
+def package(tag="judge"):
+    trial, _, _, number = version(tag)
+    ROOT, DEV = trial.ROOT, trial.DEV
+    LABELS = (tag, "binary")
     docs = [
         Path(s)
         for s in (
-            "JUDGE.md",
+            f"{tag.upper()}.md",
+            *(["JOYRM2.md"] if number == 2 else []),
             "JOYRM.md",
             "../LICENSE",
             "../NOTICE",
-            "results/judge.json",
+            f"results/{tag}.json",
         )
     ]
     if digest(docs[-1]) != digest(ROOT / "report.json"):
@@ -133,7 +166,7 @@ def package():
             for path in src.glob("*.e2ew"):
                 (out / path.name).symlink_to(path.resolve())
             summary = json.loads((src / "summary.json").read_text())
-            if label == "judge":
+            if label == tag:
                 cfg = summary["config"]
                 cfg["scorer"] = portable(cfg["scorer"])
             (out / "summary.json").write_text(
@@ -144,24 +177,28 @@ def package():
             model_root=folder,
             dev=DEV,
             labels=LABELS,
-            runner=run,
-            name="Judge",
+            runner=partial(run, tag=tag),
+            name=tag.capitalize(),
             files=[
                 *docs,
                 ROOT / "choices.html",
                 ROOT / "rewards.html",
-                ROOT / "JoyRM-1.zip",
+                ROOT / f"JoyRM-{number}.zip",
             ],
         )
 
 
-if __name__ == "__main__":
+def cli_main(tag="judge"):
     if sys.argv[1:2] == ["play"]:
         sys.argv.pop(1)
-        main(run, ROOT / "judge")
+        main(partial(run, tag=tag), version(tag)[0].ROOT / tag)
     else:
         cli = argparse.ArgumentParser()
         cli.add_argument("command", choices=["menus", "report", "package"])
         {"menus": menus, "report": report, "package": package}[
             cli.parse_args().command
-        ]()
+        ](tag)
+
+
+if __name__ == "__main__":
+    cli_main()

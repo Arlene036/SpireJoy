@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+import judge_score
 import weave_fit
 from axis_rollout import OPENINGS
 from chord_extend import more
@@ -13,8 +14,6 @@ from chord_fit import config as paired_config
 from chord_fit import valid_step
 from chord_fit import validate as comparison
 from chord_loss import adjust, fork_loss, preferences
-from judge_score import OUTPUT, scores
-from judge_trial import ROOT
 from junction_data import load, menu
 from loom_fit import RATE, STEPS, objective
 from prism_cache import ROUTES
@@ -27,22 +26,31 @@ from v9_collect import ROLES, digest
 LABEL = "judge"
 
 
+def inputs(label):
+    if label == "proof":
+        import proof_score
+
+        return proof_score
+    if label == LABEL:
+        return judge_score
+    raise ValueError("unknown terminal model")
+
+
 def config(label):
-    if label != LABEL:
-        raise ValueError("unknown arm")
+    source = inputs(label)
     cfg = paired_config("chord")
-    cfg["terminal_source"] = digest(OUTPUT)
+    cfg["terminal_source"] = digest(source.OUTPUT)
     cfg["sources"]["judge_fit"] = digest(Path(__file__))
-    cfg["scorer"] = scores()["sources"]
+    cfg["scorer"] = source.scores()["sources"]
     return cfg
 
 
-def batch():
+def batch(label=LABEL):
     import torch
 
     from loom_batches import collate
 
-    forks = scores()["forks"]
+    forks = inputs(label).scores()["forks"]
     data = load()
     extras = more(data)
     if set(forks) != {r["key"] for r in data}:
@@ -67,9 +75,9 @@ def batch():
     return b, y
 
 
-def prepare(folder):
+def prepare(folder, label=LABEL):
     # Replace the old scalar before any advantage estimation or optimizer work.
-    records = scores()["natural"]
+    records = inputs(label).scores()["natural"]
     parts, x, stats = targets("binary", OPENINGS)
     cursor = 0
     jobs = iter(parts)
@@ -114,12 +122,20 @@ def prepare(folder):
 
 
 def validate(label=LABEL):
-    folder = ROOT / label
+    folder = inputs(label).OUTPUT.parent / label
     d = json.loads((folder / "summary.json").read_text())
     weave_fit.check_comparator(d["training"])
+    expected = config(label)
+    # The released JoyRM 1 checkpoint predates explicit routing. Accept its exact
+    # published weights and trainer digest while still checking every input.
+    if label == LABEL and d["config"] != expected:
+        prior = json.loads(Path("results/judge.json").read_text())["training"][LABEL]
+        if d["checkpoint"] == prior["checkpoint"] and d["actors"] == prior["actors"]:
+            expected["sources"]["judge_fit"] = prior["config"]["sources"]["judge_fit"]
+
     if not (
         d["label"] == label
-        and d["config"] == config(label)
+        and d["config"] == expected
         and d["actors"] == list(map(digest, actor_files(folder)))
         and d["checkpoint"] == digest(folder / "joint.pt")
         and len(d["path"]) == STEPS + 2
@@ -141,7 +157,7 @@ def fit(label, rows, info, pairs):
     from loom_batches import check
     from loom_net import groups
 
-    folder = ROOT / label
+    folder = inputs(label).OUTPUT.parent / label
     if (folder / "summary.json").exists():
         if validate(label)["training"] != info:
             raise ValueError("mismatched natural sample")
@@ -219,21 +235,25 @@ def fit(label, rows, info, pairs):
     print("saved", label, flush=True)
 
 
-def main():
+def main(label=LABEL):
     import torch
 
     from loom_batches import check
 
     torch.set_num_threads(3)
-    with TemporaryDirectory(dir=ROOT) as f:
-        rows, stats = prepare(Path(f))
+    with TemporaryDirectory(dir=inputs(label).OUTPUT.parent) as f:
+        rows, stats = prepare(Path(f), label)
         stats["errors"] = check(model_for("binary"), rows)
         for other in ("binary", "chord"):
             if comparison(other)["training"] != stats:
                 raise ValueError("unmatched control")
         print("natural batch checked", stats["errors"], flush=True)
-        fit(LABEL, rows, stats, batch())
+        fit(label, rows, stats, batch(label))
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    cli = argparse.ArgumentParser()
+    cli.add_argument("label", choices=["judge", "proof"], nargs="?", default=LABEL)
+    main(cli.parse_args().label)
