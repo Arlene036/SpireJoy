@@ -1,8 +1,8 @@
-# SpireJoy · Wake and JoyRM 8
+# SpireJoy · Braid and JoyRM 9
 
-**Wake** shares a Transformer backbone across Ironclad and Silent and trains the build and combat towers together. **JoyRM 8** is a separate rule-based model that evaluates a completed game in an isolated Python process. Simulator trajectories supply all policy training data. Human gameplay informs the scoring design. No human moves or ratings enter training.
+**Braid** trains two Transformer towers for building and fighting, shared by Ironclad and Silent. **JoyRM 9** is a separate rule-based model. It consumes a completed trajectory and produces one terminal payment. Only simulator actions enter policy training. Human gameplay informs hypotheses about enjoyable builds.
 
-[Experiment report in Chinese](spirejoy/WAKE.md) · [Scoring guide](spirejoy/JOYRM8.md) · [Reward model](spirejoy/joyrm/wake.py) · [Training](spirejoy/wake_fit.py) · [Results](spirejoy/results/wake.json)
+[Chinese report](spirejoy/BRAID.md) · [Scorer guide](spirejoy/JOYRM9.md) · [Reward model](spirejoy/joyrm/braid.py) · [Training](spirejoy/braid_fit.py) · [Aggregate results](spirejoy/results/braid.json)
 
 ## Results
 
@@ -10,15 +10,13 @@
 | --- | --- | --- | --- | --- | --- |
 | Instinct | 202/256 (78.9%) | 56/202 (27.7%) | 56/256 (21.9%) | 110 · 27 | 92 · 29 |
 | Win only | 196/256 (76.6%) | 56/196 (28.6%) | 56/256 (21.9%) | 107 · 39 | 89 · 17 |
-| Wake | 188/256 (73.4%) | 58/188 (30.9%) | 58/256 (22.7%) | 100 · 34 | 88 · 24 |
+| Braid | 191/256 (74.6%) | 61/191 (31.9%) | 61/256 (23.8%) | 104 · 34 | 87 · 27 |
 
-Each policy played the same 128 development openings per character in simulator v0.111.0. Win only uses the same training sample, initial policy and update budget. Instinct is the original reference. H counts wins at or above the fixed [Pulse](spirejoy/pulse_reward.py) thresholds of 0.7694 for Ironclad and 0.7559 for Silent. Pulse and JoyRM both use combat logs. Neither establishes human enjoyment or learnability. The 1,000 test openings per character remain separate.
+Each policy played the same 128 development openings per character in simulator v0.111.0. Instinct is the original reference. Win only holds the training data, starting policy and update budget fixed. H counts wins meeting the fixed [Pulse](spirejoy/pulse_reward.py) thresholds of 0.7694 and 0.7559 for Ironclad and Silent respectively. Both judges rely on overlapping evidence from battle logs. Neither measures human enjoyment. The 1,000 evaluation openings per character are still reserved.
 
-Wake minus Win only, in percentage points with paired 95% intervals, gives -3.12 [-7.81, +1.56] for wins, +2.28 [-4.91, +9.23] for high scores per win and +0.78 [-4.69, +6.25] for high scores per start. The bootstrap resampled opening seeds 5,000 times with both characters kept together. It excludes variation from retraining.
+Paired differences versus Win only in percentage points were -1.95 [-6.64, +2.34] for win rate, +3.37 [-4.32, +11.09] for high wins per win and +1.95 [-3.91, +8.20] for high wins per start. Intervals cover 95% of 5,000 opening bootstrap samples, each keeping both characters together. They exclude variation from retraining.
 
-At the training judge's separate J ≥ 0.70 threshold, Wake reached 20/188 (10.6%) / 20/256 (7.8%) per win and per start respectively. Win only reached 22/196 (11.2%) / 22/256 (8.6%). The same judge scores both policies at evaluation. Mean terminal payments per start were 0.2642 and 0.2818. Both metrics are proxies. Human enjoyment and learning transfer have yet to be measured.
-
-Silent gained seven high wins while losing one win. Ironclad lost five high wins and seven wins. Winning decks grew slightly for both. The training objective fell by 0.0176 per start (paired 95% interval −0.0419 to +0.0065). This experimental policy has not replaced the deployed champion.
+At J ≥ 0.70, the training judge flagged 18/191 (9.4%) of the policy's wins and 19/196 (9.7%) of Win only's wins. Mean payments across all starts were 0.2600 and 0.2677. The target of over 70% high wins remains unmet. This is an experimental release.
 
 ## Architecture
 
@@ -63,7 +61,7 @@ Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
                 Training  ·  sample from softmax(logits / T)
                 Evaluation  ·  highest legal logit
 
-        MODEL 2    JoyRM 8 · independent terminal evaluator
+        MODEL 2    JoyRM 9 · independent terminal evaluator
 
              [final deck]    [boss 1 events]    [boss 2 events]
                   │           [Strength at each event]   │
@@ -92,7 +90,7 @@ The fourth block in each tower uses the same self-attention and SwiGLU layout as
 
 ## Independent reward model
 
-The [training bridge](spirejoy/wake_rewards.py) runs a [standalone rule model](spirejoy/joyrm/wake.py) in a separate Python process. It reads the final permanent deck, outcome and two final boss logs. The [passive observer](spirejoy/wake_observe.py) aligns each event with current Strength, status ownership and the IDs of cards granted Sly in this fight. We check the evaluator and replay hashes before loading the 2,464 terminal payments.
+The [training bridge](spirejoy/braid_rewards.py) runs a [standalone rule model](spirejoy/joyrm/braid.py) in a separate Python process. It reads the final permanent deck, outcome and two final boss logs. The [passive observer](spirejoy/wake_observe.py) aligns each event with current Strength, status ownership and the IDs of cards granted Sly in this fight. We check the evaluator and replay hashes before loading the 2,464 terminal payments.
 
 For each candidate interaction $g$ and fight $f$, $u_{gf}$ ranges from zero to two. [Ordinary interactions](spirejoy/joyrm/realized.py) count up to two distinct result plays supported by actual partner events. Two additional tests require an attributable player status supplied by a permanent card.
 
@@ -126,11 +124,13 @@ $$
 
 A [sequence of hits at zero energy](https://www.bilibili.com/video/BV1b7eS6CExL/?t=1083) and a [turn with repeated discard choices and energy gains](https://www.bilibili.com/video/BV1zbXhBEENZ/?t=2397) motivated the distinction between resources generated and outcomes delivered. These observations are from archived human gameplay clips. We infer no emotional labels from them. The rule can miss delayed damage and passive interactions.
 
-$S$ measures retained Strength growth. For each effective hit in a player play, take the minimum of Strength at play start, at the hit and at the last event of the fight. Subtract opening Strength floored at zero, then clamp the difference $x$ to zero from below. Weight $x/(10+x)$ by the hit's share of total effective damage and sum. Average across both fights. This measures co-occurrence with effective hits. It cannot identify causal damage.
+$S$ measures retained Strength growth. Count increases above the nonnegative opening baseline only when a positive self receipt matches a simultaneous increase in the player's snapshots. A direct source must be a permanent play with a Strength role. A passive trigger must follow a unique permanent source type with a Strength role. This requirement can miss passive effects with incomplete metadata. Debit decreases from the oldest remaining grants first.
+
+For each player hit from another permanent card type, cap the growth $x$ by the eligible grants still present at the end and already present before the play. Also cap it by the observed growth at play start, impact and close. Weight $x/(10+x)$ by the fraction of effective damage dealt by the hit. Sum within each fight and average across both fights. These are co-occurrences. The measured damage includes the base attack.
 
 $E$ measures attacks that recur after support. The same permanent instance must hit, finish, get drawn again and hit again. Require either an extra draw supplied by a different instance or an in-play exhaust of another permanent instance after the previous play began and before the redraw, in the repeat turn or the turn immediately before it. For each fight take the square root of repeated damage divided by all effective damage. Average the two fights. An [archived human run](https://www.bilibili.com/video/BV1LpPQzPErg/?t=1426) motivated this check. The same artwork can appear repeatedly without identifying a particular physical instance. A long fight can also produce coincidental redraws. [Delayed damage](https://www.bilibili.com/video/BV1yNNGzKEFC/?t=2708) may fall outside all play scopes.
 
-$D$ flags a nonbasic attack or power with a specific missing partner role, drawn before the final turn in both fights, with no observed use. Active discard, exhaust, resource links, utility roles and complete alternate combinations clear the flag. An unknown role is never enough. The penalty applies at most once.
+$D$ scores evidence of stranded draws of eligible permanent attacks or powers. Exclude basic and utility cards, active discards, exhausts, played cards, witnessed links and alternate supported combinations. Only count draws before the last turn. A known missing role with opportunities in both fights scores 1. Two distinct turns in only one fight with a missing role score 0.5. An unclassified role needs three distinct turns across both fights and scores 0.25. Use only the largest value. An early bridge or a situational counter may be underused in the last two fights. This rule cannot establish that the initial pick was a mistake.
 
 $$
 B_0=0.35P+0.30C+0.35U
@@ -151,7 +151,7 @@ The recurrence and growth terms share the remaining room in the score. Squaring 
 The [simulator sample](spirejoy/axis_rollout.py) has 128 full trajectories per character and 195,395 decisions with multiple legal choices. We sample every reward-menu decision, one quarter of other build decisions and one sixteenth of combat decisions, independently of the terminal outcome. We also train on stochastic actions taken after each intervention at 88 selected menus. The forced option is excluded from PPO. This gives 19,858 natural and 40,398 post-intervention samples with all their legal alternatives. Each source contributes half the mass within each decision type. We check stored logits and states against the parent policies. Sampling temperature is 2.5 at card rewards and 1 elsewhere, except for a 1/128 chance of temperature 5 per combat decision. A four-fold ridge baseline uses states from other openings within each source, character and decision type. Both characters contribute equal mass per type.
 
 ```text
-y    = W for Win only, R for Wake
+y    = W for Win only, R for Braid
 A    = (y − predicted y) / RMS(y − predicted y)
 p    = softmax(logits / temperature)
 r    = p(action) / p_old(action)
@@ -181,53 +181,66 @@ Only changing the common scale of all logits cannot improve this menu loss. The 
 
 ## Build behavior
 
-| Character | Policy | Winning deck | Skip rate | End gain / boss | Strength paid | Gap paid | Both bosses linked |
+| Class | Agent | Winning deck | Skips | Net Strength / fight | Growth bonus | Idle penalty | Same core twice | Same-turn use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | Win only | 33.25 | 684/2896 (23.6%) | +15.04 | 67/107 | 2/107 | 78/107 | 60.1% |
+| Ironclad | Braid | 33.44 | 647/2881 (22.5%) | +14.94 | 67/104 | 4/104 | 68/104 | 61.8% |
+| Silent | Win only | 35.92 | 536/2650 (20.2%) | +3.33 | 18/89 | 1/89 | 57/89 | 65.5% |
+| Silent | Braid | 36.21 | 527/2690 (19.6%) | +3.52 | 19/87 | 1/87 | 61/87 | 65.4% |
+
+Only the skip column includes losses. Same-turn use counts draws followed by play, discard or exhaust on the same turn. It does not resolve intention. On identical menus, the candidate and Win only chose different options on 118/1044 (11.3%) Ironclad and 71/1010 (7.0%) Silent states.
+
+On 784 reserved continuations at previously sampled menus, 109 winning pairs differed on Pulse. The judge ranked the high outcome first in 69/109 pairs. Removing the growth term gave 70/109 and removing the idle term gave 71/109. These checks measure agreement between rules.
+
+## Tower interventions
+
+We select one standard Act I offer by hashing the opening and character, then force each of the four options exactly once. Both characters share 12 openings. Each continuation uses its assigned towers and greedy decoding from the next decision on. These 96 comparisons are clustered by opening. They overlap the development panel and are excluded from the headline results. Removals count shop actions after the intervention.
+
+| Continuation | Wins | High wins | Payment | Shop removals | Wins after taking | Played | Both fights¹ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | Win only | 33.25 | 684/2896 (23.6%) | +15.04 | 101/107 (94.4%) | 0/107 (0.0%) | 78/107 (72.9%) |
-| Ironclad | Wake | 33.46 | 648/2875 (22.5%) | +15.33 | 95/100 (95.0%) | 0/100 (0.0%) | 62/100 (62.0%) |
-| Silent | Win only | 35.92 | 536/2650 (20.2%) | +3.33 | 51/89 (57.3%) | 0/89 (0.0%) | 57/89 (64.0%) |
-| Silent | Wake | 36.33 | 541/2690 (20.1%) | +3.25 | 50/88 (56.8%) | 0/88 (0.0%) | 62/88 (70.5%) |
+| Win only | 82/96 | 25 | 0.3013 | 120 | 63/72 | 60/63 | 43/63 |
+| Swap build | 81/96 | 23 | 0.3026 | 116 | 61/72 | 57/61 | 43/61 |
+| Swap combat | 83/96 | 29 | 0.3022 | 118 | 63/72 | 57/63 | 44/63 |
+| Swap both | 81/96 | 24 | 0.3071 | 115 | 61/72 | 55/61 | 41/61 |
 
-On fixed menus, the agents chose differently on 118/1,044 Ironclad and 72/1,010 Silent states. The gap penalty affected 0 of 384 wins. Its low coverage limits conclusions about off-theme picks.
-
-On 784 reserved continuations of training states, 109 pairs were both wins but differed on Pulse. JoyRM 8 ranked the high outcome first in 69 pairs, or 63.3% [50.0%, 74.7%] with a 95% interval over 31 informative seeds. This comparison uses two rules. It cannot establish human preference. Among the 195 winning Silent continuations, the delayed channel counted 14,147 effective damage, all from the same status type. Rotating amounts within each encounter gave 65.5 on average. This checks timing and exposes a narrow effect channel.
+¹ The last three columns exclude forced skips. Played counts wins with a permanent card of the selected type played against at least one of the final two bosses. The last column requires a play in each of the two fights. Multiple copies can qualify.
 
 ## Pick rates
 
-The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 games. Denominators count reward menus offering the card, excluding shops. Route, survival and game version can affect comparisons.
+The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent solo A10 games. The denominator is the number of reward menus offering that card. Shops are excluded. Route, survival and data collection differences limit comparability. Both use v0.111.0.
 
-| Card | Community | Instinct | Win only | Wake |
+| Card | Community | Instinct | Win only | Braid |
 | --- | --- | --- | --- | --- |
-| Juggling | 1571/14151 (11.1%) | 1/83 (1.2%) | 7/81 (8.6%) | 11/86 (12.8%) |
-| Thrash | 2213/5572 (39.7%) | 1/31 (3.2%) | 2/25 (8.0%) | 3/30 (10.0%) |
-| Stoke | 2782/5602 (49.7%) | 42/55 (76.4%) | 35/48 (72.9%) | 35/49 (71.4%) |
-| Bloodletting | 7557/13184 (57.3%) | 16/82 (19.5%) | 10/83 (12.0%) | 19/83 (22.9%) |
-| Master Planner | 736/4847 (15.2%) | 0/28 (0.0%) | 0/33 (0.0%) | 0/30 (0.0%) |
+| Juggling | 1571/14151 (11.1%) | 1/83 (1.2%) | 7/81 (8.6%) | 9/86 (10.5%) |
+| Thrash | 2213/5572 (39.7%) | 1/31 (3.2%) | 2/25 (8.0%) | 3/29 (10.3%) |
+| Stoke | 2782/5602 (49.7%) | 42/55 (76.4%) | 35/48 (72.9%) | 37/50 (74.0%) |
+| Bloodletting | 7557/13184 (57.3%) | 16/82 (19.5%) | 10/83 (12.0%) | 19/81 (23.5%) |
+| Master Planner | 736/4847 (15.2%) | 0/28 (0.0%) | 0/33 (0.0%) | 0/29 (0.0%) |
 | Corrosive Wave | 617/4748 (13.0%) | 0/40 (0.0%) | 0/45 (0.0%) | 1/47 (2.1%) |
 | Grand Finale | 183/4907 (3.7%) | 0/43 (0.0%) | 0/41 (0.0%) | 0/41 (0.0%) |
 | Adrenaline | 3707/4877 (76.0%) | 36/42 (85.7%) | 39/45 (86.7%) | 35/43 (81.4%) |
-| Acrobatics | 4977/11060 (45.0%) | 30/78 (38.5%) | 29/82 (35.4%) | 29/82 (35.4%) |
-| Prepared | 12205/32390 (37.7%) | 75/220 (34.1%) | 94/222 (42.3%) | 85/211 (40.3%) |
-| Envenom | 1372/4886 (28.1%) | 18/41 (43.9%) | 17/42 (40.5%) | 20/40 (50.0%) |
+| Acrobatics | 4977/11060 (45.0%) | 30/78 (38.5%) | 29/82 (35.4%) | 30/81 (37.0%) |
+| Prepared | 12205/32390 (37.7%) | 75/220 (34.1%) | 94/222 (42.3%) | 86/211 (40.8%) |
+| Envenom | 1372/4886 (28.1%) | 18/41 (43.9%) | 17/42 (40.5%) | 20/42 (47.6%) |
 
 ## Local evaluation
 
 From `spirejoy`, build and inspect the independent evaluator. Python 3.11+ suffices for the packaged scorer. A deck alone returns compatibility diagnostics. Calculating a payment for a win also requires both boss event streams.
 
 ```sh
-uv run --locked python wake_rewards.py --build
-echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --no-project python -I -S runs/wake/JoyRM-8.pyz --pretty
+uv run --locked python braid_rewards.py --build
+echo '{"deck":["INFLAME","TWIN_STRIKE"]}' | uv run --no-project python -I -S runs/braid/JoyRM-9.pyz --pretty
 ```
 
-On Apple Silicon, run `uv run --no-project python wake_play.py Silent 97130000` in the unpacked local bundle. Add `--policy binary` to play the control or `--trace run.jsonl` to save a new trace.
+On Apple Silicon, run `uv run --no-project python braid_play.py Silent 97130000` in the unpacked local bundle. Add `--policy binary` to play the control or `--trace run.jsonl` to save a new trace.
 
-To build the simulator from source, follow the [local setup](spirejoy/README.md#local-setup) and unpack the local policy distribution into `spirejoy/runs/wake/unpacked`. Weights, raw traces and video clips stay local. The [reproduction guide](spirejoy/WAKE.md) lists additional prerequisites for retraining.
+To build the simulator from source, follow the [local setup](spirejoy/README.md#local-setup) and unpack the local policy distribution into `spirejoy/runs/braid/unpacked`. Weights, raw traces and video clips stay local. The [reproduction guide](spirejoy/BRAID.md) lists additional prerequisites for retraining.
 
 ```sh
 uv run --locked python rise_capture.py --build
 uv run --locked python echo_observe.py --build
 uv run --locked python wake_observe.py --build-only
-a=runs/wake/unpacked
-runs/horizon/build/target/release/examples/wake "$a/wake/build.e2ew" "$a/wake/combat.e2ew" Ironclad 97130000 trace-eval - --draft "$a/wake/draft.e2ew" > game.jsonl
-uv run --no-project python -I -S "$a/JoyRM-8.pyz" --pretty game.jsonl
+a=runs/braid/unpacked
+runs/horizon/build/target/release/examples/wake "$a/braid/build.e2ew" "$a/braid/combat.e2ew" Ironclad 97130000 trace-eval - --draft "$a/braid/draft.e2ew" > game.jsonl
+uv run --no-project python -I -S "$a/JoyRM-9.pyz" --pretty game.jsonl
 ```
