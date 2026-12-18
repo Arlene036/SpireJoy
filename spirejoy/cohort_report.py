@@ -208,6 +208,9 @@ def main():
         "skip",
     ):
         report["menus" if k == "choices" else k] = source(k)
+    # The public summary reserves "choices" for private decision records.
+    audit = report["alignment"]
+    audit["options"] = audit.pop("choices")
     for k, t in trials.items():
         key = "rules" if k == "cohort" else k
         if {
