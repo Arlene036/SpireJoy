@@ -13,7 +13,7 @@ from v928_eight import paired_returns, prepare_eight, stable_eight
 OUT = Path("runs/v929")
 
 
-def weighted_pairs(grid, alpha):
+def weighted_pairs(grid, alpha, *, joint_wins=False):
     """Return oriented pairs and weights, divided by possible pairs per menu."""
     r = paired_returns(grid, alpha)
     if not (0 <= alpha <= 1) or r.shape[1] < 2:
@@ -22,6 +22,10 @@ def weighted_pairs(grid, alpha):
     pairs = {}
     for i, j in combinations(range(r.shape[1]), 2):
         delta = r[:, i] - r[:, j]
+        if joint_wins:
+            # Keep the original eight-draw denominator, with zero evidence
+            # on any draw where the two choices did not both win.
+            delta = delta * grid[:, i, 0] * grid[:, j, 0]
         gap = float(delta.mean())
         if abs(gap) <= 1e-12:
             continue

@@ -1,6 +1,6 @@
-# SpireJoy V9.28 · Reproduction
+# SpireJoy V9.29 · Reproduction
 
-[Model card](../README.md) · [Report](V928_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V929_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,23 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py test_v929.py
 ```
+
+## Joint training with continuous ranking weights
+
+Prepare the eight-draw control below, then run the [weighted comparison](V929_RANKING.md) from this directory. Both runs use the same frozen continuations.
+
+~~~bash
+uv run --locked python v929_weight.py
+uv run --locked --with torch python -u v929_run.py
+uv run --locked --with torch python v926_pairs.py --trial 29
+uv run --locked --with torch python v928_audit.py --trial 29
+uv run --locked --with torch python v928_margins.py --trial 29
+uv run --locked --with torch python v928_after.py --trial 29
+~~~
+
+Use [paired outcomes](results/v929-blend.json) and [community and policy counts](results/v929-pooled.csv) for evaluation. In [the ranking audit](results/v929-rank-audit.json), the actual group counts continuously weighted comparisons. The pooled and original groups keep fixed reference thresholds. The observer used for [full-run additions and plays](results/v929-Silent-decks.json) is local and separate from training and model selection. The final boss events in [usage.csv](results/v929-usage.csv) cover a shorter window.
 
 ## Joint training with eight paired draws
 

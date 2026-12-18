@@ -1,6 +1,7 @@
 """Re-evaluate actual training pairs by act, including the eight-draw labels."""
 
 import json
+import math
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -15,7 +16,8 @@ from v92_rank import stable_pairs
 from v99_draft import classify
 from v918_collect import ROLLS, spec
 from v921_run import write
-from v928_eight import OUT, prepare_eight, stable_eight
+from v928_eight import OUT, paired_returns, prepare_eight, stable_eight
+from v929_weight import weighted_pairs
 
 
 def count(stats, selected, kinds, logits, grid):
@@ -40,6 +42,30 @@ def count(stats, selected, kinds, logits, grid):
         stats[classify(kinds, i, j)] += 1
 
 
+def weighted_count(stats, kinds, logits, grid, *, shared):
+    """Compare model ordering and the direction in two four-stream halves."""
+    pairs = weighted_pairs(grid, 0.8, joint_wins=shared)
+    count(stats, pairs, kinds, logits, grid)
+    r = paired_returns(grid, 0.8)
+    for (i, j), weight in pairs.items():
+        before, after = logits[:, i] - logits[:, j]
+        d = r[:, i] - r[:, j]
+        if shared:
+            d *= grid[:, i, 0] * grid[:, j, 0]
+        first, second = float(d[:4].mean()), float(d[4:].mean())
+        if min(abs(first), abs(second)) <= 1e-12:
+            result = "split_tie"
+        else:
+            result = "split_agree" if first * second > 0 else "split_disagree"
+        stats[result] += 1
+        stats.update(
+            mass=weight,
+            before_mass=weight * int(before > 0),
+            after_mass=weight * int(after > 0),
+            improved_mass=weight * int(after > before),
+        )
+
+
 @torch.no_grad()
 def audit(control, trial):
     menus, sig = prepare_eight()
@@ -56,6 +82,13 @@ def audit(control, trial):
         models.append(read_policy(actors[0])[0].eval())
     report = {}
     ref = json.loads((OUT / "repeats.json").read_text())
+    weighted = meta.get("weighted_rank", False)
+    shared = meta.get("joint_win_rank", False)
+    if weighted:
+        file = "joint-wins.json" if shared else "weights.json"
+        data = json.loads((trial / file).read_text())
+        if data["rank_grid_sha256"] != sig:
+            raise ValueError("changed weighted evidence")
     for key, panel in menus.items():
         _, schedule = spec(key)
         remaining = iter(panel)
@@ -86,12 +119,36 @@ def audit(control, trial):
                         count(
                             by_role[role][label][group], pairs, r["cls_kind"], z, part
                         )
+                if weighted:
+                    for group in ("overall", acts[index]):
+                        weighted_count(
+                            by_role[role]["actual"][group],
+                            r["cls_kind"],
+                            z,
+                            grid,
+                            shared=shared,
+                        )
         if next(remaining, None) is not None:
             raise ValueError("surplus menus")
         for role, regimes in by_role.items():
             for label, groups in regimes.items():
                 original = ref["batches"][key][role]
                 c = groups["overall"]
+                if label == "actual":
+                    w = data["batches"][key][role]
+                    fields = (
+                        ("pairs", "ranked", "covered")
+                        if shared
+                        else ("weighted_pairs", "weighted_menus", "weighted_options")
+                    )
+                    if (
+                        not math.isclose(c["mass"], w["mass"], abs_tol=1e-12)
+                        or c["menus"] != w["menus"]
+                        or (c["pairs"], c["ranked"], c["covered"])
+                        != tuple(w[f] for f in fields)
+                    ):
+                        raise ValueError("changed actual rank coverage")
+                    continue
                 for k, v in (
                     ("pairs", label),
                     ("ranked", label + "_menus"),
@@ -105,7 +162,7 @@ def audit(control, trial):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("28", "29"), default="28")
+    parser.add_argument("--trial", choices=("28", "29", "30"), default="28")
     version = parser.parse_args().trial
     before = Path("runs/v9" + str(int(version) - 1))
     after = Path("runs/v9" + version)

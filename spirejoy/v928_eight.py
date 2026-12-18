@@ -77,7 +77,7 @@ def combine(first, second, stats):
 def prepare_eight(batches=None, output=OUT, rollouts=ROLLS):
     """Check menu order, actions, actor hashes, draws and original PPO targets."""
     if (
-        output not in (OUT, Path("runs/v929"))
+        output not in (OUT, Path("runs/v929"), Path("runs/v930"))
         or rollouts != ROLLS
         or (batches is not None and set(batches) != {"A", "B"})
     ):

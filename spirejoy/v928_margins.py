@@ -83,7 +83,7 @@ if __name__ == "__main__":
     from v921_run import write
 
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("28", "29"), default="28")
+    parser.add_argument("--trial", choices=("28", "29", "30"), default="28")
     version = parser.parse_args().trial
     before = Path("runs/v9" + str(int(version) - 1))
     after = Path("runs/v9" + version)

@@ -114,7 +114,10 @@ def train(
     combat_lam=0.95,
     eight_repeats=False,
     weighted_rank=False,
+    joint_win_rank=False,
 ):
+    if joint_win_rank and not weighted_rank:
+        raise ValueError("joint-win ranking requires weighted pairs")
     if weighted_rank and not eight_repeats:
         raise ValueError("weighted rank requires the eight-draw control")
     if eight_repeats and (
@@ -262,7 +265,12 @@ def train(
 
         pooled_menus, rank_hash = prepare_eight(batches, out, rollouts)
         selector = stable_eight
-        if weighted_rank:
+        if joint_win_rank:
+            from v930_joint import joint_win_pairs, preflight
+
+            preflight(pooled_menus, rank_hash)
+            selector = joint_win_pairs
+        elif weighted_rank:
             from v929_weight import preflight, weighted_pairs
 
             preflight(pooled_menus, rank_hash)
@@ -315,6 +323,8 @@ def train(
                 or info.get("rank_grid_sha256") != rank_hash
                 or info.get("ranking_repeats", 4) != (8 if eight_repeats else 4)
                 or info.get("weighted_rank", False) != weighted_rank
+                or info.get("joint_win_rank", False) != joint_win_rank
+                or (eight_repeats and info.get("pair_selector") != selector.__name__)
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
                 or (
@@ -425,6 +435,8 @@ def train(
             )
         if weighted_rank:
             info["weighted_rank"] = True
+        if joint_win_rank:
+            info["joint_win_rank"] = True
         if fresh and epoch > 2:
             info["training_blocks"] = totals_by_block.copy()
         if tail:

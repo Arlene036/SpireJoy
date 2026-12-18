@@ -1,0 +1,59 @@
+{
+  "menus": {
+    "Ironclad": {
+      "menus": 1043,
+      "multi_card": 1043,
+      "take_margin_up": 831,
+      "conditional_change": 4,
+      "changed": 12,
+      "skip_to_take": 8,
+      "take_to_skip": 0,
+      "excluded": 1,
+      "mean_margin_shift": 0.1406846727500826
+    },
+    "Silent": {
+      "menus": 1010,
+      "multi_card": 1010,
+      "take_margin_up": 742,
+      "conditional_change": 3,
+      "changed": 4,
+      "skip_to_take": 2,
+      "take_to_skip": 0,
+      "mean_margin_shift": 0.14453565633237953
+    }
+  },
+  "adam": [
+    {
+      "epoch": 1,
+      "prior_norm": 0.11918676789199956,
+      "new_norm": 0.06018866865885929,
+      "update_norm": 0.13582939395633134,
+      "projection": 0.7868028633348645,
+      "max_error": 5.499268326525409e-08
+    },
+    {
+      "epoch": 2,
+      "prior_norm": 0.2164268946590372,
+      "new_norm": 0.12484311959943487,
+      "update_norm": 0.25467391278464657,
+      "projection": 0.740944920563254,
+      "max_error": 5.6203148864389894e-08
+    },
+    {
+      "epoch": 3,
+      "prior_norm": 0.2989775582219704,
+      "new_norm": 0.21445683208145136,
+      "update_norm": 0.3731462604297666,
+      "projection": 0.6558332047255974,
+      "max_error": 7.649268598142623e-08
+    },
+    {
+      "epoch": 4,
+      "prior_norm": 0.36931109747127516,
+      "new_norm": 0.3112931014081122,
+      "update_norm": 0.48826225963049835,
+      "projection": 0.5828172914977381,
+      "max_error": 8.722592709421327e-08
+    }
+  ]
+}

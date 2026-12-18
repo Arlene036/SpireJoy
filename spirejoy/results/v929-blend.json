@@ -1,0 +1,312 @@
+{
+  "training": {
+    "rank_grid_sha256": "272aa8cc84010b76613db97c69f6c5bceb4d7b546fad996ab0daa1098cd507d5",
+    "batches": {
+      "A": {
+        "Ironclad": {
+          "menus": 23,
+          "legal": 96,
+          "possible": 154,
+          "hard_pairs": 12,
+          "hard_menus": 10,
+          "hard_options": 22,
+          "weighted_pairs": 154,
+          "weighted_menus": 23,
+          "weighted_options": 96,
+          "shared": 12,
+          "mass_on_hard": 0.33635848054872386,
+          "mass_on_new_menus": 0.3609697076540426,
+          "mass": 1.0849176372260287,
+          "max_menu_share": 0.19562507464681633,
+          "effective_menus": 13.148343486593083,
+          "effective_pairs": 50.45223610428412
+        },
+        "Silent": {
+          "menus": 22,
+          "legal": 90,
+          "possible": 140,
+          "hard_pairs": 14,
+          "hard_menus": 7,
+          "hard_options": 19,
+          "weighted_pairs": 139,
+          "weighted_menus": 22,
+          "weighted_options": 90,
+          "shared": 14,
+          "mass_on_hard": 0.7174944293298227,
+          "mass_on_new_menus": 0.5566765635325905,
+          "mass": 1.6070534201278768,
+          "max_menu_share": 0.19979737619221014,
+          "effective_menus": 10.491526483865242,
+          "effective_pairs": 41.57428054885221
+        }
+      },
+      "B": {
+        "Ironclad": {
+          "menus": 24,
+          "legal": 96,
+          "possible": 144,
+          "hard_pairs": 15,
+          "hard_menus": 11,
+          "hard_options": 26,
+          "weighted_pairs": 144,
+          "weighted_menus": 24,
+          "weighted_options": 96,
+          "shared": 15,
+          "mass_on_hard": 0.5275422462007894,
+          "mass_on_new_menus": 0.6431422386632778,
+          "mass": 1.7246452425325443,
+          "max_menu_share": 0.12913139117730565,
+          "effective_menus": 14.982605330912747,
+          "effective_pairs": 58.712708063448886
+        },
+        "Silent": {
+          "menus": 22,
+          "legal": 88,
+          "possible": 132,
+          "hard_pairs": 22,
+          "hard_menus": 12,
+          "hard_options": 33,
+          "weighted_pairs": 132,
+          "weighted_menus": 22,
+          "weighted_options": 88,
+          "shared": 22,
+          "mass_on_hard": 0.8219445727122847,
+          "mass_on_new_menus": 0.36463976750622423,
+          "mass": 1.6929382513844438,
+          "max_menu_share": 0.12286758484790528,
+          "effective_menus": 14.088148163426142,
+          "effective_pairs": 53.40089222564862
+        }
+      }
+    }
+  },
+  "evaluation": {
+    "Ironclad": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "encounters": 156,
+          "zero_base": 41,
+          "with_evidence": 48,
+          "only_one_positive": 39,
+          "lower_positive": 72,
+          "saturated_max": 33,
+          "saturated_blend": 2,
+          "blocked_bonus": 14,
+          "recovered_bonus": 13,
+          "mean_curve_bonus_sum": 4.477338209219855,
+          "mean_blend_bonus_sum": 4.917407746010635,
+          "draw": 23,
+          "access_sum": 43.875,
+          "access_below_max": 24,
+          "sustain_sum": 26.5,
+          "sustain_below_max": 17,
+          "link_sum": 45.82269503546107,
+          "link_below_max": 52,
+          "wins": 78,
+          "score_curve_sum": 36.57909463652484,
+          "score_blend_sum": 33.055593648419055,
+          "changed_wins": 65,
+          "hit": 147,
+          "block": 1,
+          "gen": 17,
+          "gain": 6
+        },
+        "V9.28": {
+          "runs": 96,
+          "encounters": 156,
+          "zero_base": 38,
+          "with_evidence": 47,
+          "only_one_positive": 37,
+          "lower_positive": 74,
+          "saturated_max": 28,
+          "saturated_blend": 3,
+          "blocked_bonus": 12,
+          "recovered_bonus": 11,
+          "mean_curve_bonus_sum": 4.7089012632978715,
+          "mean_blend_bonus_sum": 5.048567823766253,
+          "draw": 27,
+          "access_sum": 42.375,
+          "access_below_max": 22,
+          "sustain_sum": 29.0,
+          "sustain_below_max": 14,
+          "link_sum": 43.49645390070927,
+          "link_below_max": 56,
+          "wins": 78,
+          "score_curve_sum": 35.80835134086881,
+          "score_blend_sum": 32.40102002299424,
+          "changed_wins": 70,
+          "hit": 143,
+          "gen": 13,
+          "gain": 3
+        },
+        "V9.29": {
+          "runs": 96,
+          "encounters": 162,
+          "zero_base": 36,
+          "with_evidence": 49,
+          "only_one_positive": 39,
+          "lower_positive": 81,
+          "saturated_max": 32,
+          "saturated_blend": 2,
+          "blocked_bonus": 14,
+          "recovered_bonus": 13,
+          "mean_curve_bonus_sum": 4.353027343749998,
+          "mean_blend_bonus_sum": 4.793084579720282,
+          "draw": 33,
+          "access_sum": 44.0,
+          "access_below_max": 30,
+          "sustain_sum": 36.0,
+          "sustain_below_max": 18,
+          "link_sum": 46.39716312056744,
+          "link_below_max": 60,
+          "wins": 81,
+          "score_curve_sum": 38.942471118683535,
+          "score_blend_sum": 35.237558838323515,
+          "changed_wins": 73,
+          "hit": 149,
+          "block": 1,
+          "gen": 14,
+          "gain": 11
+        }
+      },
+      "curve": {
+        "common_wins": 77,
+        "common_delta": 0.024018652280786607,
+        "delta_per_win_95": [
+          -0.0044716822132950616,
+          0.049556480773017185
+        ],
+        "delta_per_start_95": [
+          0.005165314730741236,
+          0.0632530789566942
+        ]
+      },
+      "blend": {
+        "common_wins": 77,
+        "common_delta": 0.021748701394645555,
+        "delta_per_win_95": [
+          -0.004596745846454578,
+          0.04570998098649633
+        ],
+        "delta_per_start_95": [
+          0.004757612271981498,
+          0.05731116714582747
+        ]
+      }
+    },
+    "Silent": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "encounters": 134,
+          "zero_base": 40,
+          "with_evidence": 98,
+          "only_one_positive": 38,
+          "lower_positive": 51,
+          "saturated_max": 42,
+          "saturated_blend": 0,
+          "blocked_bonus": 27,
+          "recovered_bonus": 27,
+          "mean_curve_bonus_sum": 10.156818181818183,
+          "mean_blend_bonus_sum": 11.116453598484847,
+          "gen": 479,
+          "access_sum": 28.181818181818187,
+          "access_below_max": 29,
+          "sustain_sum": 32.0,
+          "sustain_below_max": 0,
+          "link_sum": 44.20000000000001,
+          "link_below_max": 34,
+          "wins": 67,
+          "score_curve_sum": 37.387499999999996,
+          "score_blend_sum": 34.13928740530304,
+          "changed_wins": 55,
+          "block": 26,
+          "gain": 27,
+          "hit": 1,
+          "status_with_paid_flow": 1
+        },
+        "V9.28": {
+          "runs": 96,
+          "encounters": 132,
+          "zero_base": 30,
+          "with_evidence": 89,
+          "only_one_positive": 30,
+          "lower_positive": 66,
+          "saturated_max": 54,
+          "saturated_blend": 2,
+          "blocked_bonus": 37,
+          "recovered_bonus": 36,
+          "mean_curve_bonus_sum": 6.798295454545456,
+          "mean_blend_bonus_sum": 7.956744199810607,
+          "gen": 451,
+          "access_sum": 35.81818181818181,
+          "access_below_max": 30,
+          "sustain_sum": 38.0,
+          "sustain_below_max": 0,
+          "link_sum": 45.600000000000016,
+          "link_below_max": 47,
+          "wins": 66,
+          "score_curve_sum": 41.144602272727276,
+          "score_blend_sum": 37.26322058475378,
+          "changed_wins": 59,
+          "gain": 23,
+          "hit": 33,
+          "block": 4
+        },
+        "V9.29": {
+          "runs": 96,
+          "encounters": 126,
+          "zero_base": 30,
+          "with_evidence": 82,
+          "only_one_positive": 33,
+          "lower_positive": 54,
+          "saturated_max": 53,
+          "saturated_blend": 3,
+          "blocked_bonus": 35,
+          "recovered_bonus": 33,
+          "mean_curve_bonus_sum": 6.457386363636364,
+          "mean_blend_bonus_sum": 7.487242542613638,
+          "gen": 411,
+          "access_sum": 32.81818181818182,
+          "access_below_max": 27,
+          "sustain_sum": 35.0,
+          "sustain_below_max": 0,
+          "link_sum": 45.600000000000016,
+          "link_below_max": 39,
+          "wins": 63,
+          "score_curve_sum": 38.95596590909092,
+          "score_blend_sum": 35.26483339251893,
+          "changed_wins": 53,
+          "gain": 28,
+          "hit": 36,
+          "block": 4
+        }
+      },
+      "curve": {
+        "common_wins": 63,
+        "common_delta": 0.008468614718614716,
+        "delta_per_win_95": [
+          -0.04336708982305589,
+          0.03417489520117435
+        ],
+        "delta_per_start_95": [
+          -0.06348114938446964,
+          0.013995250355113537
+        ]
+      },
+      "blend": {
+        "common_wins": 63,
+        "common_delta": 0.006948249233405488,
+        "delta_per_win_95": [
+          -0.03938985603256814,
+          0.030041667314631062
+        ],
+        "delta_per_start_95": [
+          -0.05657946114588263,
+          0.012175637447472683
+        ]
+      }
+    }
+  }
+}
