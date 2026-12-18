@@ -47,6 +47,7 @@ class Lots:
 
 
 def raw(boss, k=8, detail=False):
+    """Use k=None for all observed turns. The reference window ends on turn 8."""
     events = boss["events"]
     if not events or events[0][1][3][0] != "begin":
         raise ValueError("missing encounter start")
@@ -66,7 +67,7 @@ def raw(boss, k=8, detail=False):
     def settle(node, outcome, amount):
         # Each outcome is spent only once. Ancestors get reachability, never a
         # second copy of the amount. Distinct instances, even for identical IDs.
-        if node is None or amount <= 0 or t > k:
+        if node is None or amount <= 0 or (k is not None and t > k):
             return
         pending = [node]
         while pending:
@@ -166,7 +167,7 @@ def raw(boss, k=8, detail=False):
                 settle(node, i, amount)
     if stack:
         raise ValueError("unfinished play")
-    length = min(k, max(1, last))
+    length = max(1, last) if k is None else min(k, max(1, last))
     sustain = max(
         (min(len(extra[t]), len(extra[t + 1])) for t in range(1, length)), default=0
     )

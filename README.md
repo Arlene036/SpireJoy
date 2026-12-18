@@ -149,6 +149,10 @@ The [paired crossover](spirejoy/results/v921-cross.json) reuses the two intact p
 
 For Silent, swapping in the trial Build policy added three or four wins depending on the Combat policy. Swapping in the trial Combat policy cost one or two wins. Both swaps reduced mean WM for Silent. For Ironclad, the Combat swap increased WM while the Build swap decreased it. Every individual swap’s paired 95% interval for WM included zero. The Silent Combat effect reversed sign between the two validation panels. The crossover measures the effect of deploying each decision policy, including interactions with later game states.
 
+### Status visibility
+
+A [read-only audit](spirejoy/results/v921-effects.json) replaced nonzero status amounts with zero in archived events after turn zero. All 11,255 amounts across 294 Act III boss encounters from 147 paired-panel wins were tested. The raw scorer produced identical records in every encounter, both through turn eight and over the entire fight. This measures direct sensitivity to status amounts. Keeping downstream actions and damage fixed means the test cannot estimate the gameplay value of removing an effect. The event stream can show a later activation of the same status type, but lacks a unique identifier connecting that activation to its original source.
+
 ## Provenance
 
 Built on [Spire Mentor](https://github.com/tfriedel/spire-mentor) by Thomas Friedel. See the [upstream project](UPSTREAM.md), [license](LICENSE), [notices](NOTICE) and [weight documentation](weights/README.md). This independent project is unaffiliated with Mega Crit.

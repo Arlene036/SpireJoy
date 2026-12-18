@@ -1,0 +1,32 @@
+{
+  "Ironclad": {
+    "starts": 96,
+    "wins": 80,
+    "fights": 160,
+    "nonzero_status_events": 5217,
+    "after_turn8": 423,
+    "outside_play": 2361,
+    "flashes": 3794,
+    "flashes_after_closed_same_kind": 1728,
+    "multiple_earlier_scopes": 408,
+    "with_nonzero_status": 160,
+    "with_later_flash": 137,
+    "eight_raw_changed": 0,
+    "full_raw_changed": 0
+  },
+  "Silent": {
+    "starts": 96,
+    "wins": 67,
+    "fights": 134,
+    "nonzero_status_events": 6038,
+    "after_turn8": 1142,
+    "outside_play": 2883,
+    "flashes": 5493,
+    "flashes_after_closed_same_kind": 2133,
+    "multiple_earlier_scopes": 310,
+    "with_nonzero_status": 134,
+    "with_later_flash": 127,
+    "eight_raw_changed": 0,
+    "full_raw_changed": 0
+  }
+}

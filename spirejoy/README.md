@@ -27,11 +27,14 @@ uv run --locked --with torch python v921_pairs.py
 cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v921/observer
 uv run --locked python v918_decks.py runs/v921 V9.21 Silent runs/v921/observer/release/examples/v9
 uv run --locked --with torch python -u v921_cross.py
+uv run --locked --with torch python v921_effects.py runs/v921 V9.21
 ```
 
 The collector verifies the two reserved batches C and D against the census, menu assignments, legal branches and exploration draws. The learner copies the first two joint checkpoints of the matched control including the optimizer, then trains on C and D. It checks all four updates and writes `blocks.json`, paired diagnostics and `usage.complete`. Keep the resumable checkpoint and policy exports under `runs/v921/V9/` local. The post-fit observer checks every Silent validation start, including actions outside boss encounters.
 
-The last command is a separate frozen-policy diagnostic. It reuses the original paired evaluations, swaps one full policy export at a time, and verifies both intact arms before reporting changes. Each export includes its own copy of the shared encoder. The contrast measures the effect of changing the decision policy at inference. It cannot isolate a gradient path or a single layer.
+The crossover command is a separate frozen-policy diagnostic. It reuses the original paired evaluations, swaps one full policy export at a time, and verifies both intact arms before reporting changes. Each export includes its own copy of the shared encoder. The contrast measures the effect of changing the decision policy at inference. It cannot isolate a gradient path or a single layer.
+
+The final command checks how the scorer handles status amounts on archived winning fights. It does not modify trajectories, update the model or replay the game with status effects disabled.
 
 ## Fixed exploration adjustment
 
