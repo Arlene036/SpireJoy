@@ -39,3 +39,15 @@ The [matched relabeling audit](results/v923-relabel.json) checks the saved paren
 In the [sensitivity audit](results/v923-sensitivity.json), 1,139 of 2,346 boss encounters from winning training suffixes contained qualifying evidence. Removing either signal independently eliminated the extra credit on each of the 1,139. In 265 encounters the observed two-turn peak exceeded the cap. In 214 of those the original encounter score had room to increase. The same limitation appeared in 308 of 2,112 encounters in the two reserve batches, including 249 with remaining room.
 
 The exposure counts are strongly imbalanced. Generated-card consumption dominates Silent. The opposing-status channel paired with verified resource consumption occurred zero times among winning continuations in A through D. A synthetic test exercises it. The training sample cannot show that this particular interaction was learned.
+
+## Diminishing returns control
+
+To test the ceiling effect, [the curve treatment](v924_curve.py) keeps the same two-turn count, first increment and maximum possible increment. It replaces the hard cap with
+
+$$
+s'=s+(1-s)\frac{1-2^{-n}}{4}.
+$$
+
+Each additional distinct interaction contributes half the preceding increment. The second interaction now earns less, and interactions beyond two can change the score. At $s=1$ the original saturation remains. The [relabeling table](results/v924-relabel.json) shows how often the new curve changes the same simulated outcomes. Both curves retain 144 stable comparisons, with 142 shared pairs and no reversed pairs.
+
+Run `uv run --locked --with torch python -u v924_run.py` from this directory after the hard-cap arm has trained. The two experiments use independent directories. Before evaluating, the curve runner acquires a shared lock on the earlier fit and checks all evaluation markers. The checkpoint comparison covers the source, optimizer lineage, budget, trajectory counts and win targets. No training step reads the post-fit card usage observations.

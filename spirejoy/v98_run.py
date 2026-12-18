@@ -108,7 +108,7 @@ def train(
     rollout_folder=None,
     fresh_batches=None,
 ):
-    if boss_pool in ("mean_full", "mean_effect") and (
+    if boss_pool in ("mean_full", "mean_effect", "mean_curve") and (
         not (tail and fixed_bias and fix_spread)
         or fresh_batches is not None
         or any(
@@ -187,7 +187,7 @@ def train(
         raise ValueError("missing control")
     control = json.loads((CONTROL / "summary.json").read_text())
     if boss_pool != "peak" and (
-        boss_pool not in ("mean", "mean_full", "mean_effect")
+        boss_pool not in ("mean", "mean_full", "mean_effect", "mean_curve")
         or alternate is None
         or alternate[1] is not None
         or second_folder is None
@@ -199,7 +199,7 @@ def train(
         raise ValueError("requires the mean-score experiment from the rollout source")
     if tail and (
         reset_build_momentum
-        or boss_pool not in ("mean", "mean_full", "mean_effect")
+        or boss_pool not in ("mean", "mean_full", "mean_effect", "mean_curve")
         or second_folder != rollouts / "B"
     ):
         raise ValueError("tail behavior requires matching data and inherited momentum")

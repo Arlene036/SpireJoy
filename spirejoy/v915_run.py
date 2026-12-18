@@ -52,7 +52,15 @@ def verify(out=OUT, check=compare, prev=PREV):
 
 
 def run(
-    out, name, check, *, finalize=None, boss_pool="mean", previous=None, **treatment
+    out,
+    name,
+    check,
+    *,
+    finalize=None,
+    boss_pool="mean",
+    previous=None,
+    wait_for_eval=None,
+    **treatment,
 ):
     if previous is None:
         prev, anchor, control_pool, check_previous = (
@@ -67,6 +75,7 @@ def run(
         ("mean", "mean"),
         ("mean", "mean_full"),
         ("mean_full", "mean_effect"),
+        ("mean_effect", "mean_curve"),
     }:
         raise ValueError("expected a matched two-boss control")
     control = CONTROL if prev == PREV else prev / "V9"
@@ -75,7 +84,7 @@ def run(
     out.mkdir(parents=True, exist_ok=True)
     with (out / "fit.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if not (prev / "complete").is_file():
+        if wait_for_eval is None and not (prev / "complete").is_file():
             raise ValueError("missing control")
         check_previous()
         if not (out / "complete").is_file():
@@ -96,6 +105,8 @@ def run(
                 )
                 print("training seconds", monotonic() - start, flush=True)
             verify(out, check, prev)
+            if wait_for_eval is not None:
+                wait_for_eval()
             start = monotonic()
             if not (out / f"{control_pool}-draft.json").exists():
                 transfer(

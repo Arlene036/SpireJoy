@@ -1,0 +1,181 @@
+{
+  "A": {
+    "Ironclad": {
+      "parents": {
+        "runs": 8,
+        "wins": 6,
+        "score_full_sum": 1.625,
+        "encounters": 12,
+        "turns": 106,
+        "beyond_cap": 2,
+        "beyond_cap_with_room": 2,
+        "changed_encounters": 2,
+        "with_evidence": 3,
+        "score_effect_sum": 1.8515625,
+        "score_curve_sum": 1.84375,
+        "changed_wins": 1,
+        "draw": 1,
+        "hit": 17
+      },
+      "suffixes": {
+        "runs": 384,
+        "wins": 320,
+        "score_full_sum": 120.84397163120559,
+        "encounters": 640,
+        "turns": 5656,
+        "beyond_cap": 110,
+        "beyond_cap_with_room": 96,
+        "changed_encounters": 152,
+        "with_evidence": 289,
+        "score_effect_sum": 138.4084663120568,
+        "score_curve_sum": 136.71895085328018,
+        "changed_wins": 110,
+        "hit": 1311,
+        "draw": 230,
+        "block": 25,
+        "gain": 23
+      },
+      "comparisons": {
+        "menus": 23,
+        "options": 96,
+        "pairs_effect": 41,
+        "pairs_curve": 40,
+        "retained": 40,
+        "reversed": 0
+      }
+    },
+    "Silent": {
+      "parents": {
+        "runs": 8,
+        "wins": 5,
+        "score_full_sum": 2.2454545454545456,
+        "encounters": 10,
+        "turns": 107,
+        "beyond_cap": 0,
+        "beyond_cap_with_room": 0,
+        "changed_encounters": 2,
+        "with_evidence": 4,
+        "score_effect_sum": 2.540909090909091,
+        "score_curve_sum": 2.478409090909091,
+        "changed_wins": 2,
+        "gen": 22
+      },
+      "suffixes": {
+        "runs": 360,
+        "wins": 268,
+        "score_full_sum": 131.0818181818181,
+        "encounters": 536,
+        "turns": 5763,
+        "beyond_cap": 25,
+        "beyond_cap_with_room": 18,
+        "changed_encounters": 187,
+        "with_evidence": 284,
+        "gain": 32,
+        "score_effect_sum": 148.68863636363642,
+        "score_curve_sum": 144.8382102272727,
+        "changed_wins": 122,
+        "block": 6,
+        "gen": 1661,
+        "draw": 1
+      },
+      "comparisons": {
+        "menus": 22,
+        "options": 90,
+        "pairs_effect": 32,
+        "pairs_curve": 33,
+        "retained": 32,
+        "reversed": 0
+      }
+    }
+  },
+  "B": {
+    "Ironclad": {
+      "parents": {
+        "runs": 8,
+        "wins": 7,
+        "score_full_sum": 4.188829787234045,
+        "encounters": 14,
+        "turns": 112,
+        "beyond_cap": 2,
+        "beyond_cap_with_room": 1,
+        "changed_encounters": 1,
+        "with_evidence": 4,
+        "hit": 12,
+        "score_effect_sum": 4.313829787234045,
+        "score_curve_sum": 4.309923537234045,
+        "changed_wins": 1,
+        "block": 5,
+        "draw": 3
+      },
+      "suffixes": {
+        "runs": 384,
+        "wins": 313,
+        "score_full_sum": 157.0682624113483,
+        "encounters": 626,
+        "turns": 5344,
+        "beyond_cap": 101,
+        "beyond_cap_with_room": 76,
+        "changed_encounters": 118,
+        "with_evidence": 224,
+        "hit": 1150,
+        "score_effect_sum": 167.59308510638337,
+        "score_curve_sum": 166.4513454572533,
+        "changed_wins": 85,
+        "draw": 102,
+        "block": 31,
+        "gain": 36,
+        "gen": 1
+      },
+      "comparisons": {
+        "menus": 24,
+        "options": 96,
+        "pairs_effect": 38,
+        "pairs_curve": 38,
+        "retained": 37,
+        "reversed": 0
+      }
+    },
+    "Silent": {
+      "parents": {
+        "runs": 8,
+        "wins": 5,
+        "score_full_sum": 1.1818181818181819,
+        "encounters": 10,
+        "turns": 116,
+        "beyond_cap": 0,
+        "beyond_cap_with_room": 0,
+        "changed_encounters": 5,
+        "with_evidence": 6,
+        "score_effect_sum": 1.772727272727273,
+        "score_curve_sum": 1.6335227272727275,
+        "changed_wins": 3,
+        "gen": 22
+      },
+      "suffixes": {
+        "runs": 352,
+        "wins": 272,
+        "score_full_sum": 103.37272727272722,
+        "encounters": 544,
+        "turns": 6261,
+        "beyond_cap": 29,
+        "beyond_cap_with_room": 24,
+        "changed_encounters": 247,
+        "with_evidence": 342,
+        "gain": 75,
+        "score_effect_sum": 131.08977272727276,
+        "score_curve_sum": 125.02215909090899,
+        "changed_wins": 154,
+        "gen": 1860,
+        "block": 29
+      },
+      "comparisons": {
+        "menus": 22,
+        "options": 88,
+        "pairs_effect": 33,
+        "pairs_curve": 34,
+        "retained": 33,
+        "reversed": 0
+      }
+    }
+  }
+}

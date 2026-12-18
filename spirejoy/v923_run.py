@@ -42,13 +42,23 @@ def relabel(table):
     return training(table, observe=measure, pair_keys=tuple(k[1] for k in KEYS))
 
 
-def validation(out, table):
+def validation(
+    out,
+    table,
+    *,
+    name=NAME,
+    anchor=ANCHOR,
+    prev=PREV,
+    ref_file="windows.json",
+    observe=measure,
+    keys=("full", "effect"),
+):
     specs = {
         "V8-B": (PARENT, REFERENCE / "reference/V8-B", DEST / "V8-B"),
-        ANCHOR: (PREV / "V9", PREV / "eval", PREV / "repeat" / ANCHOR),
-        NAME: (out / "V9", out / "eval", out / "repeat" / NAME),
+        anchor: (prev / "V9", prev / "eval", prev / "repeat" / anchor),
+        name: (out / "V9", out / "eval", out / "repeat" / name),
     }
-    base = json.loads((PREV / "windows.json").read_text())["evaluation"]
+    base = json.loads((prev / ref_file).read_text())["evaluation"]
     report = {}
     for role in ROLES:
         stats, vectors = {}, {}
@@ -71,19 +81,21 @@ def validation(out, table):
                 (game,) = read(path)
                 if game["start"] or "fork" in game or "explore" in game:
                     raise ValueError("non-natural evaluation")
-                before, after = measure(game, table, r, counts)
+                before, after = observe(game, table, r, counts)
                 data.append([int(game["won"]), before, after, len(game["deck"])])
-            if label != NAME:
+            if label != name:
                 old = base[role]["policies"][label]
                 if counts["wins"] != old["wins"] or not math.isclose(
-                    counts["score_full_sum"], old["score_full_sum"], abs_tol=1e-9
+                    counts[f"score_{keys[0]}_sum"],
+                    old[f"score_{keys[0]}_sum"],
+                    abs_tol=1e-9,
                 ):
                     raise ValueError("control score mismatch")
             stats[label] = dict(counts)
             vectors[label] = np.asarray(data)
         report[role] = {"policies": stats}
-        for col, key in ((1, "full"), (2, "effect")):
-            a, b = [vectors[k][:, [0, col, 3]] for k in (NAME, ANCHOR)]
+        for col, key in enumerate(keys, 1):
+            a, b = [vectors[k][:, [0, col, 3]] for k in (name, anchor)]
             both = (a[:, 0] == 1) & (b[:, 0] == 1)
             ci = paired(a, b)
             report[role][key] = {

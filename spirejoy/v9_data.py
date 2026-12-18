@@ -61,7 +61,7 @@ def pairs(grid, alpha):
 
 
 def validate(games, rows, states, role, table, *, boss_pool="peak"):
-    if boss_pool not in ("peak", "mean", "mean_full", "mean_effect"):
+    if boss_pool not in ("peak", "mean", "mean_full", "mean_effect", "mean_curve"):
         raise ValueError("unknown boss aggregation")
     roots = {}
     by_act = {}
@@ -79,7 +79,11 @@ def validate(games, rows, states, role, table, *, boss_pool="peak"):
             raise ValueError("trajectory offsets or forced moves inconsistent")
         cursor = end
         # Relabel both the PPO targets and every option in the paired ranking grid.
-        if boss_pool == "mean_effect":
+        if boss_pool == "mean_curve":
+            from v924_curve import measure
+
+            _, s = measure(g, table, role)
+        elif boss_pool == "mean_effect":
             from v923_effect import measure
 
             _, s = measure(g, table, role)
