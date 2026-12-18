@@ -1,83 +1,93 @@
-# SpireJoy · Graph-conditioned deck building and combat
+# SpireJoy · Graph-guided deck building and combat
 
-The policy learns to identify directed relationships between existing cards and new offers. On 1,172 held-out comparisons, its first build attention head ranked the linked source higher **73.6%** of the time, compared with 49.0% without graph training. In 941 fixed menus with external guidance disabled, the learned head changed 20 first choices and switched to a more strongly supported card five times.
+The graph changes decisions. Its benefit to players remains unverified. On 96 A10 development starts, the jointly trained, graph-guided policy recorded **73 wins and 20 proxy highlights**. On 48 new starts it recorded **34 wins and 6 highlights**, compared with **37 wins and 10 highlights** for the no-graph control. The new candidate remains an offline experiment. No in-game assistant was changed.
 
-Increasing the ranking teacher from 3 to 6 changed more decisions. A shuffled teacher produced at least as much movement. Transfer to actual card choices remains unproven. The no-graph control recorded 71 wins and 18 proxy highlights across 96 starts. The same edge-trained policy recorded 70 wins and 15 highlights without inference guidance and 69 wins and 18 highlights with it. Rank ×3 and Rank ×6 each yielded 15 highlights. Their paired difference per start was 0.00 percentage points with a 95% bootstrap interval of −7.29 to +7.29 points. The target of more than 70% highlights among wins remains unmet.
-
-On the actual 3R paths, removing the inference bias one menu at a time would change **243 of 2,048 choices** (163/1,038 Ironclad and 80/1,010 Silent). All changes were between cards. This immediate effect is separate from the 20 changes on the fixed panel with external bias disabled.
-
-## Policy and reward
-
-One Transformer handles both Ironclad and Silent. Three shared blocks are frozen. A build tower and a combat tower update their last attention blocks and action heads on the same simulated runs. The first build head learns to rank a graph neighbor above another existing card for the same offer. The graph links source cards to needs and candidate options. The context experiment holds the offer fixed while changing the deck. Only the 3R evaluation applies a graph bias at inference.
+## What the policy uses
 
 ```text
-                   PUBLIC STATE  •  ONE BOX PER TOKEN
+BUILD INPUTS
+[run • role, act, floor, HP, gold] [boss] [map] [potion] [relic] ...
+[deck card A ×2] [deck card B+] ... [offer A] [offer B+] [offer C] [skip]
 
-Build    [run / HP / gold / act / floor] [boss] [map] [potion] [relic] ...
-         [deck A ×2] [deck B+] ... [offer A] [offer B+] [offer C] [skip]
-Combat   [run] [player] [enemy] [power] [hand A] [hand B] [pile C] ...
-         [play A → enemy] [play B] [end turn]
+COMBAT INPUTS
+[run] [player] [enemy] [power] [hand A] [hand B+] [pile C] ...
+[play A → target] [play B] [end turn]
 
-              ID + section + category embeddings for each token
-               numeric fields + static features → MLP → 256
-                                  │
-                   [x₀] [x₁] ... [xₙ]    width 256
-                                  │
-             ┌────── Frozen shared Transformer × 3 ───────┐
-             │ U = RMSNorm(X)                             │
-             │ Q = U Wq          K = U Wk       V = U Wv  │
-             │ Y = X + SelfAttention(Q,K,V)   4 × 64      │
-             │ Z = Y + SwiGLU(RMSNorm(Y))  256 → 704 → 256│
-             └────────────────────┬───────────────────────┘
-                                  │
-                  ┌───────────────┴───────────────┐
-             BUILD TOWER                     COMBAT TOWER
-        Transformer 4B + norm           Transformer 4C + norm
-       ┌────────────────────────┐       ┌───────────────────────┐
-       │ Head 0                 │       │ 4 self-attention heads│
-       │ Q ← offered card       │       │ Q ← action, state     │
-       │ K,V ← visible tokens   │       │ K,V ← visible tokens  │
-       │ Heads 1,2,3 → standard │       │ Residual + SwiGLU     │
-       │ Residual + SwiGLU      │       └───────────┬───────────┘
-       └───────────┬────────────┘                   │
-           [option] [state] [kind]          [option] [state] [kind]
-              SiLU fusion 256                  SiLU fusion 256
-            ┌──────┴──────┐                         │
-       Draft 256→1   Other build 256→1        Combat 256→1
-            │              │                        │
-       [z₁] ... [zₙ]   one scalar per legal option in active head
+      Each visible token = ID + section + category embeddings
+                         + MLP(numeric fields, static features)
+                       [x₀] [x₁] ... [xₙ]      width 256
+                                 │
+              ┌──── Frozen Transformer blocks × 3 ────┐
+              │ U = RMSNorm(X)                       │
+              │ Q = U Wq     K = U Wk     V = U Wv   │
+              │ Y = X + SelfAttention(Q,K,V)  4 × 64 │
+              │ X′= Y + SwiGLU(RMSNorm(Y))  256→704→256
+              └──────────────────┬───────────────────┘
+                 ┌───────────────┴─────────────────┐
+         BUILD TOWER                         COMBAT TOWER
+   Block 4B + RMSNorm                     Block 4C + RMSNorm
+   Q from state and options               Q from state and actions
+   K,V from all visible tokens            K,V from all visible tokens
+   SiLU(option + kind + state)            SiLU(option + kind + state)
+      ┌─────────┴──────────┐                       │
+   Draft 256→1       Other build 256→1       Combat 256→1
+   [z₁] [z₂] ...           │                       │
+      │                    └── unchanged by guide ─┘
+      +  Directed graph bias on legal cards
+         [held A] → [need] → [offer B]          forward
+         [offer B] → [need] → [held C]          coverage
+      │
+   Conditional card ranking • preserve local skip
 
-Directed graph          existing card s → need group → possible card t
-  Relation loss         Q(offer t)·[K(linked s) − K(other s)] / 8
-  Ranking experiment    card scores conditioned on order and unmet needs
-  Context experiment    same offers, different states, score differences
+SEPARATE TERMINAL REWARD
+   Simulator events + outcome → JoyRM 16 → joint PPO and fork ranking
 
-Separate rule model     simulator event logs → JoyRM 16 → terminal return
+OPTIONAL RELATION MEMORY
+   Frozen ID and static features → 5 group queries × 32 and one key × 32
+   Sign of query · key → recovered directed groups → same ranking module
 ```
 
-The independent [JoyRM 16 scorer](spirejoy/joyrm/joy16.py) consumes combat events at the end of the run. It pays zero on losses. Wins pay $0.1+0.9J^2$ for bounded build and combat score $J$. Following the graph, taking named cards, skipping, deck size and remaining HP do not directly earn rewards. No human gameplay decisions or community pick rates enter training.
+Both characters share a Transformer trunk. Build and combat update their final blocks and action heads together. During sampling and PPO recomputation, the draft head uses a directed graph to rank legal cards. One direction covers missing functions of cards already acquired. The other checks how many of the offered card’s functional groups the current deck can support. The combined score is $F+(1-F)H$. Its multiplier is 6, 4 or 2 in acts one, two and three. Training preserves the probability of skipping. Greedy inference preserves the local take or skip decision.
 
-## Paired A10 results
+All policies start from a shared JoyRM-trained parent. Each training arm uses 32 simulated runs per character and three PPO updates. A shared auxiliary loss ranks all 255 legal choices across 64 sampled states using two parent-policy continuations per choice. The separate JoyRM 16 rule model reads terminal combat evidence. It rewards effective output, engine use, synergy, realization, resource conversion and reuse. The return is $W(0.10+0.90J^2)$. Win only uses the binary outcome in both losses for this round. Card names, graph agreement, deck size, skips, remaining HP and human decisions receive no direct rewards.
 
-Each model faces 48 Ironclad and 48 Silent starts on reused development panels. W counts confirmed wins and H counts wins flagged by a frozen [Pulse threshold](spirejoy/pulse_reward.py). The two scorers share some event inputs. One win-only Ironclad run reached a turn limit. It counts as a start with no confirmed win. See [matched complete cases](spirejoy/results/graph4-caps.json).
+## Does the graph change the network?
 
-| Model | Policy folder | Wins / starts | Highlights / wins | Highlights / starts | Ironclad W · H | Silent W · H |
-| --- | --- | --- | --- | --- | --- | --- |
-| Win only | `edgewin` | 68/96 (70.8%) | 17/68 (25.0%) | 17/96 (17.7%) | 33 · 9 | 35 · 8 |
-| No graph | `edgeplain` | 71/96 (74.0%) | 18/71 (25.4%) | 18/96 (18.8%) | 36 · 9 | 35 · 9 |
-| Edge attention | `edgelink` | 70/96 (72.9%) | 15/70 (21.4%) | 15/96 (15.6%) | 35 · 9 | 35 · 6 |
-| Shuffled sources | `edgefake` | 67/96 (69.8%) | 16/67 (23.9%) | 16/96 (16.7%) | 35 · 9 | 32 · 7 |
-| Rank ×3 | `edge3` | 72/96 (75.0%) | 15/72 (20.8%) | 15/96 (15.6%) | 35 · 9 | 37 · 6 |
-| Rank ×6 | `edge6` | 69/96 (71.9%) | 15/69 (21.7%) | 15/96 (15.6%) | 34 · 9 | 35 · 6 |
-| Shuffled rank ×6 | `edgeperm` | 70/96 (72.9%) | 16/70 (22.9%) | 16/96 (16.7%) | 34 · 10 | 36 · 6 |
-| Context pairs | `edgecontext` | 68/96 (70.8%) | 16/68 (23.5%) | 16/96 (16.7%) | 34 · 9 | 34 · 7 |
-| Reversed pairs | `edgereverse` | 69/96 (71.9%) | 15/69 (21.7%) | 15/96 (15.6%) | 34 · 7 | 35 · 8 |
-| Edge attention + 3R | `edgelink` | 69/96 (71.9%) | 18/69 (26.1%) | 18/96 (18.8%) | 34 · 10 | 35 · 8 |
+On the guided policy’s own development paths, removing the guide locally changes 231 of 2,000 multi-option decisions, all between cards. On 941 fixed menus, removing the guide changes 111 choices. Comparing the trained policies with both guides off gives 44 changes including 13 direct card substitutions. Five moved toward greater graph support and six moved away. Independent learning by the policy remains inconclusive.
 
-All fits start from a shared JoyRM-trained parent. Win only describes the current fine-tuning objective. The common parent supplies 64 separate training runs. Every legal action at 64 sampled menus gets two continuations, producing 510 terminal returns. PPO sees only natural trajectories. The fork loss compares actions within a menu. Ranking ×3 and ×6 use a soft graph teacher during training, with a cap on policy drift. 3R reranks cards at inference and preserves the local take or skip choice. Shared seeds reduce noise but do not establish generalization. No human enjoyment score has been measured.
+The optional relation module recovers all 1,195 directed links after seeing the whole graph. With both directions of selected pairs withheld, it recovers 54 of 265 hidden links and introduces 74 false positives. The local runner reconstructs the learned relations from frozen projections. Disabling the guide removes this input.
 
-## Code and local use
+## Results on new openings
 
-[Full report and reproduction commands](spirejoy/GRAPH4.md) · [Aggregate results](spirejoy/results/graph4.json) · [Directed graph](spirejoy/knowledge/README.md) · [Training](spirejoy/g4_fit.py) · [Transfer](spirejoy/g4_distill.py) · [Context pairs](spirejoy/g4_context.py) · [Evaluation](spirejoy/g4_eval.py)
+| Policy | Wins | Highlights / wins | Highlights / starts | Ironclad W · H | Silent W · H | Capped |
+|---|---|---|---|---|---|---|
+| Both directions | 34/48 (70.8%) | 6/34 (17.6%) | 6/48 (12.5%) | 16 · 3 | 18 · 3 | 0 |
+| No graph | 37/48 (77.1%) | 10/37 (27.0%) | 10/48 (20.8%) | 19 · 4 | 18 · 6 | 0 |
+| Win only | 37/48 (77.1%) | 9/37 (24.3%) | 9/48 (18.8%) | 19 · 3 | 18 · 6 | 0 |
+| Inference only | 32/48 (66.7%) | 10/32 (31.2%) | 10/48 (20.8%) | 18 · 5 | 14 · 5 | 0 |
 
-The local Apple Silicon bundle includes nine policy checkpoints, the standalone scorer, simulators and a searchable 941-menu comparison. The repository contains code and summary data. Local checkpoints and game data are required for training. The experiment leaves the deployed in-game assistant unchanged.
+
+The first three arms were locked before evaluation. The inference-only arm is a supplemental check. Relative to no graph, the change in highlights per start for the two-direction policy was −8.33 percentage points, with a paired 95% bootstrap interval of −20.83 to +4.17 points.
+
+## Development panel
+
+| Policy | Wins | Highlights / wins | Highlights / starts | Ironclad W · H | Silent W · H | Capped |
+|---|---|---|---|---|---|---|
+| Win only | 68/96 (70.8%) | 17/68 (25.0%) | 17/96 (17.7%) | 33 · 9 | 35 · 8 | 1 |
+| No graph | 71/96 (74.0%) | 18/71 (25.4%) | 18/96 (18.8%) | 36 · 9 | 35 · 9 | 0 |
+| Both directions | 73/96 (76.0%) | 20/73 (27.4%) | 20/96 (20.8%) | 36 · 11 | 37 · 9 | 0 |
+| Both trained, guide off | 71/96 (74.0%) | 20/71 (28.2%) | 20/96 (20.8%) | 36 · 13 | 35 · 7 | 0 |
+| Inference only | 70/96 (72.9%) | 23/70 (32.9%) | 23/96 (24.0%) | 33 · 12 | 37 · 11 | 0 |
+| Forward only | 74/96 (77.1%) | 19/74 (25.7%) | 19/96 (19.8%) | 38 · 11 | 36 · 8 | 0 |
+| Forward trained, guide off | 75/96 (78.1%) | 17/75 (22.7%) | 17/96 (17.7%) | 38 · 12 | 37 · 5 | 0 |
+| Rotated training, guide off | 66/96 (68.8%) | 18/66 (27.3%) | 18/96 (18.8%) | 33 · 11 | 33 · 7 | 0 |
+| Rotated control | 65/96 (67.7%) | 12/65 (18.5%) | 12/96 (12.5%) | 32 · 6 | 33 · 6 | 0 |
+
+
+Highlights use a frozen gameplay proxy with some evidence in common with the training scorer. No human enjoyment rating was collected. The goal of more than 70% highlights among wins remains unmet. Capped starts remain in the denominator. The graph is from v0.115.0 and the simulator runs v0.111.0. Single-player mode in the local runner optionally filters three co-op targets. Tables use the original experimental mapping.
+
+## Reproduction and local use
+
+[Architecture, loss, card distributions and commands](spirejoy/GRAPH5.md) · [Paired results](spirejoy/results/graph5.json) · [New openings](spirejoy/results/graph5-replication.json) · [Directed graph](spirejoy/knowledge/README.md) · [Training](spirejoy/g5_fit.py) · [Scorer](spirejoy/joyrm/joy16.py) · [Independent checks](spirejoy/g5_evidence.py)
+
+The local Apple Silicon bundle contains five policy variants, the frozen relation module, JoyRM 16, replay tools and an interactive comparison of 941 menus. The repository includes the code and aggregate reports. Training requires local simulator builds and checkpoints.

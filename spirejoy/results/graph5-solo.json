@@ -1,0 +1,1 @@
+{"eval": {"Ironclad": {"biased": 39, "changed_top": 1, "menus": 1010}, "Silent": {"biased": 22, "changed_top": 0, "menus": 990}}, "train": {"Ironclad": {"biased": 34, "changed_top": 1, "menus": 689}, "Silent": {"biased": 19, "changed_top": 0, "menus": 642}}, "unreachable_groups": 4}
