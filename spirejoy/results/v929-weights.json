@@ -1,0 +1,81 @@
+{
+  "rank_grid_sha256": "272aa8cc84010b76613db97c69f6c5bceb4d7b546fad996ab0daa1098cd507d5",
+  "batches": {
+    "A": {
+      "Ironclad": {
+        "menus": 23,
+        "legal": 96,
+        "possible": 154,
+        "hard_pairs": 12,
+        "hard_menus": 10,
+        "hard_options": 22,
+        "weighted_pairs": 154,
+        "weighted_menus": 23,
+        "weighted_options": 96,
+        "shared": 12,
+        "mass_on_hard": 0.33635848054872386,
+        "mass_on_new_menus": 0.3609697076540426,
+        "mass": 1.0849176372260287,
+        "max_menu_share": 0.19562507464681633,
+        "effective_menus": 13.148343486593083,
+        "effective_pairs": 50.45223610428412
+      },
+      "Silent": {
+        "menus": 22,
+        "legal": 90,
+        "possible": 140,
+        "hard_pairs": 14,
+        "hard_menus": 7,
+        "hard_options": 19,
+        "weighted_pairs": 139,
+        "weighted_menus": 22,
+        "weighted_options": 90,
+        "shared": 14,
+        "mass_on_hard": 0.7174944293298227,
+        "mass_on_new_menus": 0.5566765635325905,
+        "mass": 1.6070534201278768,
+        "max_menu_share": 0.19979737619221014,
+        "effective_menus": 10.491526483865242,
+        "effective_pairs": 41.57428054885221
+      }
+    },
+    "B": {
+      "Ironclad": {
+        "menus": 24,
+        "legal": 96,
+        "possible": 144,
+        "hard_pairs": 15,
+        "hard_menus": 11,
+        "hard_options": 26,
+        "weighted_pairs": 144,
+        "weighted_menus": 24,
+        "weighted_options": 96,
+        "shared": 15,
+        "mass_on_hard": 0.5275422462007894,
+        "mass_on_new_menus": 0.6431422386632778,
+        "mass": 1.7246452425325443,
+        "max_menu_share": 0.12913139117730565,
+        "effective_menus": 14.982605330912747,
+        "effective_pairs": 58.712708063448886
+      },
+      "Silent": {
+        "menus": 22,
+        "legal": 88,
+        "possible": 132,
+        "hard_pairs": 22,
+        "hard_menus": 12,
+        "hard_options": 33,
+        "weighted_pairs": 132,
+        "weighted_menus": 22,
+        "weighted_options": 88,
+        "shared": 22,
+        "mass_on_hard": 0.8219445727122847,
+        "mass_on_new_menus": 0.36463976750622423,
+        "mass": 1.6929382513844438,
+        "max_menu_share": 0.12286758484790528,
+        "effective_menus": 14.088148163426142,
+        "effective_pairs": 53.40089222564862
+      }
+    }
+  }
+}

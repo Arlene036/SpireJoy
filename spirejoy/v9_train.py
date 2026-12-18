@@ -364,7 +364,12 @@ def ranking(
     fix_spread=False,
     relative_rank=False,
     pair_masks=None,
+    weighted=False,
 ):
+    if weighted and (relative_rank or pair_masks is not None or not fix_spread):
+        raise ValueError(
+            "continuous weights require matched spread without masks or offsets"
+        )
     if pair_masks is not None and (len(pair_masks) != len(menus) or relative_rank):
         raise ValueError("expected one confirmation mask per original menu")
     if relative_rank and not fix_spread:
@@ -373,11 +378,19 @@ def ranking(
     losses = []
     for role in ROLES:
         valid = []
+        mass = 0.0
         for index, (who, r, grid) in enumerate(menus):
             if role != who:
                 continue
             summary["menus"] += 1
             selected = select_pairs(grid, alpha)
+            coefficients = None
+            if weighted:
+                coefficients = list(selected.values())
+                if any(not math.isfinite(w) or w <= 0 for w in coefficients):
+                    raise ValueError("invalid rank weight")
+                mass += math.fsum(coefficients)
+                selected = list(selected)
             mask = None if pair_masks is None else pair_masks[index]
             if pair_masks is not None:
                 if (
@@ -390,12 +403,18 @@ def ranking(
                 summary["confirmed_menus"] += int(any(mask))
             if not selected:
                 continue
-            valid.append(dict(r, preferred=selected, confirmed=mask))
+            valid.append(
+                dict(r, preferred=selected, confirmed=mask, coefficients=coefficients)
+            )
             summary["ranked"] += 1
             for i, j in selected:
                 summary["pairs"] += 1
                 summary[f"double_win_{len(grid)}x"] += int(grid[:, [i, j], 0].all())
                 summary["double_win_repeats"] += int(grid[:, [i, j], 0].all(1).sum())
+        if weighted:
+            if not mass > 0:
+                raise ValueError("no ranking weight for character")
+            summary[role + "_rank_mass"] = mass
         for chunk in chunks(valid):
             z, _, behavior_z = checked_forward(
                 model, chunk, False, summary, replay=replay
@@ -412,7 +431,11 @@ def ranking(
                     active = penalty.new_tensor(r["confirmed"])
                     penalty = penalty * active
                     summary["confirmed_correct"] += int(((gaps > 0) * active).sum())
-                losses.append(penalty.mean() / (2 * len(valid)))
+                if weighted:
+                    w = penalty.new_tensor(r["coefficients"])
+                    losses.append((w * penalty).sum() / (2 * mass))
+                else:
+                    losses.append(penalty.mean() / (2 * len(valid)))
                 summary["correct_before"] += int((gaps > 0).sum())
                 summary["margin_sum"] += gaps.detach().sum().item()
     if not losses:

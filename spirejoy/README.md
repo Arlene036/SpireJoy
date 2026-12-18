@@ -1,6 +1,6 @@
-# SpireJoy V9.27 · Reproduction
+# SpireJoy V9.28 · Reproduction
 
-[Model card](../README.md) · [Report](V927_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
+[Model card](../README.md) · [Report](V928_RESULTS.md) · [Reviewed design](V9_DESIGN.md)
 
 ## Local setup
 
@@ -13,8 +13,25 @@ cd spirejoy
 cp ../sts2-pycli/data/e2e/allchar_e2e_d11000_ema0999.e2ew net.e2ew
 cargo +1.99.1 build --release --locked --example v8_rollout --example v9
 uv sync --locked
-uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py
+uv run --locked --with torch python -m pytest -q test_v8.py test_v9.py test_v91.py test_v92.py test_v93.py test_v94.py test_v95.py test_v96.py test_v97.py test_v98.py test_v99.py test_v910.py test_v911.py test_v912.py test_v913.py test_v914.py test_v9_usage.py test_v914_cross.py test_v915.py test_v916.py test_v917.py test_v918.py test_v919.py test_v920.py test_v921.py test_v922.py test_v923.py test_v924.py test_v925_history.py test_v926.py test_v927.py test_v928.py
 ```
+
+## Joint training with eight paired draws
+
+Prepare the blended-outcome control and the matched second set of four action streams. The [ranking specification](V928_RANKING.md) describes the split between ranking and PPO. Run the commands below from this directory.
+
+```bash
+test -x runs/v918/build/release/examples/v9 || cargo +1.99.1 build --release --locked --example v9 --target-dir runs/v918/build
+uv run --locked --with torch python v918_collect.py
+uv run --locked python v928_eight.py
+uv run --locked --with torch python -u v928_run.py
+uv run --locked --with torch python v926_pairs.py --trial 28
+uv run --locked --with torch python v928_audit.py
+uv run --locked --with torch python v928_margins.py
+uv run --locked --with torch python v928_after.py
+```
+
+The eight-draw runner verifies cohort alignment, rewards, optimizer lineage and direct rank coverage. Use `runs/v928/blend.json` for evaluation, `rank-audit.json` for the actual four- and eight-draw labels and `margins.json` for changes to the skip score on fixed menus. The historical and common four-draw transfer comparisons are in `mean_blend-transfer.json`. The separate `after.csv` diagnostic checks for any subsequent draw in the same turn after a manual play finished in a recorded Act III boss fight. It does not assume the play caused the draw.
 
 ## Joint training with blended combat outcomes
 

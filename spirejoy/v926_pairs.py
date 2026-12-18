@@ -107,9 +107,8 @@ if __name__ == "__main__":
     from v921_run import write
 
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("26", "27", "28"), default="26")
+    controls = {"26": "24", "27": "24", "28": "27", "29": "28"}
+    parser.add_argument("--trial", choices=tuple(controls), default="26")
     target = parser.parse_args().trial
-    data = run(
-        "27" if target == "28" else "24", target, "curve" if target == "26" else "blend"
-    )
+    data = run(controls[target], target, "curve" if target == "26" else "blend")
     write(Path(f"runs/v9{target}/panels.json"), data)

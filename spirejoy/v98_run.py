@@ -113,7 +113,10 @@ def train(
     fresh_batches=None,
     combat_lam=0.95,
     eight_repeats=False,
+    weighted_rank=False,
 ):
+    if weighted_rank and not eight_repeats:
+        raise ValueError("weighted rank requires the eight-draw control")
     if eight_repeats and (
         boss_pool != "mean_blend" or alternate is None or alternate[1] is not None
     ):
@@ -259,6 +262,11 @@ def train(
 
         pooled_menus, rank_hash = prepare_eight(batches, out, rollouts)
         selector = stable_eight
+        if weighted_rank:
+            from v929_weight import preflight, weighted_pairs
+
+            preflight(pooled_menus, rank_hash)
+            selector = weighted_pairs
 
     def comparison_count(rows):
         return sum(len(selector(grid, 0.8)) for _, _, grid in rows)
@@ -306,6 +314,7 @@ def train(
                 or info.get("confirmation_sha256") != confirmation
                 or info.get("rank_grid_sha256") != rank_hash
                 or info.get("ranking_repeats", 4) != (8 if eight_repeats else 4)
+                or info.get("weighted_rank", False) != weighted_rank
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
                 or (
@@ -337,6 +346,7 @@ def train(
             fix_spread=fix_spread,
             relative_rank=relative_rank,
             pair_masks=masks.get(batch),
+            weighted=weighted_rank,
         )
         stats = ppo(
             model,
@@ -413,6 +423,8 @@ def train(
                 rank_grid_sha256=rank_hash,
                 pair_selector=selector.__name__,
             )
+        if weighted_rank:
+            info["weighted_rank"] = True
         if fresh and epoch > 2:
             info["training_blocks"] = totals_by_block.copy()
         if tail:

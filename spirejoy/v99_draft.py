@@ -103,9 +103,19 @@ def run(
         if (
             saved.get("boss_pool", "peak") != boss_pool
             or saved.get("tail", False) != tail
-            # This diagnostic always uses the four original draws.
-            or saved.get("ranking_repeats", 4) != 4
         ):
+            continue
+        # This diagnostic always uses the four original draws, including
+        # comparisons where both policies used eight draws for training.
+        if saved.get("ranking_repeats", 4) == 8:
+            report = json.loads((m.parent / "repeats.json").read_text())
+            if saved["rank_grid_sha256"] != report["rank_grid_sha256"]:
+                raise ValueError("unmatched four-draw reference")
+            for key, label in (("A", "training"), ("B", "training_B")):
+                for role, stats in report["batches"][key].items():
+                    if summary[label][role]["pairs"] != stats["original"]:
+                        raise ValueError("unexpected original comparison count")
+            validated = True
             continue
         validated = True
         if count != saved.get("pairs_A", saved["ranking"]["pairs"]):

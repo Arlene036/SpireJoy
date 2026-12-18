@@ -18,8 +18,8 @@ from v927_blend import measure
 OUT = Path("runs/v928")
 
 
-def stable_eight(grid, alpha):
-    """Apply the 75% vote and 0.10 worst leave-one-out margin to eight draws."""
+def paired_returns(grid, alpha):
+    """Validate the matched draws shared by the ranking comparisons."""
     if (
         grid.ndim != 3
         or grid.shape[0] != 8
@@ -30,7 +30,12 @@ def stable_eight(grid, alpha):
         or (grid[:, :, 1] > grid[:, :, 0]).any()
     ):
         raise ValueError("invalid eight-repeat outcomes")
-    r = (1 - alpha) * grid[:, :, 0] + alpha * grid[:, :, 1]
+    return (1 - alpha) * grid[:, :, 0] + alpha * grid[:, :, 1]
+
+
+def stable_eight(grid, alpha):
+    """Apply the 75% vote and 0.10 worst leave-one-out margin to eight draws."""
+    r = paired_returns(grid, alpha)
     result = []
     for i, j in permutations(range(r.shape[1]), 2):
         d = r[:, i] - r[:, j]
@@ -72,7 +77,7 @@ def combine(first, second, stats):
 def prepare_eight(batches=None, output=OUT, rollouts=ROLLS):
     """Check menu order, actions, actor hashes, draws and original PPO targets."""
     if (
-        output != OUT
+        output not in (OUT, Path("runs/v929"))
         or rollouts != ROLLS
         or (batches is not None and set(batches) != {"A", "B"})
     ):

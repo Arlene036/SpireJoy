@@ -1,0 +1,617 @@
+{
+  "Ironclad": {
+    "community_gap": {
+      "cards": 75,
+      "coverage": 0.961253533587197,
+      "missing": [
+        "ACCURACY",
+        "ANTICIPATE",
+        "ASSASSINATE",
+        "AUTOMATION",
+        "BARRAGE",
+        "BOOST_AWAY",
+        "BUBBLE_BUBBLE",
+        "CAPTURE_SPIRIT",
+        "CATASTROPHE",
+        "CHAOS",
+        "CLOAK_AND_DAGGER",
+        "COLD_SNAP",
+        "COOLHEADED",
+        "CRASH_LANDING",
+        "DAGGER_SPRAY",
+        "DARK_SHACKLES",
+        "DEADLY_POISON",
+        "DEATHS_DOOR",
+        "DEFILE",
+        "DISCOVERY",
+        "DODGE_AND_ROLL",
+        "DRAMATIC_ENTRANCE",
+        "ENFEEBLING_TOUCH",
+        "EQUILIBRIUM",
+        "EXPOSE",
+        "FASTEN",
+        "FEAR",
+        "FIEND_FIRE",
+        "FINESSE",
+        "FLASH_OF_STEEL",
+        "FLICK_FLACK",
+        "FOCUSED_STRIKE",
+        "GLOW",
+        "GRAND_FINALE",
+        "GRAVE_WARDEN",
+        "GUNK_UP",
+        "HAZE",
+        "HEGEMONY",
+        "HOLOGRAM",
+        "HOTFIX",
+        "IMPATIENCE",
+        "IMPERVIOUS",
+        "INFINITE_BLADES",
+        "INVOKE",
+        "JACK_OF_ALL_TRADES",
+        "MANIFEST_AUTHORITY",
+        "MULTI_CAST",
+        "NOSTALGIA",
+        "OMNISLICE",
+        "ONE_TWO_PUNCH",
+        "PANIC_BUTTON",
+        "PATTER",
+        "PIERCING_WAIL",
+        "PILLAR_OF_CREATION",
+        "PINPOINT",
+        "POISONED_STAB",
+        "PRECISE_CUT",
+        "PREDATOR",
+        "PREPARED",
+        "PRODUCTION",
+        "PROLONG",
+        "PROWESS",
+        "PURITY",
+        "REAP",
+        "REFINE_BLADE",
+        "RESTLESSNESS",
+        "ROYALTIES",
+        "SALVO",
+        "SCULPTING_STRIKE",
+        "SEEKER_STRIKE",
+        "SEVERANCE",
+        "SHADOW_STEP",
+        "SHROUD",
+        "SNAKEBITE",
+        "SOW",
+        "SPEEDSTER",
+        "SPOILS_OF_BATTLE",
+        "SQUEEZE",
+        "STOKE",
+        "SUCKER_PUNCH",
+        "SWEEPING_BEAM",
+        "TEAR_ASUNDER",
+        "THE_BOMB",
+        "THE_HUNT",
+        "THINKING_AHEAD",
+        "THRUMMING_HATCHET",
+        "ULTIMATE_DEFEND",
+        "UPROAR",
+        "UP_MY_SLEEVE",
+        "WELL_LAID_PLANS",
+        "WHITE_NOISE",
+        "WROUGHT_IN_WAR"
+      ],
+      "V8-B": {
+        "weighted_pp": 14.558436999125504,
+        "equal_pp": 16.31441198223457
+      },
+      "V9.27": {
+        "weighted_pp": 13.962871276918403,
+        "equal_pp": 15.978651748232492
+      },
+      "V9.28": {
+        "weighted_pp": 13.824366625356992,
+        "equal_pp": 15.889916331021944
+      }
+    },
+    "policies": {
+      "V8-B": {
+        "runs": 48,
+        "wins": 41,
+        "W": 0.8541666666666666,
+        "J": 0.43520981087470473,
+        "S_win": 0.5095139249264837,
+        "size_win": 34.048780487804876,
+        "size_quartiles": [
+          31.0,
+          34.0,
+          37.0
+        ],
+        "under30": 8,
+        "shop_removals": 58,
+        "act_skips": [
+          [
+            48,
+            406
+          ],
+          [
+            101,
+            372
+          ],
+          [
+            73,
+            285
+          ]
+        ],
+        "human_joy": null,
+        "human_transfer": null,
+        "skips": [
+          222,
+          1063
+        ],
+        "boss_count": 82,
+        "win_boss_means": {
+          "access": 4.573170731707317,
+          "sustain": 1.024390243902439,
+          "link": 5.0,
+          "turns": 8.71951219512195,
+          "effective_extra_per_turn": 0.8672268907563025
+        },
+        "discard_auto_full": 0,
+        "discard_auto_wins": 0,
+        "saturated_wins": 11,
+        "zero_score_wins": 9,
+        "S_last_win": 0.3926007611139944,
+        "S12_win": 0.5395044110015572,
+        "delta_vs_parent_95": {
+          "W": [
+            -0.14583333333333337,
+            0.08333333333333337
+          ],
+          "J": [
+            -0.17669871084515337,
+            0.04866836583924376
+          ],
+          "S_win": [
+            -0.16309365991669686,
+            0.049816013299746914
+          ],
+          "size_win": [
+            -0.8660055911190362,
+            0.8139410599932598
+          ]
+        },
+        "common_wins": 37,
+        "common_delta_S": -0.01483132068238423,
+        "common_delta_size": 0.05405405405405406
+      },
+      "V9.27": {
+        "runs": 48,
+        "wins": 42,
+        "W": 0.875,
+        "J": 0.495068705673759,
+        "S_win": 0.5657928064842959,
+        "size_win": 34.07142857142857,
+        "size_quartiles": [
+          31.0,
+          33.5,
+          37.75
+        ],
+        "under30": 8,
+        "shop_removals": 67,
+        "act_skips": [
+          [
+            50,
+            411
+          ],
+          [
+            105,
+            388
+          ],
+          [
+            77,
+            293
+          ]
+        ],
+        "human_joy": null,
+        "human_transfer": null,
+        "skips": [
+          232,
+          1092
+        ],
+        "boss_count": 84,
+        "win_boss_means": {
+          "access": 4.648809523809524,
+          "sustain": 1.0833333333333333,
+          "link": 4.678571428571429,
+          "turns": 8.642857142857142,
+          "effective_extra_per_turn": 0.8603896103896104
+        },
+        "discard_auto_full": 0,
+        "discard_auto_wins": 0,
+        "saturated_wins": 13,
+        "zero_score_wins": 6,
+        "S_last_win": 0.3507683215130025,
+        "S12_win": 0.5912065180682203,
+        "common_wins": 42,
+        "common_delta_S": 0.0,
+        "common_delta_size": 0.0
+      },
+      "V9.28": {
+        "runs": 48,
+        "wins": 39,
+        "W": 0.8125,
+        "J": 0.4526263297872341,
+        "S_win": 0.5570785597381341,
+        "size_win": 33.38461538461539,
+        "size_quartiles": [
+          30.0,
+          32.0,
+          36.0
+        ],
+        "under30": 8,
+        "shop_removals": 65,
+        "act_skips": [
+          [
+            55,
+            411
+          ],
+          [
+            108,
+            377
+          ],
+          [
+            79,
+            285
+          ]
+        ],
+        "human_joy": null,
+        "human_transfer": null,
+        "skips": [
+          242,
+          1073
+        ],
+        "boss_count": 78,
+        "win_boss_means": {
+          "access": 4.660256410256411,
+          "sustain": 1.0512820512820513,
+          "link": 4.948717948717949,
+          "turns": 8.551282051282051,
+          "effective_extra_per_turn": 0.8652849740932642
+        },
+        "discard_auto_full": 0,
+        "discard_auto_wins": 0,
+        "saturated_wins": 13,
+        "zero_score_wins": 5,
+        "S_last_win": 0.353496090198218,
+        "S12_win": 0.5763093289689035,
+        "delta_vs_parent_95": {
+          "W": [
+            -0.14583333333333326,
+            0.0
+          ],
+          "J": [
+            -0.11494117538416092,
+            0.03188857491134752
+          ],
+          "S_win": [
+            -0.08665861750233657,
+            0.07388457406737847
+          ],
+          "size_win": [
+            -1.1639306171470762,
+            -0.28322921996702327
+          ]
+        },
+        "common_wins": 39,
+        "common_delta_S": -0.016980360065466445,
+        "common_delta_size": -0.5641025641025641
+      }
+    }
+  },
+  "Silent": {
+    "community_gap": {
+      "cards": 74,
+      "coverage": 0.9591976892492554,
+      "missing": [
+        "ALL_FOR_ONE",
+        "AUTOMATION",
+        "BOOST_AWAY",
+        "BREAKTHROUGH",
+        "CASCADE",
+        "CATASTROPHE",
+        "CINDER",
+        "COLD_SNAP",
+        "COLLISION_COURSE",
+        "COLOSSUS",
+        "COMET",
+        "CONVERGENCE",
+        "DEFY",
+        "DISCOVERY",
+        "DRAIN_POWER",
+        "DRAMATIC_ENTRANCE",
+        "ENFEEBLING_TOUCH",
+        "ENVENOM",
+        "EQUILIBRIUM",
+        "ERADICATE",
+        "FASTEN",
+        "FEAR",
+        "FEEL_NO_PAIN",
+        "FETCH",
+        "FINESSE",
+        "FISTICUFFS",
+        "FLASH_OF_STEEL",
+        "FUSION",
+        "GAMMA_BLAST",
+        "GENETIC_ALGORITHM",
+        "GO_FOR_THE_EYES",
+        "GUIDING_STAR",
+        "HAVOC",
+        "HEADBUTT",
+        "HEGEMONY",
+        "HELLRAISER",
+        "HIDDEN_CACHE",
+        "HOLOGRAM",
+        "HOTFIX",
+        "IMPATIENCE",
+        "INVOKE",
+        "JACK_OF_ALL_TRADES",
+        "LIGHTNING_ROD",
+        "LOOP",
+        "LUNAR_BLAST",
+        "MASTER_PLANNER",
+        "METEOR_STRIKE",
+        "MOLTEN_FIST",
+        "MURDER",
+        "NEGATIVE_PULSE",
+        "NOSTALGIA",
+        "NO_ESCAPE",
+        "OMNISLICE",
+        "ORBIT",
+        "PACTS_END",
+        "PANIC_BUTTON",
+        "PATTER",
+        "POKE",
+        "POMMEL_STRIKE",
+        "PREP_TIME",
+        "PRODUCTION",
+        "PROLONG",
+        "PROWESS",
+        "QUASAR",
+        "REANIMATE",
+        "REAP",
+        "REAVE",
+        "REFLECT",
+        "RESTLESSNESS",
+        "ROYALTIES",
+        "SALVO",
+        "SECOND_WIND",
+        "SEVEN_STARS",
+        "SEVERANCE",
+        "SHADOW_SHIELD",
+        "SHADOW_STEP",
+        "SHROUD",
+        "SHRUG_IT_OFF",
+        "SNAP",
+        "SOLAR_STRIKE",
+        "SOW",
+        "STAMPEDE",
+        "STOKE",
+        "SWORD_SAGE",
+        "SYNCHRONIZE",
+        "TAUNT",
+        "THE_BOMB",
+        "THE_HUNT",
+        "THE_SCYTHE",
+        "THINKING_AHEAD",
+        "THRUMMING_HATCHET",
+        "TOOLS_OF_THE_TRADE",
+        "TREMBLE",
+        "ULTIMATE_STRIKE",
+        "WROUGHT_IN_WAR"
+      ],
+      "V8-B": {
+        "weighted_pp": 14.078718252805997,
+        "equal_pp": 16.671081212594405
+      },
+      "V9.27": {
+        "weighted_pp": 14.598502587343058,
+        "equal_pp": 17.24469266399293
+      },
+      "V9.28": {
+        "weighted_pp": 14.004366991876305,
+        "equal_pp": 16.525827564106173
+      }
+    },
+    "policies": {
+      "V8-B": {
+        "runs": 48,
+        "wins": 32,
+        "W": 0.6666666666666666,
+        "J": 0.409469696969697,
+        "S_win": 0.6142045454545454,
+        "size_win": 35.59375,
+        "size_quartiles": [
+          33.5,
+          36.0,
+          38.0
+        ],
+        "under30": 1,
+        "shop_removals": 70,
+        "act_skips": [
+          [
+            44,
+            396
+          ],
+          [
+            76,
+            371
+          ],
+          [
+            76,
+            270
+          ]
+        ],
+        "human_joy": null,
+        "human_transfer": null,
+        "skips": [
+          196,
+          1037
+        ],
+        "boss_count": 64,
+        "win_boss_means": {
+          "access": 6.0234375,
+          "sustain": 1.015625,
+          "link": 5.3125,
+          "turns": 10.765625,
+          "effective_extra_per_turn": 0.83
+        },
+        "discard_auto_full": 12,
+        "discard_auto_wins": 6,
+        "saturated_wins": 15,
+        "zero_score_wins": 6,
+        "S_last_win": 0.4823863636363636,
+        "S12_win": 0.6329545454545454,
+        "delta_vs_parent_95": {
+          "W": [
+            -0.0630208333333333,
+            0.16666666666666663
+          ],
+          "J": [
+            -0.1708333333333334,
+            0.050767045454545426
+          ],
+          "S_win": [
+            -0.28896607702642185,
+            0.01445120299611393
+          ],
+          "size_win": [
+            -1.744630952380954,
+            0.39343907690681673
+          ]
+        },
+        "common_wins": 27,
+        "common_delta_S": -0.028282828282828264,
+        "common_delta_size": -0.2962962962962963
+      },
+      "V9.27": {
+        "runs": 48,
+        "wins": 30,
+        "W": 0.625,
+        "J": 0.46704545454545454,
+        "S_win": 0.7472727272727272,
+        "size_win": 36.233333333333334,
+        "size_quartiles": [
+          34.0,
+          36.0,
+          38.0
+        ],
+        "under30": 1,
+        "shop_removals": 58,
+        "act_skips": [
+          [
+            45,
+            393
+          ],
+          [
+            77,
+            347
+          ],
+          [
+            67,
+            245
+          ]
+        ],
+        "human_joy": null,
+        "human_transfer": null,
+        "skips": [
+          189,
+          985
+        ],
+        "boss_count": 60,
+        "win_boss_means": {
+          "access": 6.458333333333333,
+          "sustain": 1.15,
+          "link": 5.75,
+          "turns": 10.4,
+          "effective_extra_per_turn": 0.8245243128964059
+        },
+        "discard_auto_full": 15,
+        "discard_auto_wins": 7,
+        "saturated_wins": 19,
+        "zero_score_wins": 4,
+        "S_last_win": 0.616969696969697,
+        "S12_win": 0.7599999999999999,
+        "common_wins": 30,
+        "common_delta_S": 0.0,
+        "common_delta_size": 0.0
+      },
+      "V9.28": {
+        "runs": 48,
+        "wins": 30,
+        "W": 0.625,
+        "J": 0.45,
+        "S_win": 0.7200000000000001,
+        "size_win": 36.3,
+        "size_quartiles": [
+          32.25,
+          36.0,
+          38.75
+        ],
+        "under30": 1,
+        "shop_removals": 63,
+        "act_skips": [
+          [
+            46,
+            393
+          ],
+          [
+            84,
+            348
+          ],
+          [
+            66,
+            254
+          ]
+        ],
+        "human_joy": null,
+        "human_transfer": null,
+        "skips": [
+          196,
+          995
+        ],
+        "boss_count": 60,
+        "win_boss_means": {
+          "access": 6.375,
+          "sustain": 1.0,
+          "link": 5.233333333333333,
+          "turns": 10.4,
+          "effective_extra_per_turn": 0.783157894736842
+        },
+        "discard_auto_full": 17,
+        "discard_auto_wins": 5,
+        "saturated_wins": 17,
+        "zero_score_wins": 4,
+        "S_last_win": 0.5472727272727272,
+        "S12_win": 0.763030303030303,
+        "delta_vs_parent_95": {
+          "W": [
+            -0.08333333333333337,
+            0.08333333333333331
+          ],
+          "J": [
+            -0.09356060606060607,
+            0.058342803030302995
+          ],
+          "S_win": [
+            -0.09597908057851243,
+            0.029725733318405743
+          ],
+          "size_win": [
+            -0.7027277277277267,
+            0.9880747126436824
+          ]
+        },
+        "common_wins": 28,
+        "common_delta_S": -0.04090909090909091,
+        "common_delta_size": -0.2857142857142857
+      }
+    }
+  }
+}
