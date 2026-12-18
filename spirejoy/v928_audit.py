@@ -42,13 +42,28 @@ def count(stats, selected, kinds, logits, grid):
         stats[classify(kinds, i, j)] += 1
 
 
-def weighted_count(stats, kinds, logits, grid, *, shared):
+def weighted_count(stats, kinds, logits, grid, *, shared, reference=None):
     """Compare model ordering and the direction in two four-stream halves."""
     pairs = weighted_pairs(grid, 0.8, joint_wins=shared)
+    if reference is not None:
+        from v932_focus import leaders, reweight
+
+        pairs = reweight(pairs, reference)
+        top = leaders(reference)
     count(stats, pairs, kinds, logits, grid)
     r = paired_returns(grid, 0.8)
     for (i, j), weight in pairs.items():
         before, after = logits[:, i] - logits[:, j]
+        if reference is not None and not top.isdisjoint((i, j)):
+            stats.update(
+                leader_pairs=1,
+                leader_mass=weight,
+                leader_before=int(before > 0),
+                leader_after=int(after > 0),
+                leader_improved=int(after > before),
+                challenge_before=int(j in top and i not in top and before > 0),
+                challenge_after=int(j in top and i not in top and after > 0),
+            )
         d = r[:, i] - r[:, j]
         if shared:
             d *= grid[:, i, 0] * grid[:, j, 0]
@@ -82,7 +97,8 @@ def audit(control, trial):
         if (
             not (p / "blend.complete").is_file()
             or meta["actors"] != [digest(f) for f in actors]
-            or meta.get("rank_grid_sha256", sig) != (actual_sig if p == trial else sig)
+            or meta.get("rank_grid_sha256", sig)
+            != (actual_sig if meta.get("boss_pool") == "mean_chain" else sig)
         ):
             raise ValueError("incomplete or mismatched actors")
         models.append(read_policy(actors[0])[0].eval())
@@ -92,7 +108,9 @@ def audit(control, trial):
     shared = meta.get("joint_win_rank", False)
     if weighted:
         file = "joint-wins.json" if shared else "weights.json"
-        data = json.loads((trial / file).read_text())
+        data = json.loads(
+            ((control if meta.get("focus_top") else trial) / file).read_text()
+        )
         if data["rank_grid_sha256"] != actual_sig:
             raise ValueError("changed weighted evidence")
     for key, panel in menus.items():
@@ -139,6 +157,7 @@ def audit(control, trial):
                             z,
                             treated,
                             shared=shared,
+                            reference=r["logits"] if meta.get("focus_top") else None,
                         )
         if next(remaining, None) is not None or next(observed, None) is not None:
             raise ValueError("surplus menus")
@@ -174,7 +193,7 @@ def audit(control, trial):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--trial", choices=("28", "29", "30", "31"), default="28")
+    parser.add_argument("--trial", choices=("28", "29", "30", "31", "32"), default="28")
     version = parser.parse_args().trial
     before = Path("runs/v9" + ("29" if version == "31" else str(int(version) - 1)))
     after = Path("runs/v9" + version)

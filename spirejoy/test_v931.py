@@ -119,3 +119,60 @@ def test_archive_rejects_inconsistent_scoring_before_disk_access():
         prepare_eight(output=OUT)
     with pytest.raises(ValueError, match="mismatched treatment"):
         prepare_eight(boss_pool="mean_chain")
+
+
+def test_audit_counts_distinct_plays_with_overlapping_paths():
+    from v931_audit import participation
+
+    b = fight(
+        play(1, draw(2))
+        + play(2, draw(3), draw(4))
+        + play(3, HIT, HIT)
+        + play(4, HIT, auto=True)
+        + play(5, HIT)
+    )
+    _, turns, cards = participation(b)
+    assert turns == 1 and sum(c["participating"] for c in cards.values()) == 4
+    assert cards["1"]["first"] == cards["2"]["middle"] == cards["3"]["last"] == 1
+    assert cards["4"]["manual_participating"] == cards["5"]["participating"] == 0
+
+
+def test_observations_do_not_count_transformation_or_plays_as_picks(tmp_path):
+    import csv
+    import json
+
+    from v931_audit import summarize_silent
+
+    info = {
+        "policy": "candidate",
+        "role": "Silent",
+        "starts": 96,
+        "cards": {
+            "C": {
+                "additions_runs": 1,
+                "additions": 1,
+                "after_transform_deck_card": 1,
+                "manual_plays_runs": 1,
+                "manual_plays": 7,
+            }
+        },
+    }
+    (tmp_path / "Silent-decks.json").write_text(json.dumps(info))
+    (tmp_path / "usage.csv").write_text(
+        "policy,role,card,offers_runs,offers,taken_runs,taken,taken_and_manual_runs\ncandidate,Silent,C,3,4,0,0,0\n"
+    )
+    (tmp_path / "after.csv").write_text(
+        "policy,role,card,manual,later_draw\ncandidate,Silent,C,2,0\n"
+    )
+    (tmp_path / "participation.csv").write_text(
+        "policy,role,card,manual,manual_participating\ncandidate,Silent,C,2,0\n"
+    )
+    summarize_silent(tmp_path, "candidate")
+    with (tmp_path / "Silent-windows.csv").open() as f:
+        (row,) = csv.DictReader(f)
+    assert row["reward_taken"] == "0" and row["run_after_transform_deck_card"] == "1"
+    assert row["run_manual_plays"] == "7" and row["boss_manual"] == "2"
+    info["cards"]["C"]["manual_plays"] = 1
+    (tmp_path / "Silent-decks.json").write_text(json.dumps(info))
+    with pytest.raises(ValueError, match="inconsistent counts"):
+        summarize_silent(tmp_path, "candidate")

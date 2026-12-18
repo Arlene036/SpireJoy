@@ -1,0 +1,174 @@
+{
+  "evaluation": {
+    "Ironclad": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "encounters": 156,
+          "turns": 1324,
+          "connected_turns": 155,
+          "connected_share_sum": 20.542793317793315,
+          "connected": 96,
+          "capped": 31,
+          "repeated": 39,
+          "high": 37,
+          "high_without_chain": 2,
+          "high_without_repeat": 16,
+          "with_link": 98,
+          "link_without_chain": 15,
+          "raised": 69,
+          "wins": 78,
+          "score_blend_sum": 33.055593648419055,
+          "score_chain_sum": 33.215689297808346
+        },
+        "V9.29": {
+          "runs": 96,
+          "encounters": 162,
+          "turns": 1347,
+          "connected_turns": 174,
+          "connected_share_sum": 22.731246531246516,
+          "connected": 103,
+          "capped": 37,
+          "repeated": 48,
+          "high": 39,
+          "high_without_chain": 7,
+          "high_without_repeat": 19,
+          "with_link": 111,
+          "link_without_chain": 19,
+          "raised": 72,
+          "wins": 81,
+          "score_blend_sum": 35.237558838323515,
+          "score_chain_sum": 35.71765186822537
+        },
+        "V9.31": {
+          "runs": 96,
+          "encounters": 158,
+          "turns": 1327,
+          "connected_turns": 162,
+          "connected_share_sum": 21.148310023310014,
+          "connected": 100,
+          "capped": 33,
+          "repeated": 46,
+          "high": 39,
+          "high_without_chain": 6,
+          "high_without_repeat": 20,
+          "with_link": 106,
+          "link_without_chain": 16,
+          "raised": 65,
+          "wins": 79,
+          "score_blend_sum": 33.98998099974145,
+          "score_chain_sum": 34.45835737817771
+        }
+      },
+      "blend": {
+        "common_wins": 78,
+        "common_delta": 0.0032254374156599577,
+        "delta_per_win_95": [
+          -0.03549356270514549,
+          0.021010176973157206
+        ],
+        "delta_per_start_95": [
+          -0.04657118039116136,
+          0.015188670618689965
+        ]
+      },
+      "chain": {
+        "common_wins": 78,
+        "common_delta": 0.002981247373914281,
+        "delta_per_win_95": [
+          -0.034105479699423416,
+          0.019531247905713315
+        ],
+        "delta_per_start_95": [
+          -0.04603797120972426,
+          0.013760142167194516
+        ]
+      }
+    },
+    "Silent": {
+      "policies": {
+        "V8-B": {
+          "runs": 96,
+          "encounters": 134,
+          "turns": 1393,
+          "connected_turns": 232,
+          "connected_share_sum": 22.703157746965786,
+          "connected": 94,
+          "capped": 42,
+          "repeated": 68,
+          "high": 44,
+          "high_without_chain": 3,
+          "high_without_repeat": 9,
+          "with_link": 77,
+          "link_without_chain": 8,
+          "raised": 75,
+          "wins": 67,
+          "score_blend_sum": 34.13928740530304,
+          "score_chain_sum": 34.628986762902514
+        },
+        "V9.29": {
+          "runs": 96,
+          "encounters": 126,
+          "turns": 1257,
+          "connected_turns": 192,
+          "connected_share_sum": 20.067637999255638,
+          "connected": 95,
+          "capped": 32,
+          "repeated": 57,
+          "high": 56,
+          "high_without_chain": 6,
+          "high_without_repeat": 19,
+          "with_link": 84,
+          "link_without_chain": 7,
+          "raised": 62,
+          "wins": 63,
+          "score_blend_sum": 35.26483339251893,
+          "score_chain_sum": 35.09017797675096
+        },
+        "V9.31": {
+          "runs": 96,
+          "encounters": 126,
+          "turns": 1281,
+          "connected_turns": 191,
+          "connected_share_sum": 19.758935590553232,
+          "connected": 94,
+          "capped": 31,
+          "repeated": 58,
+          "high": 53,
+          "high_without_chain": 5,
+          "high_without_repeat": 22,
+          "with_link": 82,
+          "link_without_chain": 5,
+          "raised": 59,
+          "wins": 63,
+          "score_blend_sum": 34.88861120975378,
+          "score_chain_sum": 34.65523356189932
+        }
+      },
+      "blend": {
+        "common_wins": 60,
+        "common_delta": -0.0012861525410353476,
+        "delta_per_win_95": [
+          -0.034260550408149765,
+          0.023221458099841517
+        ],
+        "delta_per_start_95": [
+          -0.0356171355584655,
+          0.02827075380267519
+        ]
+      },
+      "chain": {
+        "common_wins": 60,
+        "common_delta": -0.0007331329242950366,
+        "delta_per_win_95": [
+          -0.03158294085926215,
+          0.017596124745354196
+        ],
+        "delta_per_start_95": [
+          -0.03424214134197967,
+          0.025617424648071836
+        ]
+      }
+    }
+  }
+}

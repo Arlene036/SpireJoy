@@ -115,16 +115,18 @@ def train(
     eight_repeats=False,
     weighted_rank=False,
     joint_win_rank=False,
+    focus_top=False,
 ):
+    if focus_top != (out == Path("runs/v932")):
+        raise ValueError("wrong archive for leader comparisons")
     if joint_win_rank and not weighted_rank:
         raise ValueError("joint-win ranking requires weighted pairs")
     if weighted_rank and not eight_repeats:
         raise ValueError("weighted rank requires the eight-draw control")
-    if boss_pool == "mean_chain" and (
-        out != Path("runs/v931") or not weighted_rank or joint_win_rank
-    ):
+    chain = out in (Path("runs/v931"), Path("runs/v932"))
+    if boss_pool == "mean_chain" and (not chain or not weighted_rank or joint_win_rank):
         raise ValueError("connected reward needs the weighted all-outcome control")
-    if out == Path("runs/v931") and boss_pool != "mean_chain":
+    if chain and boss_pool != "mean_chain":
         raise ValueError("expected connected reward")
     if eight_repeats and (
         boss_pool not in ("mean_blend", "mean_chain")
@@ -283,7 +285,9 @@ def train(
         elif weighted_rank:
             from v929_weight import weighted_pairs
 
-            if boss_pool == "mean_chain":
+            if focus_top:
+                from v932_focus import preflight
+            elif boss_pool == "mean_chain":
                 from v931_profile import preflight
             else:
                 from v929_weight import preflight
@@ -339,6 +343,7 @@ def train(
                 or info.get("ranking_repeats", 4) != (8 if eight_repeats else 4)
                 or info.get("weighted_rank", False) != weighted_rank
                 or info.get("joint_win_rank", False) != joint_win_rank
+                or info.get("focus_top", False) != focus_top
                 or (eight_repeats and info.get("pair_selector") != selector.__name__)
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
@@ -372,6 +377,7 @@ def train(
             relative_rank=relative_rank,
             pair_masks=masks.get(batch),
             weighted=weighted_rank,
+            focus_top=focus_top,
         )
         stats = ppo(
             model,
@@ -452,6 +458,8 @@ def train(
             info["weighted_rank"] = True
         if joint_win_rank:
             info["joint_win_rank"] = True
+        if focus_top:
+            info["focus_top"] = True
         if fresh and epoch > 2:
             info["training_blocks"] = totals_by_block.copy()
         if tail:

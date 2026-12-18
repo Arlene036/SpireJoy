@@ -67,10 +67,10 @@ def check_previous():
     )
 
 
-def finish(out):
+def finish(out, *, name=NAME, anchor=ANCHOR, prev=PREV, check=matched):
     training = preflight(*prepare_eight(output=out, boss_pool="mean_chain"))
-    verify(out, matched, PREV)
-    summary = json.loads((out / "profile.json").read_text())
+    verify(out, check, prev)
+    summary = json.loads((OUT / "profile.json").read_text())
     verify_profile(summary, training)
     checkpoints = [
         json.loads((out / x / "summary.json").read_text()) for x in ("epoch1", "epoch2")
@@ -87,9 +87,9 @@ def finish(out):
         return validation(
             out,
             table,
-            name=NAME,
-            anchor=ANCHOR,
-            prev=PREV,
+            name=name,
+            anchor=anchor,
+            prev=prev,
             ref_file="blend.json",
             observe=observe,
             keys=keys,

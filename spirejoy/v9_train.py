@@ -365,7 +365,10 @@ def ranking(
     relative_rank=False,
     pair_masks=None,
     weighted=False,
+    focus_top=False,
 ):
+    if focus_top and not weighted:
+        raise ValueError("leader comparisons require continuous weights")
     if weighted and (relative_rank or pair_masks is not None or not fix_spread):
         raise ValueError(
             "continuous weights require matched spread without masks or offsets"
@@ -386,6 +389,10 @@ def ranking(
             selected = select_pairs(grid, alpha)
             coefficients = None
             if weighted:
+                if focus_top:
+                    from v932_focus import reweight
+
+                    selected = reweight(selected, r["logits"])
                 coefficients = list(selected.values())
                 if any(not math.isfinite(w) or w <= 0 for w in coefficients):
                     raise ValueError("invalid rank weight")
