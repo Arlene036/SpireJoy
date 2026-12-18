@@ -79,9 +79,13 @@ def sample(control, *, folder=PREV, block=BLOCK, boss_pool="peak", tail=False):
     return groups, menus, dense, totals
 
 
-def batch_for_epoch(epoch, alternate):
+def batch_for_epoch(epoch, alternate, *, fresh=False):
     if not 1 <= epoch <= EPOCHS:
         raise ValueError("invalid epoch")
+    if fresh:
+        if not alternate:
+            raise ValueError("fresh batches require two initial blocks")
+        return "ABCD"[epoch - 1]
     return "B" if alternate and epoch % 2 == 0 else "A"
 
 
@@ -102,7 +106,26 @@ def train(
     diagnostic_rank=False,
     private_rank=False,
     rollout_folder=None,
+    fresh_batches=None,
 ):
+    if fresh_batches is not None and (
+        set(fresh_batches) != {"C", "D"}
+        or alternate is None
+        or alternate[1] is not None
+        or not (fixed_bias and fix_spread and tail)
+        or any(
+            (
+                reward_spread,
+                reset_build_momentum,
+                private_rank,
+                diagnostic_rank,
+                relative_rank,
+                confirmed_only,
+                build_block_scale != 1,
+            )
+        )
+    ):
+        raise ValueError("fresh batches require the full fixed-bias control")
     if sum((diagnostic_rank, confirmed_only, private_rank)) > 1:
         raise ValueError("cannot combine ranking ablations")
     if (confirmed_only or diagnostic_rank or private_rank) and (
@@ -206,8 +229,19 @@ def train(
         from v918_confirm import prepare_confirmation
 
         masks, confirmation = prepare_confirmation(batches, out, rollouts)
+    totals_by_block = {key: data[3] for key, data in batches.items()}
+    fresh = fresh_batches is not None
     for epoch in range(start_epoch, EPOCHS + 1):
-        batch = batch_for_epoch(epoch, alternate is not None)
+        batch = batch_for_epoch(epoch, alternate is not None, fresh=fresh)
+        if fresh and epoch > 2:
+            # Keep one new panel in memory. Targets always come from the frozen
+            # rollout policy, even though the learner advances through A-D.
+            batches.clear()
+            folder, block = fresh_batches[batch]
+            batches[batch] = sample(
+                control, folder=folder, block=block, boss_pool=boss_pool, tail=tail
+            )
+            totals_by_block[batch] = batches[batch][3]
         groups, menus, dense, totals = batches[batch]
         dest = model_dir if epoch == EPOCHS else out / f"epoch{epoch}"
         prev = list(map(digest, weights(parent)))
@@ -227,6 +261,11 @@ def train(
                 or info.get("confirmation_sha256") != confirmation
                 or info.get("build_block_lr_multiplier", 1.0) != build_block_scale
                 or info["training"] != totals
+                or (
+                    fresh
+                    and epoch > 2
+                    and info.get("training_blocks") != totals_by_block
+                )
                 or info["parent"] != prev
                 or info.get("fix_spread", False) != fix_spread
                 or info["source"] != control["source"]
@@ -317,9 +356,11 @@ def train(
             info.update(
                 batch=batch,
                 training=totals,
-                training_A=batches["A"][3],
+                training_A=totals_by_block["A"],
                 pairs_A=counts["A"],
             )
+        if fresh and epoch > 2:
+            info["training_blocks"] = totals_by_block.copy()
         if tail:
             info["tail"] = True
         if fixed_bias:

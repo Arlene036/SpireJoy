@@ -1,0 +1,120 @@
+{
+  "Ironclad": {
+    "first_WM_delta": 0.0028812056737588985,
+    "repeat_WM_delta": 0.015347960992907772,
+    "higher": 21,
+    "lower": 13,
+    "ties": 62,
+    "leave_one_out_range": [
+      0.0019736842105263206,
+      0.019736842105263164
+    ],
+    "same_rewards_and_end_deck": 69,
+    "wm_changed_with_same_rewards_and_end_deck": 10,
+    "same_reward_history": 74,
+    "same_final_deck": 69,
+    "outcomes": {
+      "common_wins": {
+        "count": 78,
+        "increased": 19,
+        "decreased": 8,
+        "contribution_per_start": 0.03987053043735226
+      },
+      "gained": {
+        "count": 2,
+        "increased": 2,
+        "decreased": 0,
+        "contribution_per_start": 0.006510416666666667
+      },
+      "lost": {
+        "count": 5,
+        "increased": 0,
+        "decreased": 5,
+        "contribution_per_start": -0.03726636377068559
+      },
+      "neither": {
+        "count": 11,
+        "increased": 0,
+        "decreased": 0,
+        "contribution_per_start": 0.0
+      }
+    },
+    "boss_window": {
+      "V9.14": {
+        "wins": 83,
+        "fights": 166,
+        "manual_plays": 6572,
+        "late_manual_plays": 784,
+        "fights_with_late_play": 75,
+        "wins_with_late_play": 59
+      },
+      "V9.21": {
+        "wins": 80,
+        "fights": 160,
+        "manual_plays": 6377,
+        "late_manual_plays": 712,
+        "fights_with_late_play": 78,
+        "wins_with_late_play": 57
+      }
+    }
+  },
+  "Silent": {
+    "first_WM_delta": -0.05454545454545454,
+    "repeat_WM_delta": -0.003030303030303027,
+    "higher": 14,
+    "lower": 17,
+    "ties": 65,
+    "leave_one_out_range": [
+      -0.038660287081339714,
+      -0.020478468899521533
+    ],
+    "same_rewards_and_end_deck": 67,
+    "wm_changed_with_same_rewards_and_end_deck": 8,
+    "same_reward_history": 74,
+    "same_final_deck": 67,
+    "outcomes": {
+      "common_wins": {
+        "count": 63,
+        "increased": 10,
+        "decreased": 15,
+        "contribution_per_start": -0.03910984848484848
+      },
+      "gained": {
+        "count": 4,
+        "increased": 4,
+        "decreased": 0,
+        "contribution_per_start": 0.020265151515151517
+      },
+      "lost": {
+        "count": 2,
+        "increased": 0,
+        "decreased": 2,
+        "contribution_per_start": -0.009943181818181818
+      },
+      "neither": {
+        "count": 27,
+        "increased": 0,
+        "decreased": 0,
+        "contribution_per_start": 0.0
+      }
+    },
+    "boss_window": {
+      "V9.14": {
+        "wins": 65,
+        "fights": 130,
+        "manual_plays": 8856,
+        "late_manual_plays": 1949,
+        "fights_with_late_play": 92,
+        "wins_with_late_play": 60
+      },
+      "V9.21": {
+        "wins": 67,
+        "fights": 134,
+        "manual_plays": 8845,
+        "late_manual_plays": 1903,
+        "fights_with_late_play": 91,
+        "wins_with_late_play": 58
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "evaluation": {
+    "Ironclad": {
+      "policies": {
+        "V8-B": {
+          "wins": 78,
+          "zero": 14,
+          "peak_full": 22,
+          "both_full": 9,
+          "peak_sum": 40.71365248226952,
+          "mean_sum": 33.252659574468105,
+          "mean_win": 0.4263161483906167,
+          "mean_per_start": 0.34638187056737607
+        },
+        "V9.14": {
+          "wins": 83,
+          "zero": 9,
+          "peak_full": 25,
+          "both_full": 4,
+          "peak_sum": 49.81560283687945,
+          "mean_sum": 35.4148936170213,
+          "mean_win": 0.42668546526531687,
+          "mean_per_start": 0.3689051418439719
+        },
+        "V9.21": {
+          "wins": 80,
+          "zero": 7,
+          "peak_full": 28,
+          "both_full": 6,
+          "peak_sum": 49.87943262411349,
+          "mean_sum": 36.28989361702129,
+          "mean_win": 0.4536236702127662,
+          "mean_per_start": 0.37801972517730514
+        }
+      },
+      "common_wins": 78,
+      "common_delta_mean": 0.04907142207674124,
+      "delta_mean_win_95": [
+        -0.013352859782684516,
+        0.068114296390749
+      ],
+      "delta_mean_per_start_95": [
+        -0.03978534094267139,
+        0.054357130984042476
+      ]
+    },
+    "Silent": {
+      "policies": {
+        "V8-B": {
+          "wins": 67,
+          "zero": 13,
+          "peak_full": 28,
+          "both_full": 10,
+          "peak_sum": 38.81818181818183,
+          "mean_sum": 30.645454545454545,
+          "mean_win": 0.45739484396200814,
+          "mean_per_start": 0.31922348484848484
+        },
+        "V9.14": {
+          "wins": 65,
+          "zero": 8,
+          "peak_full": 37,
+          "both_full": 10,
+          "peak_sum": 46.32727272727272,
+          "mean_sum": 35.08181818181819,
+          "mean_win": 0.5397202797202799,
+          "mean_per_start": 0.36543560606060616
+        },
+        "V9.21": {
+          "wins": 67,
+          "zero": 12,
+          "peak_full": 32,
+          "both_full": 10,
+          "peak_sum": 42.78181818181819,
+          "mean_sum": 32.31818181818182,
+          "mean_win": 0.48236092265943015,
+          "mean_per_start": 0.3366477272727273
+        }
+      },
+      "common_wins": 63,
+      "common_delta_mean": -0.05959595959595959,
+      "delta_mean_win_95": [
+        -0.11387419139786008,
+        -0.007940848214285664
+      ],
+      "delta_mean_per_start_95": [
+        -0.07386600378787866,
+        0.013259943181818211
+      ]
+    }
+  }
+}

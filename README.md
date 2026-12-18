@@ -1,15 +1,15 @@
-# SpireJoy V9.20
+# SpireJoy V9.21
 
 SpireJoy jointly trains a deck-building policy and a combat policy for Ironclad and Silent on solo A10. The experiment asks whether a policy can distinguish winning paths by the interactions its deck actually delivers in late fights.
 
-[Experiment report](spirejoy/V920_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
+[Experiment report](spirejoy/V921_RESULTS.md) · [Reproduction](spirejoy/README.md) · [Design](spirejoy/V9_DESIGN.md) · [Telemetry](spirejoy/examples/v9.rs) · [Scoring](spirejoy/v9_score.py) · [Training](spirejoy/v9_train.py)
 
 ## Network
 
 Each bracket represents one example public token. Each forward pass takes one decision type. Both characters share the parameters. Policies use the current observation, including visible HP, upgrades, enchantments, relics and legal targets. The critic heads use the same public state during training.
 
 ```text
-                         V9.20 ·  Public-state Transformer
+                         V9.21 ·  Public-state Transformer
 
  BUILD    [Run] [Boss] [Deck A ×2] [Deck B+] [Relic] [Potion] [Map] ...
           [Offer A] [Offer B] [Offer C] [Skip]
@@ -47,14 +47,14 @@ Each bracket represents one example public token. Each forward pass takes one de
         PPO + rank*     └── MSE ───┘                PPO        └── MSE ───┘
            entropy                                 entropy
 
- * Rank gradients reach block 4B, its RMSNorm and the Build policy head only.
+ * Rank gradients update the shared encoder and the Build policy path.
 ```
 
 The policy scores each legal representative with a projection of the candidate, the state and the action kind, followed by SiLU and a scalar linear layer. The value heads estimate eventual win probability and expected score times win. Only the policy heads are needed at inference. The Build policy head scores all out-of-combat decisions, including route selection, purchases and upgrades. Its six tensors use a learning rate of 0.00096. All other tensors use 0.00003. All four updates retain the inherited Adam state.
 
 ## Objective
 
-For each Act III boss, V9.20 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the strongest dimension within each encounter. Let $s_1$ and $s_2$ be the resulting scores. The terminal objective averages these two scores. This gives credit for performing well in both encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
+For each Act III boss, V9.21 measures effective access in turns one and two, sustained extra draws and distinct realized support links. It scales each measurement between a frozen median and 95th percentile, then takes the strongest dimension within each encounter. Let $s_1$ and $s_2$ be the resulting scores. The terminal objective averages these two scores. This gives credit for performing well in both encounters. The primary observation window ends at turn eight. Attributable incremental damage and persistent setup are unavailable. Neither raw damage nor a historical highlight metric substitutes for them.
 
 $$
 M=\tfrac{1}{2}(s_1+s_2),\quad J=WM,\quad R_\alpha=(1-\alpha)W+\alpha J,\qquad
@@ -65,17 +65,17 @@ Build estimates advantages with $\gamma=1$ and $\lambda_B=1$. Its value targets 
 
 The policy uses $\alpha=0.8$. The value loss is $0.2\,\mathrm{MSE}(V_W,W)+0.8\,\mathrm{MSE}(V_J,J)$ on Build states, with the corresponding bootstrapped targets in Combat. The clipped PPO term uses the same weights to combine advantages, then standardizes within character and tower. The ratio clip is [0.8, 1.2]. Entropy is normalized by the log of the legal action count, floored at two actions.
 
-The Build policy also learns from 141 simulated option comparisons. For each eligible pair the first action wins at least three of four paired return comparisons and leads by at least 0.10 on average, including after omitting any one repeat. The loss averages over pairs within a menu, then menus within each character, then characters. It uses legal logits normalized to the rollout scale. Define $z^0$ as the reference logits and $z$ as the current logits.
+The Build policy also learns from 263 simulated option comparisons. For each eligible pair the first action wins at least three of four paired return comparisons and leads by at least 0.10 on average, including after omitting any one repeat. The loss averages over pairs within a menu, then menus within each character, then characters. It uses legal logits normalized to the rollout scale. Define $z^0$ as the reference logits and $z$ as the current logits.
 
 $$
 \tilde z_i=(z_i-\bar z)\sqrt{\frac{1+\operatorname{Var}(z^0)}{1+\operatorname{Var}(z)}},\qquad
 \ell_{ij}=\log(1+\exp(\tilde z_j-\tilde z_i)).
 $$
 
-The joint gradient updates the full network. For the ranking term, $P_B$ keeps only the gradient on block 4B, its normalization and the Build policy head. The coefficient uses the full overlap of both gradients before routing. There is no gain adjustment after the projection.
+The joint update combines both towers. The ranking term backpropagates through the Build policy and the shared encoder. Its coefficient depends on gradient norms over the parameters that both losses update.
 
 $$
-g=g_{\rm joint}+cP_Bg_{\rm rank},\qquad
+g=g_{\rm joint}+cg_{\rm rank},\qquad
 c=\min\left(0.2,\frac{\|g_{\rm joint}\|_{\rm overlap}}{\|g_{\rm rank}\|_{\rm overlap}+10^{-12}}\right).
 $$
 
@@ -109,30 +109,30 @@ After a fork, all autonomous card reward screens contribute to PPO. The total lo
 
 ## Results
 
-Two disjoint training batches, A and B, contain 32 natural runs, 91 fork menus, all 370 legal choices and 1,480 continuations. The joint model alternates A, B, A, B. Each update has weight 4,096. Batch A uses 11,005 rows including 7,179 autonomous card rewards. Batch B uses 10,433 rows including 6,548 autonomous card rewards. Both use the same frozen rollout policy. Advantages and targets are fixed within each batch. At the start of the fourth update, 2.36% of the sampling weight had a probability ratio outside [0.8, 1.2]. The weighted mean KL divergence from the behavior policy was 0.00246 nats.
+The model uses [four disjoint training batches](spirejoy/results/v921-blocks.json) in order, one joint update per batch. Each contains eight starts per character. Across 64 natural runs, the sampler selected 184 menus and continued all 743 legal choices four times each. These 2,972 continuations share prefixes. All batches use the same frozen rollout policy. Each update has weight 4,096. The 42,004 training rows include 26,591 autonomous reward choices after forks. At the start of update four, 2.46% of the sampling weight had a probability ratio outside [0.8, 1.2]. Weighted mean KL divergence from the behavior policy was 0.00311 nats.
 
-Two disjoint validation panels contribute 48 paired starts each per character. Both have been used for diagnostics. The 1,000-start test split remains untouched. The primary automatic score is the two-encounter mean M. The evaluation also tracks peak $S=\max(s_1,s_2)$ for comparison. The historical fields S_win and J in the pooled evaluation refer to the peak and its win-weighted value. Use the [two-boss table](spirejoy/results/v920-boss.json) for M and WM. Human enjoyment and learning transfer remain unmeasured.
+Two disjoint validation panels contribute 48 paired starts each per character. Both have been used for diagnostics. The 1,000-start test split remains untouched. The primary automatic score is the two-encounter mean M. The evaluation also tracks peak $S=\max(s_1,s_2)$ for comparison. The historical fields S_win and J in the pooled evaluation refer to the peak and its win-weighted value. Use the [two-boss table](spirejoy/results/v921-boss.json) for M and WM. Human enjoyment and learning transfer remain unmeasured.
 
 | Character | Policy | Community pick gap (pp) | Changed first choices vs V8-B | Wins | Cards per win | Skip rate | Mean M on wins | Mean WM per start | Peak S on wins |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Ironclad | V8-B | 13.85 | — | 78/96 | 33.96 | 21.4% | 0.426 | 0.346 | 0.522 |
-| Ironclad | V9.20 | 13.54 | 34/1,044 | 79/96 | 33.56 | 21.9% | 0.435 | 0.358 | 0.605 |
+| Ironclad | V9.21 | 13.64 | 31/1,044 | 80/96 | 33.46 | 22.4% | 0.454 | 0.378 | 0.623 |
 | Silent | V8-B | 14.17 | — | 67/96 | 36.18 | 18.6% | 0.457 | 0.319 | 0.579 |
-| Silent | V9.20 | 14.41 | 26/1,010 | 64/96 | 36.55 | 18.3% | 0.507 | 0.338 | 0.674 |
+| Silent | V9.21 | 14.08 | 29/1,010 | 67/96 | 36.60 | 18.3% | 0.482 | 0.337 | 0.639 |
 
 ### Matched control
 
-The control applies the same ranking gradient to all participating tensors. Both arms share initial weights, optimizer state, PPO data, comparison labels, learning rates and inference rules. On the [first update](spirejoy/results/v920-route.json), all 14 private Build tensors exactly matched the full ranking control. The remaining 54 matched an independent run with zero ranking gradient. Routing removed 95.7% of the squared ranking gradient norm on that update, so both its destination and total strength matter for interpretation.
+The control trains on A, B, A, B. The trial resumes from the exact same second checkpoint and Adam state, then uses C and D. This holds the number of updates and total PPO weight constant. The new batches change the distribution of starts, comparisons and returns. This single training seed cannot isolate the effect of data volume from the particular batches drawn.
 
-The control won 83/96 Ironclad and 65/96 Silent starts. The trial changed mean WM per start by −0.011 for Ironclad and −0.027 for Silent. Paired 95% bootstrap intervals were [−0.056, +0.032] and [−0.080, +0.022]. They describe variation across the reused validation starts and omit training-seed uncertainty. The trial showed no reliable gain.
+The control won 83/96 Ironclad and 65/96 Silent starts. The trial changed mean WM per start by +0.009 for Ironclad and −0.029 for Silent. Paired 95% bootstrap intervals were [−0.040, +0.054] and [−0.074, +0.013]. They describe variation across reused validation starts and omit training-seed uncertainty. Silent won two more runs but scored lower on the [63 starts won by both policies](spirejoy/results/v921-pairs.json). There is no reliable overall improvement.
 
-On [identical menus](spirejoy/results/v920-menus.json), 18 of 2,054 first choices changed relative to the matched control. Nine switched cards and nine switched to skipping. The trial matched the preferred order on 70/141 [training comparisons](spirejoy/results/v920-gaps.json), compared with 71/141 for the control. Agreement on disjoint historical comparisons collected with a different rollout policy changed from 34/54 to 35/54.
+On [identical menus](spirejoy/results/v921-menus.json), 22 of 2,054 first choices changed relative to the control. Ten switched cards and twelve switched to skipping. In 18 cases the control’s top two probabilities differed by less than five percentage points. The trial agreed with 148/263 [simulated comparisons](spirejoy/results/v921-transfer.json) across A through D. The control agreed with 149/263, including comparisons on C and D that it never trained on. Both agreed with 34/54 disjoint historical comparisons collected with a different rollout policy.
 
-In the two training batches, 1,048 out of 13,727 autonomous reward decisions after a fork had an original unsoftened probability below 0.1%. Neither frozen policy put any of those actions first on the same menus. These rows represented 0.42% of total PPO sampling weight, which does not measure the gradient contribution. The [first](spirejoy/results/v920-audit.json) and [second](spirejoy/results/v920-B-audit.json) audits report total and newly gained first choices separately. The comparison includes skips.
+Of the 26,591 autonomous reward decisions after a fork, 2,121 sampled an action whose original probability was below 0.1%. Neither frozen policy placed any of these actions first on the same menu. They accounted for 0.47% of total PPO weight. The gradient contribution may differ from the sample weight. The audits for [A](spirejoy/results/v921-audit.json), [B](spirejoy/results/v921-B-audit.json), [C](spirejoy/results/v921-C-audit.json) and [D](spirejoy/results/v921-D-audit.json) include skips and separate exploration from deterministic play.
 
-[All card offers](spirejoy/results/v920-pooled.csv) · [Observed use](spirejoy/results/v920-usage.csv) · [Paired estimates](spirejoy/results/v920-pooled.json) · [Training summary](spirejoy/results/v920-training.json)
+[All card offers](spirejoy/results/v921-pooled.csv) · [Observed use](spirejoy/results/v921-usage.csv) · [Paired estimates](spirejoy/results/v921-pooled.json) · [Training summary](spirejoy/results/v921-training.json)
 
-The usage audit runs after training. Its reward counts come from natural runs with deterministic choices. Observed combat use covers the Act III bosses. It separates cards seen being generated in battle from other plays. An offer, a final deck entry and a combat play can refer to different copies. A separate [all-floor Silent audit](spirejoy/results/v920-Silent-decks.json) counts net deck additions between decisions and manual plays across 96 replayed starts. The preceding decision is the observation boundary. Automatic changes can occur between decisions, and manual plays can include temporary copies.
+The usage audit runs after training. Its reward counts come from natural runs with deterministic choices. Observed combat use covers the Act III bosses. It separates cards seen being generated in battle from other plays. An offer, a final deck entry and a combat play can refer to different copies. A separate [all-floor Silent audit](spirejoy/results/v921-Silent-decks.json) counts net deck additions between decisions and manual plays across 96 replayed starts. The preceding decision is the observation boundary. Automatic changes can occur between decisions, and manual plays can include temporary copies.
 
 The community reference uses the existing [Spire Codex](https://spire-codex.com/exports/runs-v0.111.0.jsonl.gz) aggregate from 30,624 Ironclad and 25,772 Silent standard solo A10 runs on v0.111.0. It counts non-shop offers. Simulation counts each card once per reward menu. Absolute pick-rate gaps are weighted by community offers over a common panel with at least 100 community offers and ten simulated offers per policy. It covers 98.1% of Ironclad and 98.3% of Silent community offers. Survival, route changes and upload selection affect comparisons. Community data are used for evaluation only.
 

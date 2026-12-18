@@ -152,11 +152,14 @@ def run(model=MODEL, control=CONTROL, dest=OUT, *, folder=OUT, block=BLOCK):
     ):
         raise ValueError("mismatched suffix law")
     first = block == BLOCK
-    expected = (
-        checkpoint.get("training_A", checkpoint["training"])
-        if first
-        else checkpoint["training"]
-    )
+    if "training_blocks" in checkpoint:
+        expected = checkpoint["training_blocks"][folder.name]
+    else:
+        expected = (
+            checkpoint.get("training_A", checkpoint["training"])
+            if first
+            else checkpoint["training"]
+        )
     if totals != expected:
         raise ValueError("replay mismatch")
     if tail:

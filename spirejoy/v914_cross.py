@@ -16,7 +16,7 @@ PANELS = (("first", PANEL), ("repeat", NEW))
 NAMES = ("B13C13", "B14C13", "B13C14", "B14C14")
 
 
-def contrasts(rows):
+def contrasts(rows, *, versions=("13", "14")):
     """rows[arm, start, {win, win times two-boss mean}]. Bootstrap paired starts."""
     rows = np.asarray(rows, dtype=float)
     if rows.ndim != 3 or rows.shape[0] != 4 or rows.shape[2] != 2:
@@ -28,14 +28,17 @@ def contrasts(rows):
         or (rows[:, :, 1] > rows[:, :, 0]).any()
     ):
         raise ValueError("invalid score")
+    old, new = versions
+    if old == new:
+        raise ValueError("two distinct versions required")
     a, b, c, d = rows
     indices = np.random.default_rng(9963).integers(len(a), size=(2000, len(a)))
     result = {}
     for label, samples in {
-        "build_given_C13": b - a,
-        "build_given_C14": d - c,
-        "combat_given_B13": c - a,
-        "combat_given_B14": d - b,
+        f"build_given_C{old}": b - a,
+        f"build_given_C{new}": d - c,
+        f"combat_given_B{old}": c - a,
+        f"combat_given_B{new}": d - b,
         "interaction": d - c - b + a,
         "joint": d - a,
     }.items():

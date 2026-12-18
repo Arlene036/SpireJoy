@@ -1,0 +1,162 @@
+{
+  "A": {
+    "training": {
+      "Ironclad_starts": 8,
+      "Ironclad_natural_wins": 6,
+      "Ironclad_J": 1.4104609929078016,
+      "available": 368585,
+      "suffixes": 744,
+      "menus": 45,
+      "options": 186,
+      "Silent_starts": 8,
+      "Silent_natural_wins": 5,
+      "Silent_J": 2.2454545454545456
+    },
+    "coverage": {
+      "Ironclad": {
+        "suffixes": 384,
+        "with_reward": 367,
+        "first_changed": 16,
+        "rare_actions": 288,
+        "decisions": 3999,
+        "old_wins": 329,
+        "new_wins": 320,
+        "old_decisions": 3974,
+        "old_rare": 179,
+        "checked": 3999,
+        "law_sensitive": 156
+      },
+      "Silent": {
+        "suffixes": 360,
+        "with_reward": 328,
+        "first_changed": 7,
+        "rare_actions": 243,
+        "decisions": 3180,
+        "old_wins": 272,
+        "new_wins": 268,
+        "old_decisions": 3154,
+        "old_rare": 140,
+        "checked": 3180,
+        "law_sensitive": 130
+      }
+    },
+    "pairs": 71,
+    "weight": 4095.9999920129776
+  },
+  "B": {
+    "training": {
+      "Ironclad_starts": 8,
+      "Ironclad_natural_wins": 7,
+      "Ironclad_J": 4.188829787234045,
+      "available": 370207,
+      "suffixes": 736,
+      "menus": 46,
+      "options": 184,
+      "Silent_starts": 8,
+      "Silent_natural_wins": 5,
+      "Silent_J": 1.1818181818181819
+    },
+    "coverage": {
+      "Ironclad": {
+        "suffixes": 384,
+        "with_reward": 384,
+        "first_changed": 9,
+        "rare_actions": 280,
+        "decisions": 3629,
+        "old_wins": 313,
+        "new_wins": 313,
+        "old_decisions": 3599,
+        "old_rare": 178,
+        "checked": 3629,
+        "law_sensitive": 135
+      },
+      "Silent": {
+        "suffixes": 352,
+        "with_reward": 336,
+        "first_changed": 14,
+        "rare_actions": 237,
+        "decisions": 2919,
+        "old_wins": 274,
+        "new_wins": 272,
+        "old_decisions": 2955,
+        "old_rare": 145,
+        "checked": 2919,
+        "law_sensitive": 128
+      }
+    },
+    "pairs": 70,
+    "weight": 4096.000008910894
+  },
+  "C": {
+    "training": {
+      "Ironclad_starts": 8,
+      "Ironclad_natural_wins": 7,
+      "Ironclad_J": 2.070921985815603,
+      "available": 307707,
+      "suffixes": 724,
+      "menus": 45,
+      "options": 181,
+      "Silent_starts": 8,
+      "Silent_natural_wins": 4,
+      "Silent_J": 2.1363636363636362
+    },
+    "coverage": {
+      "Ironclad": {
+        "parents": 8,
+        "menus": 24,
+        "suffixes": 384,
+        "decisions": 4010,
+        "rare_actions": 331,
+        "checked": 4010,
+        "law_sensitive": 159
+      },
+      "Silent": {
+        "parents": 8,
+        "menus": 21,
+        "suffixes": 340,
+        "decisions": 2719,
+        "rare_actions": 206,
+        "checked": 2719,
+        "law_sensitive": 137
+      }
+    },
+    "pairs": 55,
+    "weight": 4095.9999859035015
+  },
+  "D": {
+    "training": {
+      "Ironclad_starts": 8,
+      "Ironclad_natural_wins": 7,
+      "Ironclad_J": 2.3900709219858163,
+      "available": 328349,
+      "suffixes": 768,
+      "menus": 48,
+      "options": 192,
+      "Silent_starts": 8,
+      "Silent_natural_wins": 4,
+      "Silent_J": 1.6
+    },
+    "coverage": {
+      "Ironclad": {
+        "parents": 8,
+        "menus": 24,
+        "suffixes": 384,
+        "decisions": 3249,
+        "rare_actions": 298,
+        "checked": 3249,
+        "law_sensitive": 147
+      },
+      "Silent": {
+        "parents": 8,
+        "menus": 24,
+        "suffixes": 384,
+        "decisions": 2886,
+        "rare_actions": 238,
+        "checked": 2886,
+        "law_sensitive": 127
+      }
+    },
+    "pairs": 67,
+    "weight": 4095.9999935030937
+  }
+}
