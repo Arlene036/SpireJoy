@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpireJoy · 终局奖励拆解</title>
+<style>
+:root{color-scheme:dark;--base:#101f21;--paper:#182e30;--line:#365153;--accent:#ffd391;--ice:#8fdfcb;--muted:#b5ccca}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:26px 4vw 60px;max-width:1230px;color:#f5f1e5;background:var(--base);font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.line,nav,.buttons,.chips{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:15px;color:var(--accent);letter-spacing:.08em;font-size:.87rem}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.25;letter-spacing:.02em;margin:26px 0 8px}h2{font-size:20px;margin:0 0 10px}p{margin:.5em 0}p,small,footer,summary{color:var(--muted)}
+button,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);padding:7px 12px;border-radius:9px;cursor:pointer;max-width:100%}
+button:hover,select:hover,button:focus-visible,select:focus-visible{border-color:var(--accent)}
+button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+button[aria-pressed=false]{text-decoration:line-through;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}section,details{margin-top:16px;background:var(--paper);padding:20px;border-radius:15px;border:1px solid #264144;min-width:0}
+nav{margin:18px 0}.chips{gap:6px}.chips span{background:#254245;padding:3px 8px;border-radius:6px}.plus{color:#a9e8b5}
+strong,b,summary{color:var(--accent)}.score{font-weight:650;color:var(--ice);font-size:1.45rem}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.hero div{border-left:2px solid var(--line);padding:0 12px}.hero .score{display:block;font-size:clamp(22px,3vw,36px)}
+.row{display:grid;grid-template-columns:7.5em minmax(20px,1fr) 3.6rem;align-items:center;gap:10px;margin:10px 0;text-align:right}
+.row button{text-align:left;padding:4px 8px;font-size:.94rem}
+.track{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.track i{background:var(--ice);display:block;height:100%}
+.best .track i{background:var(--accent)}.best button{font-weight:700}.off{opacity:.56}.off .track i{background:none}
+.summary{background:#203d40;padding:16px 20px;margin:16px 0;border-radius:12px}summary{cursor:pointer}table{border-collapse:collapse;width:100%;text-align:left}td{border-bottom:1px solid var(--line);padding:7px 0}td+td{text-align:right}footer{margin-top:22px;font-size:14px}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:0}.hero{grid-template-columns:1fr 1fr}section{padding:14px}body{font-size:15px}.row{grid-template-columns:7.5em 1fr 3em}}
+</style>
+<header><b>SPIREJOY　/　JOYRM 16</b> A10 · 模拟器 v0.111.0</header>
+<h1>这局为什么拿到这个分？</h1>
+<p>选一个模拟局，点击分项可以暂时关掉它。每次重算都保留原来的出牌记录。胜局才有终局奖励。</p>
+<nav>
+<select id="set" aria-label="样本组"><option value="examples">评分样例</option></select>
+<select id="entry" aria-label="局面"></select>
+<input id="actor" type="hidden" value="joy16">
+</nav>
+<main id="main"></main>
+<footer>全部数据在本地。高光由固定的 Pulse 评估，和本页可调整的训练奖励分开统计。日志中没有跟踪到的联动暂时不给分，实际作用仍未知。</footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
+const names={control122:'猎人 · 地精之角回费',control123:'猎人 · 两种不同回费',control10:'战士 · 多份能力生效',synergy:'反复联动',loop:'战士 · 消耗后小循环',strength:'力量转化',burst:'单回合爆发',exhaust_cycle:'消耗运转',sly_cycle:'弃牌奇巧',poison:'叠毒结算',shiv:'小刀联动',output:'主要输出',engine:'运转覆盖',realization:'两战兑现',conversion:'资源利用',reuse:'快速复用'}
+const hint={synergy:'同一来源在至少两个回合与另一组件共同完成伤害。按这部分伤害占比开平方。同一伤害在本项只算一次。仅有共同路径不证明额外增益。',output:'按机制分摊有效伤害，越集中越高',engine:'看贡献份额及活跃回合，两个回合满权',realization:'两战同类机制伤害份额取交集',conversion:'先追踪资源最终带来的伤害或实际吸收的格挡，再计算占比的平方根。格挡预算最多为总伤害的一半',reuse:'同一张牌产生战果，重抽后在当回合或下一回合再次产生战果'}
+const terms=Object.keys(hint),styles=['strength','burst','exhaust_cycle','sly_cycle','poison','shiv']
+const fmt=x=>x.toFixed(3), pct=x=>(100*x).toFixed(1)+'%',off=new Set()
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function option(el,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;el.append(o)}
+for(const [k,title] of [['dev','新策略 A'],['fresh','新策略 B']])if(data[k])option($('set'),k,title)
+function list(){
+ const k=$('set').value,example=k==='examples'
+ $('actor').hidden=example
+ $('entry').replaceChildren()
+ if(example)for(const tag of Object.keys(data.examples))option($('entry'),tag,names[tag])
+ else data[k].forEach((g,i)=>option($('entry'),i,(g.hero==='Ironclad'?'战士':'猎人')+' · '+g.opening))
+ $('entry').value=example?'loop':'0'
+ reset()
+}
+function reset(){off.clear();show()}
+function recalc(q){
+ const v=k=>off.has(k)?0:(q[k]??q.styles[k])
+ const p=.3*v('output')+.25*v('engine')+.25*v('synergy')+.2*v('realization')
+ const base=.5*p+.25*v('conversion')+.25*v('reuse')
+ const top=styles.reduce((a,b)=>v(b)>v(a)?b:a)
+ const bonus=.15*v(top),j=Math.min(1,base+bonus),r=.1+.9*j*j
+ return {p,base,bonus,j,r,top:bonus?top:null}
+}
+function pool(p){
+ const parts=['手牌','抽牌堆','弃牌堆']
+ const turns=p.turns.map(([t,n])=>'<span>第 '+t+' 回合　'+n+'</span>').join('')
+ const zones=p.last.map((cs,i)=>'<p>'+parts[i]+' · '+cs.length+' 张</p><div class="chips">'+cs.map(c=>'<span>'+esc(c)+'</span>').join('')+'</div>').join('')
+ const returns=p.returns.map(([t,n,e])=>'第 '+t+' 回合 · '+esc(n)+(e?'（额外抽取）':'（常规抽取）')).join('<br>')
+ return '<details><summary>查看池中剩余牌与循环记录</summary><p>每回合首次稳定决策时的牌池</p><div class="chips">'+turns+'</div><p>最后一次稳定决策在第 '+p.final_turn+' 回合。仅展示记录到的牌名，不代表抽牌顺序。</p>'+zones+'<p>压到 8 张以内后，重抽并再次产生战果</p>'+(returns||'没有这类记录')+'</details>'
+}
+function fight(f,i){
+ const s=f.sly,w=f.flow
+ const audit='<details><summary>查看 '+f.resource_rows.length+' 笔额外抽牌和回费</summary><p>结算中的牌可能只触发了击杀。右侧一列显示直接产生资源的来源。每一笔都要等到后续使用才可能计分。</p><table><thead><tr><th>回合 / 事件</th><th>资源</th><th>结算中</th><th>来源</th></tr></thead><tbody>'+f.resource_rows.map(([t,j,event,top,label])=>'<tr><td>'+t+' / '+j+'</td><td>'+esc(event)+'</td><td>'+esc(top)+'</td><td>'+esc(label)+'</td></tr>').join('')+'</tbody></table></details>'
+ const rows=[
+ ['反复联动 · 来源数',f.recurring],
+ ['反复联动伤害 / 有效伤害',f.joint_damage+' / '+f.damage],
+ ['遗物供给路径上的伤害',f.relic_damage],
+ ['结算期间来自遗物的资源记录',f.provenance.nested_relic||0],
+ ['有效伤害记录覆盖',f.attributed+' / '+f.damage],
+ ['联动战果 / 全部战果（折算）',fmt(w.impact)+' / '+fmt(w.budget)],
+ ['实际吸收的格挡 · 计入比例',w.block+' · '+pct(w.scale)],
+ ['单回合资源链直接伤害峰值占比',pct(w.peak)],
+ ['有力量支持的命中 · 可对照增伤',f.supported_hits+' 次 · '+f.strength_uplift+' 点'],
+ ['无可比命中的力量贡献估计²',fmt(w.assisted)],
+ ['消耗事件总数 · 不同原牌数',f.pool.burns+' · '+f.pool.unique_original],
+ ['主动消耗的不同原牌',f.active+' / '+f.original],
+ ['最小稳定牌池',f.pool.minimum],
+ ['末次手牌 + 抽牌堆 + 弃牌堆',f.last.join(' + ')+' = '+f.last.reduce((x,y)=>x+y)],
+ ['主动消耗中点后有效抽取¹',f.used_after+' / '+f.draws_after],
+ ['其后快速复用 · 小循环分',f.replayed_after+' 次 · '+fmt(f.compression_score)],
+ ['主动弃牌 · 有触发条件的目标',s.discarded+' · '+s.eligible],
+ ['自动出牌（原生 + 新获得）',s.native+' + '+s.acquired],
+ ['产生战果的自动出牌 · 含间接路径',w.paid+' 次 · '+w.via+' 次'],
+ ['关联伤害 · 实际吸收格挡（分摊前）',((w.automatic.direct||0)+(w.automatic.poison||0)+(w.automatic.delayed||0))+' · '+(w.automatic.block||0)],
+ ['奇巧分摊后的战果',fmt(w.support.discard||0)],
+ ['小刀联动实例 / 生成 · 造成伤害',f.tokens[1]+' / '+f.tokens[0]+' · '+f.tokens[2]+' 点'],
+ ['有来源的毒伤害',f.poison_paid]]
+ return '<section><h2>第三幕 · Boss '+(i+1)+'</h2><table>'+rows.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('')+'</table>'+audit+pool(f.pool)+'</section>'
+}
+function show(){
+ const k=$('set').value,id=$('entry').value
+ const g=k==='examples'?data.examples[id]:data[k][+id].results[$('actor').value]
+ const intro='<div class="line"><h2>'+(g.won?'通关':'止步 '+g.floor+' 层')+' · '+g.cards.reduce((n,a)=>n+a[1],0)+' 张牌</h2><small>'+(g.high===null?'核对样例，不计入新策略评测':g.high?'Pulse 高光':'未达到 Pulse 高光')+'</small></div>'
+ const cards='<div class="chips">'+g.cards.map(([n,c])=>'<span class="'+(n.includes('+')?'plus':'')+'">'+esc(n)+(c>1?' ×'+c:'')+'</span>').join('')+'</div>'
+ const picks=g.picks.length?'<details><summary>查看 '+g.picks.length+' 次选牌记录</summary><table>'+g.picks.map(([floor,c,opts])=>'<tr><td>'+floor+' 层</td><td><b>'+esc(c)+'</b></td><td>'+esc(opts.join(' / '))+'</td></tr>').join('')+'</table></details>':''
+ if(!g.won){$('main').innerHTML=intro+cards+'<section>败局回报为 0，未计算两场 Boss 的胜局分项。</section>'+picks;return}
+ const q=g.q,x=recalc(q)
+ const bar=t=>{
+   const v=q[t]??q.styles[t]
+   return '<div class="row '+(x.top===t?'best ':'')+(off.has(t)?'off':'')+'"><button id="b_'+t+'" aria-pressed="'+!off.has(t)+'">'+names[t]+'</button><div class="track"><i style="width:'+pct(v)+'"></i></div><span>'+fmt(v)+'</span></div>'
+ }
+ const hero=[['通用分',x.base],['玩法加分',x.bonus],['爽感代理 J',x.j],['训练回报 R',x.r]]
+ $('main').innerHTML=intro+cards+'<div class="hero">'+hero.map(([a,v])=>'<div>'+a+'<span class="score">'+fmt(v)+'</span></div>').join('')+'</div>'+
+ '<div class="summary"><div class="line"><span>R = 0.10 + 0.90 × '+fmt(x.j)+'² = <b>'+fmt(x.r)+'</b>　'+(off.size?'变动 '+(x.r-g.reward).toFixed(3):'全部开启')+'</span><button id="reset">恢复原始分数</button></div>同一局原始回报　JoyRM 16 为 '+fmt(g.reward)+'　JoyRM 14 为 '+fmt(g.previous)+'<br><small>计分尺度有变化。关闭分项只用于检查分数，不会重训策略。</small></div>'+
+ '<div class="grid"><section><h2>通用分 · 构筑兑现与运转</h2>'+terms.map(bar).join('')+'<p>P = 30% 主要输出 + 25% 运转覆盖 + 25% 反复联动 + 20% 两战兑现 = <b>'+fmt(x.p)+'</b></p><p>通用分 = 50% P + 25% 资源利用 + 25% 快速复用</p></section>'+
+ '<section><h2>玩法加分 · 六项只取最高</h2>'+styles.map(bar).join('')+'<p>'+(x.top?names[x.top]+' × 15% = <b>'+fmt(x.bonus)+'</b>':'无玩法加分')+'。每种玩法先对两场战斗取均值。</p></section></div>'+
+ '<details><summary>怎么看这六项？</summary>'+terms.map(t=>'<p><b>'+names[t]+'</b>　'+hint[t]+'</p>').join('')+'<p>各条右侧显示原始分数。关闭后按 0 计算，保留其他分项权重。J 是通用分与玩法加分之和，最高为 1。</p></details>'+
+ '<div class="grid">'+g.fights.map(fight).join('')+'</div><p>¹ 以本战主动消耗的不同原牌达到最终数量的一半为界。统计此后重抽的原牌里有多少次参与了实际战果。未发生主动消耗时该段不适用。</p><p>² 无可比命中时，只对有来源的力量在命中时仍生效的部分作折半估算。估算不等于实测增伤。关联战果可能有多条上游路径，总量只入账一次。</p>'+picks
+ $('reset').onclick=reset
+ for(const t of [...terms,...styles])$('b_'+t).onclick=()=>{off.has(t)?off.delete(t):off.add(t);show();$('b_'+t).focus({preventScroll:true})}
+}
+$('set').onchange=list;$('entry').onchange=$('actor').onchange=reset;list()
+</script>
+</html>
