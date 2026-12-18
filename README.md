@@ -1,84 +1,80 @@
-# SpireJoy · Graph 6
+# SpireJoy · Graph 7
 
-A graph-conditioned policy for simulated A10 runs with the Ironclad and Silent. **The graph changes draft choices. Higher gain did not improve the highlight rate in this sample.** The 2× policy scored 44 wins and 8 proxy highlights in 64 starts. The same trained towers with graph lookup off recorded 45 wins and 14 highlights. This is an offline research build. The in-game assistant is unchanged.
+An experimental joint A10 policy for the Ironclad and Silent. The build tower reads directional relationships between cards. A separate terminal rule model scores realized play. **Graph inputs change choices, but the 2× policy did not outperform the win-only control.** In 80 matched starts it won 54 runs with 10 proxy highlights. The control won 59 with 14. Fixed 4× training recorded 57 wins and 17 highlights, tying the projection-off arm. The in-game assistant is unchanged.
 
 ## Architecture
 
 ```text
-BUILD INPUT TOKENS
+BUILD INPUT TOKENS (one box per visible entity or legal action)
 [run • role, act, floor, HP, gold] [boss] [map] [potion] [relic] ...
-[deck card A ×2] [deck card B+] ... [offer A] [offer B+] [offer C] [skip]
+[deck card A] [deck card A] [deck card B+] ... [offer A] [offer B+] [offer C] [skip]
 
 COMBAT INPUT TOKENS
 [run] [player] [enemy] [power] [hand A] [hand B+] [pile C] ...
 [play A → target] [play B] [end turn]
 
-          ID + section + category embeddings
-         + MLP(numeric fields, static features)
-                     [x₀] [x₁] ... [xₙ]   width 256
-                             │
+            ID + section + category embeddings
+            + MLP(numeric fields, static features)
+                  [x₀] [x₁] ... [xₙ]   width 256
+                              │
           ┌──── Shared frozen Transformer × 3 ────┐
-          │ U = RMSNorm(X)                       │
-          │ Q = U Wq     K = U Wk     V = U Wv   │
-          │ Y = X + SelfAttention(Q,K,V)  4 × 64 │
-          │ X′= Y + SwiGLU(RMSNorm(Y)) 256→704→256
-          └──────────────────┬───────────────────┘
-             ┌───────────────┴──────────────────┐
-       BUILD TOWER                        COMBAT TOWER
-  Block 4B + RMSNorm                 Block 4C + RMSNorm
-  Q from state and options           Q from state and actions
-  K,V from visible tokens            K,V from visible tokens
-  SiLU(option + kind + state)        SiLU(option + kind + state)
-     ┌──────────┴──────────┐                    │
- Draft 256→1        Other build 256→1      Combat 256→1
- [z₁] [z₂] ...                 (no graph readout)
-     │
-     +   RELATION POOLING FOR EACH OFFER • 16 trainable parameters
-     │   F [null] [held A → missing role → offer] [held B → ...] ...
-     │   H [null] [offer → need 1 → held group] [offer → need 2 → ...] ...
-     │   Each direction has shared score u·x and value v·x
-     │   Attention pooled over matching groups plus a zero null
-     │   Δ = act weight × gain × (F + H)
-     │
- Conditional draft scores preserving local skip
-     │
- PPO on all three heads + fork ranking on draft
+          │ U = RMSNorm(X)                         │
+          │ Q = U Wq     K = U Wk     V = U Wv    │
+          │ Y = X + SelfAttention(Q,K,V)  4 × 64  │
+          │ X′= Y + SwiGLU(RMSNorm(Y)) 256→704→256│
+          └───────────────────┬────────────────────┘
+                 ┌────────────┴─────────────────────┐
+           BUILD TOWER                        COMBAT TOWER
+  [held → gap → offer]  [offer → need → held]       │
+     graph features per offer • 10 → 256            │
+     add RMS × gain × projection to A/B/C           │
+              ↓   ↓   ↓                             │
+     [state] [A] [B] [C] [skip]                     │
+               │                                    │
+               ↓                                    ↓
+     Block 4B + RMSNorm                    Block 4C + RMSNorm
+     Q from state and options              Q from state and actions
+     K,V from visible tokens               K,V from visible tokens
+     SiLU(option + kind + state)           SiLU(option + kind + state)
+       ┌───────┴─────────────┐                       │
+ Draft 256→1         Other build 256→1        Combat 256→1
+ [logit A] [logit B] [logit C] [skip]           [logit per action]
 
-INDEPENDENT TERMINAL SCORER
- Simulator events + outcome → JoyRM 16 → one return per run
+ Independent terminal JoyRM • outcome and boss events only
+ Loss • clipped PPO + KL on three routes + 0.05 × fork ranking on draft
 ```
 
-Both characters share parameters. The build and combat towers update their final blocks and action heads together. The graph contributes a learned residual to legal card scores during sampling, PPO recomputation and fork ranking. The first attention pool uses held cards, acquisition order, duplicate count and coverage of each missing function. The second measures how much support an offer would already have. Unknown links contribute zero. Skip keeps its original probability during sampling and its local take or skip decision during greedy evaluation.
+A shared zero-initialized matrix adds ten bounded graph features to each mapped reward-card token before the final build attention block. They measure missing support, support already present, acquisition order, duplicates and stage. The skip token receives no direct update. Attention can still change its relative rank. Missing links give zero input. An empty graph query leaves all original logits unchanged.
 
-The independent [JoyRM 16 scorer](spirejoy/JOYRM16.md) reads combat events and outcome after graph diagnostics are removed. Only terminal returns enter the policy loss. The reward is $W(0.10+0.90J^2)$, where $J$ measures output, resource use, synergy, realization, reuse and a capped playstyle bonus. The win-only control uses $W$ in both losses for this fine-tuning round. No human decisions or ratings enter training. Graph agreement, individual card names, deck size, skips and remaining HP receive no direct reward.
+The terminal [JoyRM 16](spirejoy/JOYRM16.md) uses output, engine, synergy, realization, conversion, reuse and the strongest of six measured play styles. A loss pays zero and a win pays $0.10 + 0.90 J^2$. Human actions, individual card bonuses, agreement with the graph, deck size, skips and remaining health receive no direct reward.
 
-## Does the policy use the graph?
+## How much does the graph matter?
 
-During sampling, removing the 1×, 2× and 3× guidance at the same random draw changed 127/1,306, 239/1,333 and 309/1,301 choices on each policy’s respective paths. Holding the 2× towers and 941 menus fixed, turning the graph on at the three gains changed 105, 162 and 210 decisions. After training separately at 3×, disabling the graph changed 206 of the same 941 choices.
+On 941 identical menus, switching on the graph changed 37, 78 and 128 top decisions at gains of 1, 2 and 4. In a separate 425-pair test, only the deck sent to the graph changed. All policy tensors stayed fixed. At 2× the preferred candidate margin moved in the direction of the new gap in 308 pairs and the top action changed in 34. Reassigning the features to other options reduced directional agreement to 159 pairs. These probes test sensitivity to the graph's own definitions.
 
-On the same fixed menus, the bare 2× towers and the no-graph control made 13 card-to-card substitutions and 18 changes involving skip. Of the 13 substitutions only four favored higher initial graph support. The network’s independent use of graph relations remains unproven.
+With the projection disabled, the trained network differed from the no-graph control on only 17 of 941 menus. In 13 first-disagreement states, 53 branches covered every legal option. The graph choice produced 10 wins and three highlights. The unassisted choice produced 13 wins and nine highlights. Both arms continued under the same 2× policy. Each action had a single continuation.
 
 ## Matched evaluation
 
 | Policy | Wins | Highlights / wins | Highlights / starts | Ironclad W · H | Silent W · H | Capped |
 | --- | --- | --- | --- | --- | --- | --- |
-| Win only | 43/64 (67.2%) | 11/43 (25.6%) | 11/64 (17.2%) | 22 · 8 | 21 · 3 | 0 |
-| JoyRM without graph | 43/64 (67.2%) | 10/43 (23.3%) | 10/64 (15.6%) | 22 · 6 | 21 · 4 | 0 |
-| 1× graph | 42/64 (65.6%) | 10/42 (23.8%) | 10/64 (15.6%) | 24 · 8 | 18 · 2 | 0 |
-| 2× graph | 44/64 (68.8%) | 8/44 (18.2%) | 8/64 (12.5%) | 24 · 5 | 20 · 3 | 0 |
-| 2× trained, graph off | 45/64 (70.3%) | 14/45 (31.1%) | 14/64 (21.9%) | 23 · 10 | 22 · 4 | 0 |
-| Inference only | 47/64 (73.4%) | 11/47 (23.4%) | 11/64 (17.2%) | 24 · 6 | 23 · 5 | 0 |
-| Rotated control | 44/64 (68.8%) | 11/44 (25.0%) | 11/64 (17.2%) | 24 · 9 | 20 · 2 | 0 |
-| Exploratory 3× graph | 45/64 (70.3%) | 7/45 (15.6%) | 7/64 (10.9%) | 24 · 6 | 21 · 1 | 0 |
+| Win only | 59/80 (73.8%) | 14/59 (23.7%) | 14/80 (17.5%) | 31 · 8 | 28 · 6 | 0 |
+| JoyRM without graph | 58/80 (72.5%) | 14/58 (24.1%) | 14/80 (17.5%) | 30 · 9 | 28 · 5 | 0 |
+| Projection off | 57/80 (71.2%) | 17/57 (29.8%) | 17/80 (21.2%) | 31 · 11 | 26 · 6 | 0 |
+| Projection 2× | 54/80 (67.5%) | 10/54 (18.5%) | 10/80 (12.5%) | 31 · 8 | 23 · 2 | 0 |
+| Inference 4× | 53/80 (66.2%) | 17/53 (32.1%) | 17/80 (21.2%) | 31 · 12 | 22 · 5 | 0 |
+| Fixed 4× training | 57/80 (71.2%) | 17/57 (29.8%) | 17/80 (21.2%) | 31 · 12 | 26 · 5 | 0 |
+| Miswired inference | 56/80 (70.0%) | 11/56 (19.6%) | 11/80 (13.8%) | 31 · 9 | 25 · 2 | 0 |
+| Miswired training | 57/80 (71.2%) | 15/57 (26.3%) | 15/80 (18.8%) | 30 · 9 | 27 · 6 | 0 |
+| Legacy off | 58/80 (72.5%) | 13/58 (22.4%) | 13/80 (16.2%) | 29 · 10 | 29 · 3 | 0 |
+| Legacy on | 54/80 (67.5%) | 14/54 (25.9%) | 14/80 (17.5%) | 29 · 8 | 25 · 6 | 0 |
 
-Each arm uses the same 32 starts per character. The exploratory 3× arm was added after initial results and reuses these starts. The 2× change in highlights per start against JoyRM without graph was -3.12 [-14.06, +7.81] percentage points, with a paired 95% bootstrap interval. A frozen gameplay proxy measures highlights. No human enjoyment rate was measured. The target of over 70% highlights among wins remains unmet.
-
-In a separate intervention on 15 disagreements, all 60 legal actions were continued once. Only the first choice varied and the 2× policy handled all later decisions. The graph and bare choices each led to nine wins, with two and five highlights respectively.
+Every row uses the same 40 starts per character. W counts wins and H counts wins above a frozen gameplay threshold. Human enjoyment was not measured. The target of over 70% highlights among wins remains unmet. The fixed 4× training arm is exploratory. Miswiring rotates features among mapped cards in a menu. It preserves menu-level information.
 
 ## Reproduction
 
-All arms start at the same JoyRM-trained checkpoint. Each uses 32 training starts per character, three full-batch PPO updates, and the same ranking set with 510 parent-policy continuations. The graph is from v0.115.0 and the simulator uses v0.111.0. A name match cannot establish identical effects across versions. The single-player adapter removes unreachable co-op targets.
+Each primary arm starts from the same JoyRM-trained checkpoint. The update uses 64 shared simulator runs, three full-batch PPO steps and a common ranking set of 510 parent-policy continuations across all 255 legal actions at 64 training states. The graph is from v0.115.0 and the simulator uses v0.111.0. Names alone cannot establish matching card mechanics.
 
-[Architecture, loss, card-level comparisons and commands](spirejoy/GRAPH6.md) · [Training](spirejoy/g6_fit.py) · [Knowledge graph](spirejoy/knowledge/README.md) · [Paired results](spirejoy/results/graph6.json) · [Exploratory 3× evaluation](spirejoy/results/graph6-extra.json) · [Fixed menus](spirejoy/results/graph6-probe.json) · [Forks](spirejoy/results/graph6-fork.json) · [Combat diagnostics](spirejoy/results/graph6-diagnostics.json)
+[Research report and commands](spirejoy/GRAPH7.md) · [Training](spirejoy/g7_fit.py) · [Knowledge graph](spirejoy/knowledge/README.md) · [Evaluation](spirejoy/results/graph7.json) · [Fixed menus](spirejoy/results/graph7-probe.json) · [Isolated graph intervention](spirejoy/results/graph7-isolate.json) · [Forks](spirejoy/results/graph7-fork.json) · [Per-card margins](spirejoy/results/graph7-margins.json) · [Fixed 4× training](spirejoy/results/graph7-extra.json)
 
-The local Apple Silicon bundle includes six sets of tower weights, eight policy configurations, a standalone terminal scorer and an interactive viewer. The repository contains code and aggregate reports. Reproduction requires local simulator builds and checkpoints.
+The local Apple Silicon bundle includes tower weights, an offline simulator, an independent scorer and a searchable decision viewer. The repository contains code and aggregate reports. Reproduction requires local simulator builds, checkpoints and rollout caches.
