@@ -19,8 +19,8 @@ from joyrm.joy16 import Joy16RewardModel
 BUNDLE = OUT / "SpireToy-Graph10.zip"
 
 
-def verify(tmp, k, role, src):
-    s = next(s for s in PANEL if read(src / f"{role}-{s}.gz")[0]["won"])
+def verify(tmp, k, role, src, *, panel=PANEL):
+    s = next(s for s in panel if read(src / f"{role}-{s}.gz")[0]["won"])
     (expected,) = read(src / f"{role}-{s}.gz")
     trace = tmp / f"{k}-{role}.jsonl"
     loops = trace.with_suffix(".loop")
@@ -50,7 +50,6 @@ def verify(tmp, k, role, src):
 
 
 def package():
-    tmp = BUNDLE.with_suffix(".partial")
     report = json.loads(DEST.read_text())
     if report["reward"] != digest(PACKAGE) or report["sim"] != digest(BIN):
         raise ValueError("sim or reward mismatch")
@@ -62,6 +61,11 @@ def package():
             raise ValueError("stale release")
         paths[k] = validate(k)
         models[k] = {"actor": actor, "relation": policy(k), "engine": "message10"}
+    archive(BUNDLE, 10, OUT, PANEL, paths, models)
+
+
+def archive(bundle, edition, folder, panel, paths, models):
+    tmp = bundle.with_suffix(".partial")
     with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=2) as z:
         for p in (
             "LICENSE",
@@ -76,29 +80,29 @@ def package():
         z.write("g10_play.py", "play.py")
         z.write("mesh_loop.py")
         z.write("JOYRM16.md")
-        z.write("GRAPH10.md", "README.md")
-        z.write(OUT / "menus.html", "menus.html")
+        z.write(f"GRAPH{edition}.md", "README.md")
+        z.write(folder / "menus.html", "menus.html")
         z.writestr("policies.json", json.dumps(models, indent=2))
-        for f in sorted(Path("results").glob("graph10*.json")):
+        for f in sorted(Path("results").glob(f"graph{edition}*.json")):
             z.write(f)
         for label in dict.fromkeys(x["actor"] for x in models.values()):
             for p in weights(label):
                 z.write(p, label + "/" + p.name)
-    with TemporaryDirectory() as folder:
-        root = Path(folder)
+    with TemporaryDirectory() as tempdir:
+        root = Path(tempdir)
         with ZipFile(tmp) as z:
             z.extractall(root)
         (root / "message10").chmod(0o755)
         with ThreadPoolExecutor(10) as pool:
             jobs = [
-                pool.submit(verify, root, k, h, src)
+                pool.submit(verify, root, k, h, src, panel=panel)
                 for k, src in paths.items()
                 for h in ROLES
             ]
             for job in jobs:
                 job.result()
     print("verified", len(jobs), digest(tmp))
-    tmp.replace(BUNDLE)
+    tmp.replace(bundle)
 
 
 if __name__ == "__main__":

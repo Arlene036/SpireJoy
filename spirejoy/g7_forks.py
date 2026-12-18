@@ -22,8 +22,8 @@ STARTS = PANEL[::5]
 RESULT = Path("results/graph7-fork.json")
 
 
-def build(source="embedded", target="embedfork"):
-    src = (BUILD / f"examples/{source}.rs").read_text()
+def build(source="embedded", target="embedfork", *, root=BUILD):
+    src = (root / f"examples/{source}.rs").read_text()
     src = replace(
         src,
         [
@@ -39,7 +39,7 @@ def build(source="embedded", target="embedfork"):
             )
         ],
     )
-    p = BUILD / f"examples/{target}.rs"
+    p = root / f"examples/{target}.rs"
     p.write_text(src)
     subprocess.run(["rustfmt", "+1.99.1", "--edition", "2021", p], check=True)
     subprocess.run(
@@ -55,7 +55,7 @@ def build(source="embedded", target="embedfork"):
             "-j",
             "2",
         ],
-        cwd=BUILD,
+        cwd=root,
         check=True,
     )
 

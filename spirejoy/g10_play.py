@@ -1,4 +1,4 @@
-"""Simulate a local Graph 10 opening. No game process or network required."""
+"""Simulate an offline graph policy. No game process or network required."""
 
 import argparse
 import json
@@ -12,12 +12,14 @@ from tempfile import TemporaryDirectory
 def main():
     base = Path(__file__).resolve().parent
     if not (base / "policies.json").exists():
-        raise SystemExit("Run play.py from the extracted SpireToy-Graph10 bundle.")
+        raise SystemExit("Run play.py from the extracted SpireToy bundle.")
     policies = json.loads((base / "policies.json").read_text())
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("role", choices=["Ironclad", "Silent"])
     cli.add_argument("opening", type=int)
-    cli.add_argument("--policy", choices=policies, default="early")
+    cli.add_argument(
+        "--policy", choices=policies, default="early" if "early" in policies else "deep"
+    )
     cli.add_argument(
         "--scale",
         type=float,
