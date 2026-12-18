@@ -13,10 +13,12 @@ from kg_view import explain
 from switch_review import display_menu
 
 
-def page():
+def page(folder=OUT, template="knowledge/compare7.html", *, extra=True):
     from v8_model import N
 
-    table = {**np.load(OUT / "fixed.npz"), **np.load(OUT / "extra.npz")}
+    table = dict(np.load(folder / "fixed.npz"))
+    if extra:
+        table.update(np.load(folder / "extra.npz"))
     info = {x["id"]: x for x in json.loads(GRAPH.read_text())["nodes"]}
     links = graph()
     rows = []
@@ -59,9 +61,9 @@ def page():
         )
     html = (
         Path("knowledge/menus.html").read_text().split("</style>")[0]
-        + Path("knowledge/compare7.html").read_text()
+        + Path(template).read_text()
     )
-    (OUT / "menus.html").write_text(
+    (folder / "menus.html").write_text(
         html.replace(
             "__DATA__",
             json.dumps(rows, allow_nan=False, ensure_ascii=False).replace(

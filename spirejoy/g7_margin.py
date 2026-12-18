@@ -17,15 +17,15 @@ def difference(z, i):
     return z[i] - max(z[:i] + z[i + 1 :])
 
 
-def main():
+def tabulate(arms, folder, seeds):
     vocab = load_vocab()
     out = {}
-    for arm in ("active", "double", NAME):
+    for arm in arms:
         out[arm] = {}
         for h in ROLES:
             rows = defaultdict(list)
-            for s in STARTS:
-                (g,) = read(OUT / arm / f"{h}-{s}.gz")
+            for s in seeds:
+                (g,) = read(folder / arm / f"{h}-{s}.gz")
                 for p, (_, _, _, raw, x, z) in zip(g["picks"], g["kg"], strict=True):
                     if len(z) < 2:
                         continue
@@ -56,6 +56,11 @@ def main():
                     "median_before": float(np.median(x[:, 4])),
                     "median_after": float(np.median(x[:, 5])),
                 }
+    return out
+
+
+def main():
+    out = tabulate(("active", "double", NAME), OUT, STARTS)
     write(RESULT, out)
     for key in ["MASTER_PLANNER", "CORROSIVE_WAVE", "GRAND_FINALE"]:
         print(key, json.dumps(out[NAME]["Silent"].get(key)))

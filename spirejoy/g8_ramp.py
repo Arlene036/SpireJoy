@@ -1,0 +1,123 @@
+"""Exploratory dose schedule. Match initial rollout probabilities, increase gain on each accepted step."""
+
+import json
+from pathlib import Path
+
+from g4_fit import order, safe
+from g7_probe import network
+from g8_collect import HIGH, OUT, ROOT, digest, manifest, write
+from g8_data import load, targets
+from g8_fit import GATE_RATE, RATE, STEPS, apply, explore, monitor
+from kg_fit import RATES, actor_files, step
+
+LABEL = "ramp8"
+
+
+def fit(parts, pay, pairs, logs):
+    import torch
+
+    from loom_net import groups
+
+    if logs != json.loads((OUT / "batch.json").read_text()):
+        raise ValueError("unmatched data")
+    targets(parts, pay, pairs, 1)
+    net, v = network(HIGH)
+    w = torch.nn.Parameter(v.clone())
+    gate = torch.nn.Parameter(torch.zeros(20))
+    opt = torch.optim.Adam(
+        [{"params": p, "lr": RATES[k]} for k, p in groups(net).items()]
+        + [{"params": [w], "lr": RATE}, {"params": [gate], "lr": GATE_RATE}]
+    )
+    params = [p for group in opt.param_groups for p in group["params"]]
+    draft = [b for b in parts if not b["route"]]
+    history = []
+    fraction = 1.0
+    scale = 4.0
+    for j in range(STEPS + 1):
+        train = j < STEPS
+        opt.zero_grad(set_to_none=True)
+        row = step(net, [apply(b, w, gate, scale) for b in parts], train, explore)
+        if not safe(row) or (j == 0 and row["max_log_error"] > 0.003):
+            raise ValueError("policy drift")
+        if train:
+            row.update(ppo_grad=float(w.grad.norm()), gate_grad=float(gate.grad.norm()))
+        usage = monitor(net, draft, w.detach() * (scale / 4.0), gate)
+        usage["gain_p10_50_90"] = [s * scale / 4 for s in usage["gain_p10_50_90"]]
+        row.update(
+            scale=scale,
+            fraction=fraction,
+            usage=usage,
+            ranking=order(net, [apply(b, w, gate, scale) for b in draft], train),
+        )
+        history.append(row)
+        print(j, scale, fraction, usage["changes"], row["values"][0][1], flush=True)
+        if not train:
+            break
+        # Backtrack the joint proposal, including the scheduled increment.
+        before = [p.detach().clone() for p in params]
+        opt.step()
+        with torch.no_grad():
+            after = [p.detach().clone() for p in params]
+            for fraction in (1.0, 0.5, 0.25, 0.125, 0.0625, 0.0):
+                proposal = scale + fraction
+                for p, a, c in zip(params, before, after, strict=True):
+                    p.copy_(a.lerp(c, fraction))
+                if safe(
+                    step(
+                        net,
+                        [apply(b, w, gate, proposal) for b in parts],
+                        False,
+                        explore,
+                    )
+                ):
+                    scale = proposal
+                    break
+    base = ROOT / LABEL
+    base.mkdir(exist_ok=True)
+    files = actor_files(base)
+    for i, f in enumerate(files):
+        net.export(f, i == 1, LABEL, draft=i == 2)
+    torch.save(
+        {"model": net.state_dict(), "adapter": w.detach(), "gate": gate.detach()},
+        base / "joint.pt",
+    )
+    write(
+        base / "relation.json",
+        {
+            "rotate": False,
+            "projection": w.detach().tolist(),
+            "scale": scale,
+            "gate": gate.detach().tolist(),
+        },
+    )
+    write(
+        base / "summary.json",
+        {
+            "actors": list(map(digest, files)),
+            "relation": digest(base / "relation.json"),
+            "sample": manifest(),
+            "data": logs,
+            "history": history,
+            "calibration": True,
+            "payment": "JoyRM16",
+            "start": digest(ROOT / HIGH / "joint.pt"),
+            "sources": {
+                p: digest(Path(p))
+                for p in (
+                    "g8_ramp.py",
+                    "g8_fit.py",
+                    "g8_data.py",
+                    "g7_fit.py",
+                    "kg_fit.py",
+                    "g4_fit.py",
+                )
+            },
+        },
+    )
+
+
+if __name__ == "__main__":
+    import torch
+
+    torch.set_num_threads(3)
+    fit(*load(network(HIGH)[0]))

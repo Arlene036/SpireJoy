@@ -22,8 +22,8 @@ STARTS = PANEL[::5]
 RESULT = Path("results/graph7-fork.json")
 
 
-def build():
-    src = (BUILD / "examples/embedded.rs").read_text()
+def build(source="embedded", target="embedfork"):
+    src = (BUILD / f"examples/{source}.rs").read_text()
     src = replace(
         src,
         [
@@ -39,7 +39,7 @@ def build():
             )
         ],
     )
-    p = BUILD / "examples/embedfork.rs"
+    p = BUILD / f"examples/{target}.rs"
     p.write_text(src)
     subprocess.run(["rustfmt", "+1.99.1", "--edition", "2021", p], check=True)
     subprocess.run(
@@ -51,7 +51,7 @@ def build():
             "--locked",
             "--release",
             "--example",
-            "embedfork",
+            target,
             "-j",
             "2",
         ],
@@ -75,17 +75,19 @@ def select(g):
     return None
 
 
-def run_one(job):
+def run_one(
+    job, *, dest=DEST, exe=EXE, actor="embed7", head=OUT / "active/relation.json"
+):
     h, s, g, j, a = job
     p = g["picks"][j]
-    f = DEST / f"{h}-{s}-{a}.gz"
+    f = dest / f"{h}-{s}-{a}.gz"
     if not f.exists():
-        b, c, d = weights("embed7")
+        b, c, d = weights(actor)
         raw = subprocess.check_output(
-            [EXE, b, c, h, str(s), "trace-eval", "-", "--draft", d],
+            [exe, b, c, h, str(s), "trace-eval", "-", "--draft", d],
             env=dict(
                 os.environ,
-                SPIRE_RELATION=str(OUT / "active/relation.json"),
+                SPIRE_RELATION=str(head),
                 SPIRE_INDEX=str(p[-1]),
                 SPIRE_OPTION=str(a),
             ),

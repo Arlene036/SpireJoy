@@ -46,18 +46,24 @@ from kg_report import (
 DEST = Path("results/graph7.json")
 
 
-def evaluate(key, community):
+def evaluate(key, community, *, panel=None):
     judge = Joy16RewardModel()
     vocab = load_vocab()
     roles = json.loads(GRAPH.read_text())["roles"]
     table, rows = {}, {}
-    src = OUT / key
-    head = check(key) if key in ARMS else policy(key)
-    if (
-        key in CONTROLS
-        and json.loads((src / "config.json").read_text()) != locked()["controls"][key]
-    ):
-        raise ValueError("stale control")
+    if panel is None:
+        starts, modern = STARTS, key in ARMS
+        src = OUT / key
+        head = check(key) if key in ARMS else policy(key)
+        if (
+            key in CONTROLS
+            and json.loads((src / "config.json").read_text())
+            != locked()["controls"][key]
+        ):
+            raise ValueError("stale control")
+    else:
+        src, head, starts = panel
+        modern = True
     for h in ROLES:
         pulse = Pulse(h)
         counts = {
@@ -66,9 +72,9 @@ def evaluate(key, community):
         }
         data = rows[h] = []
         caps = 0
-        for s in STARTS:
+        for s in starts:
             (g,) = read(src / f"{h}-{s}.gz")
-            if key in ARMS:
+            if modern:
                 counts["local"].update(audit(g, head))
                 g = legacy(g)
             else:

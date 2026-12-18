@@ -46,7 +46,7 @@ def prepare(meta, menus, rot):
     return parts, ix
 
 
-def scores(pair, net, w=None, scale=0.0):
+def scores(pair, net, w=None, scale=0.0, *, adapt=augment):
     import torch
 
     from loom_net import forward
@@ -55,23 +55,25 @@ def scores(pair, net, w=None, scale=0.0):
     out = [None] * len(ix)
     with torch.no_grad():
         for b in parts:
-            z = forward(net, augment(b, w, scale) if scale else b)[0] * 1.5
+            z = forward(net, adapt(b, w, scale) if scale else b)[0] * 1.5
             for i, y, n in zip(b["ids"], z, b["legal"].sum(1), strict=True):
                 out[i] = y[: int(n)].numpy()
     return out
 
 
-def check_live(key, h):
-    s = STARTS[0]
-    name = OUT / key / f"{h}-{s}.gz"
+def check_live(key, h, *, runtime=None, adapt=augment):
+    if runtime is None:
+        folder, s, engine, label, r = OUT, STARTS[0], BIN, ARMS[key], model(key)
+    else:
+        folder, s, engine, label, r = runtime
+    name = folder / key / f"{h}-{s}.gz"
     ref = read(name)[0]
-    label = ARMS[key]
     a, b, d = weights(label)
     binary = name.with_suffix(".bin")
     g = json.loads(
         subprocess.check_output(
-            [BIN, a, b, h, str(s), "panel", binary, "--draft", d],
-            env=dict(os.environ, SPIRE_RELATION=str(OUT / key / "relation.json")),
+            [engine, a, b, h, str(s), "panel", binary, "--draft", d],
+            env=dict(os.environ, SPIRE_RELATION=str(folder / key / "relation.json")),
         )
     )
     meta, menus = [], []
@@ -82,12 +84,11 @@ def check_live(key, h):
             raise ValueError("drift")
         meta.append((x, np.zeros_like(x["logits"])))
         menus.append((rel[1], p[2], p[0]))
-    r = model(key)
     net, w = network(label)
     pair = prepare(meta, menus, r["rotate"])
     err = []
     for scale, j in [(0, 3), (r["scale"], 5)]:
-        z = scores(pair, net, w, scale)
+        z = scores(pair, net, w, scale, adapt=adapt)
         err.append(
             max(
                 float(abs(v - np.asarray(row[j])).max())
