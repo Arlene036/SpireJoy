@@ -41,9 +41,10 @@ def run():
     audit = {}
     normal = []
     fixed = []
+    openings = set()
     for k in ("zero", "standard", "off", "win", "guide", "aligned"):
         for role in ROLES:
-            audit[k + "-" + role] = issues = []
+            audit[k + "-" + role] = issues = Counter(runs=0, wins=0, overlaps=0)
             for seed in TEST:
                 path = OUT / "test" / k / f"{role}-{seed}.gz"
                 wait_for(path)
@@ -55,7 +56,8 @@ def run():
                         seq, plays = timeline(b)
                         if any(seq[p.end][1][-1][1] != p.uid for p in plays.values()):
                             raise ValueError("wrong close")
-                    issues.append({"seed": seed, "overlaps": n, "win": row["won"]})
+                    issues.update(runs=1, wins=int(row["won"]), overlaps=n)
+                    openings.add((role, seed))
                     fixed.append(row)
                 elif seed in TEST[:4]:
                     normal.append(row)
@@ -79,6 +81,7 @@ def run():
             "checked": len(TEST) * len(audit),
             "unchanged_examples": len(normal),
             "overlapping_runs": len(fixed),
+            "distinct_openings": len(openings),
             "groups": audit,
         },
     )
