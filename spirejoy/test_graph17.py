@@ -218,3 +218,14 @@ def test_refresh_contrasts_are_paired_and_reversible():
     assert f["flips"] == f["strict"] == f["disjoint_winners"] == 1
     assert f["margin"] == -rev["margin"] and f["margin"] > 0
     assert contrast(old, old, None)["changed"] == 0
+
+
+def test_refresh_requires_strict_repeated_sign_changes():
+    from g17_repeat import repeat
+
+    old = np.array([[[1, 0, 0.9], [0, 0, 0]], [[1, 0, 0.75], [1, 0, 0.1]]])
+    new = old[:, ::-1].copy()
+    assert repeat(old, new)["repeated_flip"] == 1
+    new[1, :, 2] = [0.56, 0.56]
+    r = repeat(old, new)
+    assert r["flips"] == 1 and not r["repeated_flip"] and not r["stable"]
