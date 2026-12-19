@@ -195,3 +195,64 @@ def test_confirmation_requires_mean_reversal_in_both_arms():
     assert not diagnose(old, new, 1, 0)["confirmed"]
     with pytest.raises(ValueError):
         diagnose(old[:1], new, 0, 1)
+
+
+def test_fixed_challenger_before_training():
+    from g18_origin import components, contrast, report
+
+    mapped = np.array([True, True, True, False])
+    u = np.array([0.0, 0.5, 0.5, 0.0])
+    before = np.array([0.0, -8.0, -6.0, -5.0])
+    mode, pair = contrast(before, mapped, u)
+    assert mode == "conflict" and pair[:2] == (0, 2)
+    after = np.array([0.0, -2.0, -5.0, -4.0])
+    learned = after + np.array([0.0, 1.0, -1.0, 0.0])
+    full = learned + 3.5 * u
+    row = components(before, after, learned, full, u, mapped, pair)
+    assert row["pre_unreachable"] and not row["post_unreachable"]
+    assert row["raw_toward"] and row["residual_away"] and row["top_full"]
+    assert report([row, row])["top_full"] == 2
+    assert contrast(before, mapped, np.zeros(4))[0] == "inactive"
+    assert contrast(full, mapped, u)[0] == "agrees"
+    assert contrast(np.array([0.0, -1.0, -1.0, 1.0]), mapped, u)[0] == "outside"
+    with pytest.raises(ValueError, match="decomposition"):
+        components(before, after, learned, full + u, u, mapped, pair)
+
+
+def test_control_scale_does_not_use_conflicting_pairs():
+    from g18_loss import describe
+
+    parent = np.array([[0.0, -2.0, -1.0, -3.0]])
+    # High-support candidate receives extra raw penalty after training.
+    base = parent * 1.25 + np.array([[0.0, -1.0, 0.0, 0.0]])
+    u = np.array([[0.25, 0.75, 0.0, 0.0]])
+    mask = np.array([[True, True, True, False]])
+    x = describe(parent, base, base, base + 3.5 * u, u, mask)
+    assert x["control_scale"] == 1.25
+    assert x["contrasts"]["higher"]["residual"] == 1.0
+    assert x["contrasts"]["lower"]["residual"] == 0.0
+
+
+def test_audit_separates_drawn_from_playable_and_chosen():
+    from g18_cases import opportunities
+
+    boss = {
+        "original": (4, 10),
+        "events": [
+            [0, [1, 0, 0, ["draw", 7, "X", True]]],
+            [1, [1, 0, 0, ["draw", 81, "X", False]]],
+            [2, [2, 0, 0, ["play", 7, "X", False]]],
+        ],
+    }
+    rows = [
+        [16, 1, [7, 81], [[81, 0]], [2, 1], 0],
+        [16, 2, [7, 9], [[7, 0], [7, 1]], [0, 2, 3], 2],
+        [16, 2, [7], [[7, 0]], [2, 0], 0],
+    ]
+    v = opportunities(boss, rows, "X")
+    assert v["draws"] == 1
+    assert v["held_turns"] == [1, 2]
+    assert v["legal_turns"] == [2]
+    assert v["legal_rows"] == 2 and v["chosen"] == 1
+    assert v["median_gap"] == 0.5
+    assert v["played"] == [2]

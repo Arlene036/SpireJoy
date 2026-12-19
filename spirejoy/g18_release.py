@@ -52,7 +52,15 @@ def package():
         {k: FOLDER / k for k in ACTORS},
         models,
         executable=BIN,
-        reviews=("flips.json", "confirmation.json", "confirmation.md"),
+        reviews=(
+            "flips.json",
+            "confirmation.json",
+            "confirmation.md",
+            "cases.md",
+            "cases.json",
+            "playtest.json",
+            "components.json",
+        ),
         scorer=PACKAGE,
         judge_cls=Joy17RewardModel,
     )
