@@ -1,0 +1,89 @@
+.tag{font-size:13px;color:#a6c8c4}td.win{border-radius:6px}.pair{padding:12px 0 0;border-top:1px solid #34514f;margin:14px 0} .pair p{margin:3px 0}
+.accent{color:#9febbf}summary{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffce88}
+</style>
+<header><b>SPIRE TOY　/　A10</b><span>GRAPH 16　·　同局面选牌</span></header>
+<h1>训练时用图谱，关掉以后还会改选吗？</h1>
+<p>941 个固定模拟局面。选一组对照，只看首选不同的题。比较「仅续打用图」和「本轮完全无图」，可单独看图谱通过分叉回报影响了哪些选择。两组共用有图谱训练历史的起点。</p>
+<nav>
+<select id="hero" aria-label="角色"><option value="">全部角色</option><option value="0">战士</option><option value="1">猎人</option></select>
+<select id="mode" aria-label="筛选">
+<option value="guide-off">图谱续打 · 3.5 与 同权重关图</option>
+<option value="off-standardOff">同权重关图 与 普通续打后关图</option>
+<option value="internal-zero">仅续打用图 与 本轮完全无图</option>
+<option value="guide-standard">图谱续打 · 3.5 与 普通续打 · 3.5</option>
+<option value="strong-strongOff">图谱续打 · 5 与 权重 5 后关图</option>
+<option value="guide-win">图谱续打 · 3.5 与 纯胜负 · 图谱续打</option>
+<option value="guide-internal">图谱续打 · 3.5 与 仅续打用图</option>
+<option value="off-internal">同权重关图 与 仅续打用图</option>
+<option value="guide-uniform">图谱续打 · 3.5 与 均匀探索</option>
+<option value="dual-guide">图谱及战斗探索 与 图谱续打 · 3.5</option>
+<option value="dual-heat">图谱及战斗探索 与 仅战斗探索</option>
+<option value="heat-standard">仅战斗探索 与 普通续打 · 3.5</option>
+<option value="strong-baselineStrong">图谱续打 · 5 与 普通续打 · 5</option>
+<option value="strong-guide">图谱续打 · 5 与 图谱续打 · 3.5</option>
+<option value="strongOff-off">权重 5 后关图 与 同权重关图</option>
+<option value="strongOff-zero">权重 5 后关图 与 本轮完全无图</option>
+<option value="guide-chronology">图谱续打 · 3.5 与 反转已有牌顺序</option>
+<option value="guide-reversed">图谱续打 · 3.5 与 反转早期箭头</option>
+<option value="guide-left">图谱续打 · 3.5 与 错配给邻牌</option>
+<option value="off-zero">同权重关图 与 本轮完全无图</option>
+<option value="guide-learned">图谱续打 · 3.5 与 去掉直接加分</option>
+<option value="learned-off">去掉直接加分 与 同权重关图</option>
+<option value="guide-single">图谱续打 · 3.5 与 推理权重 1</option>
+<option value="guide-heavy">图谱续打 · 3.5 与 推理权重 7</option>
+<option value="heavy-off">推理权重 7 与 同权重关图</option>
+<option value="standard-standardOff">普通续打 · 3.5 与 普通续打后关图</option>
+<option value="all">全部局面</option></select>
+<select id="where" aria-label="搜索范围"><option value="offered">只搜候选</option><option value="any">含已有牌和遗物</option></select>
+<input type="search" placeholder="搜索卡名" id="search" aria-label="搜索">
+</nav>
+<section>
+<div class="flex"><span id="count"></span><nav><button id="prev">上一题</button><button id="next">下一题</button></nav></div>
+<div id="state"></div>
+</section>
+<section>
+<div class="flex"><h2>同一组候选</h2><select id="scale" aria-label="显示分数"><option value="raw">策略原始分数</option><option value="gap">距首选的分差</option></select></div>
+<div id="results"></div>
+<p class="tag">每行绿色是该模型的首选。分数用来排候选，分差越小越接近首选。图谱只在有映射的牌之间调整顺序，保留拿牌或跳过的决定。筛选项对应的两行用金色标记。直接项按已有组件和未满足的需求加权，学习项由网络结合当前局面调整打分。反转只交换早期箭头，错配把相邻牌的图谱关系移给当前候选。最后三行显示原始分数之差。</p>
+</section>
+<section><h2>牌组和候选之间的连接</h2><div id="evidence"></div><small>箭头从已有牌指向需要补的功能。下方列出该候选需要的配合。早期连接只使用能在牌组中找到、版本映射成功的可见牌。此处显示查询依据，模型没有输出文字解释。</small></section>
+<script>
+const rows=__DATA__,el=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const win=z=>z.indexOf(Math.max(...z))
+let subset=[],n=0
+function filter(){
+ const q=el('search').value.trim().toLowerCase(),h=el('hero').value,m=el('mode').value
+ const [a,b]=m.split('-')
+ const changed=x=>m==="all"||win(x.actors[a])!==win(x.actors[b])
+ subset=rows.filter(x=>(!h||String(x.hero)===h)&&JSON.stringify(el('where').value==='offered'?x.offers:[x.deck,x.relics,x.offers]).toLowerCase().includes(q)&&changed(x))
+ n=0;show()
+}
+function show(){
+ el('prev').disabled=!n;el('next').disabled=n>=subset.length-1
+ const x=subset[n]
+ if(x&&typeof history!=='undefined')history.replaceState(null,'','#'+x.n)
+ el('count').textContent=x?'第 '+(n+1)+' / '+subset.length+' 题　·　原题 #'+x.n:'没有匹配局面，试试切换到全部局面'
+ if(!x){for(const id of ['state','results','evidence']) el(id).innerHTML='';return}
+ const chips=xs=>'<div class="chips">'+xs.map(([s,v])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(v>1?' ×'+v:'')+'</span>').join('')+'</div>'
+ el('state').innerHTML='<h2>'+(x.hero?'猎人':'战士')+' · 第 '+x.act+' 幕 '+x.floor+' 层　<span class="gold">'+x.deck.reduce((a,b)=>a+b[1],0)+' 张牌</span></h2>'+chips(x.deck)+'<small>现有遗物</small>'+chips(x.relics.map(a=>[a,1]))+'<div class="tag">种子 '+x.seed+'</div>'
+ const a=x.actors, raw=el('scale').value==='raw'
+ const chosen=el("mode").value.split("-")
+ const lines=[["guide", "图谱续打 · 3.5"], ["off", "同权重关图"], ["standard", "普通续打 · 3.5"], ["standardOff", "普通续打后关图"], ["internal", "仅续打用图"], ["zero", "本轮完全无图"], ["uniform", "均匀探索"], ["win", "纯胜负 · 图谱续打"], ["strong", "图谱续打 · 5"], ["strongOff", "权重 5 后关图"], ["baselineStrong", "普通续打 · 5"], ["dual", "图谱及战斗探索"], ["heat", "仅战斗探索"], ["learned", "去掉直接加分"], ["chronology", "反转已有牌顺序"], ["reversed", "反转早期箭头"], ["left", "错配给邻牌"], ["single", "推理权重 1"], ["heavy", "推理权重 7"]]
+ const table=lines.map(([k,name])=>{
+  const z=a[k]
+  return '<tr><td class="'+(chosen.includes(k)?'gold':'')+'">'+name+'</td>'+z.map((v,j)=>'<td class="'+(win(z)===j?'win':'')+'">'+(raw?z[j].toFixed(3):(Math.max(...z)-v).toFixed(3))+'</td>').join('')+'</tr>'
+ }).join('')
+ const diff=(label,x,y)=>'<tr class="gold"><td>'+label+'</td>'+x.map((v,j)=>'<td>'+(v-y[j]).toFixed(3)+'</td>').join('')+'</tr>'
+ const change=diff('开图 − 关图',a.guide,a.off)+diff('两组关图之差',a.off,a.standardOff)+diff('仅续打用图 − 本轮完全无图',a.internal,a.zero)
+ el('results').innerHTML='<table><thead><tr><th>策略</th>'+x.offers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+table+change+'</tbody></table>'
+ el('evidence').innerHTML=x.offers.slice(0,3).map((v,i)=>{
+  const links=x.fromDeck[i],g=x.toDeck[i],covered=g.filter(r=>r[1].length)
+  return '<div class="pair"><b class="gold">'+esc(v)+'</b>　候选需求已满足 '+covered.length+' / '+g.length+links.map(([src,need,num])=>'<p>'+esc(src)+' → '+esc(need)+' <small>已有 '+num+' 张</small></p>').join('')+g.map(([need,hit])=>'<p class="'+(hit.length?'accent':'tag')+'">'+esc(need)+'　'+(hit.length?esc(hit.join('、')):'未覆盖')+'</p>').join('')+'</div>'
+ }).join('')
+}
+el('prev').onclick=()=>{if(n){n--;show()}}
+el('next').onclick=()=>{if(n<subset.length-1){n++;show()}}
+el('scale').onchange=show;el('where').onchange=el('hero').onchange=el('mode').onchange=el('search').oninput=filter
+const id=Number(location.hash.slice(1))
+if(Number.isInteger(id)&&id>0&&id<=rows.length){el('mode').value='all';filter();n=id-1;show()}else filter()
+</script></html>

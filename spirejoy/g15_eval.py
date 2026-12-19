@@ -84,11 +84,11 @@ def verify():
     return training
 
 
-def differences(rows, heroes):
+def differences(rows, heroes, *, pairs=PAIRS, panels=(EXTRA, TEST)):
     out = {}
-    for a, b in PAIRS:
+    for a, b in pairs:
         panel = sorted(set(rows[a][heroes[0]]) & set(rows[b][heroes[0]]))
-        if panel not in (EXTRA, TEST):
+        if panel not in panels:
             raise ValueError("incomplete or different panel")
 
         def subset(k, panel=panel):
@@ -201,21 +201,29 @@ def main(small=False):
 SWITCHES = [("guide", "off")]
 
 
-def evidence():
+def evidence(
+    *,
+    arms=PRIMARY,
+    panel=TEST,
+    folder=OUT,
+    switches=SWITCHES,
+    relation=config,
+    edition=15,
+):
     catalog = graph()
     info = {n["id"]: n for n in json.loads(GRAPH.read_text())["nodes"]}
-    stats = {k: {h: Counter() for h in ROLES} for k in PRIMARY}
-    contrasts = {a + "-" + b: {h: Counter() for h in ROLES} for a, b in SWITCHES}
-    support = {k: {} for k in PRIMARY}
+    stats = {k: {h: Counter() for h in ROLES} for k in arms}
+    contrasts = {a + "-" + b: {h: Counter() for h in ROLES} for a, b in switches}
+    support = {k: {} for k in arms}
     for h in ROLES:
         pulse = Pulse(h)
-        views = {k: [] for k in PRIMARY}
-        heads = {k: config(k) for k in PRIMARY}
-        for s in TEST:
+        views = {k: [] for k in arms}
+        heads = {k: relation(k) for k in arms}
+        for s in panel:
             games, flags = {}, {}
-            for k in PRIMARY:
-                wait_for(OUT / k / f"{h}-{s}.gz")
-                (g,) = read(OUT / k / f"{h}-{s}.gz")
+            for k in arms:
+                wait_for(folder / k / f"{h}-{s}.gz")
+                (g,) = read(folder / k / f"{h}-{s}.gz")
                 check(g, heads[k])
                 c, flags[k] = inspect_game(g, pulse, catalog)
                 if g["won"]:
@@ -229,15 +237,15 @@ def evidence():
                 stats[k][h].update(c)
                 games[k] = g
                 views[k].append({"picks": g["picks"], "kg": g["kg"]})
-            for a, b in SWITCHES:
+            for a, b in switches:
                 contrasts[a + "-" + b][h].update(
                     compare(games[a], games[b], flags[a], flags[b], catalog)
                 )
-        for k in PRIMARY:
+        for k in arms:
             support[k][h] = analyze(views[k], catalog, info)
             print(k, h, stats[k][h]["cycle_manual_replay"], flush=True)
     for name, data in (("use", stats), ("pairs", contrasts), ("support", support)):
-        write(Path("results/graph15-" + name + ".json"), data)
+        write(Path(f"results/graph{edition}-{name}.json"), data)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
-# SpireJoy · Graph 15
+# SpireJoy · Graph 16
 
-SpireJoy jointly trains a deck-building and combat policy for Ironclad and Silent at A10. A directed knowledge graph adjusts card offers from the current deck. An independent rule-based reward model scores the completed run.
+SpireJoy trains a shared deck-building and combat policy for Ironclad and Silent at A10. A directed knowledge graph provides context for draft choices. A separate rule-based model scores each completed run.
 
-**The policy uses the graph at decision time. Transfer into the base policy is small.** Removing the graph changes 22 of 941 choices at weight 3.5 and 37 at weight 5. With graph inputs removed from both trained actors, each differs from the no-graph update on just two choices. A stronger direct prior increases sensitivity, but the matched runs give no clear evidence that it improves outcomes.
+**Matching the graph weight during rollout and PPO updates reduced opposition to the graph.** On 941 fixed menus, the learned adjustment alone moved 6 choices toward lower graph support, down from 22 with a sudden change of weight. The full graph changed 43 choices, up from 23. The aligned model and the win-only control each produced 426 highlight wins in 2,000 starts. These offline results leave the quality target unmet.
 
 ## Architecture
 
@@ -75,25 +75,37 @@ The v0.115.0 graph has 183 nodes. The v0.111.0 solo simulator maps 165 context s
 
 ## Training
 
-The shared starting checkpoint has prior graph and reward training. The graph adjustment is zero for the rollout policy. All arms share 128 natural simulated runs, split evenly by hero. At 256 menus, four policy streams try each of 1,030 legal options for 4,120 continuations. The PPO denominator uses the actual sampling probabilities. Forced actions supply paired comparisons only. The objectives are clipped PPO with a KL penalty and a relative ranking loss on both graph-on and graph-off paths.
+The two towers share a pretrained starting checkpoint with prior graph training. Each update uses 128 natural simulated runs, split evenly by hero. At 256 fixed menus, four policy streams try all 1,030 legal actions for a total of 4,120 continuations. Two streams follow the parent policy. Two mix graph support into subsequent draft decisions with weight 0.35 within the mapped options. A separate control uses the parent for all four streams.
 
-[JoyRM 17](spirejoy/joyrm/joy17.py) traces productive generation, discard triggers, installed resources and redraws after exhaust. A hit shares one damage budget across its observed paths. The model combines evidence from both final bosses with the outcome. Its sole terminal payout is $R=W(0.10+0.90J^2)$. The win-only update uses $R=W$. Human actions, card preferences, deck size, skip frequency, remaining health and agreement with the graph carry no reward.
+Both towers learn from natural trajectories by clipped PPO with a KL penalty. The draft head also learns relative changes in score from paired fork returns, with the graph enabled and disabled. Forced choices and their continuations supply ranking labels only. As a result, combat receives little practice with builds rarely sampled by the parent.
+
+[JoyRM 17](spirejoy/joyrm/joy17.py) traces productive generation, discard triggers, installed resources and redraws after exhaust. A hit shares one effective damage budget across its observed paths. The sole terminal payout is $R=W(0.10+0.90J^2)$. The win-only control uses $R=W$. Training excludes human decisions, card-specific preferences and bonuses for graph agreement, deck size, skipping or remaining health.
+
+## Does the policy learn the graph?
+
+A [factorial experiment](spirejoy/results/graph16-factorial.json) independently varied the direct graph weight during sampling and at the start of optimization. In the primary arm, the weight changed from 0 to 3.5. Before any gradient step, 329 of 2,427 sampled draft actions lay outside the PPO ratio interval and 161 were clipped. The gradient pressure persisted after shuffling run returns within each hero and reversed when changing the weight from 3.5 to 0. At a constant 3.5, all 2,469 starting ratios were inside the interval.
+
+The [aligned arm](spirejoy/g16_matched.py) retains a strong dependence on the direct score. In 407 paired states with reversed graph preferences, the score difference moved in the graph's direction in 296 pairs. Keeping only the learned graph adjustment reduced this to 193, compared with 223 with all graph paths off. The graph summary also collapses some distinct functional roles. Current results do not establish that the policy learned when a synergy will pay off.
 
 ## Evaluation
 
-The matched arms use the same 1,000 fresh openings per hero. Additional weight and reward controls share a 128-opening subset per hero. Pulse measures a fixed proxy for a highlight win and has no training role. Neither the proxy nor graph alignment establishes human enjoyment.
+Each arm used the same 1,000 held-out openings per hero and greedy decisions. The win-only and primary Joy arms both use the 0 to 3.5 schedule. Removing the graph at inference keeps the primary weights fixed. The graph-free update inherits the parent and the same fork menu selection. The graph-free expansion and the aligned arm are secondary analyses. Each configuration has a single training run.
 
-| Hero | Current update | Wins / 1,000 | Highlights / wins | Highlights / starts | Mean winning deck |
+| Hero | Policy | Wins / 1,000 | Highlights / wins | Highlights / starts | Mean winning deck |
 |---|---|---:|---:|---:|---:|
-| Ironclad | Win only | 829 | 251 / 829 (30.3%) | 25.1% | 33.99 |
-| Ironclad | Joy, graph disabled at evaluation | 821 | 255 / 821 (31.1%) | 25.5% | 33.64 |
-| Ironclad | Joy, graph weight 3.5 | 826 | 254 / 826 (30.8%) | 25.4% | 33.81 |
-| Silent | Win only | 666 | 136 / 666 (20.4%) | 13.6% | 36.39 |
-| Silent | Joy, graph disabled at evaluation | 655 | 141 / 655 (21.5%) | 14.1% | 36.24 |
-| Silent | Joy, graph weight 3.5 | 663 | 153 / 663 (23.1%) | 15.3% | 36.20 |
+| Ironclad | Win only, graph on | 822 | 268 / 822 (32.6%) | 26.8% | 34.21 |
+| Ironclad | Joy, graph-free update | 820 | 241 / 820 (29.4%) | 24.1% | 33.98 |
+| Ironclad | Primary Joy, graph off at inference | 815 | 258 / 815 (31.7%) | 25.8% | 34.05 |
+| Ironclad | Primary Joy, 0 → 3.5 | 826 | 264 / 826 (32.0%) | 26.4% | 34.13 |
+| Ironclad | Aligned Joy, 3.5 → 3.5 | 821 | 255 / 821 (31.1%) | 25.5% | 34.04 |
+| Silent | Win only, graph on | 692 | 158 / 692 (22.8%) | 15.8% | 36.39 |
+| Silent | Joy, graph-free update | 691 | 149 / 691 (21.6%) | 14.9% | 36.41 |
+| Silent | Primary Joy, graph off at inference | 690 | 140 / 690 (20.3%) | 14.0% | 36.55 |
+| Silent | Primary Joy, 0 → 3.5 | 694 | 150 / 694 (21.6%) | 15.0% | 36.44 |
+| Silent | Aligned Joy, 3.5 → 3.5 | 695 | 171 / 695 (24.6%) | 17.1% | 36.33 |
 
-The main policy had 407 highlight wins in 2,000 starts, or 27.3% of its 1,489 wins. The win-only update had 387 highlight wins. Both used graph weight 3.5. The difference in highlights per start was +1.00 percentage point (paired 95% interval −0.25 to +2.25). Silent accounted for 17 of the 20 additional highlights.
+[Pulse](spirejoy/pulse_reward.py) is a fixed evaluation proxy. It shares some combat evidence with JoyRM and provides no training signal. The aligned arm recorded 426 highlights in 1,516 wins (28.1%), below the 70% target. Against win-only, Silent gained 13 highlights and Ironclad lost 13. The combined difference per start was 0.00 percentage points (paired 95% interval −1.85 to +1.85). The interval covers variation across openings for these policies. Human enjoyment was not measured.
 
-Switching the graph on changed at least one choice in 873 starts. At the first divergence, the new pick had a graph connection in 750 cases versus 651 with the graph off. Only 39 versus 37 had a directly observed transfer between the relevant original cards followed by effective damage or absorbed block in a final boss fight. This conservative audit misses some generated or indirect effects. The graph-on difference in highlights per start was +0.55 points (−0.85 to +1.95). The graph remains an offline experiment.
+The offline package includes both policies and controls. The [replay reader](spirejoy/g16_overlap.py) resolves interleaved play events by instance ID. The original training archive remains frozen. Reproduction requires local simulation artifacts and the parent weights. No change to the live assistant is required.
 
-[Report and formulas](spirejoy/GRAPH15.md) · [Training](spirejoy/g15_fit.py) · [Knowledge graph](spirejoy/knowledge/README.md) · [Training audit](spirejoy/results/graph15-training.json) · [Fixed menus](spirejoy/results/graph15-probe.json) · [Matched outcomes](spirejoy/results/graph15.json) · [Weight study](spirejoy/results/graph15-subset.json)
+[Full report, architecture and card tables](spirejoy/GRAPH16.md) · [Training](spirejoy/g16_fit.py) · [Graph](spirejoy/knowledge/README.md) · [PPO diagnostic](spirejoy/results/graph16-conflict.json) · [Feature audit](spirejoy/results/graph16-semantics.json) · [Primary results](spirejoy/results/graph16.json) · [Aligned results](spirejoy/results/graph16-aligned.json)

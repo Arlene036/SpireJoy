@@ -53,12 +53,12 @@ def inputs(meta, menus):
     return result, ix
 
 
-def choices(pair, k, modes, *, relation=None):
+def choices(pair, k, modes, *, relation=None, actors=ARMS):
     import torch
 
     from loom_net import forward
 
-    actor = ARMS[k]
+    actor = actors[k]
     net, w = network(actor)
     r = config(k) if relation is None else relation
     state = torch.load(ROOT / actor / "joint.pt", map_location="cpu", weights_only=True)
@@ -122,7 +122,15 @@ def all_scores(meta, menus, *, controls):
     return result
 
 
-def panel():
+def panel(
+    *,
+    score=all_scores,
+    tests=TESTS,
+    folder=OUT,
+    edition=15,
+    extra_audit=None,
+    controls=(("guide", "off"), ("prior", "off"), ("learned", "off")),
+):
     meta, ix, pairs = contexts()
     original = list(fixed())
     rows = complete(original, ix, pairs, np.stack([x for _, x in meta]))
@@ -131,38 +139,35 @@ def panel():
         for (_, _, _, _, d, _), (r, _) in zip(rows, meta, strict=True)
     ]
     opposite = augment(original, ix, meta, menus)
-    pred = all_scores(meta, menus, controls=True)
+    pred = score(meta, menus, controls=True)
+    if extra_audit is not None:
+        extra_audit(menus, pred, ix, pairs, tests)
     n = len(original)
-    for a, b in [
-        ("guide", "off"),
-        ("prior", "off"),
-        ("learned", "off"),
-    ]:
+    for a, b in controls:
         assert np.array_equal(pred[a].argmax(1) == 3, pred[b].argmax(1) == 3)
     result = {}
     raw = np.stack([x for _, x in meta])
     for h in ROLES:
         moves = {
             a + "-" + b: movement(pred[b][ix[h]], pred[a][ix[h]], raw[ix[h]])
-            for a, b in TESTS
+            for a, b in tests
         }
         context = {
             k: {"gap": conditional(z, pairs[h]), "opposite": responses(z, opposite[h])}
             for k, z in pred.items()
         }
-        shifts = {a + "-" + b: effect(pred[b], pred[a], pairs[h]) for a, b in TESTS}
+        shifts = {a + "-" + b: effect(pred[b], pred[a], pairs[h]) for a, b in tests}
         result[h] = {"moves": moves, "context": context, "shifts": shifts}
         print(h, {k: v["changed"] for k, v in moves.items()}, flush=True)
-    np.savez_compressed(OUT / "fixed.npz", **{k: v[:n] for k, v in pred.items()})
-    write(Path("results/graph15-probe.json"), result)
+    np.savez_compressed(folder / "fixed.npz", **{k: v[:n] for k, v in pred.items()})
+    write(Path(f"results/graph{edition}-probe.json"), result)
 
 
-def verify(k, h, *, relation=None):
-    path = OUT / k
-    seed = TEST[0]
+def verify(k, h, *, relation=None, actors=ARMS, folder=OUT, seed=TEST[0]):
+    path = folder / k
     wait_for(path / f"{h}-{seed}.gz")
     (ref,) = read(path / f"{h}-{seed}.gz")
-    a, b, d = weights(ARMS[k])
+    a, b, d = weights(actors[k])
     dst = path / f"{h}-{seed}.bin"
     g = json.loads(
         subprocess.check_output(
@@ -182,7 +187,9 @@ def verify(k, h, *, relation=None):
             raise ValueError("divergent prefix")
         meta.append((x, np.zeros_like(x["logits"])))
         menus.append((rel[1], p[2], p[0]))
-    pred = choices(inputs(meta, menus), k, ["off", "full"], relation=relation)
+    pred = choices(
+        inputs(meta, menus), k, ["off", "full"], relation=relation, actors=actors
+    )
     metrics = {}
     for name, col in [("off", 3), ("full", 5)]:
         err = max(
