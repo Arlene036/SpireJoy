@@ -158,3 +158,14 @@ def test_gain_diagnostic_handles_variable_menus_and_centering():
     z = regress([row], [other], np.arange(2), 2)
     np.testing.assert_allclose(z.sum(0), 0.0, atol=1e-10)
     assert z.shape == (2, 2)
+
+
+def test_pairing_keeps_all_indices_and_ignores_only_json_key_conversion():
+    from g18_data import paired_prefix
+
+    row = {"files": ["x", "same"], "natural": [1, 0.2, 0.3], "roots": {2: [], 15: []}}
+    ref = json.loads(json.dumps(row))
+    assert paired_prefix(row, ref)
+    assert not paired_prefix({**row, "roots": {2: [], 16: []}}, ref)
+    assert not paired_prefix({**row, "files": ["x", "else"]}, ref)
+    assert not paired_prefix({**row, "natural": [1, 0.2, 0.4]}, ref)

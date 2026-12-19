@@ -71,6 +71,16 @@ def manifest(k):
     }
 
 
+def paired_prefix(row, ref):
+    # JSON stores action indices used as keys as strings. In memory they are ints.
+    return (
+        row["natural"] == ref["natural"]
+        and row["files"][1] == ref["files"][1]
+        and {str(i) for i in row["roots"]} == set(ref["roots"])
+        and len(row["roots"]) == len(ref["roots"])
+    )
+
+
 def main():
     if json.loads((OUT / "plan.json").read_text()) != plan():
         raise ValueError("plan drift")
@@ -97,11 +107,7 @@ def main():
             prior = json.loads((OUT / "guide" / "labels.json").read_text())
             for tag, row in labels.items():
                 ref = prior[tag]
-                if (
-                    row["natural"] != ref["natural"]
-                    or row["files"][1] != ref["files"][1]
-                    or row["roots"].keys() != ref["roots"].keys()
-                ):
+                if not paired_prefix(row, ref):
                     raise ValueError("inequivalent treatment")
         write(folder / "labels.json", labels)
         write(receipt(k), {"inputs": manifest(k), "totals": totals})
