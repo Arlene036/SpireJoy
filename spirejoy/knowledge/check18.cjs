@@ -30,5 +30,6 @@ el("case1").onclick();assert.equal(subset[n].n,718);assert(el("compare").innerHT
 el("case2").onclick();assert.equal(subset[n].n,494)
 el("case3").onclick();assert.equal(subset[n].n,365)
 el("case4").onclick();assert.equal(subset[n].n,853)
+el("case5").onclick();assert.equal(subset[n].n,712);assert(el("compare").innerHTML.includes("毒雾"))
 console.log("Verified menus",rows.length)
 `)

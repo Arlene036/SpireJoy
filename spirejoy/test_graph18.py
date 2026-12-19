@@ -169,3 +169,29 @@ def test_pairing_keeps_all_indices_and_ignores_only_json_key_conversion():
     assert not paired_prefix({**row, "roots": {2: [], 16: []}}, ref)
     assert not paired_prefix({**row, "files": ["x", "else"]}, ref)
     assert not paired_prefix({**row, "natural": [1, 0.2, 0.4]}, ref)
+
+
+def test_flips_require_strict_order_on_both_streams():
+    from g18_flips import stable_pairs
+
+    a = np.array([[1.0, 0.0], [0.7, 0.6]])
+    b = np.array([[0.0, 1.0], [0.5, 0.6]])
+    assert list(stable_pairs(a, b)) == [(0, 1)]
+    assert list(stable_pairs(b, a)) == [(1, 0)]
+    b[0, 0] = 1
+    assert list(stable_pairs(a, b)) == []
+    with pytest.raises(ValueError):
+        list(stable_pairs(a[:1], b[:1]))
+
+
+def test_confirmation_requires_mean_reversal_in_both_arms():
+    from g18_retest import diagnose
+
+    old = np.array([[0.8, 0.4], [0.2, 0.4]])
+    new = np.array([[0.1, 0.4], [0.4, 0.3]])
+    row = diagnose(old, new, 0, 1)
+    assert row["confirmed"] and row["both"] == 1
+    assert not diagnose(old, old, 0, 1)["confirmed"]
+    assert not diagnose(old, new, 1, 0)["confirmed"]
+    with pytest.raises(ValueError):
+        diagnose(old[:1], new, 0, 1)

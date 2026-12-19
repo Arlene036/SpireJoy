@@ -7,8 +7,8 @@
 </style>
 <header><b>SPIRE TOY　/　A10</b><span>GRAPH 18　·　同局面选牌</span></header>
 <h1>换一座战斗塔，选牌会变吗？</h1>
-<p>941 个固定模拟局面。新旧两组从同一局面尝试每个选项，只有分叉后的战斗塔不同。两组用各自打到终局的回报训练抓牌排序。下方展示训练后各策略在相同局面的选择。</p>
-<nav class="examples">查看实例<button id="case1">#718　谋划专家</button><button id="case2">#494　早有准备</button><button id="case3">#365　铁斩波</button><button id="case4">#853　腐蚀波</button></nav>
+<p>941 个固定模拟局面。训练时，新旧两组在选定的分叉局面尝试每个选项，只有分叉后的战斗塔不同。两组用各自打到终局的回报训练抓牌排序。下方仅展示训练后各策略在固定局面的选择，没有在这 941 手逐一续打。</p>
+<nav class="examples">查看实例<button id="case1">#718　谋划专家</button><button id="case2">#494　早有准备</button><button id="case3">#365　铁斩波</button><button id="case4">#853　腐蚀波</button><button id="case5">#712　毒雾</button></nav>
 <nav>
 <select id="hero" aria-label="角色"><option value="">全部角色</option><option value="0">战士</option><option value="1">猎人</option></select>
 <select id="mode" aria-label="筛选">
@@ -96,7 +96,7 @@ el('scale').onchange=show;el('where').onchange=el('hero').onchange=el('mode').on
 function jump(num){
  el("mode").value="all";el("hero").value="";el("search").value="";n=num-1; subset=rows;show()
 }
-;[718,494,365,853].forEach((id,i)=>{el("case"+(i+1)).onclick=()=>jump(id)})
+;[718,494,365,853,712].forEach((id,i)=>{el("case"+(i+1)).onclick=()=>jump(id)})
 const id=Number(location.hash.slice(1))
 if(Number.isInteger(id)&&id>0&&id<=rows.length)jump(id);else filter()
 </script></html>

@@ -90,7 +90,8 @@ if __name__ == "__main__":
             arms=MAIN,
             panel=TEST,
             folder=FOLDER,
-            switches=(("guide", "stale"), ("guide", "win")),
+            # First-change tracing requires the same frozen actor up to a graph toggle.
+            switches=(),
             relation=relation,
             edition=18,
         )
