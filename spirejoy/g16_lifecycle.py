@@ -80,18 +80,22 @@ def training(role):
 
 
 def inference(role, key="guide"):
-    targets = graph()["targets"]
-    vocab = load_vocab()
     if key == "aligned":
         from g16_matched import relation
 
         weight = relation()["lambda"]
     else:
         weight = config(key)["lambda"]
+    return card_margins(role, OUT / "test" / key, TEST, weight)
+
+
+def card_margins(role, folder, seeds, weight):
+    targets = graph()["targets"]
+    vocab = load_vocab()
     stats = defaultdict(Counter)
     gaps = defaultdict(list)
-    for seed in TEST:
-        src = OUT / "test" / key / f"{role}-{seed}.gz"
+    for seed in seeds:
+        src = folder / f"{role}-{seed}.gz"
         wait_for(src)
         (g,) = read(src)
         for p, (_, _, _, raw, x, z) in zip(g["picks"], g["kg"], strict=True):

@@ -117,7 +117,7 @@ def main():
         file=sys.stderr,
     )
     package = base / ("JoyRM-17.pyz" if "guide" in policies else "JoyRM-16.pyz")
-    if "aligned" in policies:
+    if "aligned" in policies or (base / "JoyRM-17-uid.pyz").is_file():
         package = base / "JoyRM-17-uid.pyz"
     subprocess.run(
         [sys.executable, "-I", "-S", package, "--pretty"],
