@@ -130,3 +130,13 @@ def test_different_payoffs_cannot_be_spliced():
     out = counts([[0] * 5, [1, 1, 0, 0.60, 0.55]])
     assert out["sustained"] == out["joy_only"] == 1 and out["runs"] == 2
     assert out["continuous_over_starts"] == pytest.approx(0.275)
+
+
+def test_higher_weight_respects_skip_and_mapping():
+    from g20_cards import increase
+
+    u = np.array([0, 1, 50, 0])
+    z = np.array([1, 0, 0, -1])
+    assert increase(z, u, 0, [0, 1], 3.5) == 1
+    z[3] = 2
+    assert increase(z, u, 3, [0, 1], 30) == 3
