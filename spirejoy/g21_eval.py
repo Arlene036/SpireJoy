@@ -32,21 +32,33 @@ def check():
     return {k: prepare(k) for k in ACTORS}
 
 
-def report(small):
-    locks = check()
+def report(small, controls=False):
+    keys = ("reference", "parent", "soft") if controls else tuple(ACTORS)
+    if controls and not small:
+        raise ValueError("control readout uses the matched subset")
+    locks = {k: prepare(k) for k in keys} if controls else check()
+    pairs = (
+        [("soft", "parent"), ("soft", "reference"), ("parent", "reference")]
+        if controls
+        else PAIRS
+    )
     ref = json.loads(Path("results/graph15.json").read_text())["community"]
     cells, rows = {}, {}
-    for k in ACTORS:
+    for k in keys:
         seeds = EXTRA if small or k not in MAIN else TEST
         cells[k], rows[k] = evaluate(k, ref, (FOLDER / k, relation(k), seeds))
         if any(c["runs"] != len(seeds) for c in cells[k].values()):
             raise ValueError("missing runs")
     contrasts = {
-        k: differences(rows, roles, pairs=PAIRS, panels=(EXTRA, TEST))
+        k: differences(rows, roles, pairs=pairs, panels=(EXTRA, TEST))
         for k, roles in [("all", ROLES), *((h, [h]) for h in ROLES)]
     }
     write(
-        Path("results/graph21-subset.json") if small else DEST,
+        Path("results/graph21-controls.json")
+        if controls
+        else Path("results/graph21-subset.json")
+        if small
+        else DEST,
         {
             "design": design(),
             "locks": locks,
@@ -103,6 +115,8 @@ if __name__ == "__main__":
             relation=relation,
             edition="21-subset",
         )
+    elif "--controls" in sys.argv:
+        report(True, controls=True)
     elif "--verify" in sys.argv:
         parity()
     else:

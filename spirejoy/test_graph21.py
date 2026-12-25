@@ -127,3 +127,29 @@ def test_stochastic_mass_must_not_change_greedy_skip(monkeypatch):
     v[1, 3] = 0.125
     result = a.summarize({0: [v], 1: [v, v]})
     assert result["menus"] == 3 and result["diff"]["interaction"][1][0] == 0.125
+
+
+def test_equal_win_yet_opposite_preference_signal():
+    from g21_credit import geometry, paired
+
+    game = np.array([[[1.0, 0, 0.7], [1.0, 0, 0.3]], [[1.0, 0, 0.3], [1.0, 0, 0.7]]])
+    a, b, _ = paired(game, [0, 0])
+    assert not a.any() and not b.any()
+    game[1] = game[0]
+    a, b, gap = paired(game, [0.0, 0.0])
+    assert not gap.any() and not a.any() and b[0, 1] > 0
+    assert geometry([1, -1], [-1, 1])["cosine"] == pytest.approx(-1)
+    assert geometry([0], [1])["cosine"] is None
+
+
+def test_decompose_scale_interaction():
+    from g21_decompose import contrast
+
+    z = {
+        k: np.array([[0, 1, 2, v]])
+        for k, v in {"soft": 0, "first": 4, "headfirst": 3, "bodyfirst": 2}.items()
+    }
+    a = contrast(z, "first", "")
+    assert a["head_parallel"] == pytest.approx(0.75)
+    assert a["body_parallel"] == pytest.approx(0.50)
+    assert a["remainder_parallel"] == pytest.approx(-0.25)
