@@ -161,3 +161,35 @@ def test_driver_does_not_compare_new_starts_to_themselves():
 
     with patch.multiple(trial.runner, **trial.config()):
         assert trial.runner.design()["test"] == TEST
+
+
+def test_draft_only_separates_noncombat_actions():
+    from g23_split import voluntary as sample
+
+    draft = {"dtype": 10, "is_combat": False}
+    other = {"dtype": 5, "is_combat": False}
+    fight = {"dtype": 1, "is_combat": True}
+    assert sample("build", draft) and not sample("combat", draft)
+    assert not sample("build", other) and sample("combat", other)
+    assert not sample("build", fight) and not sample("combat", fight)
+
+
+def test_means_are_balanced_by_menu_even_with_different_option_counts():
+    from g23_split import summarize
+
+    def values(y):
+        return {0: np.repeat([[y, y]], 2, axis=0), 1: np.zeros((4, 2))}
+
+    r = summarize(
+        [
+            {
+                "greedy": values(0),
+                "build": values(1),
+                "draft": values(1),
+                "other": values(0),
+            }
+        ]
+    )
+    assert r["draft"]["wins"] == 2 and r["draft"]["total"] == 6
+    assert r["draft_effect"]["est"] == [0.5, 0.5]
+    assert r["interaction_effect"]["est"] == [0, 0]
