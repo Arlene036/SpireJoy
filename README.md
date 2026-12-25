@@ -1,12 +1,12 @@
-# SpireJoy · Graph 21
+# SpireJoy · Graph 22
 
-SpireJoy tests whether a directed knowledge graph and a terminal reward for combat synergies can teach a shared Ironclad and Silent policy to build more coherent decks at A10. The graph can change which card the policy takes. The harder question is whether the ensuing deck puts that interaction to use.
+SpireJoy tests whether a policy can learn to build and play synergistic decks in *Slay the Spire 2*. A directed knowledge graph informs drafting. A separate deterministic reward model scores combat outcomes at the end of each simulated run.
 
-The Joy policy produced **404 rule-defined highlights in 1,444 wins (28.0%)** over 2,000 held-out starts. Win-only training produced 379 in 1,413 wins (26.8%). The target is more than 70% of wins. No human enjoyment ratings were collected for these runs.
+**The rank-weighted policy produced 391 rule-defined highlights in 1,443 wins across 2,000 A10 starts.** Its highlight rate among wins was 27.1%, short of the 70% target. The gain over win-only training was 1.50 percentage points per start, with a paired 95% interval of −0.05 to +3.05 points. These are simulation results. No human ratings were collected for this evaluation.
 
-[Experiment report](spirejoy/GRAPH21.md) · [Gradient analysis](spirejoy/GRAPH21_SIGNAL.md) · [Policy training](spirejoy/g21_fit.py) · [Directed graph](spirejoy/knowledge/README.md) · [Terminal reward](spirejoy/joyrm/joy17.py) · [Paired results](spirejoy/results/graph21.json)
+[Report](spirejoy/GRAPH22.md) · [Methods and diagnostics](spirejoy/GRAPH22_METHOD.md) · [Policy training](spirejoy/g22_fit.py) · [Knowledge graph](spirejoy/knowledge/README.md) · [Reward model](spirejoy/joyrm/joy17.py) · [Evaluation data](spirejoy/results/graph22.json)
 
-## Model
+## Policy architecture
 
 ```text
 BUILD INPUT • visible tokens at the reward menu
@@ -65,68 +65,74 @@ COMBAT INPUT • visible tokens at a play decision
        │       │       │       │
       [A]     [B]     [C]    [skip]   → pick one legal action
 
-  INITIALIZATION  • scale only the draft output weights by 0.30
+  INITIALIZATION  • identical frozen snapshot with draft head scaled by 0.30
   FIXED           • graph messages, gate, projection, mixer and prior
   TRAINABLE       • Block 4B, Block 4C and their policy heads
 
-  Frozen JoyRM 17 • final boss combat logs and outcome → one payout
+  Frozen JoyRM 17 • last two boss logs + outcome → J
+  Training arms   • win W  |  standard W(.10+.90J²)  |  rank W(.02+.98F⁴)
   Joint update    • clipped PPO + KL + reliability-weighted ranking
   After Adam      • project draft score scale → check KL → accept or backtrack
 ```
 
-The policy shares three frozen Transformer blocks across both heroes and uses separate trainable final blocks for combat and build decisions. Each draft candidate receives messages from cards already held. A directed graph supplies ten features per offer, including demand, supply and acquisition order. The graph maps 165 sources and 161 targets from v0.115.0 into the v0.111.0 simulator. Relics remain ordinary policy tokens. Unmapped options retain their base scores.
+Both heroes use the same policy parameters. The two towers share three frozen Transformer blocks. Each tower trains a separate final block and its own action heads. The graph injects directed messages after the second block and ten features per candidate after the third. Its parameters stay frozen in all three training arms. The graph maps 165 sources and 161 targets from v0.115.0 into the v0.111.0 simulator. Relics remain ordinary policy tokens.
 
-The initial draft output weights are scaled by 0.30. The fixed prior has coefficient 3.5. It preserves the probability mass of mapped cards during sampling and their highest score during greedy rollout. This preserves the immediate take or skip boundary. PPO can still change that boundary by updating the base policy.
+The direct graph coefficient is 3.5. The adjustment preserves the total probability of mapped cards during sampling and the maximum score of those cards during greedy evaluation. It can reorder mapped cards. The base policy determines whether to take a card or skip. Training can change that boundary.
 
-## Reward and learning
+## Terminal reward and training
 
-The independent rule model reads final boss event logs and the run outcome. It attributes effective output, resource use, reuse and realized interactions. The style bonus uses the strongest of six signals for strength, burst, exhaust cycles, discard cycles, poison and shivs.
+The scorer sees the outcome and the last two boss logs, with policy, branch and graph metadata removed. Its style bonus uses the highest of strength, burst, exhaust cycles, discard cycles, poison and shivs. Losing runs receive zero. No reward is attached to a card identity, agreement with the graph, deck size, skipping, or remaining health. Human decisions and community pick rates are excluded from fitting.
 
 ~~~text
 P = 0.30 output + 0.25 engine + 0.25 synergy + 0.20 realization
 J = min(1, 0.50 P + 0.25 conversion + 0.25 reuse + 0.15 max(style))
-R = win × (0.10 + 0.90 J²)
+win       = W
+standard  = W × (0.10 + 0.90 J²)
+guide     = W × (0.02 + 0.98 F_hero(standard)⁴)
+
 L = 0.55 draft + 0.20 other_build + 0.25 combat
   + 0.20 rank_with_graph + 0.20 rank_without_graph
 ~~~
 
-Each action loss combines clipped PPO and an old-to-new KL penalty. The ranking terms compare changes in score gaps using weighted returns from paired continuations. Both treatments share initial weights, graph settings, opening seeds and budget. Win-only training replaces R with the binary win indicator. Neither treatment rewards compliance with the graph, specific card choices, skipping, remaining health or deck size. Human play and community pick rates stay outside training.
+The [calibration](spirejoy/g22_reward.py) gives each win its percentile among wins on disjoint simulated training openings for that hero. Ties receive half credit. Each action loss combines clipped PPO with a KL penalty. Each ranking loss compares score changes using paired return gaps weighted by their consistency across continuations.
 
-Each of two stages uses 64 openings per hero and four optimizer steps. Both policies share the first batch and resample from their own checkpoints for the second. Every selected draft state branches over all legal choices, including skip when available. Two matched random streams continue each action to the end. Forced actions enter the ranking comparison only. Draft sampling uses temperature 1.5 and 16% uniform exploration. Evaluation uses greedy decisions.
+All arms start from the same checkpoint, use the same samples and take eight Adam steps. For each of 64 seeds per hero, one draft menu prioritizes high graph support paired with low sampling probability, and one is drawn from the remaining menus. Every legal action at these 256 menus receives eight stochastic continuations. Forced actions are excluded from PPO. The 1,043 greedy continuations are reserved for diagnosis. [Sample audit](spirejoy/results/graph22-samples.json)
 
-## Paired evaluation
+## Independent openings
 
-| Hero | Policy | Win rate | Highlights/win | Highlights/start | Mean winning deck size |
-|---|---|---:|---:|---:|---:|
-| Ironclad | Starting policy | 75.0% (750/1000) | 30.4% (228/750) | 22.8% (228/1000) | 34.30 |
-| Ironclad | Win only | 78.6% (786/1000) | 28.5% (224/786) | 22.4% (224/1000) | 33.54 |
-| Ironclad | Joy | 80.3% (803/1000) | 30.8% (247/803) | 24.7% (247/1000) | 33.66 |
-| Silent | Starting policy | 64.7% (647/1000) | 24.3% (157/647) | 15.7% (157/1000) | 36.55 |
-| Silent | Win only | 62.7% (627/1000) | 24.7% (155/627) | 15.5% (155/1000) | 36.55 |
-| Silent | Joy | 64.1% (641/1000) | 24.5% (157/641) | 15.7% (157/1000) | 36.58 |
+All three main arms use the graph. The win-only arm changes the training reward from the shared starting point. Pulse supplies a fixed highlight criterion for evaluation. It shares some combat signals with the reward model.
 
-The Joy minus win-only differences in percentage points were **+1.55 [+0.20, +2.85] for wins per start**, **+1.16 [-0.89, +3.15] for highlights per win** and **+1.25 [-0.25, +2.75] for highlights per start**. Brackets give 95% intervals from 5,000 paired bootstrap draws over openings. Each treatment has a single training run. The [Pulse metric](spirejoy/pulse_reward.py) requires a win and a fixed hero-specific threshold calibrated on historical victories. It shares some combat evidence with Joy.
+| Hero | Objective | Win rate | Highlights/win | Highlights/start | Mean cards on wins |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Ironclad | Win only | 76.0% (760/1,000) | 28.8% (219/760) | 21.9% | 33.93 |
+| Ironclad | JoyRM | 77.2% (772/1,000) | 30.6% (236/772) | 23.6% | 33.88 |
+| Ironclad | Rank weighted | 77.2% (772/1,000) | 30.3% (234/772) | 23.4% | 33.90 |
+| Silent | Win only | 65.7% (657/1,000) | 21.6% (142/657) | 14.2% | 36.88 |
+| Silent | JoyRM | 66.8% (668/1,000) | 22.2% (148/668) | 14.8% | 36.85 |
+| Silent | Rank weighted | 67.1% (671/1,000) | 23.4% (157/671) | 15.7% | 36.86 |
 
-A [post-hoc breakdown](spirejoy/results/graph21-paired-wins.json) found 1,331 openings where both policies won. On 104 of those openings, the win-only policy had an ordinary win and the Joy policy cleared the highlight threshold. The reverse happened on 78. One-sided wins contributed a net loss of one highlight. Ironclad accounted for 23 of the 25 additional highlights overall.
+Of 1,331 starts won by both the rank-weighted and win-only policies, 107 moved from ordinary wins to highlights and 83 moved the other way. The remaining six net highlights came from starts won by only one policy. The intervals reflect variation across test openings. The study used one training run per arm.
 
-The overall win-rate interval lies above zero. Both highlight intervals include zero. The historical win-only checkpoint reached 402 highlights and 1,459 wins on the same 2,000 starts. None of the evaluated configurations hit the simulation limit.
+### How much does the graph influence decisions?
 
-## What changes a draft choice?
+Disabling graph inputs for the rank-weighted policy changed 153 of 941 [fixed choices](spirejoy/results/graph22-probe.json). Switching between rank-weighted and win-only objectives changed 13. Among the 355 fully mapped menus where graph support disagreed with the base choice, the direct term changed 109 picks. The learned adjustment reversed two changes and enabled 46 others. [Margin decomposition](spirejoy/results/graph22-margin.json)
 
-At [941 fixed menus](spirejoy/results/graph21-probe.json), removing the graph changed 156 choices. Doubling its direct coefficient from 3.5 to 7 changed 93. Reversing acquisition order changed none. Swapping the training reward changed only six. These observations measure local sensitivity. They do not establish that a decision improved the run.
+A 128-opening discovery panel suggested a potential cost for Ironclad. We recorded a [confirmation plan](spirejoy/results/graph22-confirm-plan.json) before generating the remaining graph-off outcomes. The [872-opening follow-up](spirejoy/results/graph22-confirm.json) per hero kept the trained policy fixed and toggled the graph only at inference.
 
-In 356 fully mapped menus with conflicting base and graph preferences, the learned correction enabled 47 additional switches and cancelled three. The [offer audit](spirejoy/g21_offer_gap.py) checks for each candidate whether any increase in the direct coefficient could close the gap while holding the menu and learned scores fixed.
+| Hero | Wins on / off | Highlights on / off | Win difference in points | Highlights per start difference in points |
+| --- | ---: | ---: | ---: | ---: |
+| Ironclad | 677 / 732 | 208 / 207 | −6.31 [−9.29, −3.44] | +0.11 [−3.33, +3.67] |
+| Silent | 585 / 622 | 137 / 129 | −4.24 [−7.34, −1.15] | +0.92 [−1.61, +3.56] |
 
-The [paired continuation study](spirejoy/results/graph21-forks.json) follows every option from 128 additional draft states with two streams and four tower combinations. The [combat audit](spirejoy/results/graph21-observe.json) separately tracks paid effects, damage blocked and repeated hits after a redraw. Direct transfer accounting misses some indirect chains and passive effects.
+The primary follow-up measure was Ironclad highlights per start. The other outcomes are descriptive. Both heroes lost ordinary wins with the graph on. The intervals for additional highlights include zero. This toggle does not identify the effect of training without a graph.
 
-## Offline use
+## Offline replay
 
-The local macOS package includes a simulator, eight policy configurations, the scorer, aggregate results and a browser for the fixed menus. From the extracted folder, run
+The local Apple Silicon package contains policy weights, simulator, scorer, calibration, a fixed-menu browser and evaluation summaries. From the extracted directory, run the following commands with the same hero name in both parts of the pipeline.
 
 ~~~sh
-uv run --no-project python play.py Silent 111303000 --policy guide
-uv run --no-project python play.py Silent 111303000 --policy win
-uv run --no-project python play.py Silent 111303000 --policy off
+uv run --no-project python play.py Ironclad 112901008 --policy guide
+uv run --no-project python play.py Silent 112303337 --policy guide | uv run --no-project python payout.py Silent
 ~~~
 
-Use `guide` for Joy, `win` for the paired win-only policy and `off` for the Joy weights with graph inputs disabled at inference. Git tracks source and aggregates. Training and replay require the local parent checkpoints, simulation records, compatible engine and pinned reward archive. The in-game assistant remains unchanged.
+Available policies are `guide`, `standard`, `win`, `soft` (starting checkpoint), `off` (guide with graph inputs disabled) and `heavy` (guide with the direct coefficient doubled). Open `menus.html` to inspect the 941 draft choices. Source and aggregate results are tracked in Git. Weights, raw trajectories and the executable remain local. No installed assistant is modified.

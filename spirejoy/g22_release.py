@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from shutil import copyfile
 
 from g10_release import archive
 from g16_overlap import PACKAGE
@@ -43,10 +44,15 @@ def package():
             cells[h]["runs"] != len(TEST if k in MAIN else EXTRA) for h in ROLES
         ):
             raise ValueError("incomplete evaluation")
+    cases = json.loads((OUT / "examples.json").read_text())
+    if cases["locks"] != {k: report["locks"][k] for k in MAIN}:
+        raise ValueError("stale examples")
     models = {
         k: {"actor": actor, "relation": relation(k), "engine": BIN.name}
         for k, actor in ACTORS.items()
     }
+    copyfile("GRAPH22_METHOD.md", OUT / "GRAPH22_METHOD.md")
+    copyfile("g22_payout.py", OUT / "payout.py")
     archive(
         OUT / "SpireToy-Graph22.zip",
         22,
@@ -55,6 +61,7 @@ def package():
         {k: FOLDER / k for k in models},
         models,
         executable=BIN,
+        reviews=("GRAPH22_METHOD.md", "payout.py", "examples.json"),
         scorer=PACKAGE,
         judge_cls=Joy17RewardModel,
     )

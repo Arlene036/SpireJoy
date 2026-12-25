@@ -128,3 +128,15 @@ def test_cross_repeat_moment_includes_negative_estimates():
     np.testing.assert_allclose(moments([0.5]), [0] * 4)
     r = block(np.array([[[1, 0.5, 0.3], [1, 0.3, 0.1]], [[0, 0, 0], [1, 0.3, 0.1]]]))
     assert r[0, 0] == 1 and r[3, 0] == 0
+
+
+def test_portable_receipts_match_trainer():
+    from g22_payout import payouts
+
+    ref = {"Silent": [0.2, 0.4, 0.4, 0.6], "floor": 0.02, "power": 4}
+    for r in [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.9, 1]:
+        result = payouts({"version": "JoyRM/17", "reward": r}, "Silent", ref)
+        assert result["guide"] == pytest.approx(utility(int(r != 0), r, ref["Silent"]))
+        assert result["standard"] == r
+    with pytest.raises(ValueError):
+        payouts({"version": "JoyRM/17", "reward": 0.05}, "Silent", ref)
