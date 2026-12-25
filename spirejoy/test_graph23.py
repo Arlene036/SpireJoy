@@ -193,3 +193,43 @@ def test_means_are_balanced_by_menu_even_with_different_option_counts():
     assert r["draft"]["wins"] == 2 and r["draft"]["total"] == 6
     assert r["draft_effect"]["est"] == [0.5, 0.5]
     assert r["interaction_effect"]["est"] == [0, 0]
+
+
+def test_conflict_direction_and_retention():
+    from g23_retention import compare, retention
+
+    a, b, c = np.eye(3)
+    r = {
+        "soft": a,
+        "softOff": b,
+        "off": a,
+        "winOff": c,
+        "jointOff": b,
+        "guide": a,
+        "win": a,
+        "joint": b,
+    }
+    counts = retention([r, {**r, "softOff": a}, {**r, "winOff": a}])
+    assert counts["menus"] == 3 and counts["parent_switch"] == 2
+    assert counts["guide_only"] == counts["shared"] == counts["winOff_other"] == 1
+    assert counts["jointOff_base"] == 2
+    assert compare(
+        {"x": np.stack([a, b]), "y": np.stack([a, c]), "z": np.stack([b, c])}, 0, 1
+    ) == {"x": "tie", "y": "on", "z": "off"}
+
+
+def test_name_level_usage_keeps_redraws_and_excludes_generated_copies():
+    from g23_usage import exposure
+
+    events = [
+        ["draw", 5, "A", False],
+        ["play", 5, "A", True],
+        ["draw", 5, "A", True],
+        ["play", 6, "A", False],
+        ["discard", 4, "B"],
+    ]
+    b = {
+        "original": [4, 2],
+        "events": list(enumerate((1, None, None, x) for x in events)),
+    }
+    assert exposure(b, {"A"}) == {"A": {"draw": 2, "play": 1, "automatic": 1}}
