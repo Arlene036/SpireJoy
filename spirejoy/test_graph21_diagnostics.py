@@ -221,3 +221,63 @@ def test_fixed_menu_aggregate_handles_duplicates_and_upgrades():
     for h, v in aggregate(rows).items():
         assert h in ROLES and v["picks"]["a"]["menus"] == 1
         assert v["picks"]["a"]["guide"] == 1 and v["picks"]["b"]["guide"] == 0
+
+
+def test_graph_cannot_overrule_skip_or_change_unmapped_winner():
+    from g21_offer_gap import one_menu
+
+    opts = [[17, 1], [17, 2], [18, 0]]
+    for index, reason in [(2, "skip"), (1, "outside")]:
+        y = np.eye(3)[index]
+        r = dict(
+            one_menu(
+                opts,
+                y,
+                y,
+                [1, 0, 0],
+                index,
+                ["a", "b", None],
+                [True, False, False],
+                100,
+            )
+        )
+        assert r["a"][reason] == 1 and not r["a"]["prior_double"]
+
+
+def test_offer_bound_allows_crossing_only_if_all_rivals_can_be_beaten():
+    from g21_offer_gap import one_menu
+
+    # At t=0 B loses to A. Before t=2 C has already overtaken B.
+    opts = [[17, 1], [17, 2], [17, 3], [17, 2], [18, 0]]
+
+    def audit(score, b):
+        return dict(
+            one_menu(
+                opts,
+                score,
+                score,
+                [0, b, 2, 0, 0],
+                0,
+                ["a", "b", "c", "b", None],
+                [True] * 4 + [False],
+                1.75,
+            )
+        )
+
+    x = audit([2, 0, -1, -2, -5], 1)
+    assert x["b"]["menus"] == 1 and x["b"]["blocked"] == 1
+    assert x["c"]["possible"] == 1 and x["c"]["prior_double"] == 1
+    assert audit([2, 0, -1, -2, -5], 0)["b"]["dominated"] == 1
+    assert audit([2, 0, -1, -2, -5], 1.3)["b"]["blocked"] == 1
+    assert audit([2, 0, -1, -2, -5], 1.5)["b"]["prior_double"] == 1
+
+
+def test_extra_highlights_can_come_from_one_sided_wins():
+    from g21_paired_wins import compare
+
+    grid = compare([[0, 2], [0, 2], [1, 1], [2, 2], [2, 1]])
+    assert grid["common_wins"] == 3
+    assert grid["within"] == -1 and grid["one_sided"] == 2
+    assert grid["total"] == 1 and grid["table"][0][2] == 2
+    with pytest.raises(ValueError):
+        compare([[2, 3]])

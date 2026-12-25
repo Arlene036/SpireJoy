@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from shutil import copyfile
 
 from g10_release import archive
 from g16_overlap import PACKAGE
@@ -46,6 +47,7 @@ def package():
         k: {"actor": actor, "relation": relation(k), "engine": BIN.name}
         for k, actor in ACTORS.items()
     }
+    copyfile("GRAPH21_SIGNAL.md", OUT / "GRAPH21_SIGNAL.md")
     archive(
         OUT / "SpireToy-Graph21.zip",
         21,
@@ -54,7 +56,7 @@ def package():
         {k: FOLDER / k for k in models},
         models,
         executable=BIN,
-        reviews=(),
+        reviews=("GRAPH21_SIGNAL.md",),
         scorer=PACKAGE,
         judge_cls=Joy17RewardModel,
     )
