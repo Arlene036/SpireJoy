@@ -7,6 +7,7 @@ from unittest.mock import patch
 import g19_run as engine
 import g22_run as runner
 from g21_collect import BASE, FRESH, HOLD, ROLES, TRAIN, digest, lock_actor, pin
+from g22_run import TEST as ARCHIVED
 from g23_fit import MODELS, validate
 from g23_sample import OUT
 
@@ -23,7 +24,7 @@ FOLDER = OUT / "test"
 
 def design():
     if len(set(TEST)) != 1000 or set(TEST) & set(
-        TRAIN + FRESH + HOLD + runner.TEST + runner.prior.TEST
+        TRAIN + FRESH + HOLD + ARCHIVED + runner.prior.TEST
     ):
         raise ValueError("overlapping experiment")
     return {

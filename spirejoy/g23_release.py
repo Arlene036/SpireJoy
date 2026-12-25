@@ -45,6 +45,9 @@ def package():
             cells[h]["runs"] != len(TEST if k in MAIN else EXTRA) for h in ROLES
         ):
             raise ValueError("incomplete evaluation")
+    examples = json.loads((OUT / "examples.json").read_text())
+    if examples["locks"] != {k: locks[k] for k in MAIN}:
+        raise ValueError("stale examples")
     models = {
         k: {"actor": actor, "relation": relation(k), "engine": BIN.name}
         for k, actor in ACTORS.items()
@@ -70,7 +73,7 @@ def package():
         {k: FOLDER / k for k in models},
         models,
         executable=BIN,
-        reviews=("GRAPH23_METHOD.md", "GRAPH23_PLAN.md", "payout.py"),
+        reviews=("GRAPH23_METHOD.md", "GRAPH23_PLAN.md", "payout.py", "examples.json"),
         scorer=PACKAGE,
         judge_cls=Joy17RewardModel,
     )

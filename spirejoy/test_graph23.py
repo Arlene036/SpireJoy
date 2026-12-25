@@ -133,3 +133,31 @@ def test_matched_panels():
     assert len(set(EXTRA)) == 128 and set(EXTRA) < set(TEST)
     assert set(MAIN) == set(COLUMNS)
     assert COLUMNS == {"guide": 2, "win": 0, "joint": 2}
+
+
+def test_normalization_gradient_matches_finite_differences():
+    from g23_interference import scale_free
+
+    w = np.array([2.0, 1.0, 0.2])
+    n = np.array([0.25, 0.50, 0.0])
+    g = np.array([-0.4, 0.3, 1.0])
+    adjusted = scale_free(w, n, g)
+    assert w @ adjusted == pytest.approx(0, abs=1e-9)
+
+    def loss(x):
+        return g @ x / (n @ x)
+
+    eps = 1e-6
+    expected = [
+        (loss(w + eps * e) - loss(w - eps * e)) / (2 * eps) for e in np.eye(len(w))
+    ]
+    np.testing.assert_allclose(adjusted, expected, atol=1e-7)
+
+
+def test_driver_does_not_compare_new_starts_to_themselves():
+    from unittest.mock import patch
+
+    import g23_run as trial
+
+    with patch.multiple(trial.runner, **trial.config()):
+        assert trial.runner.design()["test"] == TEST
