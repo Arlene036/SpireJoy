@@ -1,0 +1,5 @@
+# Combat ranking follow-up
+
+After the initial study, the independent signal probe found 468 of 832 nonoptimal top actions had less than 1% probability mass on the highest scoring set. Test one additional variant. Hold the settled starting actor, optimizer, 64 batches, training starts, fixed graph and all score functions fixed. Replace only the combat comparison loss. For every pair of distinct legal combat actions use the positive part of their Q difference times a logistic ranking loss, summed over ordered pairs and divided by the number of unordered pairs. Score ties carry zero weight. Other losses remain clipped PPO.
+
+The first study results informed this choice. Use independent A10 starts at 120503000 and 120701000, 500 per block per hero, stream 41, to compare rank against settled and full victory alone. Report both heroes, progress, common joy, observed links with a clear, skips, picks, graph ablations and the same failure analysis. Include a fresh signal probe at 120030000 for rank and settled. An improvement in component score alone is insufficient to adopt an actor. No human gameplay or named action signal is used.
