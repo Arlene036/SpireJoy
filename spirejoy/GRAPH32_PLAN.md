@@ -1,0 +1,11 @@
+# Scratch 32 · Learn from replays of hard fights
+
+Continue the same self-trained Joint actor in all arms with a new Adam optimizer at 0.00065. Its learning history begins at seed 261206 with random weights, including a joy-only stage. No teacher or human decisions. No HP, deck size, skipping, card name or graph agreement bonuses. Use 64 batches of eight new openings per batch starting at 122100000, both heroes and two policy streams. Preserve one all-legal draft sweep on designated runs, the ordinary combat menus and temperature 1. The natural budget per arm is 2,048 runs. Branch compute is extra.
+
+* win optimizes full-run victory only.
+* joint uses (W + J)/2 and single-action combat panels as in the starting experiment.
+* replay keeps joint and adds a PPO term on full elite and boss attempts. Take the natural policy stream and three new policy draws at the first decision of the same fight. Hold the environment fixed and check exact factual replay. When the four clear results disagree, center the indicator of clearing against the other attempts. Apply the advantage to sampled actions in each attempt, using one shared per-decision normalization. Weight this auxiliary term by 0.12. No branch is stitched into a natural run.
+* bridge adds terminal credit for beating an elite at least once (+0.15) and completing Act 1 (+0.35). Recompute these for every reward branch. Keep the contribution of both W and J fixed. These two milestones are proxies, with no remaining health term.
+* strong is bridge with twice the two graph projection coefficients during training and evaluation. Compare these two actors again with common graph coefficients and with zero at inference.
+
+Use frozen checkpoints on 1,000 openings per hero in two independent blocks starting at 122303000 and 122901000, sampling stream 41, without search. Compare replay minus joint, bridge minus replay and strong minus bridge. Report paired bootstrap intervals, all graph crossovers on 128 openings per hero and a fixed-state menu analysis on 128 other starts per hero from 122020000. Preflight uses 256 other starts per hero from 122000000 and is never used for training. Inspect clear conversion, observed resource chains, proxy scores, rates and rare card use. Do not count a local victory as an A10 win. One training initialization does not establish generality.
