@@ -135,3 +135,89 @@ def test_signal_audits_count_same_four_win_blocks():
                 <= c["both_win"]
             )
             assert v[h]["all"]["directions"] == 2 * y["counts"]["roots"]
+
+
+def test_stop_at_first_different_decision_requires_an_identical_state():
+    from g21_prefix import compare
+
+    x = {
+        "index": 0,
+        "a": 0,
+        "logits": np.array([1, 0]),
+        "dtype": 10,
+        "is_combat": False,
+        "n_classes": 2,
+    }
+    y = {**x, "a": 1}
+    kind, stat = compare([([x, x], {}), ([y], {})])
+    assert kind == "draft" and stat["draft"] == 1
+    assert compare([([x], {}), ([{**x, "index": 1}], {})])[0] == "incomplete"
+    assert compare([([x], {0: "old"}), ([y], {0: "other"})])[0] == "context"
+    assert compare([([x], {}), ([x], {})])[0] == "same"
+
+
+def test_permute_only_mapped_cards_and_all_their_neighbor_slots():
+    torch = pytest.importorskip("torch")
+    from g21_matched import shift
+
+    x = torch.arange(5).reshape(1, 5)
+    b = {
+        "graph": x.unsqueeze(-1),
+        "mapped": torch.tensor([[True, False, True, False, False]]),
+        "legal": torch.tensor([[True, True, True, True, False]]),
+        "neighbors": x.unsqueeze(1),
+        "adjacent": x.unsqueeze(1) * 10,
+    }
+    (y,), _ = shift(([b], None), 1)
+    assert y["graph"].flatten().tolist() == [2, 1, 0, 3, 4]
+    assert y["adjacent"].flatten().tolist() == [20, 10, 0, 30, 40]
+    assert b["neighbors"].flatten().tolist() == list(range(5))
+    (z,), _ = shift(([y], None), -1)
+    for k, v in b.items():
+        torch.testing.assert_close(z[k], v)
+
+
+def test_training_replay_prefix_sources_and_totals():
+    root = Path(__file__).parent / "results"
+    r = json.loads((root / "graph21-prefix.json").read_text())
+    for k in ("fresh", "winfresh"):
+        assert (
+            r[k]
+            == json.loads((root / f"graph21-data-{k}.json").read_text())["inputs"][
+                "files"
+            ]["labels"]
+        )
+    for h in ("Ironclad", "Silent"):
+        q = r[h]["first"]
+        assert sum(q.values()) == 64 and set(q) <= {"same", "draft", "build", "combat"}
+        assert all(n <= r[h]["common_prefix"][k] for k, n in q.items() if k != "same")
+
+
+def test_matched_controls_keep_win_and_joy_denominators_distinct():
+    root = Path(__file__).parent / "results"
+    report = json.loads((root / "graph21-matched.json").read_text())
+    receipt = json.loads((root / "graph21-data-base.json").read_text())
+    assert report["source"] == receipt["inputs"]["files"]["labels"]
+    for h in ("Ironclad", "Silent"):
+        for v in report[h].values():
+            assert v["total"]["menus"] == receipt["totals"][h]["roots"]
+            assert v["conditional"]["menus"] == v["counts"].get("changed", 0)
+            assert len(v["total"]["mean"]) == 2
+
+
+def test_fixed_menu_aggregate_handles_duplicates_and_upgrades():
+    from g21_collect import ROLES
+    from g21_stage_report import ACTORS, aggregate
+
+    rows = [
+        {
+            "hero": i,
+            "n": i + 1,
+            "actors": {k: [0, 2, 1, -1] for k in (*ACTORS, "chronology")},
+            "offers": ["a+", "a", "b", "跳过"],
+        }
+        for i in range(2)
+    ]
+    for h, v in aggregate(rows).items():
+        assert h in ROLES and v["picks"]["a"]["menus"] == 1
+        assert v["picks"]["a"]["guide"] == 1 and v["picks"]["b"]["guide"] == 0
