@@ -1,0 +1,111 @@
+.tag{font-size:13px;color:#a6c8c4}td.win{border-radius:6px}.pair{padding:12px 0 0;border-top:1px solid #34514f;margin:14px 0} .pair p{margin:3px 0}
+.accent{color:#9febbf}summary{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffce88}
+.neg{color:#ffa99a}.duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.duel article{border-top:1px solid #436661;padding-top:12px}.duel article div{display:flex;justify-content:space-between;gap:6px;padding:3px 0}
+.duel h3{font-size:17px;margin:.15em 0 .4em}.duel strong{border-top:1px solid #426060;display:block;margin-top:7px;padding-top:7px}
+.examples{font-size:14px;color:#e9be87;margin:12px 0}.examples button{background:transparent} .flag{color:#ffce88;letter-spacing:.06em;font-size:13px}
+</style>
+<header><b>SPIRE TOY　/　A10</b><span>GRAPH 22　·　同局面选牌</span></header>
+<h1>三种终局奖励，谁会换一张牌？</h1>
+<p>在 941 个固定模拟局面，比较同一起点、同一批分叉、同等预算训练的三个策略。分位组更重视同角色模拟胜局中得分靠前的胜局。图谱关掉或加倍只影响推理。表格显示各选项的策略分差，分数没有胜率含义。</p>
+<nav class="examples">查看实例<button id="case1">#718　谋划专家</button><button id="case2">#494　早有准备</button><button id="case3">#365　铁斩波</button><button id="case4">#853　腐蚀波</button><button id="case5">#712　毒雾</button></nav>
+<nav>
+<select id="hero" aria-label="角色"><option value="">全部角色</option><option value="0">战士</option><option value="1">猎人</option></select>
+<select id="mode" aria-label="筛选">
+<option value="guide-win">胜局分位奖励 与 纯胜负</option>
+<option value="guide-standard">胜局分位奖励 与 原规则奖励</option>
+<option value="standard-win">原规则奖励 与 纯胜负</option>
+<option value="guide-soft">胜局分位奖励 与 训练前</option>
+<option value="win-soft">纯胜负 与 训练前</option>
+<option value="standard-soft">原规则奖励 与 训练前</option>
+<option value="off-winOff">分位组关图 与 胜负组关图</option>
+<option value="off-standardOff">分位组关图 与 原规则组关图</option>
+<option value="standardOff-winOff">原规则组关图 与 胜负组关图</option>
+<option value="off-softOff">分位组关图 与 训练前关图</option>
+<option value="guide-left">胜局分位奖励 与 错配候选图谱</option>
+<option value="guide-reversed">胜局分位奖励 与 反转图谱消息方向</option>
+<option value="guide-chronology">胜局分位奖励 与 反转持牌次序</option>
+<option value="heavy-guide">分位组图谱加倍 与 胜局分位奖励</option>
+<option value="guide-learned">胜局分位奖励 与 仅保留图谱学习项</option>
+<option value="guide-off">胜局分位奖励 与 分位组关图</option>
+<option value="win-winOff">纯胜负 与 胜负组关图</option>
+<option value="standard-standardOff">原规则奖励 与 原规则组关图</option>
+<option value="soft-softOff">训练前 与 训练前关图</option>
+<option value="heavy-off">分位组图谱加倍 与 分位组关图</option>
+<option value="learned-off">仅保留图谱学习项 与 分位组关图</option>
+<option value="conflict">学习项抵消图谱支持</option>
+<option value="flip">加倍后才改变选择</option>
+<option value="all">全部局面</option></select>
+<select id="where" aria-label="搜索范围"><option value="offered">只搜候选</option><option value="any">含已有牌和遗物</option></select>
+<input type="search" placeholder="搜索卡名" id="search" aria-label="搜索">
+</nav>
+<section>
+<div class="flex"><span id="count"></span><nav><button id="prev">上一题</button><button id="next">下一题</button></nav></div>
+<div id="state"></div>
+</section>
+<section id="compare"></section>
+<section>
+<div class="flex"><h2>同一组候选</h2><select id="scale" aria-label="显示分数"><option value="raw">策略原始分数</option><option value="gap">距首选的分差</option></select></div>
+<div id="results"></div>
+<p class="tag">每行绿色是该模型的首选。分数用来排候选，分差越小越接近首选。图谱只在有映射的牌之间调整顺序，保留拿牌或跳过的决定。筛选项对应的两行用金色标记。直接项按已有组件和未满足的需求加权，学习项由网络结合当前局面调整打分。反转只交换早期箭头，错配把相邻牌的图谱关系移给当前候选。最后三行显示原始分数之差。</p>
+</section>
+<section><h2>牌组和候选之间的连接</h2><div id="evidence"></div><small>箭头从已有牌指向需要补的功能。下方列出该候选需要的配合。早期连接只使用能在牌组中找到、版本映射成功的可见牌。此处显示查询依据，模型没有输出文字解释。</small></section>
+<script>
+const rows=__DATA__,el=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const win=z=>z.indexOf(Math.max(...z))
+function margins(x){
+ const a=x.actors, j=win(a.off.slice(0,3))
+ return [0,1,2].filter(i=>i!==j).map(i=>{
+  const gap=k=>a[k][i]-a[k][j]
+  const base=gap("off"),residual=gap("learned")-base,prior=gap("guide")-gap("learned")
+  return {i,j,base,residual,prior,full:gap("guide"),heavy:gap("heavy"),conflict:prior>=0.1&&residual<=-0.1}
+ })
+}
+function diagnosis(x){
+ const a=x.actors, pairs=margins(x)
+ const line=(label,v)=>'<div><span>'+label+'</span><b class="'+(v>=0?'accent':'neg')+'">'+(v>0?'+':'')+v.toFixed(2)+'</b></div>'
+ const cards=pairs.map(d=>'<article><h3>'+esc(x.offers[d.i])+'</h3>'+line("关图分差",d.base)+line("学习项",d.residual)+line("直接项",d.prior)+'<strong>'+line("完整分差",d.full)+'</strong>'+line("权重加倍后",d.heavy)+(d.conflict?'<span class="flag">学习项抵消了部分或全部直接支持</span>':'')+'</article>').join('')
+ return '<h2>与关图首选牌「'+esc(x.offers[pairs[0].j])+'」比，差多少？</h2><p>分位组　关图选「'+esc(x.offers[win(a.off)])+'」　开图选「'+esc(x.offers[win(a.guide)])+'」　加倍选「'+esc(x.offers[win(a.heavy)])+'」</p><div class="duel">'+cards+'</div><p class="tag">关图分差 + 学习项 + 直接项 = 完整分差。正值表示比参照牌更受青睐。比较固定同一张参照牌，跳过只参加最终选择。学习项来自只开关系网络，直接项来自再加入图谱加分。筛选抵消时要求直接项至少 +0.10、学习项至多 −0.10，这个阈值只用于展示。分数不能预测胜率。</p>'
+}
+let subset=[],n=0
+function filter(){
+ const q=el('search').value.trim().toLowerCase(),h=el('hero').value,m=el('mode').value
+ const [a,b]=m.split('-')
+ const changed=x=>m==="conflict"?margins(x).some(d=>d.conflict):m==="flip"?win(x.actors.guide)===win(x.actors.off)&&win(x.actors.heavy)!==win(x.actors.off):m==="all"||win(x.actors[a])!==win(x.actors[b])
+ subset=rows.filter(x=>(!h||String(x.hero)===h)&&JSON.stringify(el('where').value==='offered'?x.offers:[x.deck,x.relics,x.offers]).toLowerCase().includes(q)&&changed(x))
+ n=0;show()
+}
+function show(){
+ el('prev').disabled=!n;el('next').disabled=n>=subset.length-1
+ const x=subset[n]
+ if(x&&typeof history!=='undefined')history.replaceState(null,'','#'+x.n)
+ el('count').textContent=x?'第 '+(n+1)+' / '+subset.length+' 题　·　原题 #'+x.n:'没有匹配局面，试试切换到全部局面'
+ if(!x){for(const id of ['state','results','evidence','compare']) el(id).innerHTML='';return}
+ el('compare').innerHTML=diagnosis(x)
+ const chips=xs=>'<div class="chips">'+xs.map(([s,v])=>'<span class="'+(s.endsWith('+')?'up':'')+'">'+esc(s)+(v>1?' ×'+v:'')+'</span>').join('')+'</div>'
+ el('state').innerHTML='<h2>'+(x.hero?'猎人':'战士')+' · 第 '+x.act+' 幕 '+x.floor+' 层　<span class="gold">'+x.deck.reduce((a,b)=>a+b[1],0)+' 张牌</span></h2>'+chips(x.deck)+'<small>现有遗物</small>'+chips(x.relics.map(a=>[a,1]))+'<div class="tag">种子 '+x.seed+'</div>'
+ const a=x.actors, raw=el('scale').value==='raw'
+ const chosen=({conflict:['learned','guide'],flip:['heavy','guide']})[el('mode').value]||el("mode").value.split("-")
+ const lines=[["guide", "胜局分位奖励"], ["standard", "原规则奖励"], ["win", "纯胜负"], ["soft", "训练前"], ["off", "分位组关图"], ["standardOff", "原规则组关图"], ["winOff", "胜负组关图"], ["softOff", "训练前关图"], ["heavy", "分位组图谱加倍"], ["learned", "仅保留图谱学习项"], ["left", "错配候选图谱"], ["reversed", "反转图谱消息方向"], ["chronology", "反转持牌次序"]]
+ const table=lines.map(([k,name])=>{
+  const z=a[k]
+  return '<tr><td class="'+(chosen.includes(k)?'gold':'')+'">'+name+'</td>'+z.map((v,j)=>'<td class="'+(win(z)===j?'win':'')+'">'+(raw?z[j].toFixed(3):(Math.max(...z)-v).toFixed(3))+'</td>').join('')+'</tr>'
+ }).join('')
+ const diff=(label,x,y)=>'<tr class="gold"><td>'+label+'</td>'+x.map((v,j)=>'<td>'+(v-y[j]).toFixed(3)+'</td>').join('')+'</tr>'
+ const change=diff('开图 − 关图',a.guide,a.off)+diff('分位组 − 原规则组',a.guide,a.standard)+diff('关图后分位组 − 胜负组',a.off,a.winOff)
+ el('results').innerHTML='<table><thead><tr><th>策略</th>'+x.offers.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+table+change+'</tbody></table>'
+ el('evidence').innerHTML=x.offers.slice(0,3).map((v,i)=>{
+  const links=x.fromDeck[i],g=x.toDeck[i],covered=g.filter(r=>r[1].length)
+  return '<div class="pair"><b class="gold">'+esc(v)+'</b>　候选需求已满足 '+covered.length+' / '+g.length+links.map(([src,need,num])=>'<p>'+esc(src)+' → '+esc(need)+' <small>已有 '+num+' 张</small></p>').join('')+g.map(([need,hit])=>'<p class="'+(hit.length?'accent':'tag')+'">'+esc(need)+'　'+(hit.length?esc(hit.join('、')):'未覆盖')+'</p>').join('')+'</div>'
+ }).join('')
+}
+el('prev').onclick=()=>{if(n){n--;show()}}
+el('next').onclick=()=>{if(n<subset.length-1){n++;show()}}
+el('scale').onchange=show;el('where').onchange=el('hero').onchange=el('mode').onchange=el('search').oninput=filter
+function jump(num){
+ el("mode").value="all";el("hero").value="";el("search").value="";n=num-1; subset=rows;show()
+}
+;[718,494,365,853,712].forEach((id,i)=>{el("case"+(i+1)).onclick=()=>jump(id)})
+const id=Number(location.hash.slice(1))
+if(Number.isInteger(id)&&id>0&&id<=rows.length)jump(id);else filter()
+</script></html>
