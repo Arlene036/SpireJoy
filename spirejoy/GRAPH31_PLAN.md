@@ -1,0 +1,13 @@
+# Scratch 31 · Paired rechecks for rare combat alternatives
+
+Start all continuations with the delayed-credit Scratch 30 actor. Initialize a new Adam optimizer for each arm at 0.00065. Preserve the architecture, delayed score, legal action coverage, temperature and public inputs. Keep a fixed graph logit adjustment in all arms except blind. Neither model gets human decisions, author weights, or any direct reward for HP, names, deck size, skipping or graph agreement.
+
+Each arm gets 64 batches of 32 natural A10 runs, eight openings per batch from 121100000, two heroes and two policy streams each. Use the existing all-option draft and hard combat fork schedules. Match natural opening and sampling budgets. Report extra compute for paired policy continuations.
+
+* win uses only full victory, including for draft forks. It discards the combat comparisons.
+* joint uses equal parts delayed score J and victory W plus ordinary combat fork PPO.
+* steady retains the intermediate target throughout training, with half J, one quarter clipped cleared fights divided by 8, and one quarter acts cleared divided by 2. Combat PPO stays the same.
+* repeat adds a conservative combat correction to steady. When first continuations disagree about clearing, try every legal action again using two shared additional policy streams with game randomness held fixed. Only if the original top action wins at most once and another action wins on all three streams, apply a margin of 0.5 between the strongest such action and the original leader. Use a hinge term weighted 0.01 and averaged over all sampled combat panels. This is an auxiliary policy loss, not a terminal reward. Retain PPO on every panel.
+* blind uses the repeat procedure with the ten graph coefficients zeroed during this continuation and primary evaluation. The parent retains its entire learning history. Cross the two trained policies at inference with and without the same graph on 128 paired openings. Compare policy-only logits on identical, independently sampled states.
+
+Test each arm on two new sets of 500 A10 openings per hero, starting at 121303000 and 121901000, stream 41. Use sampling without search. The comparison of interest is repeat minus steady. Also compare steady minus joint and repeat minus blind. Report victories, rule highlights, act clears, depth, first elite and boss, linked clears, score, card use and opportunity rates. Use paired intervals over openings with a single training initialization. Use 121000000 through 121000127 only to validate the observation procedure. Use a separate held-out block from 121020000 for fixed combat and draft decisions. Evaluate selected actions in the same continuations and report selection bias and remaining limitations.
