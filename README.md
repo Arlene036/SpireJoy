@@ -1,13 +1,14 @@
-# SpireJoy · Scratch 27
+# SpireJoy · Scratch 28
 
-SpireJoy studies enjoyable deck building and combat through self-play in *Slay the Spire 2*. One Transformer serves Ironclad and Silent. A directed graph supplies optional draft information. A separate rule model scores witnessed combat outcomes at the end of a run. All policy weights originate in random initialization. Training excludes pretrained policies from the game AI author, human decisions and card-specific rewards.
+SpireJoy is a self-play experiment for Ironclad and Silent in *Slay the Spire 2*. It tests whether a policy can learn to build and use a deck that players would enjoy. The policy starts from random weights. A directed graph informs the draft tower. An independent rule model scores witnessed combat events. No pretrained author checkpoints, human actions or card-specific bonuses enter training.
 
-**Experimental checkpoint.** The agent is still learning Act 1. All full A10 evaluations ended without a victory. The proportion of enjoyable wins is undefined. A stronger graph prior changed draft behavior, but the observed survival gains mainly followed the combat policy in tower swaps.
+**Research checkpoint only.** Every full A10 evaluation produced zero wins. The share of enjoyable wins among wins is undefined. The combat practice policy reaches higher floors than the matched mixed-reward control, but scores lower on the enjoyment proxy. No human preference validation or in-game deployment is claimed.
 
-[Architecture, loss and card distributions](spirejoy/GRAPH27.md) · [Main experiment](spirejoy/GRAPH27_PLAN.md) · [Graph study](spirejoy/GRAPH27_GRAPH.md) · [Results](spirejoy/results/graph27.json)
+[Full report with card distributions](spirejoy/GRAPH28.md) · [Study plan](spirejoy/GRAPH28_PLAN.md) · [Paired results](spirejoy/results/graph28.json) · [Fixed-state comparisons](spirejoy/results/graph28-panel.json)
 
-## Model
-```text
+## Architecture
+
+~~~text
 RUN      [hero, A10, act, floor, HP, gold] [boss] [map] [relic] [potion] ...
 BUILD    [deck A ×2] [deck B+] [offer A] [offer B+] [offer C] [skip] ...
 COMBAT   [enemy] [power] [hand A] [hand B+] [pile] [play A → enemy] [end turn] ...
@@ -33,91 +34,108 @@ COMBAT   [enemy] [power] [hand A] [hand B+] [pile] [play A → enemy] [end turn]
                        │                         │
              softmax over legal actions on the active tower
                                  │
-      terminal fight logs → fixed ScratchJoy → J     full victory → W
-                     pretrain J26   |   fine-tune (milestone + J27) / 2
-                        paired returns + menu branches → clipped PPO
-```
-
-Both roles share 209,820 parameters. The two branches start from one common Transformer block. The selected branch contextualizes the state and scores legal actions. For draft options, a ten-dimensional graph projection can also use public acquisition order, missing support and existing coverage. The simulator targets 0.111.0 and the graph covers 0.115.0. Unmapped candidates get zero graph features.
-
-## Reward and training
-
-[The rule model](spirejoy/joyrm/scratch27.py) evaluates the first eight turns of each recorded encounter, including a final loss. It averages the results once per run. Each component is capped at one. A fight without attributable damage gets zero.
-
-~~~text
-B = peak attributed damage in a turn / 60
-C = peak number of productive transfer edges in adjacent turns / 3
-F = productive extra draws, deduplicated by instance per turn / 4
-E = reused productive instances with direct support on a repeat / 4
-J = mean over encounters of (.35 B + .30 C + .20 F + .15 E)
+             clipped PPO updates both towers during training
+      end of run    [fixed combat log scorer J]     [full victory W]
+      practice only [all legal actions at sampled combat states]
+                    [fight clear] [realized hit + block] [fight J]
 ~~~
 
-A repeat must involve a new play of the same instance, a direct resource link from another instance on the repeat and actual damage or absorbed incoming damage. The proxy has no reward for health, deck size, skip rate or following graph advice. It has no independent human validation.
+Both heroes share 209,820 parameters. The public state and all legal candidates enter the shared Transformer. The active second block scores each option using its contextual representation, the global token and the action kind. The draft head adds a ten-feature graph projection. The simulator uses 0.111.0 and the graph targets 0.115.0. Unmapped candidates receive no graph adjustment.
 
-All arms share an initial 512 games of joy-only pretraining. Pretraining credits productive repeats before the extra support condition is introduced. Each fine-tuning arm resets Adam and samples 1,536 new games across 48 updates. Matched openings use two independent policy streams. On a subset of drafts, every legal choice gets a full continuation with paired randomness. The trainer replaces the sampled advantage at these menus with the expectation over legal actions, centered on the old policy. Suffix decisions never enter the ordinary PPO batches.
+## Training objectives
 
-Clipped PPO weights drafts, other build decisions and combat at 0.30, 0.15 and 0.55. The curriculum uses (J + target) / 2. For 16 updates each, the target is completed fights capped at eight and divided by eight, then the average of that term and the fraction of the first two acts cleared, then a full victory. The strict arm uses (J + victory) / 2 throughout fine-tuning. The victory-only control received no informative returns and stayed at the shared midpoint.
+The [rule scorer](spirejoy/joyrm/scratch27.py) computes a run mean from the first eight turns of every recorded fight, including the final loss. A fight with no attributed damage scores zero. Each component is capped at one.
 
-## Main A10 evaluation
+~~~text
+B = peak attributed damage in one turn / 60
+C = peak number of productive transfer edges across adjacent turns / 3
+F = productive extra draws, deduplicated by instance per turn / 4
+E = productive instances reused with a direct resource link / 4
+J27 = mean over fights of (.35 B + .30 C + .20 F + .15 E)
+~~~
 
-Each role uses 1,000 previously unseen matched starts per checkpoint. Actions are sampled. All checkpoint rows had zero full victories.
+The cold-start score J26 counts productive repeats even without a direct transfer. W indicates full victory. Health, deck size, skips, community pick rates and following graph guidance provide no reward. The rule scores are proxies. The separate highlight evaluator applies to completed wins only.
 
-| Fine-tuning | Ironclad floor | Ironclad J | Silent floor | Silent J |
-| --- | ---: | ---: | ---: | ---: |
-| Victory only | 5.228 | 0.1252 | 5.425 | 0.1424 |
-| Strict mixed reward | 6.119 | 0.1443 | 5.869 | 0.1776 |
-| Curriculum | 5.933 | 0.1426 | 6.171 | 0.1746 |
+**Cold-start comparison.** Each training batch contains eight openings with two independent policy samples per hero. The two-stage actor receives J26 for the first 512 episodes, then (W + J26) / 2 for 512 more with optimizer state preserved. The joy-only actor reproduces the exact midpoint. All full-budget controls train on the same schedule of openings. The warmup row is the half-budget checkpoint. Each evaluation uses the same 1,000 held-out openings per hero and sampling stream 41.
 
-The curriculum reached slightly deeper floors on Silent and shallower floors on Ironclad than strict mixing. Neither role showed a clear J gain against strict mixing. The curriculum reached an act clear only once in natural training, after the act term was removed. No arm received positive full-victory feedback.
+| Hero | Policy | Runs | Wins | Act-1-clears | Mean-floor | J26 | J27 | Skip-rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | Victory only from scratch | 1000 | 0 | 0 | 2.037 | 0.1475 | 0.0857 | 26.56% |
+| Ironclad | Joy warmup | 1000 | 0 | 0 | 5.248 | 0.2118 | 0.1220 | 13.70% |
+| Ironclad | Two stages | 1000 | 0 | 0 | 5.044 | 0.2361 | 0.1282 | 4.67% |
+| Ironclad | Mixed throughout | 1000 | 0 | 0 | 4.334 | 0.2115 | 0.1062 | 36.25% |
+| Ironclad | Joy throughout | 1000 | 0 | 0 | 5.307 | 0.2415 | 0.1398 | 1.66% |
+| Silent | Victory only from scratch | 1000 | 0 | 0 | 1.657 | 0.1577 | 0.0787 | 27.51% |
+| Silent | Joy warmup | 1000 | 0 | 0 | 5.343 | 0.2387 | 0.1429 | 15.54% |
+| Silent | Two stages | 1000 | 0 | 0 | 5.569 | 0.2615 | 0.1540 | 4.53% |
+| Silent | Mixed throughout | 1000 | 0 | 0 | 4.362 | 0.2337 | 0.1160 | 39.59% |
+| Silent | Joy throughout | 1000 | 0 | 0 | 5.621 | 0.2766 | 0.1737 | 1.32% |
 
-## Graph intervention
+No actor experienced full victory during this training. Switching to the mixed objective halved the joy contribution without providing a positive victory example. Two stages improved mean floor relative to uniform mixing, but did not beat the joy-only control on either mean floor or J27. These comparisons use one training initialization.
 
-On a separate panel of 1,000 starts per role, two curriculum arms used a fixed zero or positive readout during fine-tuning. The positive adjustment is 1.2 times the largest forward gap plus 0.8 times reverse support. Both arms share graph exposure during joy-only pretraining. Each actor was evaluated with and without that adjustment. Pick rates below use only menus containing at least one supported candidate.
+[Matched cold-start results](spirejoy/results/graph28-stages.json) · [Joy-only control](spirejoy/results/graph28-joy.json)
 
-| Training / inference | Ironclad supported pick | Ironclad floor | Silent supported pick | Silent floor |
-| --- | ---: | ---: | ---: | ---: |
-| Off / off | 43.4% | 5.422 | 42.1% | 5.712 |
-| Off / on | 63.5% | 5.443 | 62.4% | 5.707 |
-| Strong / off | 45.5% | 6.206 | 38.4% | 5.880 |
-| Strong / on | 66.2% | 6.229 | 62.4% | 5.912 |
+**Combat practice.** All three continuation arms begin with the same self-trained policy. It has 512 joy-only episodes followed by 1,536 episodes of combat, act and victory milestones mixed with joy. The graph projection is fixed at 1.2 times the strongest missing support signal plus 0.8 times reverse supply. Each arm then trains on 2,048 natural runs. The victory-only arm never updates. The mixed arm optimizes (W + J27) / 2. The practice arm uses the same terminal objective with an additional local action comparison during its first 48 batches.
 
-[Crossed results](spirejoy/results/graph27-cross.json) · [Identical menus](spirejoy/results/graph27-menus.json) · [Tower swaps](spirejoy/results/graph27-towers.json) · [Matched branch case](spirejoy/results/graph27-case.json)
+Each sampled draft branches to the end of the run for all legal candidates including skip. For the last two eligible fights of a run, one multichoice state per fight is sampled uniformly. Each action continues to the end of the fight under paired randomness. Replaying the sampled action must reproduce the complete event suffix and outcome. Only the practice arm learns from this combat panel. The first 48 batches include 3,071 panel states and 14,157 combat continuations. All evaluations use ordinary sampling without search.
 
-With the direct adjustment removed, swapping only the combat export into the off-trained actor increased mean floor by 0.792 on Ironclad and 0.164 on Silent. Swapping only the build export changed those values by 0.012 and 0.029. Each export includes its own copy of the shared block. The strongly guided arm recorded lower transfer and reuse scores than the off-trained arm. This study used a single initialization. Paired intervals in the report cover evaluation starts only.
+~~~text
+A_run = own return minus paired return
+A_branch = action return minus mean return under the sampling policy
+Q_combat = .45 fight clear + .35 min(1, (effective hit + actual block) / 40)
+           + .20 fight joy
+L_base = .30 draft + .15 other build + .55 combat
+L_practice = .30 draft + .15 other build + .20 combat + .35 combat panel
+~~~
+
+Hit and block count the rest of the sampled turn. Each loss term uses clipped PPO with ratio limits 0.8 and 1.2. The final 16 batches use the base loss.
+
+| Hero | Policy | Runs | Wins | Act-1-clears | Mean-floor | J26 | J27 | Skip-rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | Victory continuation | 1000 | 0 | 0 | 6.289 | 0.2135 | 0.1455 | 4.01% |
+| Ironclad | Mixed continuation | 1000 | 0 | 1 | 6.322 | 0.2652 | 0.1874 | 0.21% |
+| Ironclad | Practice at batch 48 | 1000 | 0 | 2 | 7.262 | 0.2313 | 0.1749 | 0.02% |
+| Ironclad | Practice at batch 64 | 1000 | 0 | 2 | 7.413 | 0.2335 | 0.1759 | 0.02% |
+| Silent | Victory continuation | 1000 | 0 | 0 | 5.959 | 0.2564 | 0.1691 | 4.14% |
+| Silent | Mixed continuation | 1000 | 0 | 0 | 6.000 | 0.3166 | 0.2233 | 0.30% |
+| Silent | Practice at batch 48 | 1000 | 0 | 2 | 6.573 | 0.2787 | 0.2031 | 0.46% |
+| Silent | Practice at batch 64 | 1000 | 0 | 0 | 6.308 | 0.2784 | 0.2018 | 1.98% |
+
+The final practice policy gained 1.091 floors on Ironclad and 0.308 on Silent over mixed continuation. J27 fell by 0.0115 and 0.0215. The matched combat panel shows higher immediate damage and less actual block. Its fight-clear differences remain uncertain. In a [separate sensitivity test](spirejoy/results/graph28-scale.json), doubling the graph weight changed more first choices without consistent gains in mean floor. Neither result establishes that the policy understands a finished build.
 
 ## Local replay
 
-Extract the Apple Silicon package. Run `chmod +x scratch27` if the executable bit was lost. The first command replays the only Silent act clear in the strong/on panel. The second keeps the policy and removes the direct graph adjustment.
+The Apple Silicon archive contains the simulator, ten checkpoint labels, weights and an independent scorer. Use chmod +x scratch28 after extraction if necessary. The first example runs the literal two-stage policy. The second uses the combat practice checkpoint. Every replay reports the common J27 evaluation score.
 
 ~~~sh
-uv run --no-project python play.py Silent 117403396 --model strong-on
-uv run --no-project python play.py Silent 117403396 --model strong-off
+uv run --no-project python play.py Silent 118303000 --model two
+uv run --no-project python play.py Ironclad 118901334 --model practice
+uv run --no-project python play.py Ironclad 118901334 --model practice --no-graph
 ~~~
-
-The default model is `curriculum`. The package contains nine inference variants and the independent scorer. It does not install an assistant in the game.
 
 ## Reproduction
 
-Run in `spirejoy` with a fresh output workspace. The local simulator, public encoder, game content table, graph mapping, event recorder and the self-play pretraining midpoint are prerequisites. Git tracks source and aggregates. The [pretraining recipe](spirejoy/GRAPH26_PLAN.md) and [runner](spirejoy/g26_train.py) identify the midpoint. Rebuilding requires the corresponding local simulator sources.
+Run in the spirejoy directory with fresh output paths and the local simulator build tree, encoder, static content table and graph mapping available. The repository tracks code and aggregates. Reconstructing the experiment requires the corresponding local simulator and generated content. The [random initialization recipe](spirejoy/GRAPH26_PLAN.md) defines the shared starting point. Local checkpoint identity checks guard against using different models.
 
 ~~~sh
+uv run --locked python g26_build.py
+for arm in win joint two; do
+  uv run --locked --with torch python g26_train.py "$arm" --arm "$arm"
+done
+uv run --locked --with torch python g26_train.py joy28 --arm two --switch 32
 uv run --locked python g27_build.py
-for mode in win strict curriculum; do
-  uv run --locked --with torch python g27_train.py "$mode"
+uv run --locked --with torch python g27_graph.py strong
+uv run --locked python g28_build.py
+for arm in win strict practice; do
+  uv run --locked --with torch python g28_train.py "$arm"
 done
-uv run --locked python g27_eval.py 4 win strict curriculum fight mid strict-off curriculum-off
-uv run --locked --with torch python g27_summary.py
-for mode in blind strong; do
-  uv run --locked --with torch python g27_graph.py "$mode"
-done
-uv run --locked python g27_cross.py 4 blind-off blind-on strong-off strong-on
-uv run --locked --with torch python g27_cross.py report
-uv run --locked --with torch python g27_menus.py
-uv run --locked python g27_swap.py build_only
-uv run --locked python g27_swap.py combat_only
-uv run --locked python g27_swap.py report
-uv run --locked python g27_case.py
-uv run --locked python g27_release.py
+uv run --locked python g28_eval.py 4 win win-off strict strict-off practice practice-off mid mid-off
+uv run --locked --with torch python g28_summary.py
+uv run --locked python g28_stages.py
+uv run --locked python g28_joy.py
+uv run --locked --with torch python g28_panel.py
+uv run --locked python g28_graph.py
+uv run --locked python g28_release.py
 ~~~
 
-If the victory-only control updates, evaluate `pre` as well before running the summary. The replay case requires an observed Act 1 clear and matching public states at the first divergent draft.
+If the victory-only continuation updates, evaluate pre as well before generating summaries. The shared checkpoints in this study are verified against the recorded weight digests.
