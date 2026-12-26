@@ -1,12 +1,12 @@
-# SpireJoy · Scratch 41
+# SpireJoy · Scratch 42
 
-A dual-tower Transformer trains on simulated A10 games for Ironclad and Silent. The model uses a separate rule-based terminal reward and a directed knowledge graph for draft choices. The **strict two-stage** actor trains on joy alone, then on joy and full-run wins. Two additional actors test combat practice during fine-tuning.
+A shared Transformer and two specialized policy blocks play simulated A10 runs for Ironclad and Silent. A separate rule model evaluates the run at the end. The actor starts from random weights and learns from self-play. The default checkpoint is `strict42`.
 
-**Research only.** No actor won a full game on 4,000 held-out starts. The best Act I count was 40. The joy proxy can improve even when combat outcomes remain poor. Human enjoyment and the fraction of wins rated joyful remain unknown. The live advisor is unchanged.
+**Research status.** The strict two-stage policy cleared Act I on 1 of 2,000 starts. Joint practice raised this count to 55, compared with 14 for standard practice and 26 for combat-only practice. No actor cleared Act II or won a full run from the start. Joyful wins per victory are undefined. The joint actor skipped none of 10,591 observed reward menus. This is an experimental model and has not been deployed.
 
-[Study protocol](spirejoy/GRAPH41_PLAN.md) · [Architecture and Chinese report](spirejoy/GRAPH41.md) · [Results](spirejoy/results/graph41.json) · [Card use](spirejoy/results/graph41-cards.json) · [Graph interventions](spirejoy/results/graph41-graph.json)
+[Full study and per-card results](spirejoy/GRAPH42.md) · [Protocol](spirejoy/GRAPH42_PLAN.md) · [Paired results](spirejoy/results/graph42.json) · [Weight checks and fixed menus](spirejoy/results/graph42-fixed.json) · [Combat transfer](spirejoy/results/graph42-challenge.json)
 
-## Policy and inputs
+## Architecture
 
 ~~~text
 INPUT TOKENS   One bracket represents one entity or action
@@ -36,72 +36,76 @@ INPUT TOKENS   One bracket represents one entity or action
                  |                                |
            P(build action)                 P(combat action)
 
- TRAINING ONLY    Recorded combat events -> independent rule model J
-                  Complete victory bit W -> phase 2 only
-                  Paired clipped PPO updates both towers and shared block
-                  Optional fine-tuning practice with multiplier alpha
-                    - paired fight clear and combat replays
-                    - run milestones
+ TRAINING ONLY     Observed battle events -> Rule-based JoyRM -> J
+                   Stage 1      0.5 J
+                   Stage 2      0.5 (J + full victory)
+                   PPO          Paired runs + all actions at sampled menus
+                   Ablations    Local combat practice and progress bonuses
 ~~~
 
-The two heroes share all trainable parameters. The second block and action head specialize by decision type. Each token combines identifiers with public numerical features, including the fixed content table. Each legal action receives a score. The [directed graph](spirejoy/knowledge/README.md) adds a fixed draft offset for unmet demand and reverse supply. Missing mappings contribute zero. The simulator uses version 0.111.0 and the graph targets 0.115.0. Some interactions have no mapping.
+The same actor handles both heroes. Each decision uses a shared block and one specialized block. Each token combines categorical embeddings, section, numeric state and static features. The [initialization check](spirejoy/g42_fixed.py) reconstructs the 209,810 trainable parameters from seed 401729 and verifies every starting tensor. No policy, critic or teacher weights come from a pretrained agent. No player actions, ratings or video frames are used for training.
 
-All 209,810 learned parameters come from random initialization 401729. Training uses the game schema, static features and simulated actions. No author-trained policy, value network, player decisions, ratings or card preferences enter the optimizer. Deck size, HP, skipping and agreement with the graph have no reward.
+The [graph](spirejoy/knowledge/README.md) adds a fixed residual of $1.2e_1 + 0.8e_5$ at reward menus using existing cards, acquisition order and candidates. Unknown mappings default to zero. The graph uses 0.115.0 data with a 0.111.0 simulator, so coverage is incomplete. This explicit prior can affect the randomly initialized policy as well. There is no reward for individual cards, graph agreement, skipping, deck size or remaining HP.
 
-## Objectives
+## Training
 
-The [independent rule scorer](spirejoy/joyrm/settled30.py) uses all observed turns and averages across fights at episode end, including losses. Its components are effective burst damage, resource chains, productive extra draws and reuse.
-
-$$
-J = \mathrm{mean}_{b}(0.35 B_b+0.30 C_b+0.20 F_b+0.15 E_b)
-$$
+The [rule scorer](spirejoy/joyrm/settled30.py) averages over all fights, including the last fight on a loss. It measures burst, resource links, productive extra draws and repeated use. The scalar is an engineering proxy. No human calibration is implied.
 
 $$
-R_{\mathrm{pre}} = 0.5J,\qquad R_{\mathrm{fine}} = 0.5(J+W),\qquad R_{\mathrm{control}}=W
+J=\operatorname{mean}_b(0.35 B_b+0.30 C_b+0.20 F_b+0.15 E_b)
 $$
 
-The binary signal $W$ requires a full run win. Every sampled training return had $W=0$, including legal draft continuations. Hence the strict treatment is indistinguishable from continued joy-only training on these samples. The victory-only actor took zero optimizer steps.
+* **Stage 1** trains for 2,048 games with $0.5J$. The victory bit is erased from both main paths and all counterfactual outcomes.
+* **Stage 2** continues for 4,096 games with $0.5(J+W)$ and the same optimizer state. Only a full clear sets $W=1$. Both stages use paired clipped PPO and evaluate every legal action at sampled reward menus. There is no critic. Neither stage observed a full victory.
+* **Controls** start from the same random initialization or the same practice checkpoint. Practice adds capped progress, combat forks and repeated hard fights. The extra training arms use six resampled attempts per fixed first boss and two Act II continuations per hero per batch. Only the suffix contributes to the latter loss. The combat-only arm freezes the shared encoder and build tower. See [objectives and parameter filters](spirejoy/g42_train.py).
 
-The [training procedure](spirejoy/g41_train.py) uses paired returns, all legal actions at sampled draft menus, clipped PPO and Adam. There are 2,048 natural games in pretraining and 4,096 in fine-tuning. Additional practice adds a capped progress term and two losses on simulated combat choices and repeated elite or boss attempts. The two practice arms share weights and Adam moments through fine-tuning update 64. One fades practice to zero by update 96. The other keeps practice on. Natural game counts match across final actors. Practice consumes additional simulator interactions.
+## Evaluation
 
-## Held-out results
+Each model plays the same 1,000 unseen openings per hero at temperature 1. Each run starts at floor one without search or retries. Interrupted evaluation files were checked against the actor hashes and expected openings, spot-replayed and completed offline. The win-only continuation reuses results only when model hashes match and 20 replays agree. Additional practice consumes extra simulator interactions.
 
-Each actor plays the same 2,000 openings per hero at temperature 1. Act counts are cumulative clears. Skips use all observed reward menus as the denominator.
-
-| Policy | Full wins | Act I | Act II | Floor | Mean J | Skips |
+| Checkpoint | Wins | Act-I-clears | Act-II-clears | Mean-floor | Mean-J | Skips |
 | --- | --- | --- | --- | --- | --- | --- |
-| victory41 | 0.0% (0/4000) | 0 | 0 | 1.76 | 0.0825 | 25.5% (752/2944) |
-| joy41 | 0.0% (0/4000) | 1 | 0 | 5.84 | 0.1410 | 13.1% (1802/13705) |
-| strict41 | 0.0% (0/4000) | 0 | 0 | 6.22 | 0.1686 | 0.2% (32/13984) |
-| shared41 | 0.0% (0/4000) | 10 | 0 | 7.19 | 0.1697 | 0.8% (138/16807) |
-| fade41 | 0.0% (0/4000) | 31 | 0 | 8.15 | 0.1989 | 0.4% (77/18170) |
-| hold41 | 0.0% (0/4000) | 40 | 0 | 8.24 | 0.1880 | 0.010% (2/19882) |
+| random42 | 0.0% (0/2000) | 0 | 0 | 1.80 | 0.0828 | 25.1% (387/1539) |
+| joy42 | 0.0% (0/2000) | 0 | 0 | 5.89 | 0.1418 | 13.6% (939/6882) |
+| strict42 | 0.0% (0/2000) | 1 | 0 | 6.25 | 0.1707 | 0.2% (15/7031) |
+| parent42 | 0.0% (0/2000) | 17 | 0 | 8.22 | 0.1871 | 0.030% (3/10056) |
+| win42 | 0.0% (0/2000) | 17 | 0 | 8.22 | 0.1871 | 0.030% (3/10056) |
+| base42 | 0.0% (0/2000) | 14 | 0 | 8.15 | 0.1934 | 0.0% (0/9785) |
+| joint42 | 0.0% (0/2000) | 55 | 0 | 9.77 | 0.1959 | 0.0% (0/10591) |
+| combat42 | 0.0% (0/2000) | 26 | 0 | 8.23 | 0.1859 | 0.010% (1/10001) |
 
-The [tower swap](spirejoy/results/graph41-swap.json) changes one exported policy at a time. The [fixed menus](spirejoy/results/graph41-fixed.json) measure graph sensitivity. The [within-card diagnostic](spirejoy/results/graph41-context.json) removes the skip action and controls for recurring card identities. These are evaluation-only measurements.
+The [independent event checks](spirejoy/results/graph42-receipts.json) follow actual energy spending and effective outcomes. [Card-level evidence](spirejoy/results/graph42-cards.json) tracks delayed triggers separately from draft rates. [Cross-stream comparisons](spirejoy/results/graph42-signal.json) test how well a draft advantage measured on one trajectory holds up on three others. The [per-menu derivative check](spirejoy/results/graph42-feedback-scale.json) measures how little policy gradient reaches a rare action even when all four continuations favor it over the top pick. These diagnostics are excluded from optimization.
 
-## Local reproduction
+[Inference checks](spirejoy/results/graph42-probe.json) separately disable or quadruple the graph and increase draft temperature to 1.5 on 200 paired starts per hero and model. They do not modify training or the live game.
 
-Run from `spirejoy/` in the matching private simulator environment. The locked samplers scratch30, scratch32, scratch39, game schema and content tables must already be present. The replay validates the archived random-start self-play controls, logs and model hashes. The fixed-menu diagnostic also uses the local panel in `runs/g40/panel.json`. Game inputs, training records, large weights and private build products stay local. Use a clean output directory when repeating a training run.
+## Reproduction
+
+Run from `spirejoy/` with the locked local simulator builds, matching schema, static content and fixed-menu panel. Game files, run logs and the Apple Silicon binary are excluded from the repository. The code checks the hashes of the original builds and starting weights. The following commands assume the required local inputs exist and the destination for each training run is empty.
 
 ~~~sh
-# Recreate the random-root controls only if their local run assets are missing.
+# Recreate missing self-play controls and Adam state
 uv run --locked --with torch python g40_fresh.py fresh 6
 uv run --locked --with torch python g40_fresh.py victory 6
-
-# Restore Adam by reproducing joy-only training and verifying the trajectory.
 uv run --locked --with torch python g41_resume.py 6
-for arm in shared fade hold; do
+for arm in shared hold; do
   uv run --locked --with torch python g41_train.py "$arm" 4
 done
-uv run --locked python g41_eval.py 6 victory41 joy41 strict41 shared41 fade41 hold41
-uv run --locked --with torch python g41_report.py
-uv run --locked --with torch python g41_fixed.py
-uv run --locked --with torch python g41_context.py
-uv run --locked python g41_graph.py 4
-uv run --locked python g41_swap.py 4
-uv run --locked python g41_cards.py 4
-uv run --locked python g41_receipts.py 4
-uv run --locked python g41_release.py
+
+# Train matched continuation arms
+uv run --locked python g42_bank.py 9
+for arm in win base joint combat; do
+  uv run --locked --with torch python g42_train.py "$arm" 3
+done
+uv run --locked --with torch python g42_export.py
+uv run --locked python g42_eval.py 3 random42 joy42 strict42 parent42 win42 base42 joint42 combat42
+uv run --locked --with torch python g42_report.py
+uv run --locked --with torch python g42_fixed.py
+uv run --locked python g42_signal.py
+uv run --locked python g42_probe.py 3
+uv run --locked --with torch python g42_feedback.py
+uv run --locked python g42_challenge.py 3
+uv run --locked python g42_receipts.py 3
+uv run --locked python g42_release.py
 ~~~
 
-The local Apple Silicon kit defaults to `fade41` and includes a simulator, both model towers, the rule scorer and all six checkpoints. After extraction, run `uv run --no-project python play.py Silent 131303000 --model strict41`. The `--no-graph` option removes graph offsets at inference only.
+The local kit contains all eight checkpoints, model tensors, a CPU runner and a standalone terminal scorer. After extraction, use `uv run --no-project python play.py Silent 132303000 --model strict42`. Use `--model joy42` for pretraining alone or `--model joint42` for the assisted joint experiment. Use `--no-graph` to switch off the inference prior. The package runs offline and leaves the game advisor untouched.
