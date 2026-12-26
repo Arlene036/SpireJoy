@@ -1,12 +1,12 @@
-# SpireJoy · Scratch 48
+# SpireJoy · Scratch 49
 
-A shared A10 policy for Ironclad and Silent, a directed knowledge graph for drafting and an independent rule model for completed runs. All learned weights originate from random initialization in this project. The offline kit defaults to the self-trained reference, `parent48`. It leaves the live advisor unchanged.
+A research policy for Ironclad and Silent at A10. Both characters use the same draft and combat towers. The policy, the directed graph and the independent terminal reward model run locally. All learned weights trace back to random initialization in this project. The offline kit defaults to the self-trained reference `ref49`. The live advisor is unchanged.
 
-**No configuration won a full run.** The joint policy cleared Act I in 45/1,000 Ironclad and 15/1,000 Silent runs. The reference cleared it in 84 and 26. The fraction of wins rated as highlights is undefined.
+**No full wins.** Across 1,000 paired starts per character, the joint policy cleared Act I 93 times as Ironclad and 22 times as Silent. The reference cleared it 94 and 25 times. The fraction of wins rated as highlights is undefined.
 
-[Architecture, results and community pick rates](spirejoy/GRAPH48.md) · [Protocol](spirejoy/GRAPH48_PLAN.md) · [Paired results](spirejoy/results/graph48.json) · [Fixed decisions](spirejoy/results/graph48-fixed.json) · [Independent follow-up](spirejoy/results/graph48-followup.json)
+[Architecture and results](spirejoy/GRAPH49.md) · [Protocol](spirejoy/GRAPH49_PLAN.md) · [Paired estimates](spirejoy/results/graph49.json) · [Graph knockout](spirejoy/results/graph49-ablation.json) · [Card diagnostics](spirejoy/results/graph49-menus.json) · [Replication](spirejoy/results/graph49-followup.json)
 
-## Policy
+## Architecture
 
 ~~~text
 PUBLIC INPUTS      Each bracket is one token or one instance of a token type
@@ -19,91 +19,87 @@ PUBLIC INPUTS      Each bracket is one token or one instance of a token type
                  section + type + pools + static content (48 fields)
                            [x0] [x1] [x2] ... [xn]
                                       |
-             Shared embedding + Transformer block 1    width 32
-                   U = RMSNorm(X)    2 heads × 16
-                   Q = U Wq    K = U Wk    V = U Wv
-                   Y = X + SelfAttention(Q,K,V)
-                   H = Y + SwiGLU(RMSNorm(Y))   32 → 80 → 32
-                                      |
-                Build tower           |           Combat tower
-         +---------------+------------+------------+---------------+
-         |               |                         |               |
-    Other build        Draft                  Turn action     In-fight choice
-    Block 2B           Block 2D               Block 2T        Block 2C
-    Frozen             Frozen                 Frozen          Frozen
-         |               |                         |               |
-             Final RMSNorm + action head on [option, state, kind]
-         |               |                         |               |
-        z_B              z_D                     z_T             z_C
-         |                |                        |               |
-    + route MLP*      see below             + tactics MLP     + choice score
-    map or camp                             + boss MLP if boss     |
-         |                                  + combat MLP*          |
-    Legal softmax                           Legal softmax     Legal softmax
+             Two paths read the same public decision
+                    /                                      \
+    FROZEN SELF-PLAY POLICY                      TRAINABLE RESIDUAL
+    build / draft / turn / choice              Shared embedding, width 32
+    self-attention + separate heads             Shared Transformer block 1
+    draft rank + take probability*                        |
+    tactical + boss corrections                  +-------+--------+
+                      |                          |                |
+                      |                    Draft tower       Turn tower
+                      |                   [option i] + eᵢ L       |
+                      |                   Build block 2B     Combat block 2T
+                      |                          |                |
+                      |                      RMSNorm           RMSNorm
+                      |                   [option i] [state] [kind i]
+                      |                          |                |
+                      |                     draft head        turn head
+                      |                          +--------+-------+
+             z_ref (turn T=0.45)                          |
+                      +----------------------  2 tanh(scoreᵢ / 2)
+                                        |
+                             Legal softmax → sample
 
-    DRAFT    input for each card or skip
-       [relative logit] [skip flag] [run ×5] [normalized content ×48]
-               |                                |
-       [graph slots set to 0]          [10 directed graph fields]
-               |                                |
-       rank MLP + z_D + γg              reference MLP + z_D + g
-               |                                |
-       softmax over cards                 log odds of taking
-               |                                |
-          P(card | take)      ------>   + acceptance MLP*  →  sigmoid
-               |                                |
-               +------ multiply by P(take) -----+    P(skip) = 1 − P(take)
+    Each block    U = RMSNorm(X)                       2 heads × 16
+                  Q = U Wq      K = U Wk      V = U Wv
+                  Y = X + SelfAttention(Q,K,V)
+                  H = Y + SwiGLU(RMSNorm(Y))           32 → 80 → 32
 
-    * Route     [logit] [run ×14] [path ×8] [room ×11] [camp ×9]         43
-    * Combat    [logit] [state ×11] [action ×5] [preview ×11] [effect ×6]
-                [max over other options ×7] [menu mean ×7]                48
-    * Accept    [run ×14] [rank statistics ×4] [graph mean/max ×20]      38
-      Each new head   input → Linear(48) → SiLU → Linear(1, no bias)
-      Frozen policy + selected heads → legal sampling → full trajectory
-      Independent JoyRM reads completed combat events only.
+    * Directed graph    [ordered deck] + [option i] → eᵢ (10 numbers)
+      Frozen path       eᵢ affects take odds and card rank
+      Residual path     L (10 × 32) projects eᵢ into the option token
+
+    TRAIN ONLY    All legal actions × two paired continuations
+                  Completed event logs → independent JoyRM → J
+                  J + phase terms → paired targets → centered MSE
+                  One optimizer step updates both towers and block 1
 ~~~
 
-Both characters use the same weights. Each decision runs one shared block and one specialist block. The build, draft, turn and in-combat choice routes use frozen self-trained checkpoints. The new heads train separately on complete simulation forks. The asterisks identify these heads. Menus with additional alternatives preserve their total probability outside the card and skip group.
+The [residual](spirejoy/g49_train.py) contains 210,140 parameters, including ten frozen zero coefficients. The last layers start at zero. The reference handles routing, resource decisions and secondary combat choices. The default joint arm changes reward drafts and turn actions from the first boss onwards, with drafts active throughout the run. The [graph](spirejoy/knowledge/README.md) maps ordered holdings and offer context into ten features per candidate. It targets v0.115.0 while the simulator uses v0.111.0.
 
-The [graph](spirejoy/knowledge/README.md) targets 0.115.0 and the simulator targets 0.111.0. Missing edges supply zero. The explicit score g weighs a forward need by 1.2 and reverse supply by 0.8. A learned coefficient of 0.05006 changed the top card on 1 of 224 menus with nonuniform graph scores. Increasing it to 4 changed 71 of 224. A zero coefficient still allows both acceptance paths to use graph features. Paired intervals for the effect of raising this coefficient from 0 to 4 on Act I clears include zero for both characters.
+## Training
 
-## Training and reward
+The independent [event model](spirejoy/joyrm/settled30.py) averages scores over all fights at episode end, including a terminal defeat. Each term is capped at one. It tracks peak effective damage in a turn, realized resource links, productive extra draws and supported reuse.
 
-The strict PPO control starts both towers at random weights. Its first 2,048 episodes use 0.5 J and the next 2,048 use 0.5 (J + W), where W denotes a full win. No training run activated W. The win-only control saw zero wins in 6,144 episodes. The assisted policy has additional self-play, combat training and progress objectives. Budgets differ.
+$$
+J=\operatorname{mean}_b(0.35 B_b+0.30 C_b+0.20 F_b+0.15 E_b)
+$$
 
-[JoyRM](spirejoy/joyrm/settled30.py) averages event evidence over fights, including the last defeat. The score combines effective burst (35%), resource chains (30%), productive draws (20%) and reuse (15%). It is an uncalibrated proxy. Training excludes human actions, ratings, videos and author checkpoints. Rewards exclude specific card preferences, graph compliance, deck size, skips and remaining HP.
+The strict PPO control uses 2,048 episodes at $0.5J$ and 2,048 at $0.5(J+W)$, with $W$ reserved for a full win. Both stages use the same self-trained lineage. Win-only PPO starts at the same random initialization and receives no positive return in 6,144 episodes. The assisted reference has additional training, including progress and combat objectives. These budgets differ.
 
-The [collector](spirejoy/g48_data.py) sampled 3,023 decisions from 3,072 runs. It replayed the original action to completion and branched all 13,347 legal alternatives twice. Only one decision came from Act III. The [combat and route objectives](spirejoy/g48_train.py) rank options with consistent paired advantages. The long return combines the strict objective with progress through encounters and acts. The [draft gate](spirejoy/g48_gate.py) regresses the cross-fitted expected return of taking a card relative to skipping. The [follow-up](spirejoy/g48_trust.py) fits a return-weighted parent distribution with KL divergence.
+[Self-play screening](spirejoy/g49_bank.py) used 6,144 natural training starts. The [collector](spirejoy/g49_data.py) replayed the observed outcome and tried every legal action at 2,670 sampled decisions with two matched continuations each. None of 24,146 continuations won. Only seven menus came from Act III. A separate diagnostic panel contains 581 menus.
 
-## A10 evaluation
+One optimizer updates the new draft and turn towers jointly on frozen self-play forks. Both arms train on the joy objective for six epochs, with a tensor equality check before the next six epochs. The strict continuation adds full wins. The assisted continuation also credits fight and act progress and local combat results. Consistent paired return differences form centered regression targets. The [loss and phase definitions](spirejoy/GRAPH49.md) specify each term. There are no human decision labels, pretrained champion weights, named-card bonuses or rewards for graph agreement, skipping, small decks or remaining HP.
 
-Each column reports Act I clears, mean terminal floor and mean J on the same 1,000 starts per character. Each policy samples once per start. No retries or lookahead.
+## Evaluation
 
-| Configuration | Ironclad | Silent |
-| --- | --- | --- |
-| win48 | 0 · 1.979 · 0.0849 | 0 · 1.621 · 0.0809 |
-| joy48 | 0 · 6.066 · 0.1306 | 0 · 5.706 · 0.1527 |
-| strict48 | 2 · 7.030 · 0.1509 | 0 · 6.384 · 0.1858 |
-| parent48 | 84 · 12.560 · 0.2131 | 26 · 10.643 · 0.2471 |
-| combat48 | 53 · 11.328 · 0.2014 | 17 · 9.660 · 0.2343 |
-| short48 | 81 · 12.292 · 0.2135 | 24 · 10.531 · 0.2495 |
-| route48 | 74 · 12.527 · 0.2109 | 31 · 11.335 · 0.2522 |
-| accept48 | 86 · 12.607 · 0.2139 | 24 · 10.669 · 0.2475 |
-| joint48 | 45 · 11.466 · 0.2024 | 15 · 10.346 · 0.2402 |
-| noGate48 | 49 · 11.475 · 0.2020 | 15 · 10.349 · 0.2402 |
-| near48 | 79 · 12.614 · 0.2131 | 17 · 11.377 · 0.2585 |
-| heavy48 | 56 · 11.562 · 0.2031 | 16 · 10.255 · 0.2407 |
-| off48 | 46 · 11.469 · 0.2022 | 15 · 10.353 · 0.2400 |
-| cold48 | 79 · 12.678 · 0.2159 | 24 · 11.466 · 0.2609 |
-| coldRef48 | 86 · 12.566 · 0.2120 | 44 · 11.020 · 0.2512 |
+Each row uses the same 1,000 A10 starts per character, one attempt each. J includes losses. Human enjoyment has not been calibrated.
 
-On a separate set of 1,000 starts per character, the constrained update recovered 35 Ironclad and 16 Silent Act I clears relative to the unconstrained combat update. Differences from the reference were −12 and 0, with paired intervals spanning zero.
+| Arm | Ironclad-I | Silent-I | Ironclad-II | Silent-II | Wins | Ironclad-J | Silent-J |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| win49 | 0 | 0 | 0 | 0 | 0/2000 | 0.08461 | 0.08272 |
+| pre49 | 0 | 0 | 0 | 0 | 0/2000 | 0.13429 | 0.16110 |
+| strict49 | 1 | 1 | 0 | 0 | 0/2000 | 0.15522 | 0.18369 |
+| ref49 | 94 | 25 | 1 | 0 | 0/2000 | 0.21226 | 0.25214 |
+| joy49 | 93 | 22 | 0 | 0 | 0/2000 | 0.21488 | 0.25609 |
+| two49 | 98 | 22 | 0 | 0 | 0/2000 | 0.21528 | 0.25598 |
+| joint49 | 93 | 22 | 0 | 0 | 0/2000 | 0.21385 | 0.25441 |
+| early49 | 103 | 25 | 0 | 0 | 0/2000 | 0.21360 | 0.25525 |
+| draft49 | 93 | 21 | 1 | 0 | 0/2000 | 0.21391 | 0.25416 |
+| once49 | 93 | 26 | 1 | 0 | 0/2000 | 0.21214 | 0.25222 |
+| boss49 | 97 | 25 | 0 | 0 | 0/2000 | 0.21210 | 0.25233 |
+| turn49 | 97 | 25 | 0 | 0 | 0/2000 | 0.21216 | 0.25240 |
+| all49 | 98 | 32 | 1 | 0 | 0/2000 | 0.21219 | 0.25388 |
+| blind49 | 92 | 22 | 0 | 0 | 0/2000 | 0.21348 | 0.25453 |
+| loud49 | 94 | 23 | 0 | 0 | 0/2000 | 0.21411 | 0.25409 |
+| x16_49 | 94 | 20 | 0 | 0 | 0/2000 | 0.21500 | 0.25386 |
+| x64_49 | 98 | 20 | 0 | 0 | 0/2000 | 0.21496 | 0.25375 |
+| strong49 | 98 | 27 | 1 | 0 | 0/2000 | 0.21410 | 0.25626 |
 
-| Configuration | Ironclad | Silent |
-| --- | --- | --- |
-| combat48 | 44 · 11.067 · 0.1977 | 15 · 9.813 · 0.2331 |
-| parent48 | 91 · 12.203 · 0.2104 | 31 · 10.694 · 0.2467 |
-| trust48 | 79 · 12.130 · 0.2098 | 31 · 10.798 · 0.2478 |
+Disabling all graph inputs at inference changed at least one draft on 89 Ironclad and 42 Silent runs. Neither character gained net Act I clears. Scaling the new graph features 64-fold changed 230 and 168 runs relative to muting the new projection alone. Those experiments use different controls.
+
+On 1,000 additional starts per character the reference cleared Act I 93 and 35 times. Using the combat correction throughout each run yielded 89 and 40 clears. Adding the new draft tower yielded 90 and 39. Paired 95% intervals for the differences in Act I clear rate include zero. Card frequencies are reported against a historical community sample for evaluation only.
 
 ## Reproduction
 
@@ -212,11 +208,22 @@ done
 uv run --locked python g48_eval.py 9 win48 joy48 strict48 parent48 combat48 short48 route48 accept48 joint48 noGate48 near48 heavy48 off48 cold48 coldRef48
 uv run --locked python g48_report.py
 
-# Refit the combat distribution and run fresh paired openings
-uv run --locked --with torch python g48_trust.py
-uv run --locked --with torch python g48_fixed.py
-uv run --locked python g48_followup.py 5
-uv run --locked python g48_release.py
+# Collect natural A10 decisions and fit the joint residual
+uv run --locked python g49_bank.py 10 panel train
+uv run --locked python g49_branch.py
+uv run --locked python g49_runner.py
+uv run --locked python g49_data.py 9 panel train
+uv run --locked --with torch python g49_train.py joint strict early
+uv run --locked --with torch python g49_check.py
+uv run --locked --with torch python g49_fixed.py
+uv run --locked python g49_eval.py 10 ref49 win49 strict49 joint49 joy49 two49 early49 draft49 turn49 once49 boss49 all49 blind49 loud49 strong49
+uv run --locked python g49_dose.py 4
+uv run --locked python g49_pre.py 5
+uv run --locked python g49_report.py
+uv run --locked python g49_ablate.py 6
+uv run --locked --with torch python g49_menu.py 9
+uv run --locked python g49_followup.py 10
+uv run --locked python g49_release.py
 ~~~
 
-Extract the local Apple Silicon kit at `spirejoy/runs/g48/Scratch48.zip` and follow `START.md`. Packaging replays one opening per character and configuration after extraction. Only code and aggregate results are published.
+Extract the Apple Silicon kit at `spirejoy/runs/g49/Scratch49.zip` and follow `START.md`. Packaging checks one replay per character and configuration after extraction. Code and aggregate results are published. Raw sessions and weights stay local.
