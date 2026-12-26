@@ -1,0 +1,7 @@
+# Scratch 47 · Permission to skip
+
+Test a conditional card ranker and a separate take gate with simulator-only supervision. Use the archived 3,072 draft menus with paired46's combat actor, fixed four training streams per legal option and the second four streams of the independent panel only for evaluation. Exclude no card IDs. No reward for skipping, graph agreement, HP or deck size. Hold the reference take probability fixed for the rank-only control. Apply the explicit graph bias only within the set of cards. Test zero and four times that bias without changing the gate on identical states.
+
+Independently sample up to ten multiaction turn decisions uniformly per boss fight in 3,072 new paired46 runs. Reproduce the factual continuation and roll out every action on two fresh streams. Use 768 other openings for fixed-state diagnostics. Test a boss-only update with the original draft and with the split draft. Verify identical histories up to the first boss decision. Keep the independent terminal metric unchanged. Report both full victory and first boss results, including failures to reach it.
+
+Hold out 1,000 A10 openings per hero. Compare the joint model against the unchanged paired46 policy, with separate draft and boss interventions. Same temperature and no search or retries in the primary comparison. Include scratch win-only, joy-only and strict two-stage references. These controls have different training budgets. Treat any temperature tests as exploratory. No live deployment.

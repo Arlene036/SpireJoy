@@ -1,12 +1,12 @@
-# SpireJoy · Scratch 46
+# SpireJoy · Scratch 47
 
-SpireJoy trains an A10 policy for Ironclad and Silent from random initialization. A directed graph describes interactions in the deck. An independent rule model scores what happened during combat. The local CPU kit defaults to `paired46`. It leaves the live advisor unchanged.
+A shared Ironclad and Silent policy for A10, a directed knowledge graph and a separate rule model. All policy weights originate from random initialization in this project. The offline kit uses `carry47`, an exploratory combination that retains the reference take probability. It does not update the live advisor.
 
-**Result** — No full wins in 1,000 paired starts per hero for any of the 15 configurations. With the same combat policy, switching the source of the draft targets changed Act I clears from 94 to 90 for Ironclad and from 30 to 30 for Silent. The rule score increased slightly. No human satisfaction estimate is available.
+**Result** — No complete wins. On 1,000 fresh openings per hero the prespecified joint policy cleared Act I 50 times for Ironclad and 17 for Silent. The assisted reference cleared it 74 and 20 times. Retaining its take probability while updating the card ranking and boss policy gave 89 and 25. These are early progression counts. The share of satisfying wins is undefined.
 
-[Full report and community pick rates](spirejoy/GRAPH46.md) · [Protocol](spirejoy/GRAPH46_PLAN.md) · [Paired games](spirejoy/results/graph46.json) · [Counterfactuals](spirejoy/results/graph46-draft.json) · [Graph intervention](spirejoy/results/graph46-scale.json) · [Card versus skip](spirejoy/results/graph46-opportunity.json)
+[Architecture, results and community pick rates](spirejoy/GRAPH47.md) · [Protocol](spirejoy/GRAPH47_PLAN.md) · [Initial evaluation](spirejoy/results/graph47-initial.json) · [Replication](spirejoy/results/graph47.json) · [Fixed states](spirejoy/results/graph47-fixed.json) · [Take decisions](spirejoy/results/graph47-gate.json) · [Calibration](spirejoy/results/graph47-calibration.json)
 
-## Model
+## Policy
 
 ~~~text
 PUBLIC INPUTS      Each bracket is one token or one instance of a token type
@@ -34,56 +34,77 @@ PUBLIC INPUTS      Each bracket is one token or one instance of a token type
          |               |                         |               |
              Final RMSNorm + action head on [option, state, kind]
          |               |                         |               |
-        z_B          z_D + g + d_D             z_T + d_T       z_C + w·v
-         |               |                         |               |
-                 Softmax over legal options, temperature = 1
+        z_B              z_D                     z_T             z_C
+         |                |                        |               |
+         |          DRAFT DETAIL            + tactical d_T     + numeric w·v
+         |                |                  + boss d_B*           |
+    Legal softmax         |                  Legal softmax     Legal softmax
+                          |
+ [card 1] [card 2] [card 3] [skip]   Each card has the following fields
+ [relative logit] [skip flag] [run ×5] [content ×48] [graph slots ×10]
+              |                         |                     |
+           Rank MLP*                 Take MLP*             Reference MLP
+           zero graph slots          zero graph slots       real graph slots
+              |                         |                     |
+     r = z_D + rank score             score t        v = z_D + g + ref score
+         /               \               |                     |
+ softmax(r + γg)     softmax(r) · t = u_new     u_ref = logsumexp(v_cards) − v_skip
+         |                               |                     |
+         |                           Choose u_new or u_ref by experiment
+         |                                         |
+ P(card | take)                          P(take) = sigmoid(u)
+         |                                         |
+         +--------- P(card) = P(take) × P(card | take)
+                    P(skip) = 1 − P(take)
 
- RESIDUAL SCORERS                      ONE SCALAR PER LEGAL OPTION
- [relative logit] [skip] [run ×5] [content ×48] [graph ×10]
-        └─ 65 fields → Linear(48) → SiLU → Linear(1) → d_D (draft, trained)
- [relative logit] [state ×11] [kind ×5] [preview ×11] [effects ×6]
-        └─ 34 fields → Linear(48) → SiLU → Linear(1) → d_T (turn, frozen)
-
- FROZEN     g = directed graph bias     w·v = numeric choice projection
- TRAINING ONLY  Same draft menu, all legal actions including skip
-                Original or updated combat actor → simulated outcomes
-                Independent rule model + progress → paired return
-                Draft logits → within-menu ranking loss + shift penalty
+ Draft MLP      65 → Linear(48) → SiLU → Linear(1)
+ Combat MLP     [relative logit] [state ×11] [action ×5] [preview ×11] [effect ×6]
+                34 → Linear(48) → SiLU → Linear(1)
+ * trained in this study. Boss correction applies only to boss turn actions.
+   γ is learned with the ranker. g is derived from the directed graph.
+   Episode scoring uses combat events only. There is no human action target.
 ~~~
 
-Each decision uses one shared block and one private block. Both heroes share all parameters. Each new scorer uses the same weights across legal actions within its route. The draft scorer has 3,216 parameters and the turn scorer has 1,728. The [graph](spirejoy/knowledge/README.md) supplies ten fields to the draft scorer and a fixed bias of 1.2 times forward need plus 0.8 times reverse supply. Missing relations contribute zero. The graph targets 0.115.0 and the simulator targets 0.111.0.
+Each decision uses one shared block and one specialized block. The two heroes share the policy. A conditional ranker compares cards and a separate gate decides whether to take a card. The card and skip probabilities above assume there is no other action. Additional actions retain their probability mass. Forced menus use only the ranker.
 
-## Training
+The [graph](spirejoy/knowledge/README.md) targets 0.115.0 and the simulator targets 0.111.0. Missing edges supply zero. The explicit bias g weighs forward need by 1.2 and reverse supply by 0.8. The learned coefficient γ reached 0.05006. Setting it to 4 changed the preferred card on 41 of 141 Ironclad and 30 of 83 Silent menus where the graph distinguished cards. The reference gate can still use graph features. Turning off the explicit conditional bias alone leaves that path active.
 
-The strict reference uses 2,048 PPO episodes with half the rule score, then 2,048 with half the sum of the rule score and full victory. No victories occurred during this training. The separate assisted parent includes encounter and act progress, battle practice and simulated action comparisons. The training budgets differ. All weights originate in our own scratch runs. Training excludes human actions, ratings and video. Rewards exclude individual card preferences, agreement with the graph, skips, deck size and remaining HP.
+## Training and reward
 
-The [rule model](spirejoy/joyrm/settled30.py) averages battle scores over the full run including the last defeat. It assigns 35% to effective burst, 30% to resource links with realized effects, 20% to productive draws and 15% to reuse. This proxy has no human calibration.
+The strict PPO control starts both towers from random weights. Its first 2,048 episodes use 0.5 J. The next 2,048 use 0.5 (J + W), where W denotes a full win. That stage saw zero wins. The separate win-only control saw none in 6,144 episodes. The assisted policy has additional self-play, encounter progress and fork training, so training budgets differ.
 
-[Draft training](spirejoy/g46_train.py) freezes both towers and the tactical scorer. It replays 3,072 draft states with all 12,319 legal actions, including skips. Four paired streams per action share the initial simulator state. Combat policies vary while the continuation build policy stays fixed. The score is half the sum of full victory and the rule score, plus 0.05 per fight cleared up to ten and 0.25 per act cleared up to two. Ranking requires agreement across all four streams. A penalty on centered logit changes limits the correction. The main comparison trains each 3,216-parameter draft scorer for 20 epochs from the same initialization.
+The [independent rule model](spirejoy/joyrm/settled30.py) averages combat evidence across the run including the last defeat. It assigns 35% to effective burst, 30% to resource links, 20% to productive draws and 15% to reuse. J has no human calibration. Training excludes human actions, ratings, videos and the original author's checkpoints. Rewards exclude named card preferences, graph compliance, deck size, skips and remaining HP.
 
-## A10 evaluation
+The [training code](spirejoy/g47_train.py) freezes the Transformer backbones and fits the new scorers separately before composing them. Each scorer uses Adam for 20 epochs. Four paired continuations cover all 12,319 options from 3,072 draft menus. The return combines 0.5 (W + J) with 0.05 per fight won up to ten and 0.25 per act cleared up to two. Consistent card comparisons train the ranker. Clipped positive and negative margins against skipping train the gate. A separate 10,800 boss decisions cover 49,502 options with two simulations each. The boss objective uses 55% encounter victory, 20% combat rule score and 25% effective damage divided by damage plus 100.
 
-The table shows Act I clears out of 1,000, mean terminal floor and mean rule score. We sample actions at unit temperature without search or retries. Every configuration uses the same 1,000 new openings per hero. The rows share starts.
+## A10 replication
 
-| Model | Ironclad | Silent |
+Each entry gives Act I clears out of 1,000, mean final floor and mean rule score. All policies share openings. Actions are sampled without search or retries. The primary comparison is joint47 versus parent47. The carry variants and the low temperature tests are exploratory. Combat temperature is 0.45 in low temperature tests and 1 elsewhere.
+
+| Configuration | Ironclad | Silent |
 | --- | --- | --- |
-| win46 | 0 · 1.975 · 0.0861 | 0 · 1.495 · 0.0809 |
-| joy46 | 0 · 6.039 · 0.1305 | 1 · 5.725 · 0.1483 |
-| strict46 | 4 · 7.014 · 0.1519 | 0 · 6.404 · 0.1828 |
-| start46 | 78 · 12.117 · 0.1985 | 31 · 10.792 · 0.2320 |
-| oldBoth46 | 64 · 11.213 · 0.1957 | 15 · 9.513 · 0.2273 |
-| newOld46 | 62 · 11.157 · 0.1978 | 16 · 9.555 · 0.2311 |
-| control46 | 94 · 12.191 · 0.2062 | 30 · 10.696 · 0.2405 |
-| paired46 | 90 · 12.208 · 0.2077 | 30 · 10.748 · 0.2456 |
-| blend46 | 92 · 12.265 · 0.2069 | 30 · 10.737 · 0.2424 |
-| blind46 | 81 · 12.161 · 0.2099 | 31 · 10.728 · 0.2477 |
-| off46 | 88 · 12.213 · 0.2079 | 33 · 10.801 · 0.2467 |
-| prior46 | 83 · 12.177 · 0.2092 | 30 · 10.754 · 0.2479 |
-| heavy46 | 82 · 11.979 · 0.2077 | 26 · 10.683 · 0.2475 |
-| finishControl46 | 98 · 12.153 · 0.2077 | 26 · 10.448 · 0.2392 |
-| finish46 | 96 · 12.243 · 0.2103 | 33 · 10.586 · 0.2444 |
+| win47 | 0 · 1.953 · 0.0848 | 0 · 1.588 · 0.0831 |
+| joy47 | 0 · 6.033 · 0.1300 | 1 · 5.779 · 0.1544 |
+| strict47 | 1 · 7.025 · 0.1534 | 0 · 6.416 · 0.1873 |
+| parent47 | 74 · 12.179 · 0.2070 | 20 · 10.586 · 0.2413 |
+| rank47 | 82 · 12.157 · 0.2083 | 22 · 10.667 · 0.2445 |
+| gate47 | 38 · 10.935 · 0.1820 | 16 · 9.860 · 0.2179 |
+| draft47 | 43 · 10.980 · 0.1836 | 20 · 9.859 · 0.2194 |
+| boss47 | 84 · 12.212 · 0.2072 | 21 · 10.618 · 0.2421 |
+| joint47 | 50 · 11.008 · 0.1839 | 17 · 9.843 · 0.2195 |
+| off47 | 51 · 11.003 · 0.1838 | 17 · 9.843 · 0.2195 |
+| unit47 | 48 · 11.012 · 0.1844 | 17 · 9.860 · 0.2202 |
+| heavy47 | 47 · 11.020 · 0.1843 | 19 · 9.803 · 0.2196 |
+| clear47 | 49 · 11.011 · 0.1835 | 16 · 9.849 · 0.2195 |
+| coolBase47 | 96 · 12.403 · 0.2074 | 36 · 10.854 · 0.2485 |
+| cool47 | 42 · 10.996 · 0.1830 | 9 · 10.051 · 0.2217 |
+| carry47 | 89 · 12.219 · 0.2083 | 25 · 10.681 · 0.2451 |
+| carryOff47 | 88 · 12.203 · 0.2080 | 24 · 10.658 · 0.2450 |
+| carryUnit47 | 90 · 12.386 · 0.2097 | 22 · 10.643 · 0.2459 |
+| carryHeavy47 | 88 · 12.385 · 0.2102 | 26 · 10.631 · 0.2461 |
+| carryCool47 | 98 · 12.560 · 0.2116 | 33 · 10.963 · 0.2510 |
 
-On a separate panel, the learned correction more than offsets the graph bias on average where the graph distinguishes actions. Removing both graph channels changes the top choice on 19 of 256 Ironclad and 5 of 256 Silent menus. Graph scaling and the alternate finishing objective are exploratory. No run reached a full victory, so the fraction of wins with strong builds is undefined.
+A follow-up test matched the mean probability of taking a card on 3,030 training menus. Constant, state-dependent and sharpened gates cleared Act I 81, 84 and 85 times for Ironclad and 21, 20 and 22 times for Silent. Paired intervals include zero for both differences from a constant gate. These findings do not establish reliable stopping behavior.
 
 ## Reproduction
 
@@ -160,7 +181,27 @@ for check in diagnose fixed opportunity scale gradient; do
   uv run --locked --with torch python "g46_${check}.py"
 done
 uv run --locked python g46_report.py
-uv run --locked python g46_release.py
+
+# Train and evaluate conditional drafting and boss combat
+uv run --locked python g47_lesson.py
+uv run --locked python g47_runner.py
+for split in pilot train panel; do
+  uv run --locked python g47_data.py "$split" 8
+done
+for part in draft combat; do
+  uv run --locked --with torch python g47_train.py "$part"
+done
+uv run --locked --with torch python g47_fixed.py
+uv run --locked --with torch python g47_gate_audit.py
+for original in 1 0; do
+  export GRAPH47_ORIGINAL="$original"
+  uv run --locked python g47_eval.py 10 parent47 rank47 boss47 joint47 gate47 draft47 win47 joy47 strict47 off47 unit47 heavy47 clear47 cool47 coolBase47
+  uv run --locked python g47_probes.py 10
+  uv run --locked python g47_report.py
+done
+unset GRAPH47_ORIGINAL
+uv run --locked --with torch python g47_calibrate.py 5
+uv run --locked python g47_release.py
 ~~~
 
-Extract the local Apple Silicon kit at `spirejoy/runs/g46/Scratch46.zip` and follow `START.md`. It includes CPU inference, trained weights and the separate rule model. Packaging verifies one saved game per hero and configuration.
+The first run above writes `results/graph47-reproduced.json` for comparison with the archived initial study. The second writes `results/graph47.json` for the independent replication. The published results keep source hashes from their respective runs. Extract the local Apple Silicon kit at `spirejoy/runs/g47/Scratch47.zip` and follow `START.md`. Packaging replays one opening per hero and configuration, including the three calibration probes.
