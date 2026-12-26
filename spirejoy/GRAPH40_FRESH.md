@@ -1,0 +1,7 @@
+# Random initialization and pure terminal rewards
+
+Independent of the curriculum experiment. Initialize all trainable parameters with random seed 401729, retain only the game schema, static content and the same fixed graph offsets. Joint Ironclad and Silent, A10. Sample 32 natural games per update in pairs. For four of the eight starts per hero, select one menu if available, sample each legal choice and compare its terminal result with the other choices from that same state. No stage milestones, teacher model, local training or CE in this experiment.
+
+Group fresh optimizes 0.5 J for 64 updates (2,048 games), then 0.5 (J + W) for 128 updates (4,096 games). J is the full settled combat score, including losses. Set all victory bits used in phase one to zero for both natural trajectories and alternative actions. Log the number of advantage elements affected by adding W before the update. Keep the Adam state across phases. Group victory uses only W from the same random initialization on the same starts and budget.
+
+Report results after pretraining, after 2,048 additional games, after all 6,144 games, and for the full-budget victory control. Use the same two independent evaluation sets as the continuation study, 2,000 openings per hero. No selection on these results. Compare learned parameter tensors with a reconstructed random model and between phases. Score distributions and observable behavior separately from wins.
