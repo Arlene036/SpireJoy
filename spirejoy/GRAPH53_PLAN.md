@@ -1,0 +1,7 @@
+# Scratch 53 study contract
+
+Start from the verified random-init experiments in Scratch 52. No author weights or human targets. Keep the independent rule judge frozen. Do not reward health, small decks, skipping, graph agreement or particular cards.
+
+1. Split the previous non-draft policy swap into map, camp (including smith), shop, event, opening and the remaining choices by their actual simulator decision types. Test the isolated changes on development openings 146100000–146100127 per character. Keep the same combat planner and draft policy as the prior comparison. Check all-off and all-on against their original binaries. Select the most promising intervention using mean act-one clears then mean floor. Component effects can interact.
+2. Rehearse the selected public decision type with paired all-legal continuations. Use fresh simulation-only branches. Keep any progress-assisted intervention separate from the pure terminal study. Check factual replay and suffix random streams. For drafting, test a single graph pathway and compare with no graph. Report progress, use and limits separately from final victory.
+3. Evaluate on untouched openings 147300000, 147500000, 147700000 and 147900000 plus 0–249. Use 1,000 paired games per hero per reported test arm. Include the same-initialization pure victory and strict two-stage PPO controls. Keep any online simulation results separate. No change to the live advisor.
