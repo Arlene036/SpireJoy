@@ -1,124 +1,117 @@
-# SpireJoy · Scratch 50
+# SpireJoy · Scratch 51
 
-A shared Transformer policy for Ironclad and Silent at Ascension 10, with directed graph features and an independent terminal reward model. All policy weights originate from random initialization in this project. No champion checkpoint or human action labels enter training. The live advisor is unchanged.
+A shared A10 Transformer for Ironclad and Silent with two training stages, directed graph features and a separate terminal reward model. The main policy starts from fresh random weights. Neither champion checkpoints nor human decisions enter training. No change to the live advisor.
 
-**No policy cleared a full run.** On 1,000 paired starts per character, the turn proposal model cleared Act I 88 times as Ironclad and 32 as Silent. Its self-trained reference cleared it 88 and 33 times. The offline kit defaults to the reference. The proportion of wins rated as highlights is undefined.
+**The fresh policy did not finish a run.** The win term was zero in all 2,048 second-stage episodes and all 2,046 draft continuations. The second stage therefore had the same advantages as continued joy training. The fraction of wins that were highlights is undefined. J is a rule score, with no human validation of the reported outcomes.
 
-[Research report and card tables](spirejoy/GRAPH50.md) · [Protocol](spirejoy/GRAPH50_PLAN.md) · [Training and results](spirejoy/results/graph50.json) · [Graph knockout](spirejoy/results/graph50-ablation.json) · [Gain sweep](spirejoy/results/graph50-gain.json) · [Independent follow-up](spirejoy/results/graph50-followup.json)
+[Research report and card tables](spirejoy/GRAPH51.md) · [Training and results](spirejoy/results/graph51.json) · [Graph tests](spirejoy/results/graph51-graph.json) · [Skip test](spirejoy/results/graph51-skip.json) · [Combat validation](spirejoy/results/graph51-audit.json)
 
 ## Architecture
 
 ~~~text
-PUBLIC INPUTS      Each bracket is one token or one instance of a token type
- Build  [run + hero] [boss] [map] [deck A ×2] [deck B+] [relic] [potion] ...
-        [take C+] [take D] [take E] [skip]
- Fight  [run + hero] [enemy] [power] [hand A] [pile] [play B] [end turn] ...
- Choice [combat state ...] [discard A] [discard B+] [discard C] ...
+PUBLIC INPUTS    One bracket represents one token. Entity lists vary by state.
+  Build  [run + hero] [boss] [map] [deck A ×2] [deck B+] [relic] [potion]
+         [take C+] [take D] [take E] [skip]
+  Fight  [run + hero] [enemy] [power] [hand A] [pile] [play B] [end turn]
+  Choice [combat state ...] [discard A] [discard B+] [discard C]
 
-     Per token   categorical IDs (32 fields) + public numeric fields (210)
-                 section + type + pools + static content (48 fields)
-                           [x0] [x1] [x2] ... [xn]
-                                      |
-             Two paths read the same public decision
-                    /                                      \
-    FROZEN SELF-PLAY POLICY                      TRAINABLE RESIDUAL
-    build / draft / turn / choice              Shared embedding, width 32
-    self-attention + separate heads             Shared Transformer block 1
-    draft rank + take probability*                        |
-    tactical + boss corrections                  +-------+--------+
-                      |                          |                |
-                      |                    Draft tower       Turn tower
-                      |                   [option i] + eᵢ L       |
-                      |                   Build block 2B     Combat block 2T
-                      |                          |                |
-                      |                      RMSNorm           RMSNorm
-                      |                   [option i] [state] [kind i]
-                      |                          |                |
-                      |                     draft head        turn head
-                      |                          +--------+-------+
-             z_ref (turn T=0.45)                          |
-                      +----------------------  2 tanh(scoreᵢ / 2)
-                                        |
-                             Legal softmax → sample
+           ID + type + section + pools + numeric MLP
+           32 categorical fields, 210 numeric incl. 48 static
+                     [x0] [x1] [x2] ... [xn]   width 32
+                                 |
+                  Shared Transformer block 1
+                      +----------+-------------+
+                      |                        |
+                Build block 2B         Combat block 2C
+                       |                       |
+           [option i, h0, kind]       [option i, h0, kind]
+                   MLP → bᵢ                 MLP → cᵢ
+                       |                       |
+  KG [deck order + offer] → 10 fields          |
+         fixed projection → gᵢ                 |
+                       |                       |
+                  bᵢ + gᵢ*                    cᵢ
+                 legal softmax            legal softmax
+                 build action          play / secondary choice
 
-    Each block    U = RMSNorm(X)                       2 heads × 16
-                  Q = U Wq      K = U Wk      V = U Wv
-                  Y = X + SelfAttention(Q,K,V)
-                  H = Y + SwiGLU(RMSNorm(Y))           32 → 80 → 32
+  * Card rewards only. KG never changes the terminal reward.
+  Each block     U = RMSNorm(X)                 2 heads × 16
+                 Q = U Wq, K = U Wk, V = U Wv
+                 Y = X + SelfAttention(Q,K,V)
+                 H = Y + SwiGLU(RMSNorm(Y))      32 → 80 → 32
 
-    * Directed graph    [ordered deck] + [option i] → eᵢ (10 numbers)
-      Frozen path       eᵢ affects take odds and card rank
-      Residual path     L (10 × 32) projects eᵢ into the option token
-
-    TRAIN ONLY    Completed self-play log → independent JoyRM → J
-                  Every legal action × two paired suffixes → target y
-                  Offline turn trials → first-action target or action labels
-                  Centered MSE + optional action CE → update both towers
-    EVAL ONLY     Public state + graph → policy once, no trials or retries
+  Training only  Final event log → independent rule model → J
+                 Stage 1  0.5 J          Stage 2  0.5 (J + W)
+                 Paired advantages → clipped PPO for both towers
 ~~~
 
-The frozen self-play reference controls routing, shops, camps and secondary combat choices. The [trainable network](spirejoy/g50_train.py) adds bounded score corrections for reward drafts and regular turn actions. It has 210,140 parameters, including ten frozen coefficients. Both towers share the embedding and first block. The [graph](spirejoy/knowledge/README.md) represents the ordered deck and its relation to each offer. Its ten features influence the frozen ranker and the trainable draft tower separately. The simulator uses v0.111.0 and the graph targets v0.115.0.
+[Training](spirejoy/g51_fresh.py) uses 209,810 parameters and a fixed projection of ten [graph fields](spirejoy/knowledge/README.md). The graph targets v0.115.0 and the simulator uses v0.111.0. Graph agreement, named cards, skipped rewards, deck size and remaining health earn no points.
 
-## Training
-
-The [rule model](spirejoy/joyrm/settled30.py) scores the completed episode, including the final fight in a loss. Each component is capped at one. The four components measure peak effective damage, realized resource chains, productive extra draws and supported reuse.
+[JoyRM](spirejoy/joyrm/settled30.py) evaluates the completed event log, including a final losing fight. Each battle measures peak effective damage B, realized resource chains C, productive extra draws F and supported reuse E. Each component is capped at one.
 
 $$
-J=\operatorname{mean}_b(0.35B_b+0.30C_b+0.20F_b+0.15E_b)
+J=\operatorname{mean}_b(0.35 B_b+0.30 C_b+0.20 F_b+0.15 E_b)
 $$
 
-The strict PPO control uses 2,048 episodes with $0.5J$ followed by 2,048 with $0.5(J+W)$, where $W$ requires a full win. Both stages observed zero full wins. The win-only control had zero advantages across 6,144 episodes. The reference has additional progress training. Budgets differ across these lineages.
-
-The auxiliary training arms start from the same joy-only residual over that reference. They fit centered relative scores on 3,247 sampled decisions with 30,672 simulator continuations. The natural-only control uses 2,670 decisions. Each action gets two matched continuations. Auxiliary targets include progress and combat outcomes. The turn proposal arm replaces half the combat batch with single-turn score comparisons. A separate [matched study](spirejoy/GRAPH50_PROBE.md) uses simulator action labels on first or later decisions. The policy gets no explicit reward for graph agreement, named cards, skipping, deck size or remaining HP.
+Both arms start at seed 511203 and play 4,096 episodes each. Both use two independent trajectories per opening and sweep all legal options on sampled draft menus. The number of additional continuations varies with the trajectory. The two-stage arm keeps Adam state across 64 batches per stage. The win-only control made zero gradient updates. Combat temperature is 1 in training and 0.45 in the matched evaluation.
 
 ## Evaluation
 
-The main study uses 24,000 episodes across twelve configurations. The independent follow-up uses 8,000 episodes on fresh starts. Within each study the same seeds and policy sampling temperatures apply to each arm. The turn model's mean rule score improved by 0.00250 and 0.00285 on the main set. The gains did not translate to full wins. Rule scores have no human satisfaction calibration.
+Each row uses the same 1,000 held-out openings per character. Act columns count clears. Mean J includes losses. Only the final two configurations in the table use online simulation.
 
-| Policy | Ironclad-A1 | Silent-A1 | Ironclad-A2 | Silent-A2 | Wins/episodes | Ironclad-J | Silent-J |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| win50 | 0 | 0 | 0 | 0 | 0/2000 | 0.08544 | 0.07855 |
-| strict50 | 1 | 1 | 0 | 0 | 0/2000 | 0.15175 | 0.18661 |
-| ref50 | 88 | 33 | 0 | 0 | 0/2000 | 0.20838 | 0.25055 |
-| control50 | 83 | 30 | 2 | 0 | 0/2000 | 0.20979 | 0.25375 |
-| reach50 | 86 | 30 | 0 | 0 | 0/2000 | 0.20887 | 0.25368 |
-| local50 | 87 | 29 | 0 | 0 | 0/2000 | 0.20892 | 0.25467 |
-| sequence50 | 88 | 32 | 0 | 0 | 0/2000 | 0.21088 | 0.25340 |
-| turn50 | 92 | 29 | 0 | 0 | 0/2000 | 0.20909 | 0.25002 |
-| blind50 | 86 | 32 | 0 | 0 | 0/2000 | 0.21103 | 0.25337 |
-| heavy50 | 91 | 32 | 1 | 0 | 0/2000 | 0.21155 | 0.25286 |
-| scale50 | 100 | 34 | 1 | 0 | 0/2000 | 0.21393 | 0.25503 |
-| boost50 | 98 | 32 | 1 | 0 | 0/2000 | 0.21271 | 0.25798 |
+| Policy | Character | Act-I | Act-II | Full-wins | Mean-J | Skips/offers |
+| --- | --- | --- | --- | --- | --- | --- |
+| victory51 | Ironclad | 0 | 0 | 0 | 0.0856 | 229/943 |
+| victory51 | Silent | 0 | 0 | 0 | 0.0794 | 182/683 |
+| pre51 | Ironclad | 0 | 0 | 0 | 0.1269 | 306/3538 |
+| pre51 | Silent | 0 | 0 | 0 | 0.1541 | 307/3440 |
+| two51 | Ironclad | 0 | 0 | 0 | 0.1467 | 3/3780 |
+| two51 | Silent | 0 | 0 | 0 | 0.1757 | 7/3545 |
+| ref51 | Ironclad | 107 | 1 | 0 | 0.2131 | 251/6501 |
+| ref51 | Silent | 28 | 0 | 0 | 0.2499 | 155/5629 |
+| limited51 | Ironclad | 100 | 0 | 0 | 0.2162 | 304/6556 |
+| limited51 | Silent | 41 | 0 | 0 | 0.2588 | 152/5775 |
+| free51 | Ironclad | 28 | 0 | 0 | 0.1841 | 190/5434 |
+| free51 | Silent | 7 | 0 | 0 | 0.2224 | 93/4895 |
+| cold51 | Ironclad | 36 | 0 | 0 | 0.195 | 236/6009 |
+| cold51 | Silent | 20 | 1 | 0 | 0.2453 | 115/5636 |
+| plan51 | Ironclad | 268 | 6 | 0 | 0.2504 | 357/8564 |
+| plan51 | Silent | 165 | 3 | 0 | 0.3082 | 216/7799 |
+| freeplan51 | Ironclad | 248 | 9 | 0 | 0.253 | 351/8488 |
+| freeplan51 | Silent | 154 | 1 | 0 | 0.3087 | 189/7695 |
 
-A1 and A2 are act clears per 1,000 starts. J includes losses. Removing all inference graph signals changed at least one pick on 101 Ironclad and 40 Silent runs. Raising the explicit coefficient from 0.05006 to 4 changed 628 and 476 runs. Neither result establishes that the model learned how to play the resulting decks. On the diagnostic panel, privileged simulation benefited more from executing whole turns than from following just the first action. The score and action models run without that privilege at evaluation.
+Turning off the graph at inference changed draft choices in 268 of 2,000 two-stage runs. Quadrupling its default coefficients changed 695. Neither intervention cleared Act I. The final policy skipped only 10 of 7,325 offers. In 26 of 499 sampled menus, skipping outscored every card on each of three paired continuations. The policy skipped none of those menus.
+
+## Auxiliary combat study
+
+The [auxiliary experiment](spirejoy/g51_train.py) uses a separate progress-trained self-play reference. Its two-tower network shares one block and adds a learned graph projection to draft tokens before the build block. A centered draft loss uses matched simulator outcomes. A combat cross-entropy loss fits outcomes of one-turn trials at each legal menu, including secondary choices. The two losses have equal weight. The independent head replaces combat scores. Its bounded alternative adds at most two points per option. The assisted variants resample hidden draw order and random streams, try each legal action class and replan after the current action. Their results include the cost and benefit of simulator access.
 
 ## Reproduction
 
-Use the matching simulator, game data and [self-play prerequisites](spirejoy/GRAPH50_SETUP.md). Run from `spirejoy/` with fresh output directories. Training search, prefix replays and the diagnostic binary remain separate from the exported actor.
+Use the matching local engine build trees, game data and [self-play prerequisites](spirejoy/GRAPH50_SETUP.md) for the auxiliary study. Run from `spirejoy/` with empty experiment outputs. The two fresh training commands require the scratch30 simulator but no previously trained policies. The full comparison includes separate self-play references.
 
 ~~~sh
+uv run --locked --with torch python g51_fresh.py fresh 3
+uv run --locked --with torch python g51_fresh.py victory 3
 uv run --locked python g50_search.py
-uv run --locked python g50_bank.py 8 train panel
+uv run --locked python g50_bank.py 9 train panel
 uv run --locked python g50_extend.py build
 uv run --locked python g50_extend.py 8
 uv run --locked python g50_branch.py
 uv run --locked python g50_data.py 8
-uv run --locked --with torch python g50_train.py
-uv run --locked --with torch python g50_check.py
-uv run --locked --with torch python g50_fixed.py
-uv run --locked python g50_eval.py 10 ref50 strict50 win50 reach50 sequence50 control50 local50 turn50 blind50 heavy50 scale50 boost50
-uv run --locked python g50_report.py
-uv run --locked --with torch python g50_menu.py 5
-uv run --locked --with torch python g50_conflict.py
-uv run --locked python g50_ablate.py 5
-uv run --locked python g50_gain.py 6
-uv run --locked python g50_use.py 10
-uv run --locked python g50_handoff.py build
-uv run --locked python g50_handoff.py 4
-uv run --locked --with torch python g50_suffix.py
-uv run --locked --with torch python g50_position.py
-uv run --locked python g50_followup.py 8
-uv run --locked python g50_release.py
+uv run --locked python g51_runner.py
+uv run --locked python g51_infer.py
+uv run --locked python g51_clean.py 4 pre51 two51 victory51
+uv run --locked python g51_graph.py 4
+uv run --locked python g51_skip.py 5
+uv run --locked python g51_bank.py 8 train panel
+uv run --locked --with torch python g51_train.py
+uv run --locked --with torch python g51_extra.py
+uv run --locked --with torch python g51_audit.py
+uv run --locked python g51_eval.py 9 win51 strict51 ref51 plan51 mainplan51 free51 limited51 primary51 combat51 blind51 heavy51
+uv run --locked python g51_more.py 9
+uv run --locked python g51_report.py
+uv run --locked python g51_release.py
 ~~~
 
-The Apple Silicon kit is written to `spirejoy/runs/g50/Scratch50.zip`. Extract it and follow `START.md`. Packaging verifies a replay for each character with all 14 configurations. Code and aggregates are published. Weights, raw trajectories and binaries stay local.
+The local Apple Silicon kit is written to `spirejoy/runs/g51/Scratch51.zip`. Extract it and follow `START.md`. The default is the strict two-stage policy `two51`. Packaging checks one opening per character for every configuration. Code and aggregate metrics are published. Weights, raw episodes and binaries stay local.
