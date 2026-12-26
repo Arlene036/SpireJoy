@@ -23,7 +23,9 @@ from v9_data import decode
 ROOT = OUT / "fresh"
 
 
-def collect(policy, hero, opening, stream, rows=None, sweep=False, graph=True):
+def collect(
+    policy, hero, opening, stream, rows=None, sweep=False, graph=True, *, full=False
+):
     if sweep and rows is None:
         raise ValueError("sweep needs a trace")
     env = dict(
@@ -55,7 +57,7 @@ def collect(policy, hero, opening, stream, rows=None, sweep=False, graph=True):
         floor=first["floor"],
         cap=int("cap" in first),
         steps=first["end"],
-        **evaluate(first),
+        **evaluate(first, full=full),
     )
     if rows is None:
         return record, first
@@ -79,7 +81,7 @@ def collect(policy, hero, opening, stream, rows=None, sweep=False, graph=True):
             (r,) = [r for r in dense if r["index"] == index]
             if "edge" not in r or n != r["n_classes"]:
                 raise ValueError("action count mismatch")
-            r["branches"] = [evaluate(g) for g in forks]
+            r["branches"] = [evaluate(g, full=full) for g in forks]
     return record, dense
 
 

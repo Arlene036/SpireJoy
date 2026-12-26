@@ -27,16 +27,16 @@ def origin(b, card):
     return "mixed"
 
 
-def inspect(k, summary):
+def inspect(k, summary, *, reader=read, policies=POLICIES):
     report = {}
-    d = read("pre" if k == "win" and summary["win_equal_pre"] else k)
+    d = reader("pre" if k == "win" and summary["win_equal_pre"] else k)
     for card, field in OBSERVED.items():
         counts = Counter()
         cases = Counter()
         for r in d["Silent"]:
             if not r["review"].get(field):
                 continue
-            g = collect(POLICIES[k], "Silent", r["opening"], STREAM)[1]
+            g = collect(policies[k], "Silent", r["opening"], STREAM)[1]
             if review(g) != r["review"] or g["picks"] != r["picks"]:
                 raise ValueError("wrong repeat")
             observed = set()
@@ -49,20 +49,22 @@ def inspect(k, summary):
             cases.update(observed)
             cases["in_final_list"] += int(any(name == card for name, _ in g["deck"]))
             cases["total"] += 1
-        if sum(counts.values()) != summary["cells"][k]["Silent"]["review"][field]:
+        if sum(counts.values()) != summary["cells"][k]["Silent"]["review"].get(
+            field, 0
+        ):
             raise ValueError("missing effect")
         report[card] = {"events": counts, "runs": cases}
     short = Counter()
     for r in d["Ironclad"]:
         if not r["audit"].get("compressed"):
             continue
-        g = collect(POLICIES[k], "Ironclad", r["opening"], STREAM)[1]
+        g = collect(policies[k], "Ironclad", r["opening"], STREAM)[1]
         if g["picks"] != r["picks"]:
             raise ValueError("different build")
         for b in g["bosses"].values():
             if cycle(b)["compressed"]:
                 short.update(detail(b)[0])
-    if short["short"] != summary["cells"][k]["Ironclad"]["audit"]["compressed"]:
+    if short["short"] != summary["cells"][k]["Ironclad"]["audit"].get("compressed", 0):
         raise ValueError("wrong number of short pools")
     report["short"] = short
     return report

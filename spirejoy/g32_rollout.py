@@ -17,8 +17,8 @@ BASE = 122100000
 STEPS = 64
 
 
-def outcome(g):
-    x = evaluate(g)
+def outcome(g, *, full=False):
+    x = evaluate(g, full=full)
     x["elite"] = int(
         any(b["cleared"] and b["room"] == "elite" for b in g["bosses"].values())
     )
@@ -31,7 +31,7 @@ def centered(results):
     return [(v * len(results) - sum(results)) / (len(results) - 1) for v in results]
 
 
-def practice(g, side, n):
+def practice(g, side, n, *, auxiliary=None):
     validate(g, n)
     rows = list(decode(side))
     side.unlink()
@@ -52,7 +52,12 @@ def practice(g, side, n):
                 room + "_mixed": int(0 < sum(wins) < len(wins)),
             }
         )
-        for trial, adv in zip(trials, centered(wins), strict=True):
+        targets = (
+            wins
+            if auxiliary is None
+            else auxiliary(g["bosses"][key], trials, wins, stats)
+        )
+        for trial, adv in zip(trials, centered(targets), strict=True):
             start, end = trial[:2]
             if start != consumed or end > len(rows) or end <= start:
                 raise ValueError("missing rehearsal")

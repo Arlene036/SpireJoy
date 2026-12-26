@@ -39,6 +39,10 @@ def replay(job):
     key, h, s = job
     folder = POLICIES[key]
     r, g = collect(folder, h, s, STREAM)
+    return measurements(h, r, g)
+
+
+def measurements(h, r, g):
     high = 0
     if r["won"]:
         from pulse_reward import Pulse

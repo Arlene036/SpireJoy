@@ -1,10 +1,10 @@
-# SpireJoy · Scratch 34
+# SpireJoy · Scratch 35
 
-A shared Transformer learns to build decks and fight as Ironclad and Silent from self-play. A directed graph modifies draft scores. A separate, deterministic reward model measures combat outcomes. Both towers start from random parameters. No author-trained weights, player decisions or preference labels enter training.
+A shared Transformer learns both deck construction and combat from self-play for Ironclad and Silent. A fixed directed graph adjusts draft scores. An independent rule model measures what the deck actually does in battle. All trainable parameters start randomly. No author-trained policy, value weights, human actions or preference labels enter training.
 
-**Research checkpoint.** Keep the starting self-play policy. Ironclad cleared Act 1 in 57/1,000 tests and Silent in 12/1,000. Later milestones reached 63 and 20, with both paired intervals including zero. No policy cleared Act 2 in the primary test. The live advisor is unchanged.
+**Research model.** Strict two-stage training improves early survival, but neither hero clears Act 1 in 1,000 tests each. The entire victory signal is zero. A separate self-play study tests local combat credit and longer scoring windows. No actor clears A10. This release leaves the live advisor unchanged.
 
-[Report and card distributions](spirejoy/GRAPH34.md) · [Protocol](spirejoy/GRAPH34_PLAN.md) · [Results](spirejoy/results/graph34.json) · [Initialization](spirejoy/results/graph32-origin.json) · [Fixed menus](spirejoy/results/graph34-fixed.json) · [Boss replays](spirejoy/results/graph34-cases.json)
+[Report and card distributions](spirejoy/GRAPH35.md) · [Strict protocol](spirejoy/GRAPH35_FRESH.md) · [Stage results](spirejoy/results/graph35-fresh.json) · [Tensor and menu audit](spirejoy/results/graph35-stages.json) · [Tower exchange](spirejoy/results/graph35-exchange.json) · [Combat study](spirejoy/results/graph35.json)
 
 ## Architecture
 
@@ -35,9 +35,8 @@ COMBAT   [enemy] [power] [hand A] [hand B+] [pile] [play A → enemy] [end turn]
              softmax over legal actions in the active tower
 
     Independent rule model → J from observed combat consequences
-    Run outcomes → W and optional progress milestones
-    Paired run PPO + local battle PPO + hard-fight replay PPO
-    Optional pairwise loss on rare draft winners
+    Strict test     .5 J → .5 (J + W)     paired PPO
+    Separate study  + milestones + local combat + replay PPO
                  gradients → both towers and shared block
 ~~~
 
@@ -45,7 +44,7 @@ The [policy](spirejoy/g26_model.py) embeds public state and legal action tokens.
 
 ## Independent rule model
 
-The [scorer](spirejoy/joyrm/settled30.py) averages over all recorded battles, including losses. It counts only the first eight turns, caps each component at one and requires attributed positive damage. It tracks delayed damage at settlement and verifies links from generated or newly marked instances to realized outcomes. Missing evidence can hide real effects.
+The [scorer](spirejoy/joyrm/settled30.py) averages over all recorded battles, including losses. The full window covers all recorded turns. The model caps each component at one and requires attributed positive damage. It tracks delayed damage at settlement and verifies links from generated or newly marked instances to realized outcomes. Missing evidence can hide real effects.
 
 ~~~text
 B = peak attributed damage in one turn / 60
@@ -58,54 +57,72 @@ J   = mean(J_b)
 
 There is no reward for a particular name, agreement with the graph, skipping, deck size or remaining HP. J has no human calibration. It does not directly score build completeness.
 
-## Training
+## Strict two-stage training
 
-A single self-play checkpoint supplies both towers to all five arms. It has seen 12,800 runs, including joy-only pretraining and local combat training. Each arm resets Adam and trains on 32 batches of eight openings per hero with two independent samples per opening. Temperature is one. The 1,024 natural runs per arm remain intact. On one sampled draft per eligible first path, every legal action gets three paired continuations. This includes skipping when available.
+The [trainer](spirejoy/g35_fresh.py) initializes both towers with the same random root used by the victory control. Each arm uses 128 batches, eight openings per hero and two paths per opening. The first 64 batches optimize 0.5 J. The next 64 optimize 0.5 (J + W) without resetting Adam. W is one only for full victory. The control optimizes W throughout. No progress or local rewards enter these runs.
+
+Matched runs use the difference in terminal rewards as advantage. One sampled draft on eligible paths branches over every legal action including skip. Each action advantage is its continuation return minus the expectation under the sampling policy. PPO weights are 0.30 for draft, 0.15 for other build decisions and 0.55 for combat. Clip ratios to [0.8, 1.2] with at most two passes, a 0.012 KL stop and learning rate 0.00065.
+
+The strict learner saw 4,096 natural paths and 3,513 draft branches. Suppressing W changed zero advantages. The victory control saw 4,096 paths and 2,048 branches and made zero updates. [Independent verification](spirejoy/g35_stage_audit.py) checks all initial tensors and counts changes to each tower. The graph remains fixed.
+
+### Held-out A10 results
+
+Each cell uses the same two blocks of 500 openings per hero. Linked clears measure the share of battles won with a productive transfer in the first three turns, averaged per run. A separate high-win proxy requires full victory. High wins per start are zero and the fraction among wins is undefined. J is a rule-based proxy without human calibration.
+
+| Hero | Policy | A10-wins | Act-1-clears | Act-2-clears | Mean-floor | J-full | Linked-clears | Skip |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | Victory only | 0/1000 | 0 | 0 | 1.949 | 0.0847 | 0.6% | 24.0% (214/893) |
+| Ironclad | Pretraining | 0/1000 | 0 | 0 | 5.562 | 0.1246 | 3.2% | 6.4% (209/3289) |
+| Ironclad | Fine-tuning | 0/1000 | 0 | 0 | 6.215 | 0.1393 | 5.7% | 0.6% (21/3689) |
+| Silent | Victory only | 0/1000 | 0 | 0 | 1.590 | 0.0835 | 0.8% | 27.6% (180/653) |
+| Silent | Pretraining | 0/1000 | 0 | 0 | 5.347 | 0.1419 | 11.2% | 6.7% (212/3142) |
+| Silent | Fine-tuning | 0/1000 | 0 | 0 | 5.736 | 0.1626 | 15.2% | 1.0% (33/3434) |
+
+[Crossing tower exports](spirejoy/results/graph35-exchange.json) on 256 starts per hero locates most of the extra floors in combat. The final policy rarely skips even with the graph disabled. In a separate [paired draft probe](spirejoy/results/graph35-skip.json), skipping beat the conditional pick distribution on mean J for 39 of 95 Ironclad menus and 27 of 80 Silent menus. Four additional continuation streams per action limit the precision of each comparison.
+
+## Separate combat study
+
+All five arms resume one [self-play checkpoint](spirejoy/results/graph32-origin.json) with 12,800 natural runs. Each arm resets Adam and runs 64 batches, 2,048 natural paths. Three paired continuations price every legal action on sampled draft menus. Only the victory control trains exclusively on W. The other arms use
 
 ~~~text
-W = full-run victory
-Early = .5 (W + J) + .15 any_elite + .35 act1
-Later = .5 (W + J) + .10 act1 + .20 act2 + .20 clip((floor - 1) / 48, 0, 1)
-Loss = .30 draft + .15 other + .20 combat + .35 local + .12 replay + optional pairwise term
+Terminal = .5 (W + J) + .10 act1 + .20 act2 + .20 clip((floor - 1) / 48, 0, 1)
+Loss = .30 draft + .15 other + .20 combat + .35 local + replay_weight × replay
 ~~~
 
-The victory control uses W, drops local and replay training and assigns .55 to run-level combat. Draft advantages subtract the old policy expectation from each action's mean score. Sampled combat decisions include all legal actions. Hard encounters use four attempts from the first decision. PPO clips ratios to [0.8, 1.2] with at most two passes, a 0.012 KL stop and learning rate 0.00065.
+The eight-turn arm truncates combat evidence at turn eight. The other scoring arms use every recorded turn. Local combat compares all actions at selected decisions using .45 battle victory + .20 battle J. Four replays per elite or boss compare each battle outcome to the mean of its three peers. In the failure-credit arms only, four losses receive .35 D / (100 + D) before centering, using confirmed damage D. Replay weight is .12 or .36 in the triple arm. The victory control retains the run-level weights of the strict control.
 
-Two arms add a [pairwise term](spirejoy/g34_train.py) to Later. A repeated winner beats every other action on all three draws with an initial probability below 1%. The single winner arm randomly samples as many rare first-draw winners as there are repeated winners in its own batch. The realized counts may differ across policies. The term sums softplus(old top logit minus challenger logit), scaled by 0.01 and divided by all swept menus. Both scores use the current network and the same graph adjustment as rollout.
-
-## Evaluation
-
-One sample for each of two blocks of 500 held-out A10 openings per hero. No search or retries. Linked clears average the fraction of fights won with a productive resource transfer during the first three turns. J is a proxy with no human calibration. No arm won a full run. Enjoyable wins per start are zero and the proportion among wins is undefined. The victory control made zero updates. Its tests reuse the identical starting export.
-
-| Hero | Policy | A10-wins | Act-1-clears | Act-2-clears | Mean-floor | J | Linked-clears | Skip |
+| Hero | Policy | A10-wins | Act-1-clears | Act-2-clears | Mean-floor | J-full | Linked-clears | Skip |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | Victory only | 0/1000 | 57 | 0 | 11.439 | 0.2426 | 23.8% | 0.0% (3/6042) |
-| Ironclad | Early milestones | 0/1000 | 45 | 0 | 10.894 | 0.2374 | 23.8% | 0.1% (4/5871) |
-| Ironclad | Later milestones | 0/1000 | 63 | 0 | 11.504 | 0.2514 | 26.3% | 0.0% (1/6008) |
-| Ironclad | Single winner | 0/1000 | 42 | 0 | 10.721 | 0.2193 | 18.9% | 2.4% (131/5545) |
-| Ironclad | Repeated winner | 0/1000 | 51 | 0 | 10.642 | 0.2247 | 20.7% | 3.8% (217/5644) |
-| Silent | Victory only | 0/1000 | 12 | 0 | 9.648 | 0.2975 | 47.4% | 0.0% (0/5074) |
-| Silent | Early milestones | 0/1000 | 11 | 0 | 9.373 | 0.2946 | 46.0% | 0.0% (1/5117) |
-| Silent | Later milestones | 0/1000 | 20 | 0 | 9.720 | 0.2960 | 46.2% | 0.0% (1/5096) |
-| Silent | Single winner | 0/1000 | 7 | 0 | 9.164 | 0.2552 | 36.5% | 3.1% (145/4734) |
-| Silent | Repeated winner | 0/1000 | 3 | 0 | 9.083 | 0.2749 | 42.5% | 3.1% (149/4751) |
+| Ironclad | Victory only | 0/1000 | 64 | 0 | 11.534 | 0.2427 | 23.7% | 0.0% (1/5996) |
+| Ironclad | Eight turns | 0/1000 | 86 | 0 | 12.178 | 0.2495 | 25.0% | 0.0% (1/6323) |
+| Ironclad | All turns | 0/1000 | 60 | 0 | 11.926 | 0.2535 | 26.0% | 0.0% (1/6192) |
+| Ironclad | Failure credit | 0/1000 | 79 | 1 | 12.112 | 0.2473 | 23.8% | 0.0% (1/6378) |
+| Ironclad | Triple replay | 0/1000 | 85 | 1 | 12.529 | 0.2309 | 19.9% | 0.0% (1/6502) |
+| Silent | Victory only | 0/1000 | 12 | 0 | 9.976 | 0.2978 | 46.5% | 0.0% (1/5172) |
+| Silent | Eight turns | 0/1000 | 17 | 0 | 10.066 | 0.3093 | 47.8% | 0.0% (0/5259) |
+| Silent | All turns | 0/1000 | 14 | 0 | 10.369 | 0.3097 | 46.9% | 0.0% (0/5378) |
+| Silent | Failure credit | 0/1000 | 13 | 0 | 9.633 | 0.3016 | 47.5% | 0.0% (0/5114) |
+| Silent | Triple replay | 0/1000 | 22 | 0 | 10.528 | 0.2860 | 45.7% | 0.0% (1/5427) |
 
-Compare one training initialization only. The selection rule prioritizes more complete wins, then more Act 2 clears without fewer Act 1 clears in aggregate. The same blocks inform model selection and reporting.
+The selection rule favors full wins, then more Act 2 clears without fewer Act 1 clears. The triple replay arm passed the same rule on independent openings. It cleared Act 1 in 121 of 2,000 confirmation runs versus 73 for the control, but only one Ironclad run cleared Act 2. Silent discard sequences with a witnessed payoff fell from 281 to 214 runs out of 1,000. This is a progression checkpoint with a measurable tradeoff. One training seed limits generalization.
+
+[Protocol](spirejoy/GRAPH35_PLAN.md) · [Fixed menus](spirejoy/results/graph35-fixed64.json) · [Graph sensitivity](spirejoy/results/graph35-graph.json) · [Matched encounters](spirejoy/results/graph35-challenge.json) · [Boss replays](spirejoy/results/graph35-cases.json)
 
 ## Offline replay
 
-The local Apple Silicon package contains the simulator runner, five actor exports, training checkpoints, rule scorer and aggregated results. It does not install a live advisor.
+The local Apple Silicon experiment kit contains nine actor exports, PyTorch checkpoints, an offline simulator, the rule scorer and aggregate results. Specify finetune to use the strict two-stage checkpoint. The default is the selected checkpoint from the separate combat study. The JSON field complete_j measures full-window J. The field extended is the eight-turn variant. The field joy preserves the original scoring reference.
 
 ~~~sh
-chmod +x scratch34
-uv run --no-project python play.py Silent 124303000
-uv run --no-project python play.py Ironclad 124901000 --model horizon --trace example.json
-uv run --no-project python play.py Silent 124303000 --model confirm --no-graph
+chmod +x scratch35
+uv run --no-project python play.py Silent 125303000 --model pretrain
+uv run --no-project python play.py Silent 125303000 --model finetune
+uv run --no-project python play.py Silent 125303000 --model finetune --no-graph
+uv run --no-project python play.py Ironclad 125901000 --model focus --trace example.json
 ~~~
 
 ## Reproduction
 
-Run from spirejoy with fresh run directories. The simulator source tree, content tables, encoder and graph mapping are required. The following commands reconstruct the shared starting weights, build private runners and execute the evaluation. The victory control and starting point are identical in this run.
+Run from spirejoy with fresh run directories, a compatible simulator source tree, content tables, encoder and graph mapping. The strict model requires no parent checkpoint. The commands below also reconstruct the independent combat study and the held-out diagnostic panels.
 
 ~~~sh
 uv run --locked python g26_build.py
@@ -124,18 +141,29 @@ uv run --locked --with torch python g32_train.py bridge 2
 uv run --locked python g32_counter.py build
 uv run --locked python g33_probe.py build
 uv run --locked python g34_build.py
-mkdir -p runs/g34
-uv run --locked python g34_retry.py 4
-for arm in win bridge horizon single confirm; do
-  uv run --locked --with torch python g34_train.py "$arm" 2
+mkdir -p runs/g35
+uv run --locked python g35_probe.py build
+for arm in fresh victory; do
+  uv run --locked --with torch python g35_fresh.py "$arm" 2
 done
-uv run --locked python g34_menus.py 4
-uv run --locked python g34_eval.py 6 pre bridge horizon single confirm
-uv run --locked --with torch python g34_fixed.py 16
-uv run --locked --with torch python g34_fixed.py
-uv run --locked --with torch python g34_report.py
-uv run --locked python g34_cases.py 4
-uv run --locked --with torch python g34_specificity.py
-uv run --locked python g34_sources.py
-uv run --locked python g34_release.py
+uv run --locked --with torch python g35_strict.py 4
+uv run --locked python g35_exchange.py 4
+uv run --locked python g35_receipts.py
+uv run --locked --with torch python g35_skip.py 3
+uv run --locked python g35_menus.py 4
+uv run --locked --with torch python g35_stage_audit.py
+for arm in win early full dense focus; do
+  uv run --locked --with torch python g35_train.py "$arm" 2
+done
+uv run --locked --with torch python g35_fixed.py 32
+uv run --locked --with torch python g35_fixed.py 64
+uv run --locked python g35_eval.py 5 pre early full dense focus
+uv run --locked python g35_graph.py 4
+for arm in pre early full dense focus; do
+  uv run --locked python g35_challenge.py "$arm" 4
+done
+uv run --locked python g35_challenge.py report
+uv run --locked --with torch python g35_report.py main 7
+uv run --locked python g35_report.py extra 6
+uv run --locked python g35_release.py
 ~~~

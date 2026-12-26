@@ -12,7 +12,9 @@ from joyrm.curriculum29 import local
 from v9_data import decode
 
 
-def collect(policy, hero, opening, stream, path, sweep, rehearse):
+def collect(
+    policy, hero, opening, stream, path, sweep, rehearse, *, full=False, auxiliary=None
+):
     env = dict(
         os.environ,
         VECLIB_MAXIMUM_THREADS="1",
@@ -40,8 +42,10 @@ def collect(policy, hero, opening, stream, path, sweep, rehearse):
         timeout=180,
     )
     g, *forks = map(json.loads, raw.splitlines())
-    rounds, stats = practice(g, side, 4) if rehearse else ([], Counter())
-    panels = panel(g, "settled")
+    rounds, stats = (
+        practice(g, side, 4, auxiliary=auxiliary) if rehearse else ([], Counter())
+    )
+    panels = panel(g, "settled", full=full)
     edges = {r[0]: r[4] for r in g["kg"]}
     rows = []
     for r in decode(path):
@@ -78,7 +82,10 @@ def collect(policy, hero, opening, stream, path, sweep, rehearse):
             ) or any("cap" in x for x in forks):
                 raise ValueError("factual mismatch or capped branch")
             r["trials"] = [
-                [dict(outcome(x), floor=x["floor"]) for x in forks[t * n : (t + 1) * n]]
+                [
+                    dict(outcome(x, full=full), floor=x["floor"])
+                    for x in forks[t * n : (t + 1) * n]
+                ]
                 for t in range(3)
             ]
     info = dict(
@@ -88,6 +95,6 @@ def collect(policy, hero, opening, stream, path, sweep, rehearse):
         floor=g["floor"],
         steps=g["end"],
         cap=int("cap" in g),
-        **outcome(g),
+        **outcome(g, full=full),
     )
     return info, rows, rounds, stats

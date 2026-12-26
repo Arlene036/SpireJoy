@@ -8,7 +8,7 @@ from pathlib import Path
 from g30_build import BIN
 from joyrm.combat28 import score
 from joyrm.scratch27 import evaluate
-from joyrm.settled30 import credit, scalar
+from joyrm.settled30 import credit, scalar, window
 from joyrm.settled30 import evaluate as extended
 from v9_data import decode
 
@@ -25,7 +25,7 @@ def phase(arm, i):
     return "win" if arm == "win" else "boss" if i < 48 else "joint"
 
 
-def panel(game, arm):
+def panel(game, arm, *, full=False):
     out = {}
     for idx, j, turn, start, actual, options in game["combat_panel"]:
         b = game["bosses"][str(j)]
@@ -53,7 +53,7 @@ def panel(game, arm):
             v["hard"] = b["room"] in ("elite", "boss")
             v["extended"] = False
             if arm == "settled":
-                axes, _ = credit(trial)
+                axes, _ = credit(trial, limit=window(trial, full))
                 v["extended"] = scalar(axes) > v["joy"] + 1e-9
                 v["joy"] = scalar(axes)
             values.append(v)

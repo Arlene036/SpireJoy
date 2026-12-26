@@ -17,23 +17,27 @@ from v8_collect import digest
 def history(k):
     from g34_train import hashes
 
-    root = OUT / k
+    return verified_run(k, OUT, PRE, STEPS, POLICIES, hashes())
+
+
+def verified_run(k, out, parent, steps, policies, source):
+    root = out / k
     protocol = json.loads((root / "protocol.json").read_text())
-    initial = identity(PRE)
+    initial = identity(parent)
     if protocol != {
         "arm": k,
         "start": initial,
-        "parent": identity(PRE),
-        "source": hashes(),
-        "steps": STEPS,
+        "parent": identity(parent),
+        "source": source,
+        "steps": steps,
     }:
         raise ValueError("bad initialization")
     logs = list(map(json.loads, (root / "history.jsonl").read_text().splitlines()))
-    if len(logs) != STEPS or json.loads(
+    if len(logs) != steps or json.loads(
         (root / "complete.json").read_text()
-    ) != identity(POLICIES[k]):
+    ) != identity(policies[k]):
         raise ValueError("unfinished")
-    if identity(POLICIES[k])["edges"] != initial["edges"]:
+    if identity(policies[k])["edges"] != initial["edges"]:
         raise ValueError("changed graph")
     for i, r in enumerate(logs):
         if (
@@ -57,7 +61,7 @@ def history(k):
         if any(x["cap"] for x in r["cells"].values()):
             raise ValueError("capped training run")
     blocks = []
-    for i in range(0, STEPS, 16):
+    for i in range(0, steps, 16):
         rows = logs[i : i + 16]
         stats = {
             key: sum(x[key] for x in rows)
@@ -101,7 +105,7 @@ def seq_cell(rows, vocab):
     return x
 
 
-def select(cells, equal):
+def select(cells, equal, arms=ARMS):
     def score(k):
         return tuple(
             sum(cells[k][h][metric] for h in HEROES)
@@ -111,7 +115,7 @@ def select(cells, equal):
     w, b, a = score("pre")
     options = [
         k
-        for k in ARMS
+        for k in arms
         if score(k)[0] > w
         or (score(k)[0] == w and score(k)[1] > b and score(k)[2] >= a)
     ]

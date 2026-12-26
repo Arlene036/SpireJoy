@@ -10,6 +10,12 @@ from v9_score import raw
 WEIGHTS = {"burst": 0.35, "chain": 0.30, "flow": 0.20, "reuse": 0.15}
 
 
+def window(b, full):
+    if not full:
+        return 8
+    return max(8, max((event[0] for _, event in b["events"]), default=0))
+
+
 def scalar(axes):
     return sum(axes[k] * w for k, w in WEIGHTS.items())
 
@@ -22,7 +28,7 @@ def statuses(snapshot):
     }
 
 
-def trace(b, *, shifted=False):
+def trace(b, *, shifted=False, limit=8):
     """Only match fully observed poison stacks. Shift is a falsification control.
 
     An unrelated increase, source ambiguity or a changed status ID invalidates the match.
@@ -53,7 +59,7 @@ def trace(b, *, shifted=False):
         return observed
 
     for i, (t, _, _, a) in events:
-        if t > 8:
+        if t > limit:
             break
         tag = a[0]
         if tag == "play":
@@ -140,17 +146,17 @@ def trace(b, *, shifted=False):
     return ticks, edges
 
 
-def credit(b, base=None):
-    base = fight(b) if base is None else base
+def credit(b, base=None, *, limit=8):
+    base = fight(b, limit=limit) if base is None else base
     if not any(
         e[0] == "flash" or (e[0] == "hit" and not e[4])
         for _, (_, _, _, e) in b["events"]
     ):
         return base, Counter()
-    ticks, links = trace(b)
+    ticks, links = trace(b, limit=limit)
     if not ticks and not links:
         return base, Counter()
-    path = raw(b, 8, True)
+    path = raw(b, limit, True)
     events = b["events"]
     nodes = path["nodes"]
     hits = Counter()
@@ -185,9 +191,12 @@ def credit(b, base=None):
     result = dict(base)
     result["burst"] = min(1, max(hits.values(), default=0) / 60)
     if result["burst"]:
-        all_edges = {t: set(path["edges"].get(t, [])) | extension[t] for t in range(9)}
+        all_edges = {
+            t: set(path["edges"].get(t, [])) | extension[t] for t in range(limit + 1)
+        }
         result["chain"] = min(
-            1, max(len(all_edges[t] | all_edges[t - 1]) for t in range(1, 9)) / 3
+            1,
+            max(len(all_edges[t] | all_edges[t - 1]) for t in range(1, limit + 1)) / 3,
         )
     if any(result[k] < base[k] for k in base):
         raise ValueError("lost a witnessed contribution")
@@ -195,9 +204,9 @@ def credit(b, base=None):
     return result, evidence
 
 
-def evaluate(game):
+def evaluate(game, *, full=False):
     r = baseline(game)
-    rows = [credit(b)[0] for b in game["bosses"].values()]
+    rows = [credit(b, limit=window(b, full))[0] for b in game["bosses"].values()]
     if rows:
         r["axes"] = {k: mean(x[k] for x in rows) for k in WEIGHTS}
         r["joy"] = scalar(r["axes"])

@@ -99,7 +99,7 @@ def prepare(episodes, arm, rng):
     return natural, selected, audit
 
 
-def optimize(net, opt, episodes, arm, rng):
+def optimize(net, opt, episodes, arm, rng, *, replay_scale=1.0):
     practice = arm != "win"
     natural, selected, audit = prepare(episodes, arm, rng)
     panels = [r for _, rows, _, _ in episodes for r in rows if "tactics" in r]
@@ -120,7 +120,8 @@ def optimize(net, opt, episodes, arm, rng):
             for g in groups
         ]
         groups.extend(tactical(panels))
-        groups.extend(rehearsal([v for x in episodes for v in x[2]]))
+        for group in rehearsal([v for x in episodes for v in x[2]]):
+            groups.append((*group[:-1], group[-1] * replay_scale))
     if selected:
         sample, better, top, _ = zip(*selected, strict=True)
         inputs, edge, old_z, mask = batch(sample)

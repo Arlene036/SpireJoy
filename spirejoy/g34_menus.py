@@ -37,7 +37,7 @@ def score(game):
     ]
 
 
-def trace(item):
+def trace(item, *, root=ROOT, evaluate=score):
     hero, start = item
     actual = collect(PRE, hero, start, STREAM)[1]
     menu = next(
@@ -45,7 +45,7 @@ def trace(item):
     )
     if not menu:
         return None
-    path = ROOT / f"{hero}-{start}.bin"
+    path = root / f"{hero}-{start}.bin"
     env = dict(
         os.environ,
         VECLIB_MAXIMUM_THREADS="1",
@@ -100,14 +100,14 @@ def trace(item):
         "edge": graph[4],
         "opts": menu[2],
         "actual": menu[3],
-        "values": np.asarray([score(v) for v in rows]).reshape(5, n, 7).tolist(),
+        "values": np.asarray([evaluate(v) for v in rows]).reshape(5, n, 7).tolist(),
     }
-    read_row(result)
+    read_row(result, root=root)
     return result
 
 
-def read_row(entry):
-    path = ROOT / f"{entry['hero']}-{entry['opening']}.bin"
+def read_row(entry, *, root=ROOT):
+    path = root / f"{entry['hero']}-{entry['opening']}.bin"
     if digest(path) != entry["file"]:
         raise ValueError("corrupt panel")
     (row,) = [r for r in decode(path) if r["index"] == entry["index"]]

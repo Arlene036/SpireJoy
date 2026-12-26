@@ -6,9 +6,9 @@ from statistics import mean
 from v9_score import raw
 
 
-def fight(b):
+def fight(b, *, limit=8):
     """Require a witnessed resource transfer on a repeat before crediting reuse."""
-    path = raw(b, k=8, detail=True)
+    path = raw(b, k=limit, detail=True)
     damage = Counter()
     useful = set()
     for pos, play, amount in path["ledger"]:

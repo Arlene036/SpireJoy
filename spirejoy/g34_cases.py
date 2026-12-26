@@ -31,12 +31,12 @@ def one(path, hero, start):
     }
 
 
-def inspect(arm, report, workers):
-    path = POLICIES[arm]
+def inspect(arm, report, workers, *, reader=read, policies=POLICIES):
+    path = policies[arm]
     model = identity(path)
     if model != report["locks"][arm]["model"]:
         raise ValueError("wrong export")
-    rows = read("pre" if arm == "win" and report["win_equal_pre"] else arm)
+    rows = reader("pre" if arm == "win" and report["win_equal_pre"] else arm)
     data = {"model": model}
     with ThreadPoolExecutor(workers) as pool:
         for h in HEROES:
