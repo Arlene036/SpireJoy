@@ -53,9 +53,9 @@ def events_after(b, name):
     }
 
 
-def compare(job):
+def compare(job, *, configure=settings):
     h, r, n, ids = job
-    cmd, env = settings("full", h, r["opening"], False)
+    cmd, env = configure("full", h, r["opening"], False)
     env.update(SPIRE_FORK53="1,2", SPIRE_REPS53=str(REPS), SPIRE_TRAIL54="1")
     with TemporaryDirectory() as t:
         p = Path(t) / "first.bin"

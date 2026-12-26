@@ -8,10 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
+import g54_eval
 from g26_eval import HEROES
-from g54_eval import file, read
-from g54_play import BASE, settings, stamp
-from g54_prefix import TEST
 from g54_runner import BIN
 from v8_collect import digest
 
@@ -31,17 +29,19 @@ strict 为纯终局两阶段，win 是同起点纯胜负。off 只关闭推理�
 """
 
 
-def archive():
-    final = BASE / "Scratch54.zip"
+def archive(study=g54_eval, version=54, guide=START, extra=()):
+    file, read, settings, stamp = study.file, study.read, study.settings, study.stamp
+    base_dir, opening = study.BASE, study.TEST[0]
+    final = base_dir / f"Scratch{version}.zip"
     dest = final.with_suffix(".partial")
-    report = json.loads(Path("results/graph54.json").read_text())
-    usage = json.loads(Path("results/graph54-usage.json").read_text())
+    report = json.loads(Path(f"results/graph{version}.json").read_text())
+    usage = json.loads(Path(f"results/graph{version}-usage.json").read_text())
     if any(report["files"][k] != x["records"] for k, x in usage.items()):
         raise ValueError("usage records changed")
-    probes = json.loads(Path("results/graph54-choices.json").read_text())
+    probes = json.loads(Path(f"results/graph{version}-choices.json").read_text())
     if (
         probes["source"] != report["files"]["full"]
-        or digest(Path("results/graph54-audit.json")) != report["audit"]
+        or digest(Path(f"results/graph{version}-audit.json")) != report["audit"]
     ):
         raise ValueError("changed post-hoc evidence")
     keys = report["locks"]
@@ -59,7 +59,7 @@ def archive():
     for key in keys:
         if stamp(key) != keys[key] or digest(file(key)) != report["files"][key]:
             raise ValueError("actor or record changed")
-        cmd, env = settings(key, "Silent", TEST[0], audit=False)
+        cmd, env = settings(key, "Silent", opening, audit=False)
         expected[key] = {h: items[0] for h, items in read(key).items()}
         options = {
             k: env[k]
@@ -94,19 +94,20 @@ def archive():
         ):
             z.write(Path("..") / f, f)
         for p in (
-            "GRAPH54_PLAN.md",
+            f"GRAPH{version}_PLAN.md",
             "joyrm/settled30.py",
             "joyrm/scratch27.py",
-            "results/graph54.json",
-            "results/graph54-audit.json",
-            "results/graph54-usage.json",
-            "results/graph54-choices.json",
+            f"results/graph{version}.json",
+            f"results/graph{version}-audit.json",
+            f"results/graph{version}-usage.json",
+            f"results/graph{version}-choices.json",
+            *extra,
         ):
             z.write(p)
         z.write(BIN, "horizon54")
         z.write("g54_demo.py", "play.py")
         z.writestr("actors.json", json.dumps(actors, indent=2))
-        z.writestr("START.md", START)
+        z.writestr("START.md", guide)
         for target, f in files.items():
             z.write(f, target)
         z.writestr("joyrm/__init__.py", "")
@@ -129,7 +130,7 @@ def archive():
         z.writestr(
             "README.md",
             "[离线运行](START.md)\n\n"
-            + re.sub(r"\]\(([^)]+)\)", url, Path("GRAPH54.md").read_text()),
+            + re.sub(r"\]\(([^)]+)\)", url, Path(f"GRAPH{version}.md").read_text()),
         )
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -143,7 +144,7 @@ def archive():
                 r = expected[key][h]
                 data = json.loads(
                     subprocess.check_output(
-                        [sys.executable, "play.py", h, str(TEST[0]), "--model", key],
+                        [sys.executable, "play.py", h, str(opening), "--model", key],
                         cwd=tmp,
                         timeout=180,
                     )

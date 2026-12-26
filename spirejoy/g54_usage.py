@@ -24,9 +24,9 @@ REPORT = (
 )
 
 
-def inspect(k, h, r, names):
+def inspect(k, h, r, names, *, configure=settings):
     with TemporaryDirectory() as folder:
-        cmd, env = settings(k, h, r["opening"], audit=False)
+        cmd, env = configure(k, h, r["opening"], audit=False)
         p = Path(folder) / "replay.bin"
         cmd[5:7] = ["trace-cal", p]
         g = json.loads(execute(cmd, env).stdout)

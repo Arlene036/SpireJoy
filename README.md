@@ -1,8 +1,8 @@
-# SpireJoy · Scratch 54
+# SpireJoy · Scratch 55
 
-**Can a victory signal reach the draft policy from the last fight?** In this experiment adding the victory term changed the top choice on one of 1,020 fixed draft menus. All 7,572 draft continuations lost. Only two Ironclad openings supplied final-boss decisions with different win rates across legal actions.
+**Can predicting the next three fights improve a draft?** On held-out Silent menus the new forecast reduced mean squared error for the next fight by 10.4% against a constant predictor. After removing differences between menus the reduction was just 0.3%. No configuration cleared an entire A10 run.
 
-[Full report and card pick rates](spirejoy/GRAPH54.md) · [Training and evaluation](spirejoy/results/graph54.json) · [Paired diagnostics](spirejoy/results/graph54-audit.json) · [Legal play windows](spirejoy/results/graph54-usage.json) · [First opportunity forks](spirejoy/results/graph54-choices.json)
+[Report and pick distributions](spirejoy/GRAPH55.md) · [Protocol](spirejoy/GRAPH55_PLAN.md) · [Run results](spirejoy/results/graph55.json) · [Forecast tests](spirejoy/results/graph55-audit.json) · [Usage](spirejoy/results/graph55-usage.json) · [Play opportunities](spirejoy/results/graph55-choices.json) · [Draft replays](spirejoy/results/graph55-offers.json)
 
 ## Policy
 
@@ -48,14 +48,18 @@ PUBLIC TOKENS     One bracket per token. Variable-length entity lists.
   Search on    Combat logits + blinded rollout scores → best legal action
   Search off   Sample an action from the tower distribution
 
-  Training                        Parameters receiving gradients
-  Draft fork returns → CE         Shared block, graph L, Build block and head
-  Combat rollouts    → CE         Shared block, Combat block and head
-  Last boss forks    → CE         Shared block, Combat block and head
-  End of run         → JoyRM      Fixed rules, no gradients to the judge
+  Training only, both towers
+     [optionᵢ 32] [global 32] [action kindᵢ 32]
+              ├── actor readout above → action cross-entropy
+              └── shared MLP 96 → 64 → SiLU → 7 sigmoid outputs
+                  [clear 1] [clear 2] [clear 3] [next boss]
+                  [chain] [productive draw] [supported reuse]
+
+  Independent JoyRM   Completed fight events → J at episode end
+                      Fixed rules, no trainable weights
 ~~~
 
-The optional planner samples three hidden-state completions from the public position. For each legal action, it takes the best of four random continuations per completion and averages across completions. The two-turn setting discounts the second turn's incremental score by half. Effective damage, blocks, kills, potion costs and combat outcomes determine this short-term score. The policy breaks close calls. The planner executes one action before recomputing. Planning requires extra compute.
+The optional planner samples three hidden-state completions from the public position. For each legal action, it takes the best of four random continuations per completion and averages across completions. The main evaluation uses one turn. An additional replay diagnostic discounts the second turn's incremental score by half. Effective damage, blocks, kills, potion costs and combat outcomes determine this short-term score. The policy breaks close calls. The planner executes one action before recomputing. Planning requires extra compute.
 
 ## Training
 
@@ -65,34 +69,43 @@ The optional planner samples three hidden-state completions from the public posi
 
 **Assisted training.** The parent starts from our own joy-only checkpoint and includes additional combat and draft practice followed by joint PPO. The map and remaining out-of-combat actors stay frozen during the additional fit. Their training included auxiliary progression objectives. The assisted and strict training budgets differ.
 
-[Three matched fits](spirejoy/g54_train.py) start from this parent with identical data, minibatch order and 384 AdamW steps. The offline objective combines 55% combat cross-entropy, 35% draft cross-entropy and 10% final-boss cross-entropy. It uses 27,132 combat decisions, 899 standard draft menus and 152 final-boss decision records. Short and long use one-turn and two-turn combat targets respectively. Mixed uses the long target and enables W in the additional fit.
+[Four additional fits](spirejoy/g55_train.py) use the same self-play initialization, batch order and 320 AdamW updates. They jointly train the combat and draft blocks offline. Each minibatch includes ten menus per hero per decision family. For each sampled menu the simulator tries all legal actions, including skipping where available. Two matched continuations per action yield 22,568 training trajectories from 2,544 eligible menus. Held-out diagnostics use three continuations on 633 different menus.
 
-- Combat targets mix 65% softmax over simulation scores at temperature 18 and 35% uniform over maximizing actions.
-- Draft and final-boss targets add mean (J + bW)/2 divided by temperature to the frozen parent logits before softmax. Only mixed sets b to one. Draft uses 0.015 and final combat uses 0.05. The final-boss term only updates combat and shared parameters directly.
+The training-only forecast head estimates the probabilities of clearing one, two and three fights and the next unresolved boss. It also predicts resource chains, productive draw and supported reuse. Define G as the mean of the four progression targets with double weight for the boss, normalized by five.
 
-## A10 evaluation
+- **Terminal** uses S = (J + W)/2. The prediction head sees detached features.
+- **Predict** lets the auxiliary loss update the towers while keeping S fixed.
+- **Joint** adds 0.20 G to S. This auxiliary objective leaves the independent JoyRM unchanged.
+- **Open** also removes the parent logit prior from the combat training target. It retains the parent initialization and the draft prior.
 
-Each row uses the same 1,000 new openings per hero. Counts below are cumulative progress from the first floor. Across 22,000 evaluations there were **zero victories**. Rule-based highlight wins per start were zero and their fraction among wins is undefined. One capped Ironclad run in the one-turn parent was reproduced and counted as a loss. No human preference evaluation was performed. The live advisor is unchanged.
+The draft label is softmax over parent logits plus mean S divided by 0.03. Combat mixes 65% of this distribution with 35% of the one-turn planner distribution at temperature 18. Each tower contributes half the total loss. Its loss is the action cross-entropy plus 0.4 times the forecast loss. Forecasts use binary cross-entropy plus twice the mean squared error after subtracting the within-menu mean error. No future observations enter the deployed policy.
 
-| Actor | Online planner | Ironclad Act I / II clears | Silent Act I / II clears | Ironclad mean J | Silent mean J |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Victory only (win) | Off | 0 / 0 | 0 / 0 | 0.0845 | 0.0796 |
-| Strict two-stage (strict) | Off | 0 / 0 | 0 / 0 | 0.1429 | 0.1757 |
-| Parent (raw) | Off | 16 / 0 | 2 / 0 | 0.2037 | 0.2482 |
-| Parent (team) | One turn | 165 / 2 | 74 / 1 | 0.2574 | 0.3145 |
-| Parent (dual) | Two turns | 172 / 1 | 68 / 0 | 0.2596 | 0.3093 |
-| Short (single) | Off | 18 / 0 | 1 / 0 | 0.1987 | 0.2405 |
-| Long (future) | Off | 12 / 0 | 2 / 0 | 0.2019 | 0.2480 |
-| Mixed (joint) | Off | 8 / 0 | 5 / 0 | 0.2028 | 0.2453 |
-| Mixed, graph off (off) | Off | 13 / 0 | 6 / 0 | 0.2029 | 0.2460 |
-| Long (guided) | Two turns | 152 / 2 | 73 / 0 | 0.2584 | 0.3147 |
-| Mixed (full) | Two turns | 156 / 0 | 68 / 0 | 0.2601 | 0.3140 |
+## A10 results
 
-**What transferred?** Turning off the graph at inference changed the top action on 30 of 1,020 fixed draft menus. Multiplying the graph features by four changed 87 relative to graph off, but lowered the estimated return against normal scale for both heroes under the fixed continuation policy.
+All 14 configurations used the same 1,000 held-out openings per hero. Each pair of columns shows Ironclad and Silent, respectively. J is the rule proxy averaged over all attempts. The highlight-win rate per attempt was zero throughout. The share among wins is undefined and no new human judgments were collected.
 
-**What did the last fight teach?** We replayed verified prefixes from practice runs and tried all 836 legal options across 152 final-boss menus with four continuations each. Only 11 menus had differing win rates. Adding W changed the target's top action on eight of those menus and the trained policy's top action on three. Reusing the same 38 prefixes with fresh policy streams gave the same single victory in 152 attempts for each of four actors. These conditional replays share four starting positions. They are excluded from the floor-one results.
+| Actor | First act cleared | Second act cleared | Run wins | Mean J |
+| --- | --- | --- | --- | --- |
+| win | 0 / 0 | 0 / 0 | 0 / 0 | 0.0854 / 0.0824 |
+| strict | 1 / 0 | 0 / 0 | 0 / 0 | 0.1457 / 0.1777 |
+| raw | 16 / 10 | 0 / 0 | 0 / 0 | 0.1999 / 0.2433 |
+| return | 15 / 4 | 0 / 0 | 0 / 0 | 0.1961 / 0.2356 |
+| predict | 19 / 6 | 0 / 0 | 0 / 0 | 0.1967 / 0.2355 |
+| joint | 7 / 6 | 0 / 0 | 0 / 0 | 0.1941 / 0.2367 |
+| off | 7 / 6 | 0 / 0 | 0 / 0 | 0.1945 / 0.2361 |
+| open | 0 / 0 | 0 / 0 | 0 / 0 | 0.1153 / 0.1230 |
+| team | 157 / 85 | 2 / 0 | 0 / 0 | 0.2573 / 0.3103 |
+| rplan | 172 / 99 | 3 / 1 | 0 / 0 | 0.2642 / 0.3178 |
+| pplan | 169 / 100 | 2 / 1 | 0 / 0 | 0.2631 / 0.3185 |
+| full | 163 / 101 | 1 / 1 | 0 / 0 | 0.2603 / 0.3128 |
+| poff | 163 / 104 | 2 / 2 | 0 / 0 | 0.2600 / 0.3131 |
+| oplan | 167 / 79 | 2 / 2 | 0 / 0 | 0.2584 / 0.3136 |
 
-**What did the policy actually play?** The mixed model with online planning drafted Master Planner in four runs and never played it despite 26 legal decisions. Forcing it at the first opportunity in each run produced 14 of 16 suffixes with a later discard. Only five showed a traceable automatic play of a newly marked card. Card names select post-evaluation diagnostics only. These tests cannot determine an optimal strategy.
+The strict comparison uses `win` and `strict`. In the assisted comparison `raw` is the parent and `team` adds one-turn planning. The planned versions of `return`, `predict`, `joint` and `open` are `rplan`, `pplan`, `full` and `oplan`. The graph is disabled at inference for `off` and `poff`, matched to `joint` and `full`.
+
+Adding planning to Joint improved first-act clearance by 15.6 and 9.5 percentage points. Relative to Terminal with the same planner, Joint lowered mean J by 0.00395 and 0.00500. Turning the graph on changed the top choice on 11 of 314 held-out draft menus. Scaling it by four changed 33 relative to graph-off, with lower estimated continuation scores for both heroes than at normal strength.
+
+**Post-evaluation check.** On 24 distinct missed Master Planner offers we replayed every legal option under four matched streams. Holding the initial draft choice fixed to that option, the one-turn planner played it in 3 of 96 continuations and the two-turn planner in 16. We traced subsequent marked-card activations in 0 and 4 continuations respectively. Both cleared the next boss 9 times. This test was conducted after training and is excluded from all training data. The live advisor remains unchanged.
 
 ## Reproduction
 
@@ -121,22 +134,16 @@ uv run --locked python g53_data.py 9 train panel
 uv run --locked --with torch python g53_nav.py
 uv run --locked --with torch python g53_plain.py
 uv run --locked --with torch python g53_ppo.py 5 edge plain
-uv run --locked python g54_prefix.py 8
 uv run --locked python g54_runner.py
-uv run --locked python g54_roll.py 8
-uv run --locked python g54_late.py 8
-uv run --locked python g54_probe.py
-uv run --locked python g54_bank.py 7
-uv run --locked python g54_terminal.py 7
-uv run --locked --with torch python g54_train.py
-uv run --locked python g54_tail.py build
-uv run --locked python g54_tail.py 4
-uv run --locked --with torch python g54_audit.py
-uv run --locked python g54_eval.py 8 win strict raw team dual single future joint off guided full
-uv run --locked python g54_usage.py
-uv run --locked python g54_choices.py 6
-uv run --locked python g54_report.py
-uv run --locked python g54_release.py
+uv run --locked python g55_bank.py 9 train panel
+uv run --locked --with torch python g55_train.py
+uv run --locked --with torch python g55_audit.py
+uv run --locked python g55_suite.py 9 win strict raw team return predict joint off rplan pplan full poff open oplan
+uv run --locked python g55_review.py 6
+uv run --locked python g55_windows.py
+uv run --locked python g55_offers.py 6
+uv run --locked python g55_report.py
+uv run --locked python g55_release.py
 ~~~
 
-The Apple Silicon research bundle is written to `spirejoy/runs/g54/Scratch54.zip`. Extract it and follow `START.md`. The packager replays every actor on both heroes and checks the pick sequence, floor, outcome and terminal J. Source and summary results are published. The simulator, local weights and raw trajectories stay local.
+The Apple Silicon research bundle is written to `spirejoy/runs/g55/Scratch55.zip`. Extract it and follow `START.md`. Packaging checks all 28 actor and hero combinations against the recorded first opening, including the draft sequence, floor, outcome and terminal J. The code and aggregate results are published. The simulator, local weights and raw trajectories remain local.
