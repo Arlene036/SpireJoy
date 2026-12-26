@@ -24,7 +24,7 @@ REPORT = (
 )
 
 
-def inspect(k, h, r, names, *, configure=settings):
+def inspect(k, h, r, names, *, configure=settings, sampled=False):
     with TemporaryDirectory() as folder:
         cmd, env = configure(k, h, r["opening"], audit=False)
         p = Path(folder) / "replay.bin"
@@ -60,7 +60,9 @@ def inspect(k, h, r, names, *, configure=settings):
                 y["policy_best"] += int(hit[v["logits"].argmax()])
                 if idx in probes:
                     _, fight, turn, _, _, table, _, decision = probes[idx]
-                    if v["a"] != decision:
+                    if (decision is None) != sampled or (
+                        not sampled and v["a"] != decision
+                    ):
                         raise ValueError("decision mismatch")
                     turns[n].add((fight, turn))
                     q = np.asarray(table).sum(0)

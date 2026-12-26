@@ -1,115 +1,114 @@
-# SpireJoy · Scratch 55
+# SpireJoy · Scratch 56
 
-**Can predicting the next three fights improve a draft?** On held-out Silent menus the new forecast reduced mean squared error for the next fight by 10.4% against a constant predictor. After removing differences between menus the reduction was just 0.3%. No configuration cleared an entire A10 run.
+SpireJoy studies whether joint deck building and combat can learn from a terminal enjoyment score before the agent wins a run. Both characters start from the same randomly initialized policy. There are no champion weights, human action labels or card-specific incentives.
 
-[Report and pick distributions](spirejoy/GRAPH55.md) · [Protocol](spirejoy/GRAPH55_PLAN.md) · [Run results](spirejoy/results/graph55.json) · [Forecast tests](spirejoy/results/graph55-audit.json) · [Usage](spirejoy/results/graph55-usage.json) · [Play opportunities](spirejoy/results/graph55-choices.json) · [Draft replays](spirejoy/results/graph55-offers.json)
+**Result.** On 1,000 held-out A10 starts per hero, two-stage PPO and two-turn search raised Act 1 clears from 35 to 159 for Ironclad and from 9 to 49 for Silent against the matched win-only control. No configuration won a run. The policy almost stopped skipping rewards. The win term supplied no gradient, so this experiment cannot establish the benefit of adding wins in stage two.
+
+[Detailed results and community picks](spirejoy/GRAPH56.md) · [Protocol](spirejoy/GRAPH56_PLAN.md) · [Matched trials](spirejoy/results/graph56.json) · [Fixed menus](spirejoy/results/graph56-audit.json) · [Replay validation](spirejoy/results/graph56-validate.json) · [Usage](spirejoy/results/graph56-usage.json) · [Post-test replay](spirejoy/results/graph56-case.json)
 
 ## Policy
 
-Ironclad and Silent share a two-tower Transformer. Every bracket in the input represents one public entity or action. Entity lists vary by state. The draft tower projects ten directed graph features for each option, based on the current deck, acquisition history and available choices. Missing relationships contribute zero. The learned projection enters the option token before the second attention block. The assisted actor has no direct graph score. The graph targets v0.115.0 and the simulator targets v0.111.0, so entity mapping remains a limitation.
-
 ~~~text
-PUBLIC TOKENS     One bracket per token. Variable-length entity lists.
- Build   [run + hero] [map] [boss] [deck A ×2] [deck B+] [relic] [potion]
-         [take C+] [take D] [take E] [skip]
- Combat  [run + hero] [enemy] [power] [hand X] [pile] [play X] [end turn]
- Choice  [combat state ...] [discard Y] [discard Z]
+PUBLIC TOKENS   One bracket = one token. Entity lists vary with the state.
+ Build  [hero + run] [map node] [boss] [deck A ×2] [deck B+] [relic] [potion]
+        [take C+] [take D] [take E] [skip]
+ Combat [hero + run] [enemy] [power] [hand X] [pile] [play X] [end turn]
+ Choice [combat entities ...] [discard Y] [discard Z]
 
-          ID + kind + section + pools + numeric MLP
-          32 categorical fields, 210 numeric incl. 48 static
-                    [x0] [x1] [x2] ... [xn]    width 32
-                               |
-                    Shared Transformer block 1
-                   /                          \
-      Draft option tokens                 Combat tokens
-          + edgeᵢ L                         |
-          L learned 10 → 32                  |
-              |                              |
-       Build block 2B                 Combat block 2C
-              |                              |
-    [optionᵢ, h0, kindᵢ]             [optionᵢ, h0, kindᵢ]
-         shared MLP                      shared MLP
-          /     \                             |
-   card score   skip logit                 logit / 0.45
-       |           |                           |
-       |        sigmoid                        |
-       |           |                           |
-  card softmax   P(skip)                legal softmax
-       × (1 − P(skip))                play or secondary choice
+      Per token  ID / kind / section / pooled IDs + numeric MLP
+                 32 categorical fields, 210 numeric incl. 48 static
+                       [x0] [x1] [x2] … [xn]   width 32
+                                   |
+                        Shared Transformer block 1
+                    /                              \
+           Build block 2B                    Combat block 2C
+                RMSNorm                            RMSNorm
+      [option_i, global, kind_i]         [option_i, global, kind_i]
+           Build MLP → z_i                    Combat MLP → z_i
+                    |                              |
+         + 1.2 gap_i + 0.8 supply_i       + clip((Q_i − max Q)/12, −9, 0)
+           draft offers only                  combat lookahead only
+                    |                              |
+        softmax over legal options       softmax over legal options
+           including skip                     including end turn
 
-  Per block   U = RMSNorm(X)                   2 heads × 16
-              Q = U Wq, K = U Wk, V = U Wv
-              Y = X + SelfAttention(Q, K, V)
-              H = Y + SwiGLU(RMSNorm(Y))       32 → 80 → 32
+ Per block   U = RMSNorm(X)                     2 heads × 16
+             Q = U Wq, K = U Wk, V = U Wv
+             Y = X + SelfAttention(Q, K, V)
+             H = Y + SwiGLU(RMSNorm(Y))          32 → 80 → 32
 
-  Map only   [run] [map nodes ...] [option A] [option B] ...
-             frozen copy of embed + blocks 1, 2B + head → legal softmax
-  Other build decisions   frozen self-play actor → legal softmax
-  Search on    Combat logits + blinded rollout scores → best legal action
-  Search off   Sample an action from the tower distribution
-
-  Training only, both towers
-     [optionᵢ 32] [global 32] [action kindᵢ 32]
-              ├── actor readout above → action cross-entropy
-              └── shared MLP 96 → 64 → SiLU → 7 sigmoid outputs
-                  [clear 1] [clear 2] [clear 3] [next boss]
-                  [chain] [productive draw] [supported reuse]
-
-  Independent JoyRM   Completed fight events → J at episode end
-                      Fixed rules, no trainable weights
+ Training    Completed fight events → independent rule-based JoyRM → J
+             Matched trajectories + all legal forks → PPO for both towers
 ~~~
 
-The optional planner samples three hidden-state completions from the public position. For each legal action, it takes the best of four random continuations per completion and averages across completions. The main evaluation uses one turn. An additional replay diagnostic discounts the second turn's incremental score by half. Effective damage, blocks, kills, potion costs and combat outcomes determine this short-term score. The policy breaks close calls. The planner executes one action before recomputing. Planning requires extra compute.
+[The shared backbone](spirejoy/g26_model.py) embeds public state and legal options. The two attention blocks on each path use width 32 and two heads. The first is shared, the second is specific to build or combat. The logits of all legal actions are normalized together. The same fixed offsets are applied at sampling time and when [recomputing PPO probabilities](spirejoy/g56_train.py).
+
+**Draft.** A directed graph supplies a positive offset for candidates that fill a gap or already have support. Among ten available relation features only these two have nonzero coefficients. Acquisition order has no direct weight. The prior enters after the build readout and cannot send a relationship token through attention. Absent edges contribute zero. The graph targets v0.115.0 while the simulator targets v0.111.0.
+
+**Combat.** For each legal action the planner resamples hidden information in three worlds. Each world uses the best of four one-turn trials or two two-turn trials. World scores are averaged. The second turn receives half weight. The short rollout score covers effective damage, blocked and cancelled threats, kills, potion use and combat outcomes. Only the first action is executed. The comparison fixes the maximum number of simulated turn slots per candidate. Actual compute varies with early termination, branching and episode length.
 
 ## Training
 
-[JoyRM](spirejoy/joyrm/settled30.py) scores the entire combat history at run end, including failed runs. J averages four capped signals across fights. The weights are 35% for peak effective damage, 30% for resource chains that produce outcomes, 20% for productive draw and 15% for repeated use with support. The reward excludes named cards, health, deck size, skipping and graph agreement. Training uses no human gameplay, ratings or author-trained weights.
+The independent [rule-based reward model](spirejoy/joyrm/settled30.py) scores every completed trajectory, including losses. It averages per-fight capped scores for burst damage, witnessed resource chains, productive draw and supported reuse. Graph agreement, card names, remaining HP, deck size and skips earn no reward. Public gameplay observations motivated the delayed payoff check. They supply no training decisions or human ratings.
 
-**Strict comparison.** [PPO](spirejoy/g51_fresh.py) initializes both actors from the same random seed 511203 with static game content and a fixed graph prior. The control receives victory W alone for 4,096 episodes. The two-stage arm uses J/2 for 2,048 episodes with victory removed from all return calculations, then (J+W)/2 for 2,048 episodes. No main or fork trajectory won. The victory control received zero gradient updates and the second stage had no advantage from W. These are frozen checkpoints evaluated on new openings.
+$$
+J=\operatorname{mean}_{b}\left(0.35B_b+0.30C_b+0.20F_b+0.15E_bight)
+$$
 
-**Assisted training.** The parent starts from our own joy-only checkpoint and includes additional combat and draft practice followed by joint PPO. The map and remaining out-of-combat actors stay frozen during the additional fit. Their training included auxiliary progression objectives. The assisted and strict training budgets differ.
+$$
+R_1=J/2,\qquad R_2=(J+W)/2,\qquad R_{\mathrm{control}}=W
+$$
 
-[Four additional fits](spirejoy/g55_train.py) use the same self-play initialization, batch order and 320 AdamW updates. They jointly train the combat and draft blocks offline. Each minibatch includes ten menus per hero per decision family. For each sampled menu the simulator tries all legal actions, including skipping where available. Two matched continuations per action yield 22,568 training trajectories from 2,544 eligible menus. Held-out diagnostics use three continuations on 633 different menus.
-
-The training-only forecast head estimates the probabilities of clearing one, two and three fights and the next unresolved boss. It also predicts resource chains, productive draw and supported reuse. Define G as the mean of the four progression targets with double weight for the boss, normalized by five.
-
-- **Terminal** uses S = (J + W)/2. The prediction head sees detached features.
-- **Predict** lets the auxiliary loss update the towers while keeping S fixed.
-- **Joint** adds 0.20 G to S. This auxiliary objective leaves the independent JoyRM unchanged.
-- **Open** also removes the parent logit prior from the combat training target. It retains the parent initialization and the draft prior.
-
-The draft label is softmax over parent logits plus mean S divided by 0.03. Combat mixes 65% of this distribution with 35% of the one-turn planner distribution at temperature 18. Each tower contributes half the total loss. Its loss is the action cross-entropy plus 0.4 times the forecast loss. Forecasts use binary cross-entropy plus twice the mean squared error after subtracting the within-menu mean error. No future observations enter the deployed policy.
+Each training arm uses 128 batches of 32 main trajectories. Stage one masks the full-run win bit on both primary and branched trajectories for 64 batches. Stage two restores it. Matched streams use return differences. A sampled set of menus receives complete legal-action coverage, including skip where available. At each such menu the probability-weighted centered returns replace the sampled advantage. The clipped PPO loss uses a ratio range of 0.8 to 1.2 and weights of 0.30 for draft, 0.15 for other build choices and 0.55 for combat. The two towers share gradients. Adam uses a learning rate of 0.00065 and at most two updates per batch.
 
 ## A10 results
 
-All 14 configurations used the same 1,000 held-out openings per hero. Each pair of columns shows Ironclad and Silent, respectively. J is the rule proxy averaged over all attempts. The highlight-win rate per attempt was zero throughout. The share among wins is undefined and no new human judgments were collected.
+The same 1,000 opening seeds are used in each row. J includes failed runs. Highlight wins per start were zero. Highlight wins per victory are undefined. No human assessment was performed.
 
-| Actor | First act cleared | Second act cleared | Run wins | Mean J |
-| --- | --- | --- | --- | --- |
-| win | 0 / 0 | 0 / 0 | 0 / 0 | 0.0854 / 0.0824 |
-| strict | 1 / 0 | 0 / 0 | 0 / 0 | 0.1457 / 0.1777 |
-| raw | 16 / 10 | 0 / 0 | 0 / 0 | 0.1999 / 0.2433 |
-| return | 15 / 4 | 0 / 0 | 0 / 0 | 0.1961 / 0.2356 |
-| predict | 19 / 6 | 0 / 0 | 0 / 0 | 0.1967 / 0.2355 |
-| joint | 7 / 6 | 0 / 0 | 0 / 0 | 0.1941 / 0.2367 |
-| off | 7 / 6 | 0 / 0 | 0 / 0 | 0.1945 / 0.2361 |
-| open | 0 / 0 | 0 / 0 | 0 / 0 | 0.1153 / 0.1230 |
-| team | 157 / 85 | 2 / 0 | 0 / 0 | 0.2573 / 0.3103 |
-| rplan | 172 / 99 | 3 / 1 | 0 / 0 | 0.2642 / 0.3178 |
-| pplan | 169 / 100 | 2 / 1 | 0 / 0 | 0.2631 / 0.3185 |
-| full | 163 / 101 | 1 / 1 | 0 / 0 | 0.2603 / 0.3128 |
-| poff | 163 / 104 | 2 / 2 | 0 / 0 | 0.2600 / 0.3131 |
-| oplan | 167 / 79 | 2 / 2 | 0 / 0 | 0.2584 / 0.3136 |
+| Hero | Training and inference | Act 1 clears | Act 2 clears | Wins | Skip rate | Mean J |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Ironclad | Win only | 35 | 0 | 0 | 19.05% | 0.1750 |
+| Ironclad | Joy pretraining | 38 | 0 | 0 | 1.40% | 0.1904 |
+| Ironclad | Two stages, two turns | 159 | 6 | 0 | 0.22% | 0.2367 |
+| Ironclad | Graph off at test | 140 | 2 | 0 | 0.34% | 0.2345 |
+| Ironclad | Graph off throughout | 78 | 1 | 0 | 1.71% | 0.2152 |
+| Ironclad | Two stages, one turn | 181 | 12 | 0 | 0.33% | 0.2534 |
+| Ironclad | One-turn training, two-turn test | 176 | 6 | 0 | 0.32% | 0.2477 |
+| Ironclad | Two stages, search off | 0 | 0 | 0 | 0.47% | 0.0911 |
+| Silent | Win only | 9 | 0 | 0 | 21.40% | 0.1918 |
+| Silent | Joy pretraining | 14 | 1 | 0 | 1.44% | 0.2161 |
+| Silent | Two stages, two turns | 49 | 1 | 0 | 0.17% | 0.2903 |
+| Silent | Graph off at test | 46 | 0 | 0 | 0.20% | 0.2882 |
+| Silent | Graph off throughout | 33 | 1 | 0 | 1.24% | 0.2604 |
+| Silent | Two stages, one turn | 72 | 1 | 0 | 0.42% | 0.3119 |
+| Silent | One-turn training, two-turn test | 78 | 0 | 0 | 0.61% | 0.3004 |
+| Silent | Two stages, search off | 0 | 0 | 0 | 0.00% | 0.0909 |
 
-The strict comparison uses `win` and `strict`. In the assisted comparison `raw` is the parent and `team` adds one-turn planning. The planned versions of `return`, `predict`, `joint` and `open` are `rplan`, `pplan`, `full` and `oplan`. The graph is disabled at inference for `off` and `poff`, matched to `joint` and `full`.
-
-Adding planning to Joint improved first-act clearance by 15.6 and 9.5 percentage points. Relative to Terminal with the same planner, Joint lowered mean J by 0.00395 and 0.00500. Turning the graph on changed the top choice on 11 of 314 held-out draft menus. Scaling it by four changed 33 relative to graph-off, with lower estimated continuation scores for both heroes than at normal strength.
-
-**Post-evaluation check.** On 24 distinct missed Master Planner offers we replayed every legal option under four matched streams. Holding the initial draft choice fixed to that option, the one-turn planner played it in 3 of 96 continuations and the two-turn planner in 16. We traced subsequent marked-card activations in 0 and 4 continuations respectively. Both cleared the next boss 9 times. This test was conducted after training and is excluded from all training data. The live advisor remains unchanged.
+The matched win-only control received no updates. The scratch neural policy still depends heavily on search. Without search neither character cleared Act 1. Tests switch the graph off at inference and also retrain without the graph. A separate self-play control checks the search correction with a different training budget. The live advisor was not changed.
 
 ## Reproduction
 
-Run from `spirejoy/` with the matching [local simulator build trees and self-play prerequisites](spirejoy/GRAPH50_SETUP.md), game data and clean run folders. The strict baseline needs the scratch30 simulator. Auxiliary controls also require the project's self-play banks. The following commands cover the full comparison.
+Run inside `spirejoy/` with [the local simulator trees](spirejoy/GRAPH50_SETUP.md), the project environment and fresh output directories. These commands build the simulator variants and run the independently initialized policies. No external checkpoint is required for these arms.
+
+~~~sh
+uv run --locked python g56_runner.py
+uv run --locked python g56_mix.py
+uv run --locked --with torch python g56_train.py victory 3
+uv run --locked --with torch python g56_train.py deep 3
+uv run --locked --with torch python g56_train.py wide 3
+uv run --locked --with torch python g56_graph.py 4
+uv run --locked python g56_panel.py 2
+uv run --locked --with torch python g56_audit.py
+uv run --locked --with torch python g56_validate.py
+uv run --locked python g56_eval.py 6 win pre full off raw cold wide toWide toDeep bareWide noCancel
+uv run --locked python g56_cross.py 7
+uv run --locked python g56_case.py
+~~~
+
+For the complete report, the development pilot and auxiliary controls require the project's self-play banks. Build them first when missing. The auxiliary models never initialize the scratch policies.
+
+<details>
+<summary>Self-play prerequisites</summary>
 
 ~~~sh
 uv run --locked --with torch python g51_fresh.py fresh 3
@@ -137,13 +136,17 @@ uv run --locked --with torch python g53_ppo.py 5 edge plain
 uv run --locked python g54_runner.py
 uv run --locked python g55_bank.py 9 train panel
 uv run --locked --with torch python g55_train.py
-uv run --locked --with torch python g55_audit.py
-uv run --locked python g55_suite.py 9 win strict raw team return predict joint off rplan pplan full poff open oplan
-uv run --locked python g55_review.py 6
-uv run --locked python g55_windows.py
-uv run --locked python g55_offers.py 6
-uv run --locked python g55_report.py
-uv run --locked python g55_release.py
 ~~~
 
-The Apple Silicon research bundle is written to `spirejoy/runs/g55/Scratch55.zip`. Extract it and follow `START.md`. Packaging checks all 28 actor and hero combinations against the recorded first opening, including the draft sequence, floor, outcome and terminal J. The code and aggregate results are published. The simulator, local weights and raw trajectories remain local.
+</details>
+
+~~~sh
+uv run --locked python g56_pilot.py 6
+uv run --locked python g56_eval.py 6 base guard dual both
+uv run --locked python g56_credit.py 3
+uv run --locked python g56_review.py 4
+uv run --locked python g56_report.py
+uv run --locked python g56_release.py
+~~~
+
+The local Apple Silicon bundle is written to `spirejoy/runs/g56/Scratch56.zip`. Extract it and follow `START.md`. Packaging checks all 32 actor and hero combinations against the recorded first opening, including the draft sequence, floor, outcome and terminal J. Only the code and aggregate research results are committed. The simulator, weights and raw runs stay local.

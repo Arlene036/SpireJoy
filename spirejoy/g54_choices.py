@@ -53,7 +53,7 @@ def events_after(b, name):
     }
 
 
-def compare(job, *, configure=settings):
+def compare(job, *, configure=settings, sampled=False):
     h, r, n, ids = job
     cmd, env = configure("full", h, r["opening"], False)
     env.update(SPIRE_FORK53="1,2", SPIRE_REPS53=str(REPS), SPIRE_TRAIL54="1")
@@ -82,6 +82,10 @@ def compare(job, *, configure=settings):
             _, f, turn, _, act, table, _, picked = next(
                 x for x in g["probes51"] if x[0] == j
             )
+            if sampled:
+                if picked is not None:
+                    raise ValueError("unrequested action override")
+                picked = int(v["a"])
             cmd[5:7] = ["sweep", p, str(j)]
             b, *arms = map(json.loads, execute(cmd, env).stdout.splitlines())
             m = len(hit)

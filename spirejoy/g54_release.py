@@ -29,7 +29,7 @@ strict 为纯终局两阶段，win 是同起点纯胜负。off 只关闭推理�
 """
 
 
-def archive(study=g54_eval, version=54, guide=START, extra=()):
+def archive(study=g54_eval, version=54, guide=START, extra=(), *, binary=BIN):
     file, read, settings, stamp = study.file, study.read, study.settings, study.stamp
     base_dir, opening = study.BASE, study.TEST[0]
     final = base_dir / f"Scratch{version}.zip"
@@ -68,6 +68,7 @@ def archive(study=g54_eval, version=54, guide=START, extra=()):
                 "SPIRE_STREAM",
                 "SPIRE_BLIND51",
                 "SPIRE_EXTRA54",
+                "SPIRE_CANCEL56",
                 "SPIRE_GATE52",
                 "SPIRE_KIND53",
                 "VECLIB_MAXIMUM_THREADS",
@@ -104,7 +105,7 @@ def archive(study=g54_eval, version=54, guide=START, extra=()):
             *extra,
         ):
             z.write(p)
-        z.write(BIN, "horizon54")
+        z.write(binary, "horizon54")
         z.write("g54_demo.py", "play.py")
         z.writestr("actors.json", json.dumps(actors, indent=2))
         z.writestr("START.md", guide)
