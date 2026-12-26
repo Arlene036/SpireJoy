@@ -1,10 +1,10 @@
-# SpireJoy · Scratch 32
+# SpireJoy · Scratch 33
 
-A two-tower Transformer trains on self-play as Ironclad and Silent in *Slay the Spire 2*. A separate rule model scores combat events after each run. A directed graph adjusts the drafting policy. No author-trained weights, human actions or ratings enter training.
+A shared Transformer with separate build and combat towers learns from self-play as Ironclad and Silent. An independent rule model scores observed combat outcomes. A directed graph adjusts draft logits. Training uses no author-trained weights, human decisions or preference labels.
 
-**Research checkpoint.** The default Milestones actor cleared Act 1 on 64/1,000 Ironclad starts and 18/1,000 Silent starts. No actor cleared Act 2 or won A10. The share of enjoyable wins among wins is undefined. The scorer is a proxy for play patterns. Human enjoyment remains unverified. The live advisor is unchanged.
+**Research checkpoint.** No actor cleared A10. The retained policy passed Act 1 on 77/1,000 Ironclad starts and 10/1,000 Silent starts. It passed Act 2 once per hero. The fraction of enjoyable wins among wins remains undefined. Rule scores have no human calibration. The live game advisor is unchanged.
 
-[Full report and card distributions](spirejoy/GRAPH32.md) · [Experiment plan](spirejoy/GRAPH32_PLAN.md) · [Results](spirejoy/results/graph32.json) · [Weight provenance](spirejoy/results/graph32-origin.json) · [Common menus](spirejoy/results/graph32-fixed.json) · [Branch signals](spirejoy/results/graph32-support.json)
+[Report and card distributions](spirejoy/GRAPH33.md) · [Protocol](spirejoy/GRAPH33_PLAN.md) · [Results](spirejoy/results/graph33.json) · [Initialization](spirejoy/results/graph32-origin.json) · [Fixed menus](spirejoy/results/graph33-fixed.json) · [Replication](spirejoy/results/graph33-confirm.json)
 
 ## Architecture
 
@@ -36,7 +36,8 @@ COMBAT   [enemy] [power] [hand A] [hand B+] [pile] [play A → enemy] [end turn]
 
     Independent rule model → J from observed combat consequences
     Run outcomes → W, elite clear, Act 1 clear
-    Paired run PPO + legal-action panels + hard-fight replay PPO
+    Paired run PPO + local battle PPO + hard-fight replay PPO
+    Optional pairwise loss on draft and combat logits
                  gradients → both towers and shared block
 ~~~
 
@@ -59,55 +60,57 @@ There is no reward for a particular name, agreement with the graph, skipping, de
 
 ## Training
 
-The [provenance check](spirejoy/g32_origin.py) regenerates both initial networks from random seed 261206, compares each tensor and verifies the recorded checkpoint handoffs. The current five arms start from a single self-trained parent with 10,752 natural runs, including a joy-only phase and battle practice. They use a new Adam optimizer at 0.00065, 64 batches of 8 openings per hero with two action streams each, temperature 1, PPO ratio clipping to [0.8, 1.2] and up to two epochs. Each arm adds 2,048 natural runs. Branch simulation cost differs by arm.
+The model descends from a random initialization with seed 261206. The common parent has 12,800 self-play runs, including joy-only pretraining and combat practice. Each arm starts a new Adam optimizer at 0.00065. All arms use 48 batches of eight openings per hero with two policy draws each, temperature 1, PPO ratio clipping to [0.8, 1.2] and up to two epochs. Each arm adds 1,536 natural runs. Branch simulation cost varies.
 
-The [trainer](spirejoy/g32_train.py) compares two returns on the same opening. At selected draft menus it tries every legal action and centers the results under the sampling policy. The same graph coefficients enter sampling and PPO. Local battle panels score legal moves by 0.45 times the battle clear indicator plus 0.20 times battle J. Full-fight training uses four attempts from the same first decision in each elite and boss battle. It verifies the original replay, then gives each attempt its clear indicator minus the other three attempts' mean. This term has weight 0.12. Only natural paths advance the run.
+The [trainer](spirejoy/g33_train.py) compares two returns on the same opening. At selected draft menus it tries every legal action and centers the results under the sampling policy. The same graph coefficients enter sampling and PPO. Local battle panels score legal moves by 0.45 times the battle clear indicator plus 0.20 times battle J. Full-fight training uses four attempts from the same first decision in each elite and boss battle. It verifies the original replay, then gives each attempt its clear indicator minus the other three attempts' mean. This term has weight 0.12. Only natural paths advance the run.
 
-| Actor | Terminal reward | Battle training | Graph |
-| --- | --- | --- | --- |
-| win | W | Run outcome only | 1× |
-| joint | (W + J) / 2 | Local actions | 1× |
-| replay | (W + J) / 2 | Local actions and full fights | 1× |
-| bridge | (W + J) / 2 + M | Local actions and full fights | 1× |
-| strong | (W + J) / 2 + M | Local actions and full fights | 2× |
+| Actor | Terminal reward | Auxiliary training |
+| --- | --- | --- |
+| win | W | None |
+| ppo | (W + J) / 2 + M | Local combat and full-fight replay |
+| smooth | Same as ppo | As ppo plus symmetric draft comparisons |
+| rank | Same as ppo | As ppo plus directional draft comparisons |
+| dual | Same as ppo | As rank plus directional combat comparisons |
 
-W records a complete A10 victory. M gives 0.15 once for clearing an elite and 0.35 once for completing Act 1. Neither changes the reported J. The victory-only arm saw no wins and made zero updates. Its checkpoint matches the parent.
+W records a complete A10 victory. M awards 0.15 once for clearing an elite and 0.35 once for clearing Act 1. Neither changes J. The [pair loss](spirejoy/g33_ranking.py) multiplies the logistic loss for the higher-return action by the absolute return gap, then averages over all unordered legal pairs per menu and over menus. Ties carry zero weight. The symmetric control gives both orders equal weight. Draft comparisons have coefficient 0.20 and combat comparisons 0.05.
 
-## Results
+## Evaluation
 
-Each actor was sampled without search on the same two blocks of 500 unseen openings per hero. Linked-clears averages the within-run fraction of battles with a productive resource transfer in the first three turns and a battle win.
+Each row covers the same two blocks of 500 unseen starts per hero, sampled without search. Linked-clears averages the within-run share of fights with both a productive transfer in the first three turns and a battle win. The victory-only arm made zero updates. Its exports match the parent. Selection prioritized A10 wins, then Act 2 and Act 1 clears. Results after selection are descriptive.
 
 | Hero | Policy | A10-wins | Act-1-clears | Act-2-clears | Mean-floor | J | Linked-clears | Skip |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | Victory only | 0/1000 | 36 | 0 | 9.803 | 0.2246 | 22.4% | 0.0% (2/5576) |
-| Ironclad | Joint | 0/1000 | 36 | 0 | 10.503 | 0.2429 | 24.2% | 0.1% (6/5848) |
-| Ironclad | Replay | 0/1000 | 50 | 0 | 10.608 | 0.2384 | 24.2% | 0.0% (0/5834) |
-| Ironclad | Milestones | 0/1000 | 64 | 0 | 11.057 | 0.2365 | 22.5% | 0.0% (2/5848) |
-| Ironclad | Milestones + 2× graph | 0/1000 | 46 | 0 | 10.677 | 0.2323 | 22.0% | 0.1% (4/5682) |
-| Silent | Victory only | 0/1000 | 1 | 0 | 8.130 | 0.2857 | 43.2% | 0.1% (3/4611) |
-| Silent | Joint | 0/1000 | 7 | 0 | 8.696 | 0.2901 | 43.1% | 0.2% (10/4972) |
-| Silent | Replay | 0/1000 | 4 | 0 | 8.674 | 0.3010 | 44.8% | 0.0% (2/4774) |
-| Silent | Milestones | 0/1000 | 18 | 0 | 9.631 | 0.2948 | 45.8% | 0.0% (1/5063) |
-| Silent | Milestones + 2× graph | 0/1000 | 8 | 0 | 8.748 | 0.2781 | 41.5% | 0.0% (2/4685) |
+| Ironclad | Victory only | 0/1000 | 77 | 1 | 11.791 | 0.2444 | 24.2% | 0.0% (1/6250) |
+| Ironclad | PPO | 0/1000 | 77 | 1 | 11.640 | 0.2375 | 22.8% | 0.0% (1/6121) |
+| Ironclad | Symmetric | 0/1000 | 31 | 0 | 10.277 | 0.1934 | 14.0% | 18.4% (968/5270) |
+| Ironclad | Draft ranking | 0/1000 | 30 | 0 | 10.056 | 0.1915 | 13.7% | 22.0% (1137/5179) |
+| Ironclad | Dual ranking | 0/1000 | 17 | 0 | 10.028 | 0.1900 | 13.1% | 12.4% (646/5226) |
+| Silent | Victory only | 0/1000 | 10 | 1 | 9.752 | 0.2940 | 45.9% | 0.0% (1/5152) |
+| Silent | PPO | 0/1000 | 11 | 0 | 9.769 | 0.2975 | 46.1% | 0.0% (0/5137) |
+| Silent | Symmetric | 0/1000 | 8 | 0 | 8.918 | 0.2170 | 28.6% | 21.7% (996/4580) |
+| Silent | Draft ranking | 0/1000 | 8 | 0 | 8.653 | 0.2113 | 27.2% | 24.0% (1072/4463) |
+| Silent | Dual ranking | 0/1000 | 5 | 0 | 8.539 | 0.2156 | 29.6% | 14.3% (645/4502) |
 
-Milestones gained 2.8 percentage points in Act 1 clears for Ironclad and 1.7 for Silent against the victory-only continuation. Paired 95% bootstrap intervals were [1.1, 4.6] and [0.9, 2.6] points. These intervals cover opening variation for one training initialization. Replay produced repeated discard-to-draw sequences with verified combat outcomes on 43 Silent starts, compared with 32 for Milestones. Doubling the graph reduced Silent Act 1 clears by 1.0 point against Milestones. On 32 fixed Silent menus where the parent changed its top choice under the doubled graph, the graph-free readout retained that choice on 8 menus for Strong and 15 for Milestones.
+Draft ranking increased skipping and reduced productive combat. It reduced the Ironclad Act 1 clear rate by 4.7 percentage points relative to PPO, with a paired 95% interval of −6.6 to −2.9 points. The symmetric control lost 4.6 points. Swapping in the ranking build tower while keeping PPO combat fixed reduced J by 0.037 and 0.085 respectively on 192 starts per hero. A build export includes its own copy of the shared trunk. These comparisons cover a single training initialization.
 
-A separate diagnostic sampled one eligible reward menu per run. For Milestones, skipping had the highest single sampled return on 133/512 menus. In 129 of those cases its policy probability was below 1%. The initial gradient of the enumerated PPO objective scales with action probability. Trying every action can still give low-probability actions little influence. One continuation per action cannot establish optimal play.
+On 128 fixed menus per hero, turning off graph logits changed the retained policy's top choice on 3 Ironclad and 2 Silent menus. For the rank actor, it changed 48 and 22. Estimated one-action return gains with the graph were only 0.00074 and 0.00007 for rank. Each action used four additional continuations under the same parent.
+
+An [independent check](spirejoy/GRAPH33_CONFIRM.md) tested 192 further menus per hero. A candidate below 1% parent probability had to finish uniquely first on all three discovery streams. Against the parent's top choice on two reserved streams, 15/20 Ironclad and 12/12 Silent candidates had higher mean returns. The stricter filter changes the population. These labels never entered training.
 
 ## Offline replay
 
-The local Apple Silicon archive contains the simulator, scorer, PyTorch checkpoints and exported policies for all five arms. Default inference uses bridge. The examples use held-out starts. The trace argument writes a new local file.
+The local Apple Silicon archive contains the CPU simulator, scorer, PyTorch checkpoints and policy exports for all five arms. The default win export retains the parent. The trace option creates a new file.
 
 ~~~sh
-chmod +x scratch32
-uv run --no-project python play.py Silent 122303348
-uv run --no-project python play.py Ironclad 122901013 --model bridge --trace example.json
-uv run --no-project python play.py Silent 122303348 --model strong --no-graph
+chmod +x scratch33
+uv run --no-project python play.py Silent 123901231
+uv run --no-project python play.py Ironclad 123901360 --model ppo --trace example.json
+uv run --no-project python play.py Silent 123901231 --model rank --no-graph
 ~~~
 
 ## Reproduction
 
-Run from spirejoy with fresh output directories. Local simulator sources, generated content tables, the encoder and graph mapping are required. The first steps reconstruct the parent. The independent random-start run supplies two frozen reference points for the draft audit only.
+Run from spirejoy with fresh experiment directories. The local simulator source tree, content tables, encoder and graph mapping are required. The first commands reconstruct the parent. Training does not read evaluation starts, videos or community statistics.
 
 ~~~sh
 uv run --locked python g26_build.py
@@ -121,20 +124,21 @@ uv run --locked --with torch python g29_train.py delayed
 uv run --locked --with torch python g30_train.py settled
 uv run --locked python g31_build.py
 uv run --locked --with torch python g31_train.py joint 2
-uv run --locked --with torch python g31_fresh.py 2
 uv run --locked python g32_build.py
-uv run --locked python g32_probe.py
+uv run --locked --with torch python g32_train.py bridge 2
 uv run --locked python g32_counter.py build
-uv run --locked python g32_counter.py 2
-uv run --locked python g32_all.py 2
-for arm in win joint replay bridge strong; do
-  uv run --locked --with torch python g32_train.py "$arm" 2
+uv run --locked python g33_probe.py build
+uv run --locked python g33_casefork.py build
+for arm in win ppo smooth rank dual; do
+  uv run --locked --with torch python g33_train.py "$arm" 2
 done
-uv run --locked python g32_eval.py 4 pre win joint replay bridge strong
-uv run --locked python g32_eval.py 4 bridge-off strong-off bridge-high strong-base
-uv run --locked --with torch python g32_fixed.py
-uv run --locked --with torch python g32_origin.py
-uv run --locked python g32_support.py 7
-uv run --locked --with torch python g32_report.py
-uv run --locked python g32_release.py
+uv run --locked python g33_probe.py 2
+uv run --locked python g33_confirm.py 3
+uv run --locked --with torch python g33_noise.py
+uv run --locked python g33_eval.py 4 pre win ppo rank smooth dual rank-ppo ppo-rank dual-rank rank-dual
+uv run --locked --with torch python g33_fixed.py
+uv run --locked --with torch python g33_report.py
+uv run --locked python g33_cases.py 4
+uv run --locked python g33_casefork.py
+uv run --locked python g33_release.py
 ~~~
