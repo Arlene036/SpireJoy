@@ -1,12 +1,12 @@
-# SpireJoy · Scratch 53
+# SpireJoy · Scratch 54
 
-Ironclad and Silent share an A10 policy with separate combat and draft Transformer blocks. A separate rule model scores the completed run. The policy starts from a random draw. The experiment uses static game data and simulation, with no champion weights, human actions, human rating targets or card-specific preferences. It leaves the live advisor unchanged.
+**Can a victory signal reach the draft policy from the last fight?** In this experiment adding the victory term changed the top choice on one of 1,020 fixed draft menus. All 7,572 draft continuations lost. Only two Ironclad openings supplied final-boss decisions with different win rates across legal actions.
 
-**Research status** — All 16 configurations finished without a full victory on 1,000 A10 openings per hero. The 32,000 evaluations reuse 2,000 hero–opening combinations. Two capped games in one auxiliary control were replayed and counted as failures. Highlight wins per start are zero. The conditional rate among victories is undefined. No new human ratings were collected.
+[Full report and card pick rates](spirejoy/GRAPH54.md) · [Training and evaluation](spirejoy/results/graph54.json) · [Paired diagnostics](spirejoy/results/graph54-audit.json) · [Legal play windows](spirejoy/results/graph54-usage.json) · [First opportunity forks](spirejoy/results/graph54-choices.json)
 
-[Results, picks and denominators](spirejoy/GRAPH53.md) · [Evaluation](spirejoy/results/graph53.json) · [Fixed menus](spirejoy/results/graph53-panel.json) · [Post-hoc replay](spirejoy/results/graph53-usage.json) · [Development screen](spirejoy/results/graph53-screen.json)
+## Policy
 
-## Model
+Ironclad and Silent share a two-tower Transformer. Every bracket in the input represents one public entity or action. Entity lists vary by state. The draft tower projects ten directed graph features for each option, based on the current deck, acquisition history and available choices. Missing relationships contribute zero. The learned projection enters the option token before the second attention block. The assisted actor has no direct graph score. The graph targets v0.115.0 and the simulator targets v0.111.0, so entity mapping remains a limitation.
 
 ~~~text
 PUBLIC TOKENS     One bracket per token. Variable-length entity lists.
@@ -45,38 +45,54 @@ PUBLIC TOKENS     One bracket per token. Variable-length entity lists.
   Map only   [run] [map nodes ...] [option A] [option B] ...
              frozen copy of embed + blocks 1, 2B + head → legal softmax
   Other build decisions   frozen self-play actor → legal softmax
-  Training only           independent terminal rules → J and W → PPO
+  Search on    Combat logits + blinded rollout scores → best legal action
+  Search off   Sample an action from the tower distribution
+
+  Training                        Parameters receiving gradients
+  Draft fork returns → CE         Shared block, graph L, Build block and head
+  Combat rollouts    → CE         Shared block, Combat block and head
+  Last boss forks    → CE         Shared block, Combat block and head
+  End of run         → JoyRM      Fixed rules, no gradients to the judge
 ~~~
 
-The graph describes directed relations between current holdings, acquisition order and each offer. Its ten values enter through a learned projection before the draft block. The assisted edge actor has no direct score offset. Only menus with one decline option and otherwise all cards use the conditional distribution. If the decline logit is $s$ and card logits are $z$, then $P(\mathrm{skip})=\sigma(s)$ and $P(i)=(1-\sigma(s))\,\mathrm{softmax}(z)_i$. Other legal menus retain a categorical softmax. The simulator targets v0.111.0 and the graph targets v0.115.0. Unmapped relations have no direct bonus.
+The optional planner samples three hidden-state completions from the public position. For each legal action, it takes the best of four random continuations per completion and averages across completions. The two-turn setting discounts the second turn's incremental score by half. Effective damage, blocks, kills, potion costs and combat outcomes determine this short-term score. The policy breaks close calls. The planner executes one action before recomputing. Planning requires extra compute.
 
 ## Training
 
-[JoyRM](spirejoy/joyrm/settled30.py) scores terminal combat histories, including failed runs. J averages four capped fight-level signals with weights 0.35 for burst damage, 0.30 for resource chains that deliver outcomes, 0.20 for productive draw and 0.15 for reuse. Health, deck size, skipping, card names and graph agreement earn no reward.
+[JoyRM](spirejoy/joyrm/settled30.py) scores the entire combat history at run end, including failed runs. J averages four capped signals across fights. The weights are 35% for peak effective damage, 30% for resource chains that produce outcomes, 20% for productive draw and 15% for repeated use with support. The reward excludes named cards, health, deck size, skipping and graph agreement. Training uses no human gameplay, ratings or author-trained weights.
 
-The strict PPO comparison starts both policies with seed 511203. The victory control uses W for 4,096 episodes. The two-stage policy uses J/2 for 2,048 episodes followed by (J+W)/2 for the same number. The victory term was zero throughout natural runs and all forks. The control made no gradient steps. This is a cold-start comparison. Both checkpoints come from our own random initialization and share the same fixed graph prior during this phase.
+**Strict comparison.** [PPO](spirejoy/g51_fresh.py) initializes both actors from the same random seed 511203 with static game content and a fixed graph prior. The control receives victory W alone for 4,096 episodes. The two-stage arm uses J/2 for 2,048 episodes with victory removed from all return calculations, then (J+W)/2 for 2,048 episodes. No main or fork trajectory won. The victory control received zero gradient updates and the second stage had no advantage from W. These are frozen checkpoints evaluated on new openings.
 
-The assisted edge actor starts from the joy-only checkpoint. It practices on 43,323 public combat states with blinded one-turn simulations, then fits equal-weight combat and draft cross-entropies with 1,519 draft menus, 6,083 actions and two continuations each. The data came from project self-play, including policies trained with progress. A matched control zeros the graph during joint rehearsal and subsequent PPO. Both share the previous warm-up.
+**Assisted training.** The parent starts from our own joy-only checkpoint and includes additional combat and draft practice followed by joint PPO. The map and remaining out-of-combat actors stay frozen during the additional fit. Their training included auxiliary progression objectives. The assisted and strict training budgets differ.
 
-A separate map actor learns from 1,023 matched decisions, 2,577 legal options and 5,154 continuations. Its target is the softmax of the mean terminal return divided by 0.02. The progress-assisted variant adds 0.25 per act cleared and 0.015 per final floor before scaling. These terms apply only to the auxiliary navigation objective. Both joint actors use this same frozen navigation model while updating combat and draft with clipped PPO for 2,048 episodes each. The objective remains (J+W)/2. At 256 menus per actor every legal action receives three continuations. Sampling and recomputed logits agree within 0.00002.
+[Three matched fits](spirejoy/g54_train.py) start from this parent with identical data, minibatch order and 384 AdamW steps. The offline objective combines 55% combat cross-entropy, 35% draft cross-entropy and 10% final-boss cross-entropy. It uses 27,132 combat decisions, 899 standard draft menus and 152 final-boss decision records. Short and long use one-turn and two-turn combat targets respectively. Mixed uses the long target and enables W in the additional fit.
 
-## Measurements
+- Combat targets mix 65% softmax over simulation scores at temperature 18 and 35% uniform over maximizing actions.
+- Draft and final-boss targets add mean (J + bW)/2 divided by temperature to the frozen parent logits before softmax. Only mixed sets b to one. Draft uses 0.015 and final combat uses 0.05. The final-boss term only updates combat and shared parameters directly.
 
-Each row reports mean floor, mean terminal rule score and counts of games that cleared each act. Search uses extra compute for every multi-action combat choice. The final row also uses a separate self-trained policy for non-map, non-draft decisions outside combat.
+## A10 evaluation
 
-| Policy | Ironclad floor | Silent floor | Ironclad J | Silent J | Act 1 I / S | Act 2 I / S |
-| --- | --- | --- | --- | --- | --- | --- |
-| Victory PPO | 1.95 | 1.58 | 0.0872 | 0.0819 | 0 / 0 | 0 / 0 |
-| Joy pretraining | 6.10 | 5.83 | 0.1294 | 0.1533 | 0 / 0 | 0 / 0 |
-| Strict two-stage PPO | 6.23 | 6.09 | 0.1426 | 0.1743 | 0 / 1 | 0 / 0 |
-| Assisted, no graph after warm-up | 8.86 | 8.00 | 0.1924 | 0.2249 | 5 / 2 | 0 / 0 |
-| Assisted, learned graph input | 9.12 | 8.26 | 0.1932 | 0.2219 | 7 / 1 | 0 / 0 |
-| Assisted, graph disabled at inference | 9.12 | 8.28 | 0.1931 | 0.2229 | 5 / 1 | 0 / 0 |
-| Assisted, graph scaled by four | 9.08 | 8.28 | 0.1926 | 0.2207 | 6 / 1 | 0 / 0 |
-| Assisted with search | 12.54 | 11.06 | 0.2398 | 0.2771 | 73 / 27 | 0 / 0 |
-| Search and auxiliary decisions | 14.13 | 12.70 | 0.2599 | 0.3136 | 168 / 70 | 4 / 1 |
+Each row uses the same 1,000 new openings per hero. Counts below are cumulative progress from the first floor. Across 22,000 evaluations there were **zero victories**. Rule-based highlight wins per start were zero and their fraction among wins is undefined. One capped Ironclad run in the one-turn parent was reproduced and counted as a loss. No human preference evaluation was performed. The live advisor is unchanged.
 
-Against inference with the graph disabled, the projection changed 24 of 1,020 top choices on a common draft panel and at least one sampled pick in 237 of 2,000 paired games. Scaling it fourfold changed 73 top choices and 579 games. The stronger input lowered estimated returns on the fixed panel for both heroes. The aligned graph had no clear advantage over rotating the same features among offered cards. These comparisons use one training seed and a common continuation policy for the fixed panel.
+| Actor | Online planner | Ironclad Act I / II clears | Silent Act I / II clears | Ironclad mean J | Silent mean J |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Victory only (win) | Off | 0 / 0 | 0 / 0 | 0.0845 | 0.0796 |
+| Strict two-stage (strict) | Off | 0 / 0 | 0 / 0 | 0.1429 | 0.1757 |
+| Parent (raw) | Off | 16 / 0 | 2 / 0 | 0.2037 | 0.2482 |
+| Parent (team) | One turn | 165 / 2 | 74 / 1 | 0.2574 | 0.3145 |
+| Parent (dual) | Two turns | 172 / 1 | 68 / 0 | 0.2596 | 0.3093 |
+| Short (single) | Off | 18 / 0 | 1 / 0 | 0.1987 | 0.2405 |
+| Long (future) | Off | 12 / 0 | 2 / 0 | 0.2019 | 0.2480 |
+| Mixed (joint) | Off | 8 / 0 | 5 / 0 | 0.2028 | 0.2453 |
+| Mixed, graph off (off) | Off | 13 / 0 | 6 / 0 | 0.2029 | 0.2460 |
+| Long (guided) | Two turns | 152 / 2 | 73 / 0 | 0.2584 | 0.3147 |
+| Mixed (full) | Two turns | 156 / 0 | 68 / 0 | 0.2601 | 0.3140 |
+
+**What transferred?** Turning off the graph at inference changed the top action on 30 of 1,020 fixed draft menus. Multiplying the graph features by four changed 87 relative to graph off, but lowered the estimated return against normal scale for both heroes under the fixed continuation policy.
+
+**What did the last fight teach?** We replayed verified prefixes from practice runs and tried all 836 legal options across 152 final-boss menus with four continuations each. Only 11 menus had differing win rates. Adding W changed the target's top action on eight of those menus and the trained policy's top action on three. Reusing the same 38 prefixes with fresh policy streams gave the same single victory in 152 attempts for each of four actors. These conditional replays share four starting positions. They are excluded from the floor-one results.
+
+**What did the policy actually play?** The mixed model with online planning drafted Master Planner in four runs and never played it despite 26 legal decisions. Forcing it at the first opportunity in each run produced 14 of 16 suffixes with a later discard. Only five showed a traceable automatic play of a newly marked card. Card names select post-evaluation diagnostics only. These tests cannot determine an optimal strategy.
 
 ## Reproduction
 
@@ -105,11 +121,22 @@ uv run --locked python g53_data.py 9 train panel
 uv run --locked --with torch python g53_nav.py
 uv run --locked --with torch python g53_plain.py
 uv run --locked --with torch python g53_ppo.py 5 edge plain
-uv run --locked --with torch python g53_audit.py
-uv run --locked python g53_eval.py 6 win pre strict parent terminal progress edge off gain plain search map all learned pilot team
-uv run --locked python g53_usage.py
-uv run --locked python g53_report.py
-uv run --locked python g53_release.py
+uv run --locked python g54_prefix.py 8
+uv run --locked python g54_runner.py
+uv run --locked python g54_roll.py 8
+uv run --locked python g54_late.py 8
+uv run --locked python g54_probe.py
+uv run --locked python g54_bank.py 7
+uv run --locked python g54_terminal.py 7
+uv run --locked --with torch python g54_train.py
+uv run --locked python g54_tail.py build
+uv run --locked python g54_tail.py 4
+uv run --locked --with torch python g54_audit.py
+uv run --locked python g54_eval.py 8 win strict raw team dual single future joint off guided full
+uv run --locked python g54_usage.py
+uv run --locked python g54_choices.py 6
+uv run --locked python g54_report.py
+uv run --locked python g54_release.py
 ~~~
 
-The local Apple Silicon bundle is written to `spirejoy/runs/g53/Scratch53.zip`. Extract it and follow `START.md`. The packager replays every actor on both heroes and checks the pick sequence, outcome, floor and terminal rule score. We publish the source and aggregate results. The weights, simulator and raw trajectories stay local.
+The Apple Silicon research bundle is written to `spirejoy/runs/g54/Scratch54.zip`. Extract it and follow `START.md`. The packager replays every actor on both heroes and checks the pick sequence, floor, outcome and terminal J. Source and summary results are published. The simulator, local weights and raw trajectories stay local.
