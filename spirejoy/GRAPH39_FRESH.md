@@ -1,0 +1,5 @@
+# Independent restart
+
+Separate from the five continuation arms, replicate the strict two-stage experiment with new random weights (391729), a new range of training starts and a paired victory-only control. Use the same static game representation, shared Transformer and frozen graph offset as the strict model. No parent checkpoint, combat practice, turn bonus, progress, HP term, rank loss or actor demonstrations. Use the full-window J of the original strict protocol so the new random start is comparable. No selection between restarts.
+
+For each arm use 128 batches of 32 natural runs, two heroes and two streams per opening. Attempt a single all-action sweep on the first stream of every other opening where a menu exists. In the two-stage arm set every win flag to zero inside the reward of the first 64 batches, including all suffixes. Retain W in the last 64 batches. Record the effect on advantages. Replay all three checkpoints (victory-only, joy-only, fine-tuned) on the same 2,000 starts per hero as the main comparison. Report training and test separately. These actors are excluded from candidate selection.

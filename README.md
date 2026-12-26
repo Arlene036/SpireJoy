@@ -1,46 +1,51 @@
-# SpireJoy · Scratch 38
+# SpireJoy · Scratch 39
 
-Two Transformers share their first block to train deck building and combat for Ironclad and Silent. All trainable parameters start at random initialization. An independent rule model scores observed combat outcomes. A fixed directed graph adjusts draft scores.
+A dual-tower Transformer learns deck building and combat together for Ironclad and Silent. The policy starts from random weights. An independent rule model scores each run from combat events. A directed graph describes relationships between the current deck and draft candidates.
 
-**Research checkpoint.** The strict two-stage policy cleared Act 1 in 3 of 4,000 held-out games. Combat practice with temporary milestones reached 31 clears. Combining it with draft exploration and ranking reached 27 and had the highest mean rule score. No policy cleared Act 2 on either test panel. The share of wins judged enjoyable is undefined. The in-game advisor is unchanged.
+**Research checkpoints only.** The new random restart achieved zero complete victories in 4,000 evaluation runs. No victory signal reached the second-stage policy gradient. In the separate continuation experiment, Boss practice reached 100 Act 1 clears in 4,000 games. This is an early milestone. No policy reached the full-game objective. The live advisor is unchanged.
 
-[Results and card distributions](spirejoy/GRAPH38.md) · [Training protocol](spirejoy/GRAPH38_PLAN.md) · [Paired results](spirejoy/results/graph38.json) · [Graph intervention](spirejoy/results/graph38-graph.json)
+[Training design](spirejoy/GRAPH39_PLAN.md) · [Random restart](spirejoy/GRAPH39_FRESH.md) · [Evaluation and card distributions](spirejoy/GRAPH39.md) · [Metrics](spirejoy/results/graph39.json) · [Graph interventions](spirejoy/results/graph39-graph.json)
 
 ## Architecture
 
 ~~~text
-RUN      [hero, A10, act, floor, HP, gold] [boss] [map] [relic] [potion] ...
-BUILD    [deck A ×2] [deck B+] [offer A] [offer B+] [offer C] [skip] ...
-COMBAT   [enemy] [power] [hand A] [hand B+] [pile] [play A → enemy] [end turn] ...
+PUBLIC GAME STATE    [hero, A10, act, floor, HP, gold] [boss] [map] [relic] [potion] ...
+BUILD ONLY           [deck A x2] [deck B+] [offer A] [offer B+] [offer C] [skip] ...
+COMBAT ONLY          [enemy] [power] [hand A] [pile] [play B -> target] [end turn] ...
 
-      ID + category + section + numerical MLP (including 48 static features)
-                     [x₀] [x₁] [x₂] ... [xₙ]  width 32
-                                 │
-                   Shared Transformer block 1
-                   U = RMSNorm(X)
-                   Q = U Wq    K = U Wk    V = U Wv
-                   Y = X + SelfAttention(Q, K, V)   2 heads × 16
-                   X′ = Y + SwiGLU(RMSNorm(Y))      32 → 80 → 32
-                         ┌───────┴─────────┐
-           Build Transformer 2B      Combat Transformer 2C
-           self-attention + FFN      self-attention + FFN
-                    RMSNorm                   RMSNorm
-                       │                         │
-         SiLU(option + state + kind)    SiLU(option + state + kind)
-                  Linear 32 → 1               Linear 32 → 1
-                       │                         │
-[ordered deck] → 10 graph fields                 │
-[offer]        → w · fields ──→ + (draft only)   │
-                       │                         │
-             softmax over legal actions in the active tower
+     ID + category + section + numerical MLP including 48 static features
+                       [x0] [x1] [x2] ... [xn]    width 32
+                                  |
+               Shared Transformer block, 2 heads x 16
+             U = RMSNorm(X)       Q,K,V = U Wq, U Wk, U Wv
+             Y = X + SelfAttention(Q,K,V)
+             H = Y + SwiGLU(RMSNorm(Y))     32 -> 80 -> 32
+                                  |
+                        +---------+---------+
+                        |                   |
+Ordered deck + offer    v                   v
+    10 graph fields    H_build            H_combat
+      |    |            |                   |
+      |    +-- e Wg --> +  optional         |
+      |                 |  tokens arm       |
+      |           Build block 2B       Combat block 2C
+      |          attention + FFN       attention + FFN
+      |              RMSNorm               RMSNorm
+      |                 |                   |
+      |         [option, state, kind] [option, state, kind]
+      |           SiLU + linear          SiLU + linear
+      +--- e w -------> + draft only        |
+                        |                   |
+                      legal-action softmax, T = 1
 
-    Independent rule model → J from observed combat consequences
-    Stage 1   0.5 J     →   Stage 2   0.5 (J + W)   paired PPO
-    Optional   draft temperature + ranking   |   combat practice + milestones
-                 gradients → both towers and shared block
+  Independent rule model     terminal J from observed combat events
+  Stage 1  R = .5 J          Stage 2  R = .5 (J + W)
+          paired PPO updates the active tower and shared block
 ~~~
 
-The [policy](spirejoy/g26_model.py) embeds public state and legal action tokens. The build and combat towers have distinct second Transformer blocks and action heads. Each decision uses the shared block and one tower. Of 209,820 parameters, 209,810 are trainable. The [graph](spirejoy/knowledge/README.md) has ten fixed coefficients. The default adds 1.2 times the strongest missing support signal and 0.8 times the reverse supply signal to each draft logit. PPO recomputes the same adjustment. Unmapped cards get zero adjustment. The graph targets 0.115.0 and the simulator uses 0.111.0.
+The [base policy](spirejoy/g26_model.py) shares the first attention block across both heroes and both decisions. A single specialized second block runs per decision. Candidate scoring uses the option, global state and action type. The model contains 209,810 trainable parameters plus ten frozen graph coefficients.
+
+[Directed graph](spirejoy/knowledge/README.md) features include forward gaps, matching groups, position in acquisition order, copies of existing sources, reverse support, coverage, uncovered gaps, two-way support, existing copies of the candidate and act progress. The frozen draft logit adjustment is 1.2 times forward gap plus 0.8 times reverse support. The [tokens arm](spirejoy/g39_model.py) additionally projects ten relationship features into each candidate before the Build block. Its 320 new parameters start at zero. Relics are public state tokens. The directed edges use cards. Unmapped candidates have zero graph input. The simulator uses 0.111.0 and the graph targets 0.115.0.
 
 ## Independent rule model
 
@@ -57,63 +62,62 @@ J   = mean(J_b)
 
 There is no reward for a particular name, agreement with the graph, skipping, deck size or remaining HP. J has no human calibration. It does not directly score build completeness.
 
+The [guarded variant](spirejoy/joyrm/finish39.py) stops scoring failed battles after the last turn with an attributed hit, including verified delayed damage. A failed battle without that evidence scores zero. This limits credit for stalled play and may miss useful defensive turns.
+
 ## Training
 
-1. [Initialize both towers](spirejoy/g35_fresh.py) with random seed 261206. Zero the full-game victory bit in natural runs and all alternative continuations for 2,048 games. The terminal reward is $0.5J$.
-2. [Fine-tune](spirejoy/g38_train.py) on $0.5(J+W)$ for 8,192 games, with $W=1$ for a full clear and zero otherwise. Each pair shares an opening and uses two action streams. The advantage of a sampled trajectory is its return minus its partner's return. At a sampled draft, evaluate each legal option and center its mean return under the old policy. The last 2,560 games use three continuations per option. A capped alternative removes that entire comparison.
-3. Run six matched treatments for the final 2,560 games. Reset Adam at the common parent. **joint** follows the strict recipe. **win** uses only full victory for this segment. **warm** divides draft logits including the graph adjustment by three through batch 80, then decays the temperature linearly to one by batch 144. **rank** adds a [paired draft loss](spirejoy/g38_pairs.py) to warm. **course** adds local fight objectives and temporary milestones to joint. **blend** combines course with the temperature schedule and ranking.
-4. [Check the full victory control](spirejoy/g38_control.py) on the same random initialization and training openings. This is **root**. **joy** is the pretraining output and **pre** is the common parent used for the final segment.
+**[Independent restart](spirejoy/g39_fresh.py)** uses random initialization 391729 and the same A10 openings for both arms. The first 2,048 games zero the win bit for both direct trajectories and all legal menu branches. The following 2,048 games include the full-game win indicator. The control uses victory alone throughout. No teacher weights, human moves, practice objectives or progress terms enter this experiment. The [audit](spirejoy/g39_restart.py) verifies both initial state dictionaries and records the number of changed advantages when victory is removed.
 
-$$
-L=0.30L_{draft}+0.15L_{other}+0.55L_{combat}
-+b(0.35L_{fight}+0.30L_{replay})+0.02rL_{pair}.
-$$
+**[Continuation experiment](spirejoy/g39_train.py)** starts all five arms from a single in-house checkpoint with 2,048 joy-only games and 8,192 fine-tuning games. The last 2,560 used combat practice and temporary milestones. Each arm gets another 2,048 natural games. The win control only uses full victory. Course adds combat alternatives and whole-fight resampling to the joint return, with a progress coefficient that reaches zero by batch 112. Guard changes the run-end score. Boss also rehearses 256 first-Boss states per hero. Tokens adds the learned graph projection on top of boss practice. [Practice](spirejoy/g39_drill.py) uses six independent combat samples per verified self-play start. It compares battle clears when available and ranks effective damage within each all-loss group otherwise.
 
-The first five terms are PPO losses with ratios clipped to [0.8, 1.2]. The combat flag $b$ enables tactical alternatives and four attempts per hard fight. Only the first attempt affects the natural run. These treatments add a [temporary training bonus](spirejoy/g37_credit.py) for fights won and acts cleared. It disappears by batch 144. The ranking flag $r$ enables a weighted softplus of half the losing logit minus half the winning logit, using scores before temperature scaling. The winner must beat its alternative on at least two of three streams and lose on none. The pair weight is the mean unassisted return gap divided by 0.04 and capped at one. Human decisions, author checkpoints and gameplay demonstrations are excluded.
+[Clipped PPO](spirejoy/g27_train.py) uses paired rollouts and probability-weighted advantages for swept menus. The continuation study prices every legal option at one sampled menu on the first stream, with three suffixes per option. A capped suffix invalidates the menu. Both towers share updates. Policy ratios are clipped to [0.8, 1.2]. No value network, reward network or imitation labels are used.
 
 ## Results
 
-Each actor gets 1,000 held-out A10 openings per hero. The six final actors also get 1,000 disjoint confirmation openings per hero. Each game uses one attempt, sample temperature one and no search. J includes failures. Linked clears are the mean fraction of battles per run with a productive early resource link and a battle win. All comparisons share one initialization. Resampling openings measures test uncertainty only.
+Two held-out sets of 1,000 openings per hero, with matched openings and random streams. Evaluation samples the policy once per run at temperature one. No replay or branch selection at inference. Wins require the entire run. The rule scores include losses. Human enjoyment remains unmeasured.
 
-| Hero | Policy | A10-wins | Act-1-clears | Act-2-clears | Mean-floor | J-full | Linked-clears | Skip |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | root | 0/1000 | 0 | 0 | 1.984 | 0.0839 | 0.2% | 23.4% (209/894) |
-| Ironclad | joy | 0/1000 | 0 | 0 | 5.500 | 0.1266 | 4.5% | 5.3% (173/3245) |
-| Ironclad | pre | 0/1000 | 1 | 0 | 7.292 | 0.1946 | 18.3% | 0.4% (15/3936) |
-| Ironclad | win | 0/1000 | 1 | 0 | 7.292 | 0.1946 | 18.3% | 0.4% (15/3936) |
-| Ironclad | joint | 0/1000 | 2 | 0 | 7.724 | 0.1797 | 14.9% | 0.0% (1/4128) |
-| Ironclad | warm | 0/1000 | 0 | 0 | 6.711 | 0.1964 | 17.1% | 0.2% (7/3582) |
-| Ironclad | rank | 0/1000 | 5 | 0 | 8.186 | 0.1986 | 18.0% | 14.6% (620/4254) |
-| Ironclad | course | 0/1000 | 15 | 0 | 9.278 | 0.2033 | 18.3% | 0.1% (4/4970) |
-| Ironclad | blend | 0/1000 | 12 | 0 | 8.470 | 0.2258 | 23.5% | 6.6% (320/4839) |
-| Silent | root | 0/1000 | 0 | 0 | 1.603 | 0.0823 | 1.1% | 23.8% (154/646) |
-| Silent | joy | 0/1000 | 0 | 0 | 5.331 | 0.1426 | 11.2% | 7.4% (227/3086) |
-| Silent | pre | 0/1000 | 1 | 0 | 6.671 | 0.2500 | 33.0% | 0.2% (7/3690) |
-| Silent | win | 0/1000 | 1 | 0 | 6.671 | 0.2500 | 33.0% | 0.2% (7/3690) |
-| Silent | joint | 0/1000 | 1 | 0 | 7.292 | 0.2238 | 30.2% | 0.0% (1/3953) |
-| Silent | warm | 0/1000 | 2 | 0 | 6.096 | 0.2566 | 30.0% | 0.2% (6/3258) |
-| Silent | rank | 0/1000 | 2 | 0 | 7.551 | 0.2433 | 34.1% | 8.8% (348/3971) |
-| Silent | course | 0/1000 | 5 | 0 | 7.882 | 0.2411 | 34.5% | 0.0% (1/4330) |
-| Silent | blend | 0/1000 | 1 | 0 | 7.498 | 0.2745 | 41.1% | 3.9% (170/4373) |
+### Independent restart
 
-The primary selection rule chose course. The strict recipe saw no full victory in 8,192 fine-tuning games or 36,466 priced continuations, so the victory component supplied no learning signal. On identical elite encounters the course combat policy improved clear rates over joint by 9.1 percentage points for Ironclad and 6.6 for Silent. Boss differences remained uncertain. Increasing graph strength during training did not yield a clear held-out benefit with the graph disabled at inference. See the [fixed menus](spirejoy/results/graph38-fixed160.json) and [combat transfers](spirejoy/results/graph38-challenge.json).
+| Actor | Runs | Victories | Act-1-clears | Act-2-clears | Mean-floor | J | Guarded-J |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| random39 | 4000 | 0 | 0 | 0 | 1.84 | 0.0839 | 0.0838 |
+| joy39 | 4000 | 0 | 1 | 0 | 5.42 | 0.1359 | 0.1358 |
+| two39 | 4000 | 0 | 0 | 0 | 5.96 | 0.1633 | 0.1633 |
 
-The warm Ironclad actor reached the 100-turn limit twice per panel. The [timeout audit](spirejoy/results/graph38-timeouts.json) retains the observed prefixes and reports no confirmed win on these starts. One fight accumulated additional draw and reuse credit after the last hit. No other evaluation actor timed out. The displayed J is a proxy, with no human ratings.
+[Random initialization checks, phase logs and paired differences](spirejoy/results/graph39-restart.json)
+
+### Continuation and controls
+
+| Actor | Runs | Victories | Act-1-clears | Act-2-clears | Mean-floor | J | Guarded-J |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| root | 4000 | 0 | 0 | 0 | 1.79 | 0.0836 | 0.0834 |
+| joy | 4000 | 0 | 0 | 0 | 5.4 | 0.1349 | 0.1349 |
+| strict | 4000 | 0 | 3 | 0 | 7.53 | 0.2007 | 0.2005 |
+| pre | 4000 | 0 | 19 | 0 | 8.24 | 0.2194 | 0.2194 |
+| win | 4000 | 0 | 19 | 0 | 8.24 | 0.2194 | 0.2194 |
+| course | 4000 | 0 | 61 | 0 | 9.05 | 0.2401 | 0.2401 |
+| guard | 4000 | 0 | 66 | 0 | 8.99 | 0.2374 | 0.2374 |
+| boss | 4000 | 0 | 100 | 0 | 9.61 | 0.2468 | 0.2468 |
+| tokens | 4000 | 0 | 103 | 1 | 9.69 | 0.2437 | 0.2437 |
+
+Root, joy and strict use a second random start (261206), with victory-only, joy-only and strict two-stage training respectively. Pre is the common continuation parent. The primary selection criterion in this low-win regime is Act 1 clears, followed by guarded J. Confirmation uses new starts. The research candidate was **boss**. The retained continuation checkpoint is **boss**. These results do not establish a deployable advisor.
+
+[Combat swaps](spirejoy/results/graph39-challenge.json) · [Resource reuse](spirejoy/results/graph39-receipts.json) · [Same-state graph ablation](spirejoy/results/graph39-fixed128.json) · [Permuted features](spirejoy/results/graph39-shuffle128.json)
 
 ## Offline replay
 
-The local Apple Silicon evaluation kit includes the simulator, rules, nine actor exports and PyTorch checkpoints. Run inside its extracted directory.
+The locally built Apple Silicon archive contains 12 policies and a CPU simulator. In the extracted folder, run the strict two-stage model or a comparison arm. The default is two39. No game integration is installed.
 
 ~~~sh
-chmod +x scratch38
-uv run --no-project python play.py Ironclad 128303000 --model joint
-uv run --no-project python play.py Silent 128303000 --model rank --no-graph
-uv run --no-project python play.py Silent 128901000 --model blend --trace example.json
+chmod +x scratch39
+uv run --no-project python play.py Ironclad 129303000 --model two39
+uv run --no-project python play.py Silent 129303000 --model tokens
+uv run --no-project python play.py Silent 129303000 --model tokens --no-graph
 ~~~
 
 ## Reproduction
 
-Run under spirejoy with fresh experiment directories and the established local encoder, simulator tree under runs/g14/fast/build including examples/guide15.rs, content tables and mapped graph. This checkout excludes large local dependencies, game files and weights. Keep the tracked reference manifests for provenance checks. Only the joy-only step 64 checkpoint from the fresh driver is used to start phase two. The final continuation and graph drivers accept --resume for interrupted runs.
+From the spirejoy directory use the local simulator tree under runs/g14/fast/build, the matching game schema, encoder, content tables and graph mapping. Large game files, training records, the prebuilt simulator and model bundles are local. The continuation study relies on matching local provenance manifests. The strict restart can run after the g39 simulator build using just the fresh and victory commands for g39, followed by the restart evaluation. The remaining commands replay the parent checkpoints and diagnostic panels.
 
 ~~~sh
 uv run --locked python g26_build.py
@@ -132,28 +136,39 @@ for arm in fresh victory; do
 done
 uv run --locked --with torch python g36_train.py joint 3
 uv run --locked --with torch python g37_train.py joint 3
-for arm in win joint warm rank course blend; do
+for arm in joint course warm; do
   uv run --locked --with torch python g38_train.py "$arm" 2
 done
-uv run --locked --with torch python g38_control.py 2
-for scale in 0 4; do
-  uv run --locked --with torch python g38_intervention.py "$scale" 1
+uv run --locked python g38_eval.py 4 pre course
+uv run --locked python g38_censor.py 4 warm
+uv run --locked python g39_build.py
+uv run --locked python g39_bank.py 4
+for arm in fresh victory; do
+  uv run --locked --with torch python g39_fresh.py "$arm" 2
 done
-uv run --locked python g38_menus.py 2
-for step in 80 160; do
-  uv run --locked --with torch python g38_fixed.py "$step"
+uv run --locked python g39_restart.py 4 random39 joy39 two39
+uv run --locked --with torch python g39_restart.py report
+for arm in win course guard boss tokens; do
+  uv run --locked --with torch python g39_train.py "$arm" 2
 done
-uv run --locked --with torch python g38_graph.py
-uv run --locked python g38_eval.py 2 pre root joy win joint rank course blend
-uv run --locked python g38_censor.py 3 warm
-uv run --locked python g38_exchange.py 3
-for arm in pre win joint warm rank course blend; do
-  uv run --locked python g38_challenge.py "$arm" 2
+uv run --locked python g39_guard.py 4
+uv run --locked python g39_cards.py restart 2
+uv run --locked python g39_menus.py 4
+uv run --locked --with torch python g39_stop.py
+for step in 64 128; do
+  uv run --locked --with torch python g39_fixed.py "$step"
+  uv run --locked --with torch python g39_scramble.py "$step"
 done
-uv run --locked python g38_challenge.py report
-uv run --locked --with torch python g38_report.py
-uv run --locked python g38_receipts.py 2
-uv run --locked python g38_reliability.py
-uv run --locked python g38_timeouts.py
-uv run --locked python g38_release.py
+uv run --locked python g39_eval.py 4 pre strict joy root
+uv run --locked python g39_challenge.py pre 4
+for arm in win course guard boss tokens; do
+  uv run --locked python g39_compare.py "$arm" 4
+done
+uv run --locked --with torch python g39_report.py
+uv run --locked python g39_challenge.py report
+uv run --locked python g39_receipts.py 4
+uv run --locked python g39_graph.py 4
+uv run --locked python g39_case.py
+uv run --locked python g39_cards.py continuation 2
+uv run --locked python g39_release.py
 ~~~
