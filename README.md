@@ -1,10 +1,10 @@
-# SpireJoy · Scratch 45
+# SpireJoy · Scratch 46
 
-An A10 research policy for Ironclad and Silent trained from random initialization in a local simulator. Two Transformers share an input block. A directed knowledge graph informs card selection. An independent rule model scores combat events. The offline kit defaults to `joint45` and leaves the live advisor unchanged.
+SpireJoy trains an A10 policy for Ironclad and Silent from random initialization. A directed graph describes interactions in the deck. An independent rule model scores what happened during combat. The local CPU kit defaults to `paired46`. It leaves the live advisor unchanged.
 
-**Result** — Across 16 configurations with 1,000 paired starts per hero, no policy won a full run. The combined policy cleared Act I on 78 Ironclad and 37 Silent starts. Tactical training accounts for most of the improvement over the frozen parent. The draft correction raises the proxy while reducing one measure of Ironclad exhaust and reuse. Human enjoyment and the share of enjoyable wins remain unmeasured.
+**Result** — No full wins in 1,000 paired starts per hero for any of the 15 configurations. With the same combat policy, switching the source of the draft targets changed Act I clears from 94 to 90 for Ironclad and from 30 to 30 for Silent. The rule score increased slightly. No human satisfaction estimate is available.
 
-[Full report and community pick rates](spirejoy/GRAPH45.md) · [Protocol](spirejoy/GRAPH45_PLAN.md) · [Paired results](spirejoy/results/graph45.json) · [Fixed states](spirejoy/results/graph45-fixed.json) · [Graph effects](spirejoy/results/graph45-graph.json) · [Finishing turns](spirejoy/results/graph45-finish.json) · [Skip check](spirejoy/results/graph45-confirm.json)
+[Full report and community pick rates](spirejoy/GRAPH46.md) · [Protocol](spirejoy/GRAPH46_PLAN.md) · [Paired games](spirejoy/results/graph46.json) · [Counterfactuals](spirejoy/results/graph46-draft.json) · [Graph intervention](spirejoy/results/graph46-scale.json) · [Card versus skip](spirejoy/results/graph46-opportunity.json)
 
 ## Model
 
@@ -38,15 +38,17 @@ PUBLIC INPUTS      Each bracket is one token or one instance of a token type
          |               |                         |               |
                  Softmax over legal options, temperature = 1
 
- TRAINABLE COMPONENTS                  ONE SCALAR PER LEGAL OPTION
+ RESIDUAL SCORERS                      ONE SCALAR PER LEGAL OPTION
  [relative logit] [skip] [run ×5] [content ×48] [graph ×10]
-        └─ 65 fields → Linear(48) → SiLU → Linear(1) → d_D (draft)
+        └─ 65 fields → Linear(48) → SiLU → Linear(1) → d_D (draft, trained)
  [relative logit] [state ×11] [kind ×5] [preview ×11] [effects ×6]
-        └─ 34 fields → Linear(48) → SiLU → Linear(1) → d_T (turn)
+        └─ 34 fields → Linear(48) → SiLU → Linear(1) → d_T (turn, frozen)
 
  FROZEN     g = directed graph bias     w·v = numeric choice projection
- TRAINING   Run or fight events → Independent rule scorer → paired returns
-            Option scores + paired returns → rank loss + shift penalty
+ TRAINING ONLY  Same draft menu, all legal actions including skip
+                Original or updated combat actor → simulated outcomes
+                Independent rule model + progress → paired return
+                Draft logits → within-menu ranking loss + shift penalty
 ~~~
 
 Each decision uses one shared block and one private block. Both heroes share all parameters. Each new scorer uses the same weights across legal actions within its route. The draft scorer has 3,216 parameters and the turn scorer has 1,728. The [graph](spirejoy/knowledge/README.md) supplies ten fields to the draft scorer and a fixed bias of 1.2 times forward need plus 0.8 times reverse supply. Missing relations contribute zero. The graph targets 0.115.0 and the simulator targets 0.111.0.
@@ -57,27 +59,31 @@ The strict reference uses 2,048 PPO episodes with half the rule score, then 2,04
 
 The [rule model](spirejoy/joyrm/settled30.py) averages battle scores over the full run including the last defeat. It assigns 35% to effective burst, 30% to resource links with realized effects, 20% to productive draws and 15% to reuse. This proxy has no human calibration.
 
-[Offline training](spirejoy/g45_train.py) uses 12,365 combat menus with two continuations per action and 3,072 archived draft menus with four. It ranks pairs only when every sampled continuation agrees. The loss on final logits includes a quadratic penalty on centered changes from the parent. Combat utility combines 50% encounter victory, 18% battle score and 32% capped turn effects from actual damage, blocked attacks and immediate clears. Draft utility combines half the sum of run score and victory, up to 0.5 for cleared fights and up to 0.5 for acts completed. Each new scorer trains separately for 20 epochs, then runs alongside the frozen towers.
+[Draft training](spirejoy/g46_train.py) freezes both towers and the tactical scorer. It replays 3,072 draft states with all 12,319 legal actions, including skips. Four paired streams per action share the initial simulator state. Combat policies vary while the continuation build policy stays fixed. The score is half the sum of full victory and the rule score, plus 0.05 per fight cleared up to ten and 0.25 per act cleared up to two. Ranking requires agreement across all four streams. A penalty on centered logit changes limits the correction. The main comparison trains each 3,216-parameter draft scorer for 20 epochs from the same initialization.
 
 ## A10 evaluation
 
-Entries show Act I clears per 1,000 starts, mean floor and mean rule score. The policy samples at temperature one without search. The pure victory, joy and strict references share the evaluation openings. The assisted variants share the same starting actor.
+The table shows Act I clears out of 1,000, mean terminal floor and mean rule score. We sample actions at unit temperature without search or retries. Every configuration uses the same 1,000 new openings per hero. The rows share starts.
 
-| Policy | Ironclad | Silent |
+| Model | Ironclad | Silent |
 | --- | --- | --- |
-| win45 | 0 · 1.901 · 0.0851 | 0 · 1.574 · 0.0816 |
-| joy45 | 0 · 5.864 · 0.1290 | 0 · 5.693 · 0.1508 |
-| strict45 | 2 · 6.897 · 0.1517 | 0 · 6.388 · 0.1838 |
-| parent45 | 68 · 11.417 · 0.1927 | 18 · 9.457 · 0.2211 |
-| turn45 | 75 · 11.844 · 0.1979 | 40 · 10.722 · 0.2334 |
-| draft45 | 66 · 11.503 · 0.1970 | 16 · 9.613 · 0.2300 |
-| joint45 | 78 · 11.937 · 0.2031 | 37 · 10.645 · 0.2413 |
-| off45 | 71 · 11.893 · 0.2031 | 41 · 10.678 · 0.2418 |
-| zeroInput45 | 81 · 11.900 · 0.2031 | 38 · 10.683 · 0.2408 |
-| heavy45 | 85 · 11.890 · 0.2032 | 37 · 10.559 · 0.2391 |
-| combinedBlind45 | 82 · 11.973 · 0.2038 | 40 · 10.719 · 0.2413 |
+| win46 | 0 · 1.975 · 0.0861 | 0 · 1.495 · 0.0809 |
+| joy46 | 0 · 6.039 · 0.1305 | 1 · 5.725 · 0.1483 |
+| strict46 | 4 · 7.014 · 0.1519 | 0 · 6.404 · 0.1828 |
+| start46 | 78 · 12.117 · 0.1985 | 31 · 10.792 · 0.2320 |
+| oldBoth46 | 64 · 11.213 · 0.1957 | 15 · 9.513 · 0.2273 |
+| newOld46 | 62 · 11.157 · 0.1978 | 16 · 9.555 · 0.2311 |
+| control46 | 94 · 12.191 · 0.2062 | 30 · 10.696 · 0.2405 |
+| paired46 | 90 · 12.208 · 0.2077 | 30 · 10.748 · 0.2456 |
+| blend46 | 92 · 12.265 · 0.2069 | 30 · 10.737 · 0.2424 |
+| blind46 | 81 · 12.161 · 0.2099 | 31 · 10.728 · 0.2477 |
+| off46 | 88 · 12.213 · 0.2079 | 33 · 10.801 · 0.2467 |
+| prior46 | 83 · 12.177 · 0.2092 | 30 · 10.754 · 0.2479 |
+| heavy46 | 82 · 11.979 · 0.2077 | 26 · 10.683 · 0.2475 |
+| finishControl46 | 98 · 12.153 · 0.2077 | 26 · 10.448 · 0.2392 |
+| finish46 | 96 · 12.243 · 0.2103 | 33 · 10.586 · 0.2444 |
 
-Turning off both graph paths changes at least one draft in 517 of 2,000 paired runs. With fixed weights, zeroing only the graph fields in the new scorer changes 439. Quadrupling the explicit bias changes 1,003. On fixed menus with unequal graph bonuses, the learned response offsets roughly 34% of the mean explicit effect for Ironclad and 61% for Silent. These are changes in expected graph bonus. The experiments do not establish a reliable gain in run outcomes from using the graph.
+On a separate panel, the learned correction more than offsets the graph bias on average where the graph distinguishes actions. Removing both graph channels changes the top choice on 19 of 256 Ironclad and 5 of 256 Silent menus. Graph scaling and the alternate finishing objective are exploratory. No run reached a full victory, so the fraction of wins with strong builds is undefined.
 
 ## Reproduction
 
@@ -140,7 +146,21 @@ for check in fixed graph finish recheck; do
   uv run --locked --with torch python "g45_${check}.py"
 done
 uv run --locked python g45_report.py
-uv run --locked python g45_release.py
+
+# Train the paired draft heads and the alternate combat control
+uv run --locked python g46_build.py
+for split in pilot train panel; do
+  uv run --locked python g46_data.py "$split" 7
+done
+uv run --locked --with torch python g46_tactics.py
+uv run --locked --with torch python g46_train.py train
+uv run --locked python g46_eval.py 8 win46 joy46 strict46 start46 oldBoth46 newOld46 control46 paired46 blend46 blind46 off46 finishControl46 finish46
+uv run --locked python g46_probes.py 6
+for check in diagnose fixed opportunity scale gradient; do
+  uv run --locked --with torch python "g46_${check}.py"
+done
+uv run --locked python g46_report.py
+uv run --locked python g46_release.py
 ~~~
 
-The local Apple Silicon kit at `spirejoy/runs/g45/Scratch45.zip` contains an offline CPU runner, weights, a separate scorer and a guide. Extract the archive and follow `START.md`. The package checks a replay for both heroes under every exported configuration.
+Extract the local Apple Silicon kit at `spirejoy/runs/g46/Scratch46.zip` and follow `START.md`. It includes CPU inference, trained weights and the separate rule model. Packaging verifies one saved game per hero and configuration.
