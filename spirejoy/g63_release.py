@@ -82,7 +82,8 @@ def main():
         )
         or any(
             v["model"] != r["followup"]["arms"][k]["model"]
-            for k, v in r["followup"]["swapped"].items()
+            for group in ("swapped", "two_by_one", "four_by_two")
+            for k, v in r["followup"][group].items()
         )
         or r["search"]["execution"] != digest(files["execution"])
         or main["source"] != digest(Path("g63_report.py"))

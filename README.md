@@ -10,7 +10,14 @@ SpireJoy trains one Ironclad and Silent policy from random weights. A directed k
 
 [Full study and community pick rates](spirejoy/GRAPH63.md) · [Protocol](spirejoy/GRAPH63_PLAN.md) · [Results](spirejoy/results/graph63.json) · [Graph and rare menus](spirejoy/results/graph63-audit.json) · [Reset audit](spirejoy/results/graph63-reset.json) · [Controlled replays](spirejoy/results/graph63-followup.json) · [Victory checks](spirejoy/results/graph63-wins.json)
 
-**Within-state crossover.** On one previously identified Silent decision, we forced an immediate Master Planner play. Holding the full network fixed, four one-turn plans cleared this fight in 17 of 32 continuations. Two two-turn plans cleared it in 4 of 32. The same switch on the short network gave 19 and 4. This finding concerns a single selected state. Planning depth and the number of alternatives both change.
+**Within-state crossover.** We forced the first available Master Planner play on a previously selected Silent turn. The table shows fight wins over 32 continuations per cell. Each column specifies plans per hidden world and turns per plan.
+
+| Frozen actor | 2 × 1 | 4 × 1 | 2 × 2 | 4 × 2 |
+| --- | --- | --- | --- | --- |
+| short | 19 | 19 | 4 | 8 |
+| full | 18 | 17 | 4 | 8 |
+
+Increasing depth reduced fight wins at both widths in this single state. Playing the card immediately ranked first by fight wins among the six actions in every cell. In the primary setting the network assigned it 18.4% probability and the planner offset reduced that to 0.0114%. The two extra conditions consume different search budgets and changing width also changes later hidden-world draws. This selected case is excluded from training.
 
 ## Policy
 

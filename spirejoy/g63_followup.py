@@ -59,7 +59,7 @@ def root(p):
     raise ValueError("no root")
 
 
-def check(p, key, src, switch=False):
+def check(p, key, src, switch=False, repeats=None):
     opening, cut, prior, tokens, kinds = src
     cfg = ARMS[key]
     j = len(cut)
@@ -70,6 +70,10 @@ def check(p, key, src, switch=False):
         634000,
         cfg.horizon if not switch else ("two" if cfg.horizon == "one" else "one"),
     )
+    if repeats is not None:
+        cfg51 = e["SPIRE_BLIND51"].split(",")
+        cfg51[1] = str(repeats)
+        e["SPIRE_BLIND51"] = ",".join(cfg51)
     c[5:7] = ["sweep", p, str(j)]
     e.update(
         SPIRE_PREFIX62=encode(cut),
@@ -139,7 +143,22 @@ def main():
             k: pool.submit(check, Path(temp) / (k + "-swap"), k, src, True)
             for k in ("short", "full")
         }
+        # Unmatched costs are deliberate here. Hold depth or width fixed in turn.
+        controls = {
+            (k, depth): pool.submit(
+                check,
+                Path(temp) / (k + depth),
+                k,
+                src,
+                ARMS[k].horizon != depth,
+                2 if depth == "one" else 4,
+            )
+            for k in ("short", "full")
+            for depth in ("one", "two")
+        }
         d = {
+            "two_by_one": {k: controls[k, "one"].result() for k in switched},
+            "four_by_two": {k: controls[k, "two"].result() for k in switched},
             "swapped": {k: job.result() for k, job in switched.items()},
             "code": digest(Path(__file__)),
             "reference": digest(Path("results/graph62-followup.json")),
