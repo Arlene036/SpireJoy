@@ -1,12 +1,14 @@
-# SpireJoy · Scratch 57
+# SpireJoy · Scratch 58
 
 Can a randomly initialized deck-building and combat policy learn before it wins its first run? SpireJoy uses one shared policy for Ironclad and Silent, a directed knowledge graph at draft time, and an independent terminal rule model. All training trajectories come from the local simulator. There are no champion weights, human decisions or named-card incentives.
 
-**Result.** With 1,000 paired A10 starts per hero, strict two-stage PPO moved Act 1 clears from 29 to 85 for Ironclad and from 9 to 32 for Silent. Adding progress feedback in the second stage raised these counts to 135 and 66. Combining progress with search distillation gave 137 and 64. No configuration won a run. The share of highlight wins among all wins is undefined, and no human preference assessment has been made. These are offline research policies. The live advisor remains unchanged.
+**Status.** No complete A10 wins in any of the 16 primary configurations. Highlight wins per start are zero. The share among wins is undefined. Human enjoyment has not been validated. These are offline research policies. The live advisor remains unchanged.
 
-The win-only control received no positive return in 4,096 main trajectories or 4,341 continuations. Its parameters stayed at initialization. In the strict arm all second-stage updates still came from the rule score. The experiment cannot measure a benefit from the full-run win signal yet.
+With 1,000 matched starts per hero, strict two-stage PPO cleared Act 1 in 97 Ironclad and 29 Silent games. Win-only cleared 30 and 6. Its weights never moved because none of the 4,096 main runs or 4,341 branches won. The strict arm also received zero positive victory signals. These experiments measure early progress and cannot identify an effect of the stage transition itself.
 
-[Study and community picks](spirejoy/GRAPH57.md) · [Protocol](spirejoy/GRAPH57_PLAN.md) · [Full results](spirejoy/results/graph57.json) · [Held-out menus](spirejoy/results/graph57-audit.json) · [Deck context](spirejoy/results/graph57-context.json) · [Skip experiment](spirejoy/results/graph57-skip.json) · [Replay validation](spirejoy/results/graph57-validate.json) · [Card usage](spirejoy/results/graph57-usage.json)
+Private combat distillation with terminal progress yielded 139 and 51 clears. Extra draft fitting reduced these to 33 and 7. Transplanting only the combat path from the combined model into the private arm preserved 144 and 53 clears. Transplanting the entire build path yielded just 27 and 13. Changing only camp and upgrade decisions cut Ironclad Act 1 clears from 139 to 99. The current draft objective is unsuitable for deployment.
+
+[Study and community picks](spirejoy/GRAPH58.md) · [Protocol](spirejoy/GRAPH58_PLAN.md) · [Full results](spirejoy/results/graph58.json) · [Held-out menus](spirejoy/results/graph58-audit.json) · [Deck context](spirejoy/results/graph58-context.json) · [Skip experiment](spirejoy/results/graph58-skip.json) · [Replay validation](spirejoy/results/graph58-validate.json) · [Card usage](spirejoy/results/graph58-usage.json)
 
 ## Policy
 
@@ -40,16 +42,23 @@ PUBLIC TOKENS   One bracket = one token. Entity lists vary with the state.
              H = Y + SwiGLU(RMSNorm(Y))          32 → 80 → 32
 
 
- Stage 1    Fight events → terminal JoyRM → J/2 → PPO on both towers
- Stage 2    Same weights, reset Adam
-            Strict     (J + win)/2         → PPO on both towers
-            Course     Strict + .30 C      → PPO on both towers
-            Distill    Strict PPO          + combat KL after PPO
-            Full       Course PPO          + combat KL after PPO
- Combat KL  [search offset_i] → softmax(1.5 × offset) → target
-            [combat z_i]      → softmax(z)            → student
-            Updates the shared encoder and combat path only
- Control    win → PPO throughout, same planner, graph and openings
+ Stage 1    Fight events → independent terminal JoyRM → J/2
+            Paired PPO → shared encoder + both towers
+ Stage 2    Keep the weights and reset Adam
+            PPO on both towers → optional private KL steps below
+
+           Draft branch returns                 One-turn simulation
+        [R_take A] [R_take B] [R_skip]     [b_play X] [b_play Y] [b_end]
+          softmax(R / 0.05)                       softmax(1.5 b)
+                 |                                       |
+          KL to softmax(z_build)                KL to softmax(z_combat)
+                 |                                       |
+          Block 2B + norm + head                Block 2C + norm + head
+                 └────── No KL update to the shared encoder ──────┘
+
+ Return    Strict     (J + win)/2
+           Progress   Strict + 0.30 × terminal progress
+ Control   Win only   win in both stages, same planner and graph
 ~~~
 
 The [two towers](spirejoy/g26_model.py) share the input encoder and one self-attention block. Each path has its own second block, normalization and legal-option readout. No learned query or extra actor selects the action. Build, combat and discard decisions are sampled over the legal menu. The fixed offsets are replayed inside PPO.
@@ -70,7 +79,7 @@ $$
 R_1=J/2,\quad R_{\mathrm{strict}}=(J+W)/2,\quad R_{\mathrm{win}}=W
 $$
 
-All policies start with the same random weights and static game tables. The [pretraining run](spirejoy/g56_train.py) masks full-run victory on main and branched trajectories. Four [second-stage experiments](spirejoy/g57_train.py) use that same prefix. Each stage uses 64 batches of 32 trajectories. Adam resets at the boundary. Win-only trains from the same initialization on both blocks. Each selected menu includes every legal alternative. The learner uses paired returns and, at swept decisions, all probability-weighted centered action returns. PPO clips ratios to 0.8–1.2. Draft, other build and combat weights are 0.30, 0.15 and 0.55. Adam uses a learning rate of 0.00065 for up to two updates per batch.
+All policies start with the same random weights and static game tables. The [pretraining run](spirejoy/g56_train.py) masks full-run victory on main and branched trajectories. All [second-stage experiments](spirejoy/g58_train.py) use that same prefix. The [control trainer](spirejoy/g57_train.py) supplies the matched reference checkpoints. Each stage uses 64 batches of 32 trajectories. Adam resets at the boundary. Win-only trains from the same initialization on both blocks. Each selected menu includes every legal alternative. The learner uses paired returns and, at swept decisions, all probability-weighted centered action returns. PPO clips ratios to 0.8–1.2. Draft, other build and combat weights are 0.30, 0.15 and 0.55. Adam uses a learning rate of 0.00065 for up to two updates per batch.
 
 **Progress** adds $0.30C_t$ at termination during stage two. Over the 64 batches $t$ rises linearly from zero to one. Here $f$ is the number of fights cleared and $a$ counts the first two completed acts.
 
@@ -78,10 +87,16 @@ $$
 C_t=(1-t)\min(1,f/4)+t(0.5\min(1,f/10)+0.5a/2)
 $$
 
-**Distillation** adds a separate post-PPO optimization step on up to 1,024 self-play combat menus per batch, in groups of 64. An independent Adam optimizer at 0.0015 updates the combat path and shared encoder. It matches raw network logits $z$ to one-turn search offsets $b$. The combined arm uses both interventions. Rollout budgets match. Compute and optimizer step counts differ.
+**Distillation** adds a separate post-PPO optimization step on up to 1,024 self-play combat menus per batch, in groups of 64. An independent Adam optimizer at 0.0015 updates only the second combat block, its norm and its head. A matched control also updates the shared encoder. It matches raw network logits $z$ to one-turn search offsets $b$. The combined arm also fits draft targets. Rollout budgets match. Compute and optimizer step counts differ.
 
 $$
 L_{\mathrm{combat}}=\mathbb{E}_s D_{\mathrm{KL}}(\mathrm{softmax}(1.5b_s)\Vert\mathrm{softmax}(z_s))
+$$
+
+**Draft training** uses the latest 128 all-action self-play menus and one continuation per action. After PPO, four batches of up to 32 menus update only the second build block, its norm and its head. Adam uses 0.00065. The explicit graph offset stays outside this loss. The uniform control has the same optimizer budget. Every auxiliary step group checks for changes outside its assigned parameters. All build decisions use the same readout.
+
+$$
+L_{mathrm{draft}}=mathbb E_s D_{mathrm{KL}}(mathrm{softmax}(R_s / 0.05)Vert mathrm{softmax}(z_s))
 $$
 
 ## Independent A10 evaluation
@@ -90,28 +105,36 @@ Each row uses the same 1,000 held-out starts per character. J averages the termi
 
 | Hero | Training and inference | Act 1 clears | Act 2 clears | Wins | Skip rate | Mean J |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Ironclad | Win only | 29 | 1 | 0 | 20.31% | 0.1763 |
-| Ironclad | Joy pretraining | 65 | 1 | 0 | 0.95% | 0.1994 |
-| Ironclad | Strict two-stage | 85 | 0 | 0 | 0.40% | 0.2294 |
-| Ironclad | Progress | 135 | 1 | 0 | 0.07% | 0.2227 |
-| Ironclad | Distillation | 129 | 2 | 0 | 0.27% | 0.2370 |
-| Ironclad | Combined | 137 | 2 | 0 | 1.03% | 0.2178 |
-| Ironclad | Combined, graph off | 132 | 1 | 0 | 1.67% | 0.2168 |
-| Ironclad | Strict, search off | 0 | 0 | 0 | 0.60% | 0.0864 |
-| Ironclad | Combined, search off | 2 | 0 | 0 | 0.55% | 0.1603 |
-| Silent | Win only | 9 | 0 | 0 | 21.07% | 0.1975 |
-| Silent | Joy pretraining | 27 | 0 | 0 | 0.97% | 0.2350 |
-| Silent | Strict two-stage | 32 | 0 | 0 | 0.31% | 0.2830 |
-| Silent | Progress | 66 | 0 | 0 | 0.02% | 0.2786 |
-| Silent | Distillation | 57 | 1 | 0 | 0.17% | 0.2995 |
-| Silent | Combined | 64 | 0 | 0 | 0.98% | 0.2750 |
-| Silent | Combined, graph off | 56 | 0 | 0 | 1.11% | 0.2722 |
-| Silent | Strict, search off | 0 | 0 | 0 | 0.49% | 0.0843 |
-| Silent | Combined, search off | 1 | 0 | 0 | 0.95% | 0.1893 |
+| Ironclad | Win only | 30 | 0 | 0 | 19.78% | 0.1721 |
+| Ironclad | Joy pretraining | 59 | 0 | 0 | 1.17% | 0.1973 |
+| Ironclad | Strict two-stage | 97 | 2 | 0 | 0.52% | 0.2336 |
+| Ironclad | Progress | 160 | 1 | 0 | 0.04% | 0.2251 |
+| Ironclad | Progress + shared combat distillation | 133 | 2 | 0 | 1.06% | 0.2218 |
+| Ironclad | Progress + private combat distillation | 139 | 4 | 0 | 0.47% | 0.2296 |
+| Ironclad | Progress + draft fitting | 28 | 1 | 0 | 17.47% | 0.1749 |
+| Ironclad | Private + uniform draft targets | 25 | 1 | 0 | 21.88% | 0.1696 |
+| Ironclad | Private + branch targets | 33 | 0 | 0 | 19.66% | 0.1757 |
+| Ironclad | Combined, graph off | 28 | 0 | 0 | 24.47% | 0.1696 |
+| Ironclad | Private, search off | 0 | 0 | 0 | 0.55% | 0.1478 |
+| Ironclad | Combined, search off | 0 | 0 | 0 | 20.46% | 0.1323 |
+| Silent | Win only | 6 | 0 | 0 | 21.35% | 0.2044 |
+| Silent | Joy pretraining | 22 | 1 | 0 | 1.16% | 0.2339 |
+| Silent | Strict two-stage | 29 | 0 | 0 | 0.42% | 0.2837 |
+| Silent | Progress | 51 | 0 | 0 | 0.05% | 0.2738 |
+| Silent | Progress + shared combat distillation | 56 | 0 | 0 | 1.00% | 0.2739 |
+| Silent | Progress + private combat distillation | 51 | 0 | 0 | 0.29% | 0.2843 |
+| Silent | Progress + draft fitting | 15 | 0 | 0 | 16.88% | 0.2107 |
+| Silent | Private + uniform draft targets | 8 | 0 | 0 | 23.12% | 0.1993 |
+| Silent | Private + branch targets | 7 | 0 | 0 | 21.08% | 0.2077 |
+| Silent | Combined, graph off | 4 | 0 | 0 | 24.64% | 0.2033 |
+| Silent | Private, search off | 0 | 0 | 0 | 0.44% | 0.1826 |
+| Silent | Combined, search off | 0 | 0 | 0 | 20.78% | 0.1463 |
+
+[Component swaps](spirejoy/results/graph58-split.json) isolate draft decisions from all other build decisions with combat fixed. Further [localized swaps](spirejoy/results/graph58-routes.json) measure map, rest and shop effects separately. A [paired decomposition](spirejoy/results/graph58-attribute.json) splits the average one-decision return change into skip probability and relative card weights, averaging over both replacement orders. These exploratory tests reuse the evaluation starts or the fixed menus. Their intervals condition on these weights and continuations.
 
 ## Reproduction
 
-Use the local simulator build trees and the locked environment inside `spirejoy/`. Run with fresh output directories. The combat swap uses an isolated [instance-aware event reader](spirejoy/g57_uid.py) for overlapping plays. Only the first 64 batches of the prefix builder enter the stage-two experiments. The remaining batches are irrelevant to these policies. The training manifest verifies the prefix and static code hashes.
+Use the local simulator build trees and the locked environment inside `spirejoy/`. Run with fresh output directories. Evaluation uses an isolated [instance-aware event reader](spirejoy/g57_uid.py) for overlapping plays. Only the first 64 batches of the prefix builder enter the stage-two experiments. The remaining batches are irrelevant to these policies. The training manifest verifies the prefix and static code hashes.
 
 ~~~sh
 uv run --locked python g56_runner.py
@@ -120,17 +143,23 @@ uv run --locked --with torch python g56_train.py wide 3
 for arm in victory strict course distill full; do
   uv run --locked --with torch python g57_train.py "$arm" 3
 done
-uv run --locked python g57_panel.py 3
-uv run --locked --with torch python g57_audit.py
 uv run --locked --with torch python g57_validate.py
-uv run --locked python g57_eval.py 6 win pre strict course distill full off early swapBuild raw cool bareStrict barePre bareWin bareCourse bareDistill
-uv run --locked python g57_uid.py 6
-uv run --locked python g57_context.py
-uv run --locked --with torch python g57_skip.py 4
-uv run --locked python g57_case.py 3
-uv run --locked python g57_review.py 4
-uv run --locked python g57_report.py
-uv run --locked python g57_release.py
+for arm in private rank combined flat; do
+  uv run --locked --with torch python g58_train.py "$arm" 3
+done
+uv run --locked python g58_panel.py 3
+uv run --locked --with torch python g58_audit.py
+uv run --locked --with torch python g58_attribute.py
+uv run --locked --with torch python g58_validate.py
+uv run --locked python g58_run.py 6 win pre strict course shared private rank flat full off swapBuild swapCombat raw barePrivate bareShared privateOff
+uv run --locked python g58_context.py
+uv run --locked --with torch python g58_skip.py 4
+uv run --locked python g58_split.py 4
+uv run --locked python g58_routes.py 4
+uv run --locked python g58_case.py 3
+uv run --locked python g58_review.py 4
+uv run --locked python g58_report.py
+uv run --locked python g58_release.py
 ~~~
 
-The local macOS Apple Silicon package is `spirejoy/runs/g57/Scratch57.zip`. Extract and follow `START.md`. The packager verifies the first test opening for each of the 34 model and hero combinations using the archived weights. Only sources and aggregate reports are committed. The simulator, raw runs and checkpoints remain local.
+The local macOS Apple Silicon package is `spirejoy/runs/g58/Scratch58.zip`. Extract and follow `START.md`. The packager verifies the first test opening for each of the 32 model and hero combinations using the archived weights. Only sources and aggregate reports are committed. The simulator, raw runs and checkpoints remain local.
