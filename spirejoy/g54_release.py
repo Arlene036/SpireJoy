@@ -29,7 +29,9 @@ strict 为纯终局两阶段，win 是同起点纯胜负。off 只关闭推理�
 """
 
 
-def archive(study=g54_eval, version=54, guide=START, extra=(), *, binary=BIN):
+def archive(
+    study=g54_eval, version=54, guide=START, extra=(), *, binary=BIN, graph_variants=()
+):
     file, read, settings, stamp = study.file, study.read, study.settings, study.stamp
     base_dir, opening = study.BASE, study.TEST[0]
     final = base_dir / f"Scratch{version}.zip"
@@ -69,6 +71,7 @@ def archive(study=g54_eval, version=54, guide=START, extra=(), *, binary=BIN):
                 "SPIRE_BLIND51",
                 "SPIRE_EXTRA54",
                 "SPIRE_CANCEL56",
+                "SPIRE_FAMILIES60",
                 "SPIRE_GATE52",
                 "SPIRE_KIND53",
                 "VECLIB_MAXIMUM_THREADS",
@@ -89,6 +92,11 @@ def archive(study=g54_eval, version=54, guide=START, extra=(), *, binary=BIN):
             raise ValueError("unknown sampling mode")
         if "SPIRE_NAV53" in env:
             actors[key]["navigation"] = register(Path(env["SPIRE_NAV53"]))
+    for key, parent, graph, reference in graph_variants:
+        if key in actors or set(reference) != set(HEROES):
+            raise ValueError("invalid additional graph variant")
+        actors[key] = dict(actors[parent], graph=register(graph))
+        expected[key] = reference
     with ZipFile(dest, "w", ZIP_DEFLATED, compresslevel=3) as z:
         for f in (
             "LICENSE",
@@ -149,7 +157,14 @@ def archive(study=g54_eval, version=54, guide=START, extra=(), *, binary=BIN):
                 r = expected[key][h]
                 data = json.loads(
                     subprocess.check_output(
-                        [sys.executable, "play.py", h, str(opening), "--model", key],
+                        [
+                            sys.executable,
+                            "play.py",
+                            h,
+                            str(r.get("opening", opening)),
+                            "--model",
+                            key,
+                        ],
                         cwd=tmp,
                         timeout=180,
                     )

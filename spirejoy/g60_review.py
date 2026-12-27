@@ -1,0 +1,117 @@
+"""Post-test card-use review on matched runs. No decisions enter policy fitting."""
+
+import json
+import sys
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from pathlib import Path
+
+from effect_rules import load_vocab
+from g26_eval import HEROES, encode
+from g54_choices import REPS, compare
+from g54_usage import REPORT, inspect
+from g57_context import GRAPH, SUPPORT, study
+from g58_case import inspect as opportunities
+from g58_case import support_examples
+from g60_eval import file, read, settings
+from g60_play import ARMS
+from g60_policy import BASE
+from v8_collect import digest
+
+KEYS = ("full", "base", "course", "local", "temp")
+
+
+def replay(job):
+    return inspect(*job, configure=settings, sampled=True), opportunities(
+        job, configure=settings
+    )
+
+
+def save(name, data):
+    Path(f"results/graph60-{name}.json").write_text(encode(data) + "\n")
+
+
+def collect(k, n):
+    if k not in KEYS or ARMS[k].greedy or ARMS[k].mode != "unit":
+        raise ValueError(k)
+    vocab = load_vocab()
+    ids = {
+        key: [
+            i
+            for i, (t, v) in vocab.items()
+            if t == "card" and v.removesuffix("_CARD") == key
+        ]
+        for key in REPORT
+    }
+    by = read(k)
+    todo = []
+    for h, rs in by.items():
+        for r in rs:
+            names = {
+                name: v
+                for name, v in ids.items()
+                if "picked" in r["usage"].get(name, [])
+            }
+            if names:
+                todo.append((k, h, r, names))
+    counts = {name: Counter() for name in REPORT}
+    heroes = {h: {name: Counter() for name in REPORT} for h in HEROES}
+    cases = {h: {name: Counter() for name in REPORT} for h in HEROES}
+    with ProcessPoolExecutor(n) as pool:
+        for (_, h, _, _), (u, v) in zip(todo, pool.map(replay, todo), strict=True):
+            for name, tally in u.items():
+                counts[name].update(tally)
+                heroes[h][name].update(tally)
+                cases[h][name].update(v[name])
+        if k == "full":
+            jobs = [
+                (h, r, name, v) for _, h, r, names in todo for name, v in names.items()
+            ]
+            rows = list(
+                pool.map(partial(compare, configure=settings, sampled=True), jobs)
+            )
+            save(
+                "choices",
+                {
+                    "rows": rows,
+                    "reps": REPS,
+                    "source": digest(file(k)),
+                    "fields": ["fight", "acts", "win", "J", "floor"],
+                },
+            )
+    result = {
+        "usage": {"records": digest(file(k)), "counts": counts, "heroes": heroes},
+        "case": {
+            "source": digest(file(k)),
+            "examples": support_examples(by["Silent"], vocab),
+            **cases,
+        },
+    }
+    (BASE / f"{k}-cases.json").write_text(encode(result))
+    print(k, len(todo), flush=True)
+
+
+def report():
+    cases = {k: json.loads((BASE / f"{k}-cases.json").read_text()) for k in KEYS}
+    vocab = load_vocab()
+    groups = json.loads(GRAPH.read_text())["roles"]
+    out = {"roles": SUPPORT, "source": digest(GRAPH), "files": {}}
+    for k, cfg in ARMS.items():
+        if not cfg.graph or cfg.mode != "unit":
+            continue
+        out[k] = {h: study(items, vocab, groups) for h, items in read(k).items()}
+        out["files"][k] = digest(file(k))
+        if k in cases and cases[k]["usage"]["records"] != digest(file(k)):
+            raise ValueError("changed test runs")
+    save("context", out)
+    for name in ("usage", "case"):
+        save(name, {k: v[name] for k, v in cases.items()})
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "merge":
+        report()
+    else:
+        for key in sys.argv[2:]:
+            collect(key, int(sys.argv[1]))
