@@ -1,0 +1,5 @@
+# Scratch 66 · Does postponing the win reward matter?
+
+The main pretraining had zero wins across all sampled and all forked trajectories. On these exact data, starting with (J+W)/2 would therefore produce exactly the same updates as starting with J/2. This follow-up is registered after that discovery and before collecting its trajectories.
+
+Train three new randomly initialized actors for 32 batches each. Use the same first 32 batches of the main fine-tuning schedule for each, including its restarts from batch one. Keep the optimizers, seeds and legal sweeps matched. Compare timing (16 batches of J/2 followed by 16 of (J+W)/2), joint (all 32 batches of (J+W)/2) and binary (all 32 batches of W). No transfer from the main weights. Record the actual availability of W and evaluate the three policies on all 1,000 matched floor-one starts per hero. The primary comparison is timing minus joint. This short test is exploratory. Sparse, highly concentrated wins on the training prefixes limit what it can establish. Avoid comparing it with the longer training to infer the effect of timing.

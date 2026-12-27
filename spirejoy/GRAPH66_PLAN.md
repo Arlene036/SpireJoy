@@ -1,0 +1,7 @@
+# Scratch 66 · Removing only the draft auxiliary
+
+Train Ironclad and Silent together at A10. Initialize all neural parameters from seed 561216. Use the exact 160 batches, sampling streams, prefix library, search and temperatures of Scratch 65. Compare training without the auxiliary draft log ratio (full) against the original full checkpoint (aux). Retain PPO with all legal alternatives integrated under the old distribution at each swept decision. Keep the combat auxiliary at 0.25 and its normalization over the total number of swept decisions. Leave all other losses unchanged. Record the unmodified control win65 and train a matched W-only control (win) and graph-free control (bare). No demonstrations, explicit card preferences, skip, HP or deck length rewards.
+
+Use the same new set of 1,000 floor-one openings per hero per condition, four blocks of 250 starting at 173100000, 173300000, 173500000 and 173700000. Use the stage-one checkpoint as a reference and full at inference with graph strength zero or four. Inspect actual win and highlight fractions, act progression, realized engines, community pick rates, fixed-state skip stratification and graph ablation. Estimate paired uncertainty over openings. A single initialization does not measure training-seed uncertainty.
+
+Keep exploration of more diverse simulator-only starting positions separate from the loss ablation. Test changes to one-turn lookahead separately on development seeds and on matched hands. Preserve the main checkpoints. Log subsequent experimental decisions before any new comparison.

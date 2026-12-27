@@ -1,0 +1,5 @@
+# Scratch 66 · Secondary tests
+
+Before examining the new comparisons, expand the training bank by replaying each distinct reachable final encounter from the existing training prefixes on 12 new streams. Alternate one- and two-turn search under Scratch 65 full, mixed and win. Only these scratch actors generate continuations. Record attempts and successes by opening. Supplement the original four winning-prefix pools by interleaving other winning openings on every second occurrence of each kind. If additional wins cannot be generated for a hero, retain the original starts for that hero. Exclude held-out starts. Compare broad against full and bwin against win with identical first-stage tensors, optimizer state and collection seeds. These new branches are exploratory. The extra offline search is shared, outside the optimizer budget.
+
+Separate planning check. Freeze full and compare one versus two simulated turns at matched nominal search budgets on the held-out starts, and inspect all legal actions on a historical held-out diagnostic hand. Do not select training labels or alter the reward using these tests.
