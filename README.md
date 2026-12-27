@@ -1,12 +1,12 @@
-# SpireJoy · Scratch 76
+# SpireJoy · Scratch 77
 
 A single policy plays Ironclad and Silent in a local A10 simulator. The build and combat towers share the first Transformer layer. All 209,810 trainable parameters start from a reproducible random initialization. The independent reward model is a fixed function of combat logs. The graph only changes how the training and evaluation policies divide the probability of taking a card among the cards on offer.
 
-**Offline research checkpoint.** Full and the episode-only Strict control both won 0 of 1,000 fresh runs per hero. Neither has a measurable highlight share among victories. The pure victory baseline received no winning returns and made zero optimizer updates. In the [paired boss test](spirejoy/results/graph76-exam.json), Full won 239 of 512 fights and Strict won 244. The [tower exchange](spirejoy/results/graph76-swap.json) and [search sensitivity study](spirejoy/results/graph76-search.json) isolate how build, combat and search affect the decisions.
+**Research checkpoint.** With search disabled, the distilled combat network cleared 28 of 512 fixed boss fights, versus 4 without distillation. With search active this changed to 236 versus 244. The paired difference with search was −1.56 percentage points (95% interval −4.49 to +1.37). The two policies began from identical self-trained stage-one parameters and Adam state. About 89% of the reduction in imitation KL on 21,533 combat menus came from distinguishing action families, such as playing a card versus ending the turn.
 
-Graph offsets changed the top-ranked card in about 66% of eligible Ironclad menus and 56% of Silent menus. With the offset removed, the [network's probability mass on graph leaders](spirejoy/results/graph76-alignment.json) was close to that of a policy trained without graph offsets. Results cover one initialization. Highlight counts use an independent rule proxy. There are no blind human ratings for this run.
+Full reached 97 first-boss clears for Ironclad and 34 for Silent over 1,000 fresh A10 openings each. Neither hero cleared the run. The share of highlight wins among wins is undefined. No full-run victory occurred in Full's 1,024 fine-tuning trajectories or their selected forks, so the victory term supplied no learning signal. The pure victory control retained its initial weights. Results are from a simulator, with no human ratings used as training data. The live advisor remains unchanged.
 
-[Evaluation report in Chinese](spirejoy/GRAPH76.md) · [Training protocol](spirejoy/GRAPH76_PLAN.md) · [Paired results](spirejoy/results/graph76.json) · [Menu interventions](spirejoy/results/graph76-panel.json) · [Code](spirejoy/g76_train.py)
+[Evaluation report in Chinese](spirejoy/GRAPH77.md) · [Training protocol](spirejoy/GRAPH77_PLAN.md) · [Paired results](spirejoy/results/graph77.json) · [Menu interventions](spirejoy/results/graph77-panel.json) · [Code](spirejoy/g77_train.py)
 
 ## Architecture
 
@@ -50,9 +50,9 @@ REWARD     Completed combat logs → separate, fixed JoyRM → J
            Run outcome → W
 
              Random seed 561216     Stage 1 (64)     Stage 2 (32)
- Full        random policy      →   J / 2        →   (J + W)/2  + local loss*
+ Full        random policy      →   J / 2        →   (J + W)/2  + KL × 1.0*
+ Light       same as Full       →   J / 2        →   (J + W)/2  + KL × 0.1*
  Strict      same as Full       →   J / 2        →   (J + W)/2
- Combat      same initial net   →   W            →   W          + local loss*
  Win only    same initial net   →   W            →   W
                                      |                |
                    paired PPO + all legal forks
@@ -74,13 +74,13 @@ REWARD     Completed combat logs → separate, fixed JoyRM → J
               KL over take vs. other actions         Gate
               KL within take × reference take mass   Rank
 
- * Separate combat loss, stage 2 only, selected boss starts only
-   [initial decision] [later choices] [fight ends] | rest of run
-           |                 |             |           no local loss
-    all legal branches    paired paths     Y = fight cleared
-           |                 |
-        Y_i − Σp_j Y_j     Y_a − Y_b
-                clipped PPO → combat + shared parameters
+ * Auxiliary during stage 2, combat only
+        Search bonus b                  Neural logits u
+           softmax                         softmax
+               └─ frozen target ─→ KL ←─ student ─┘
+                                      |
+                            Combat + shared block
+   Sampling uses softmax(u + b). Network-only tests use softmax(u).
 ~~~
 
 Each example bracket represents one token. Mutable card state, upgrades and repeated copies are represented alongside visible game entities. There are no action labels from people and no trained author policy. The fixed inputs include a vocabulary, static rule features, a directed graph and a public combat search. The simulator targets v0.111.0 and graph annotations target v0.115.0. Unmapped components may receive no signal.
@@ -113,7 +113,7 @@ Stage one uses 64 batches of 32 runs from floor one with ranking temperature 1 a
 
 Stage two uses 32 batches of 32 runs, half from floor one and half from training-only self-play prefixes. The ranking temperature drops to 0.35. Each hero has two Act 2 draft prefixes and one boss prefix per act in Acts 1 and 2 per batch. No prefix action enters the loss. Successful continuations from a reset do not count as held-out victories.
 
-The [optimizer](spirejoy/g76_policy.py) uses clipped PPO with paired terminal returns. At a selected decision it samples one continuation per legal choice in stage one. In stage two it uses two paired continuations per legal draft choice or one per legal combat choice and centers the returns under the previous action distribution. Other reward drafts do not receive a direct gradient. Combat forks have a separate uniform-action objective. Stage two penalizes excessive combat logit ranges and anchors other out-of-combat decisions to the frozen pretraining distribution. Training and sampling use the same graph and search offsets.
+The [optimizer](spirejoy/g77_policy.py) uses clipped PPO with paired terminal returns. At a selected decision it samples one continuation per legal choice in stage one. In stage two it uses two paired continuations per legal draft choice or one per legal combat choice and centers the returns under the previous action distribution. Other reward drafts do not receive a direct gradient. Combat forks have a separate uniform-action objective. Stage two penalizes excessive combat logit ranges and anchors other out-of-combat decisions to the frozen pretraining distribution. Training and sampling use the same graph and search offsets.
 
 For a reward menu, $q$ is the frozen policy, $p$ the current policy and $A$ the set of cards. Collapse all card choices into a single take action in each starred distribution. All six fine-tuning arms use this penalty, scaled by the draft weight of 0.30.
 
@@ -129,54 +129,64 @@ $$
 
 The pair term runs during fine-tuning. Both trials may agree by chance.
 
-Full, Free, Bare and Combat also use a separate clipped PPO loss with weight 0.55 for the current fight at boss restarts. The first fork centers the binary fight outcome under the sampling policy. Other fight decisions use the paired difference in clear outcomes. Credit ends at the fight boundary. Strict disables this term while keeping the same training starts and initial weights. Combat applies this term alongside run victory without the joy objective.
+For combat, the student sees the current tokens. Its auxiliary target comes from the simulator's short search. With search scores $b$, neural logits $u$ and all illegal actions masked, the additional loss is
+
+$$
+0.55\,\lambda\,\mathbb E_{\rm combat} D_{\rm KL}(\mathrm{softmax}(b)\Vert\mathrm{softmax}(u)).
+$$
+
+The teacher has no trainable parameters. The actor samples from $\mathrm{softmax}(u+b)$, so improved imitation can also amplify mistakes in search. Full uses $\lambda=1$, Light uses $0.1$ and Strict uses zero. They share the same self-trained pretraining weights, Adam state and first fine-tuning batch. The loss supplies no draft targets.
 
 ## Independent floor-one evaluation
 
-Each policy plays the same 1,000 unseen openings per hero with sampling. Base uses the pretraining checkpoint. Bare never uses the graph. Win uses victory alone with the same regularization as Full. Free removes the early draft penalty. Strict is the episode-only joy control. Off removes the graph at inference and Boost quadruples its weight. Old changes only the combat search. The comparison covers one training seed. One Strict Ironclad run reached the turn cap, reproduced on replay and counts as a loss. Highlights are evaluated only on victories. A dash indicates no wins.
+All settings use the same 1,000 held-out openings per hero. Win uses the full-run outcome alone. Base stops after pretraining. Naked and Control turn off search for Full and Strict. Cold and Sharpen lower combat temperature to 0.3 with search. Off and Boost remove or quadruple the graph bias at inference. Bare and Free are historical auxiliary-loss controls with no graph or no early draft regularizer, respectively. Turn caps count as losses. A dash indicates an empty denominator. One training seed was used.
 
 | Hero | Policy | Act-1 | Act-2 | Wins | Highlights/win | Highlights/start | Mean-J | Skip |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | win | 62 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1799 | 24.7% |
-| Ironclad | base | 71 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.201 | 9.6% |
-| Ironclad | free | 150 | 3 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2398 | 0.3% |
-| Ironclad | full | 95 | 4 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2085 | 8.3% |
-| Ironclad | bare | 79 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1961 | 6.7% |
-| Ironclad | strict | 101 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2098 | 8.7% |
-| Ironclad | combat | 60 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1808 | 24.7% |
-| Ironclad | off | 68 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.206 | 8.7% |
-| Ironclad | boost | 93 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2071 | 8.3% |
-| Ironclad | old | 72 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2017 | 8.3% |
-| Silent | win | 19 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2053 | 24.9% |
-| Silent | base | 35 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2343 | 9.3% |
-| Silent | free | 48 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2767 | 0.3% |
-| Silent | full | 41 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2399 | 8.0% |
-| Silent | bare | 27 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2287 | 6.3% |
-| Silent | strict | 44 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2415 | 8.9% |
-| Silent | combat | 32 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2091 | 24.3% |
-| Silent | off | 33 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2388 | 8.0% |
-| Silent | boost | 41 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2392 | 8.2% |
-| Silent | old | 21 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2353 | 8.9% |
-
-Full skipped 8.3% of Ironclad and 8.0% of Silent card rewards. Free had higher mean J and cleared Act 1 more often, yet skipped just 0.3% for each hero. Mean J is an imperfect proxy for building a deck that feels good to play.
+| Ironclad | win | 54 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.185 | 24.5% |
+| Ironclad | base | 88 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2047 | 9.4% |
+| Ironclad | strict | 107 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2107 | 8.5% |
+| Ironclad | light | 93 | 3 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2075 | 9.5% |
+| Ironclad | full | 97 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2077 | 9.8% |
+| Ironclad | control | 0 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1078 | 8.8% |
+| Ironclad | naked | 0 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1267 | 9.5% |
+| Ironclad | sharpen | 112 | 4 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.215 | 9.1% |
+| Ironclad | cold | 103 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2118 | 10.0% |
+| Ironclad | off | 73 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2032 | 10.2% |
+| Ironclad | boost | 102 | 3 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2081 | 9.9% |
+| Ironclad | free | 148 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2377 | 0.4% |
+| Ironclad | bare | 66 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1992 | 7.2% |
+| Silent | win | 24 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2019 | 24.6% |
+| Silent | base | 24 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2316 | 10.4% |
+| Silent | strict | 33 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2391 | 9.0% |
+| Silent | light | 37 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2374 | 9.6% |
+| Silent | full | 34 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2398 | 9.8% |
+| Silent | control | 0 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1092 | 9.3% |
+| Silent | naked | 0 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1451 | 8.8% |
+| Silent | sharpen | 46 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2466 | 9.2% |
+| Silent | cold | 48 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2482 | 10.0% |
+| Silent | off | 29 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2337 | 10.1% |
+| Silent | boost | 31 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2376 | 9.7% |
+| Silent | free | 52 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2803 | 0.4% |
+| Silent | bare | 27 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2306 | 7.0% |
 
 ## Reward drafts
 
 Pick rates are conditional on an offer. The [community sample](spirejoy/results/graph15.json) uses a different mix of floors and deck states. These reference statistics only enter the report.
 
-| Card | Community | Win-only | Full | Free | Bare | Off | Boost | Strict | Combat |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| JUGGLING | 11.1% | 23.1% (43/186) | 18.5% (38/205) | 0.0% (0/236) | 13.3% (26/195) | 14.8% (30/203) | 22.9% (46/201) | 21.8% (43/197) | 22.9% (43/188) |
-| THRASH | 39.7% | 13.6% (3/22) | 10.3% (3/29) | 42.1% (16/38) | 33.3% (9/27) | 38.5% (10/26) | 20.7% (6/29) | 14.7% (5/34) | 25.0% (6/24) |
-| BLOODLETTING | 57.3% | 32.0% (57/178) | 54.8% (102/186) | 76.3% (167/219) | 39.4% (71/180) | 44.7% (84/188) | 52.1% (99/190) | 52.5% (96/183) | 35.6% (64/180) |
-| STOKE | 49.7% | 4.2% (1/24) | 28.0% (7/25) | 58.5% (24/41) | 28.0% (7/25) | 36.4% (8/22) | 29.6% (8/27) | 40.9% (9/22) | 8.7% (2/23) |
-| MASTER_PLANNER | 15.2% | 31.6% (6/19) | 12.5% (2/16) | 0.0% (0/15) | 16.7% (4/24) | 0.0% (0/22) | 18.8% (3/16) | 20.0% (5/25) | 50.0% (9/18) |
-| CORROSIVE_WAVE | 13.0% | 38.5% (5/13) | 61.1% (11/18) | 68.8% (11/16) | 50.0% (11/22) | 52.6% (10/19) | 60.0% (12/20) | 52.4% (11/21) | 40.0% (8/20) |
-| GRAND_FINALE | 3.7% | 4.2% (1/24) | 14.7% (5/34) | 13.3% (4/30) | 15.4% (4/26) | 19.2% (5/26) | 12.9% (4/31) | 21.4% (6/28) | 12.0% (3/25) |
-| PREPARED | 37.7% | 33.0% (154/466) | 52.4% (261/498) | 72.7% (387/532) | 40.7% (209/514) | 44.5% (225/506) | 52.6% (264/502) | 53.2% (274/515) | 36.2% (175/483) |
-| ACROBATICS | 45.0% | 33.9% (57/168) | 49.4% (81/164) | 55.1% (98/178) | 36.2% (59/163) | 38.5% (67/174) | 47.6% (79/166) | 53.2% (91/171) | 34.3% (58/169) |
-| ADRENALINE | 76.0% | 11.1% (1/9) | 40.0% (8/20) | 70.6% (12/17) | 50.0% (10/20) | 59.1% (13/22) | 47.8% (11/23) | 47.1% (8/17) | 20.0% (3/15) |
-| ENVENOM | 28.1% | 40.0% (8/20) | 17.6% (3/17) | 9.1% (2/22) | 35.0% (7/20) | 0.0% (0/19) | 44.4% (8/18) | 47.6% (10/21) | 37.5% (9/24) |
+| Card | Community | Win-only | Strict | Light | Full | Off | Boost | Cold |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| JUGGLING | 11.1% | 19.9% (36/181) | 14.9% (30/201) | 17.2% (35/204) | 15.1% (29/192) | 9.1% (16/176) | 17.9% (34/190) | 11.2% (23/205) |
+| THRASH | 39.7% | 25.0% (5/20) | 26.3% (10/38) | 29.4% (10/34) | 28.1% (9/32) | 28.6% (8/28) | 21.9% (7/32) | 32.4% (12/37) |
+| BLOODLETTING | 57.3% | 38.9% (81/208) | 53.6% (119/222) | 53.9% (130/241) | 52.2% (129/247) | 42.1% (101/240) | 47.9% (123/257) | 50.8% (126/248) |
+| STOKE | 49.7% | 21.4% (6/28) | 14.3% (4/28) | 13.3% (4/30) | 32.1% (9/28) | 28.0% (7/25) | 19.4% (7/36) | 22.9% (8/35) |
+| MASTER_PLANNER | 15.2% | 11.1% (1/9) | 35.7% (5/14) | 27.3% (3/11) | 7.1% (1/14) | 11.8% (2/17) | 13.3% (2/15) | 15.4% (2/13) |
+| CORROSIVE_WAVE | 13.0% | 38.9% (7/18) | 44.4% (8/18) | 58.8% (10/17) | 45.0% (9/20) | 15.8% (3/19) | 44.4% (8/18) | 40.9% (9/22) |
+| GRAND_FINALE | 3.7% | 23.1% (3/13) | 20.0% (4/20) | 5.0% (1/20) | 13.3% (2/15) | 16.7% (3/18) | 6.7% (1/15) | 5.6% (1/18) |
+| PREPARED | 37.7% | 34.9% (166/476) | 51.0% (263/516) | 54.0% (273/506) | 52.0% (260/500) | 45.7% (226/495) | 50.3% (250/497) | 48.8% (265/543) |
+| ACROBATICS | 45.0% | 38.2% (68/178) | 41.6% (87/209) | 37.4% (71/190) | 41.6% (77/185) | 32.8% (60/183) | 43.9% (83/189) | 52.2% (106/203) |
+| ADRENALINE | 76.0% | 25.0% (3/12) | 53.3% (8/15) | 35.3% (6/17) | 37.5% (6/16) | 53.8% (7/13) | 43.8% (7/16) | 65.0% (13/20) |
+| ENVENOM | 28.1% | 35.3% (6/17) | 23.5% (4/17) | 29.4% (5/17) | 27.8% (5/18) | 0.0% (0/14) | 31.2% (5/16) | 32.0% (8/25) |
 
 ## Reproduction
 
@@ -212,7 +222,7 @@ uv run --locked --with torch python g62_train.py full 2
 uv run --locked python g62_run.py 4 full
 ~~~
 
-The [protocol](spirejoy/GRAPH76_PLAN.md) fixes the two stages. The recipe restores each arm's own 64-batch self-play checkpoint and optimizer state. The development run creates these checkpoints from random initialization.
+The [protocol](spirejoy/GRAPH77_PLAN.md) fixes the two stages. The recipe restores each arm's own 64-batch self-play checkpoint and optimizer state. The development run creates these checkpoints from random initialization.
 
 ~~~sh
 uv run --locked --with torch python g65_train.py full 3
@@ -251,19 +261,25 @@ uv run --locked python g76_schedule.py
 for arm in full strict combat win free bare; do
   uv run --locked --with torch python g76_train.py "$arm" 3
 done
-uv run --locked python g76_eval.py 4 full strict combat win free bare base prior off boost old
-uv run --locked python g76_exam.py 4
-uv run --locked --with torch python g76_search.py 2
-uv run --locked python g76_swap.py 4
-uv run --locked python g76_panel.py 3
-uv run --locked --with torch python g76_gate.py
-uv run --locked --with torch python g76_alignment.py
-uv run --locked python g76_settlement.py 2
-uv run --locked python g76_wins.py
-uv run --locked python g76_picks.py
-uv run --locked python g76_cases.py
-uv run --locked --with torch python g76_report.py
-uv run --locked python g76_release.py
+uv run --locked python g77_fork.py 7
+for arm in full light; do
+  uv run --locked --with torch python g77_train.py "$arm" 4
+done
+uv run --locked python g77_eval.py 4 full strict light naked control cold sharpen win free bare base prior off boost
+uv run --locked python g77_exam.py 4
+uv run --locked --with torch python g77_search.py 2
+uv run --locked python g77_panel.py 3
+uv run --locked --with torch python g77_gate.py
+uv run --locked --with torch python g77_alignment.py
+uv run --locked python g77_settlement.py 2
+uv run --locked python g77_wins.py
+uv run --locked python g77_picks.py
+uv run --locked python g77_cases.py
+uv run --locked --with torch python g77_report.py
+uv run --locked python g77_challenge.py
+uv run --locked python g77_release.py
 ~~~
 
-The local Apple Silicon archive at `runs/g76/Scratch76.zip` includes a CPU runner, frozen weights and aggregate evidence. Its release test extracts the package and replays one opening per hero and setting. The repository contains code and aggregate results. The live advisor is unchanged.
+The optional delayed-setup challenge uses the historical self-play replay from the shared setup above. Its intervention is strictly for evaluation.
+
+The local Apple Silicon archive at `runs/g77/Scratch77.zip` includes a CPU runner, frozen weights and aggregate evidence. Its release test extracts the package and replays one opening per hero and setting. The repository contains code and aggregate results. The live advisor is unchanged.
