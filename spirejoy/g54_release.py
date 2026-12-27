@@ -30,7 +30,14 @@ strict 为纯终局两阶段，win 是同起点纯胜负。off 只关闭推理�
 
 
 def archive(
-    study=g54_eval, version=54, guide=START, extra=(), *, binary=BIN, graph_variants=()
+    study=g54_eval,
+    version=54,
+    guide=START,
+    extra=(),
+    *,
+    binary=BIN,
+    graph_variants=(),
+    checkpoints=None,
 ):
     file, read, settings, stamp = study.file, study.read, study.settings, study.stamp
     base_dir, opening = study.BASE, study.TEST[0]
@@ -58,11 +65,19 @@ def archive(
         files[target] = f
         return target
 
-    for key in keys:
-        if stamp(key) != keys[key] or digest(file(key)) != report["files"][key]:
-            raise ValueError("actor or record changed")
-        cmd, env = settings(key, "Silent", opening, audit=False)
-        expected[key] = {h: items[0] for h, items in read(key).items()}
+    # Optional checkpoints carry their own manifest and use the same replay checks.
+    extra_keys = checkpoints or {}
+    if set(extra_keys).intersection(keys):
+        raise ValueError("duplicate checkpoint")
+    for key in (*keys, *extra_keys):
+        if key in extra_keys:
+            cmd, env, samples = extra_keys[key]
+        else:
+            if stamp(key) != keys[key] or digest(file(key)) != report["files"][key]:
+                raise ValueError("actor or record changed")
+            cmd, env = settings(key, "Silent", opening, audit=False)
+            samples = read(key)
+        expected[key] = {h: items[0] for h, items in samples.items()}
         options = {
             k: env[k]
             for k in (
