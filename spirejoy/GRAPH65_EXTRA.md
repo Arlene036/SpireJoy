@@ -1,0 +1,5 @@
+# Secondary exploration test
+
+After the first 64 batches the mean skip probability had fallen below 0.1% on both fixed draft panels even with the graph removed throughout training. This motivated a separate recovery test. No end-of-run evaluation was consulted in choosing the intervention.
+
+Restart Adam from scratch in all three continuations and use exactly batches 65 through 112 of the main plan. Resume the J-only primary actor with (J+W)/2, with either zero or 0.01 times KL(uniform legal choices || policy) averaged over swept draft menus added to the loss. The two runs keep all other losses, sampling temperature and rollout budgets identical. Separately resume the pure W actor at the same point with W only. It received no updates in the first 64 batches. Evaluate all three on the same 1,000 openings per hero. All settings are exploratory, one seed. More skipping is not success by itself. Inspect reward and game progress, plus the probabilities on fixed menus where skipping repeatedly helped or hurt.
