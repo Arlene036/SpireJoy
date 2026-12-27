@@ -87,6 +87,7 @@ def archive(
                 "SPIRE_EXTRA54",
                 "SPIRE_CANCEL56",
                 "SPIRE_FAMILIES60",
+                "SPIRE_CARD_TEMP69",
                 "SPIRE_GATE52",
                 "SPIRE_KIND53",
                 "VECLIB_MAXIMUM_THREADS",
