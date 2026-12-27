@@ -108,6 +108,8 @@ def archive(
             raise ValueError("unknown sampling mode")
         if "SPIRE_NAV53" in env:
             actors[key]["navigation"] = register(Path(env["SPIRE_NAV53"]))
+        if "SPIRE_TAKE74" in env:
+            actors[key]["take"] = register(Path(env["SPIRE_TAKE74"]))
     for key, parent, graph, reference in graph_variants:
         if key in actors or set(reference) != set(HEROES):
             raise ValueError("invalid additional graph variant")

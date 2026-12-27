@@ -23,6 +23,8 @@ def main():
     env = {k: v for k, v in os.environ.items() if not k.startswith("SPIRE_")}
     env.update(cfg["env"])
     env["SPIRE_RELATION"] = str(ROOT / cfg["graph"])
+    if "take" in cfg:
+        env["SPIRE_TAKE74"] = str(ROOT / cfg["take"])
     if "navigation" in cfg:
         env["SPIRE_NAV53"] = str(ROOT / cfg["navigation"])
     cmd = [
