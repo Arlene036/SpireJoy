@@ -1,80 +1,72 @@
-# SpireJoy · Scratch 63
+# SpireJoy · Scratch 64
 
 SpireJoy trains one Ironclad and Silent policy from random weights. A directed knowledge graph modifies draft scores. A separate rule model scores combat events at the end of a run. All training decisions come from simulator self-play. Training excludes pretrained champions, player demonstrations, named-card incentives and rewards for remaining HP, deck size or skipping.
 
-**A10 evaluation.** All nine configurations recorded zero victories in 18,000 runs on shared openings. The fraction of wins qualifying as highlights is undefined. The primary two-turn policy cleared Act 1 in 200 of 1,000 Ironclad starts and 65 of 1,000 Silent starts. The matched victory-only control cleared 22 and 2. The strongest early result came from the one-turn auxiliary arm at 269 and 113. It cleared Act 2 only four times on Ironclad and never on Silent. These are offline research weights.
+The primary policy cleared Act 1 in 268 of 1,000 Ironclad runs and 81 of 1,000 Silent runs. The matched win-only policy cleared 29 and 18. All nine configurations finished with zero wins over 18,000 runs on shared openings. The conditional highlight rate is undefined. These are offline research weights.
 
-**What the policy learned.** Six of 256 swept draft menus in the primary arm gave different victory outcomes across options. All six came from one Ironclad opening. None of the 128 combat sweeps produced a difference in full-run victory. The auxiliary loss improved some early results but reduced the mass assigned to rare, repeatedly above-average alternatives in held-out menus under two-turn search. Disabling the graph changed 11 of 160 Ironclad and 3 of 160 Silent draft recommendations at fixed states.
+Replaying all 64 joy-only batches from the random seed recovered the same policy tensors. On fixed draft states, mean skip probabilities fell from 17.72% to 0.90% for Ironclad and from 19.77% to 1.07% for Silent during this first stage. After the final continuation they stayed below 0.03% with the graph removed and temperature reset to one. At draft temperature 3 the primary weights skipped 96 times across both heroes. At temperature 1 they skipped once.
 
-**Execution.** The one-turn auxiliary policy drafted Grand Finale in 23 Silent runs. Only two offered a legal play. The primary policy drafted Master Planner once. Quadrupling graph weights at inference led to three acquisitions and zero deliberate plays across 25 eligible decisions. The study measures simulator outcomes and a rule proxy. It has no direct human rating of these runs.
+Against a matched one-turn planner, the two-turn policy gained 4.7 percentage points in Act 1 clears for Ironclad and lost 3.0 for Silent. In two runs with Master Planner the primary actor had 19 legal decisions and never played the card. This study has no human enjoyment ratings for the tested runs.
 
-[Full study and community pick rates](spirejoy/GRAPH63.md) · [Protocol](spirejoy/GRAPH63_PLAN.md) · [Results](spirejoy/results/graph63.json) · [Graph and rare menus](spirejoy/results/graph63-audit.json) · [Reset audit](spirejoy/results/graph63-reset.json) · [Controlled replays](spirejoy/results/graph63-followup.json) · [Victory checks](spirejoy/results/graph63-wins.json)
+[Full study and community draft rates](spirejoy/GRAPH64.md) · [Protocol](spirejoy/GRAPH64_PLAN.md) · [Results](spirejoy/results/graph64.json) · [Pretraining replay](spirejoy/results/graph64-pretrain.json) · [Temperature and graph diagnostics](spirejoy/results/graph64-transfer.json) · [Card-level estimates](spirejoy/results/graph64-picks.json) · [Controlled replays](spirejoy/results/graph64-followup.json) · [Victory checks](spirejoy/results/graph64-wins.json)
 
-**Within-state crossover.** We forced the first available Master Planner play on a previously selected Silent turn. The table shows fight wins over 32 continuations per cell. Each column specifies plans per hidden world and turns per plan.
-
-| Frozen actor | 2 × 1 | 4 × 1 | 2 × 2 | 4 × 2 |
-| --- | --- | --- | --- | --- |
-| short | 19 | 19 | 4 | 8 |
-| full | 18 | 17 | 4 | 8 |
-
-Increasing depth reduced fight wins at both widths in this single state. Playing the card immediately ranked first by fight wins among the six actions in every cell. In the primary setting the network assigned it 18.4% probability and the planner offset reduced that to 0.0114%. The two extra conditions consume different search budgets and changing width also changes later hidden-world draws. This selected case is excluded from training.
-
-## Policy
+## Joint policy
 
 ~~~text
-PUBLIC TOKENS   One bracket = one token. Entity lists vary with the state.
- Build  [hero + run] [map node] [boss] [deck A ×2] [deck B+] [relic] [potion]
-        [take C+] [take D] [take E] [skip]
- Combat [hero + run] [enemy] [power] [hand X] [pile] [play X] [end turn]
- Choice [combat entities ...] [discard Y] [discard Z]
+POLICY     One bracket denotes one token. Counts depend on the visible state.
 
-      Per token  ID / kind / section / pooled IDs + numeric MLP
-                 32 categorical fields, 210 numeric incl. 48 static
-                       [x0] [x1] [x2] … [xn]   width 32
-                                   |
-                        Shared Transformer block 1
-                    /                              \
-           Build block 2B                    Combat block 2C
-                RMSNorm                            RMSNorm
-      [option_i, global, kind_i]         [option_i, global, kind_i]
-           Build MLP → z_i                    Combat MLP → z_i
-                    |                              |
-         + 1.2 gap_i + 0.8 supply_i       + clip((Q_i − max Q)/12, −9, 0)
-           draft offers only                  combat lookahead only
-                    |                              |
-        ÷ T_draft or T_other             ÷ T_combat
-        softmax over legal options       softmax over legal options
-           including skip                     including end turn
+ Build   [hero + run] [map node] [boss] [deck A ×2] [deck B+] [relic] [potion]
+         [take C+] [take D] [take E] [skip]
+ Combat  [hero + run] [enemy] [power] [hand X] [pile] [play X] [end turn]
+ Choice  [combat state ...] [discard Y] [discard Z]
 
- Per block   U = RMSNorm(X)                     2 heads × 16
-             Q = U Wq, K = U Wk, V = U Wv
-             Y = X + SelfAttention(Q, K, V)
-             H = Y + SwiGLU(RMSNorm(Y))          32 → 80 → 32
+      Per token   ID / kind / section / pooled IDs + numeric MLP
+                  32 categorical fields, 210 numeric incl. 48 static
+                     [x0] [x1] [x2] … [xn]   width 32
+                                  |
+                       Shared Transformer block 1
+                  /                                  \
+        Build block 2B                       Combat block 2C
+             RMSNorm                              RMSNorm
+     [option_i, global, kind_i]           [option_i, global, kind_i]
+        Build MLP → z_i                      Combat MLP → z_i
+                 |                                    |
+      + 1.2 gap_i + 0.8 supply_i         + clip((Q_i − max Q)/12, −9, 0)
+         directed graph                     public combat search
+                 |                                    |
+      ÷ 3 for drafts, else 1                     temperature 1
+       legal action softmax                   legal action softmax
 
- LEARNING
-  Phase 1                 Terminal J / 2                 2,048 runs
-  Phase 2                 Terminal (J + W) / 2           6,400 runs
-  Phase 2 continuation    Same objective                 1,024 rolls
+ Each block   U = RMSNorm(X)                     2 heads × 16
+              Q = U Wq, K = U Wk, V = U Wv
+              Y = X + SelfAttention(Q, K, V)
+              H = Y + SwiGLU(RMSNorm(Y))          32 → 80 → 32
 
-      8 new start pairs              8 restored state pairs
-         from floor 1       [draft] [late draft] [Act 2 draft] [combat]
-              |                      |  no prefix actions in gradient
-              +-----------+----------+
-                          |
-         Two policy streams + all options at sampled menus
-                          |
-      Full fight history → independent rule model J + victory W
-                          |
-       Clipped PPO + optional uniform menu loss → both towers
+TRAINING   Both heroes, same weights. No author checkpoint.
 
- EVALUATION   From floor one. The frozen Pulse test uses wins only.
+ Stage 1    Random init → 2,048 trajectories with J / 2
+ Stage 2    6,400 with (J + W) / 2 → 1,536 with (J + W) / 2
+                                     8 fresh pairs + 8 restart pairs per batch
+
+       Combat records → independent terminal JoyRM → J
+       Game outcome   → victory indicator          → W
+                                 |
+               Paired returns + all legal actions at sampled menus
+                                 |
+                Clipped PPO + 0.25 menu loss in final 48 batches
+                                 |
+                        Both towers + shared block
+
+TEST       Floor-one starts. Frozen Pulse evaluates wins only.
 ~~~
 
 The [model](spirejoy/g26_model.py) shares embeddings and one attention block. Each tower has a separate second block, normalization and legal-option head. Each head reads the option vector, global vector and option type. The two fixed score offsets are included in sampling and PPO probability recomputation.
 
 **Draft.** For each candidate, an existing component can point to a missing role. A target role with $n$ existing copies gets a gap feature of $1/(1+n)$. In the opposite direction, a role with $m$ existing partners gives supply $m/(m+2)$. Each feature takes the maximum over matched relations or zero for no match. Only these two of ten graph coefficients are active. The graph targets v0.115.0 and the simulator v0.111.0. Some relations can be missing.
 
-**Combat.** Every legal action gets three sampled hidden worlds. Within each world the planner keeps the best result from four one-turn continuations or two two-turn continuations. The second turn carries a 0.75 discount. Effective damage, defense, reductions in incoming threats, kills, potion use and fight outcomes affect the score. The offset is applied again at each decision. Both schedules allow up to 12 simulated turns per action. Wall time and realized depth vary.
+**Combat.** The primary policy tries every legal first action under three sampled hidden worlds. It keeps the best of two continuations per world, with up to two turns per continuation. The continuations try different eligible second actions when possible. The simulator samples later actions and recomputes the entire plan after every real decision.
+
+The [search](spirejoy/g64_mix.py) uses effective damage, defense, reductions in public threat, kills, potions used and fight outcomes. It charges the second turn's initial incoming threat against the defense score before applying the 0.75 discount. This removes a source of credit for merely keeping attackers alive to block their next attack. The score only shifts action logits.
 
 ## Training
 
@@ -90,52 +82,55 @@ $$
 R_{\text{pre}}=J/2,\qquad R_{\text{strict}}=(J+W)/2,\qquad R_{\text{control}}=W
 $$
 
-The [curriculum](spirejoy/g63_schedule.py) adds 1,024 trajectories to the second stage. Per hero and batch, four roots are new openings and four restore simulator states before decisions. These include drafts near the end of successful training trajectories. Restoration replays the history, keeps the prefix in the terminal score and excludes its actions from policy optimization. The W controls receive the same selected states. Their first 8,448 runs had no informative W comparisons and left weights at initialization. They are sparse-reward controls. No external policy enters training.
+The [curriculum](spirejoy/g64_schedule.py) adds 48 batches of 32 trajectories to stage two. Half the pairs start on floor one. The rest resume from late drafts, final battles and Act 2. All arms use the same cuts generated by scratch policies. Each hero has just one distinct successful opening for the near-win starts. The full fight history contributes to J. Only actions after the cut enter the update. The win-only prefix had no informative victory comparisons and remained at its random initialization until the restart curriculum.
 
-The protocol specified the first eligible menu. Inspection showed that the simulator uses reservoir sampling to select one matching menu across the suffix. This applies equally to all arms. The [fixed-state diagnostic](spirejoy/g63_followup.py) separately forces the exact decision index.
+The [pretraining replay](spirejoy/g64_pretrain.py) regenerates all 2,048 joy-only trajectories from the original seed, checks update statistics and compares every final tensor. The replay contributes no extra training budget.
 
 The [loss](spirejoy/g63_ppo.py) uses the difference between paired terminal rewards. At selected draft and combat menus, every legal option receives a continuation. Those decisions integrate advantages under the old distribution, subtracting the old-policy mean return. The PPO ratio is clipped to [0.8, 1.2]. Weights for draft, other build and combat are 0.30, 0.15 and 0.55. Each batch takes up to two Adam steps at 0.00065.
 
-On a swept menu let $R_a$ denote one terminal return for each legal option and $\rho_a$ the new-to-old probability ratio. The optional loss gives each option equal initial weight. This is a biased auxiliary gradient and may amplify noisy outcomes.
+On a swept menu let $R_a$ denote one terminal return for each legal option and $\rho_a$ the new-to-old probability ratio. The additional loss gives each option equal initial weight. This is a biased auxiliary gradient and may amplify noisy outcomes.
 
 $$
 L=L_{\mathrm{PPO}}-\lambda\,\mathbb E_{\mathrm{menus}}\left[\frac{1}{n}\sum_a(R_a-\bar R)\operatorname{clip}(\log\rho_a,-0.2,0.2)\right].
 $$
 
-| Actor | Continuation reward | Simulated turns | Auxiliary weight |
-| --- | --- | --- | --- |
-| base | Frozen two-stage parent | 1 | — |
-| short | (J + W) / 2 | 1 | 0 |
-| wide | (J + W) / 2 | 1 | 0.25 |
-| long | (J + W) / 2 | 2 | 0 |
-| full | (J + W) / 2 | 2 | 0.25 |
-| win | W | 1 | 0 |
-| win2 | W | 2 | 0.25 |
+Every trained arm uses the 0.25 auxiliary coefficient during the 48-batch continuation. The control and primary policy share the same search settings and draft temperature. Combat and other decisions always use unit temperature in this experiment.
+
+| Actor | Terminal target | Continuations per world | Draft T in continuation | Draft T at test |
+| --- | --- | --- | --- | --- |
+| base | Frozen joint prefix | 4 × 1 turn | — | 1 |
+| full | (J + W) / 2 | 2 × 2 turns | 3 | 3 |
+| win | W | 2 × 2 turns | 3 | 3 |
+| unit | (J + W) / 2 | 2 × 2 turns | 1 | 1 |
+| plain | (J + W) / 2 | 4 × 1 turn | 3 | 3 |
+| cold | full weights | 2 × 2 turns | 3 | 1 |
+| warm | unit weights | 2 × 2 turns | 1 | 3 |
+| off / boost | full weights, graph disabled / quadrupled | 2 × 2 turns | 3 | 3 |
 
 ## Independent evaluation
 
-Four blocks of 250 unseen A10 openings per hero, paired across actors. Each run starts on floor one. The full actor is evaluated with normal, disabled (off) and quadrupled (boost) graph coefficients at inference. Mean J includes losses. The frozen Pulse indicator examines winning runs only. A dash means there are no wins to score.
+Each row uses 1,000 starts. The same four blocks of 250 A10 openings are used throughout. Every test starts at floor one. Mean J includes losses. A separate frozen Pulse test scores winners. A dash denotes an empty denominator. Compare cold with unit and full with warm to hold inference temperature fixed.
 
-| Hero | Actor | Act 1 clears | Act 2 clears | Wins | Pulse / wins | Pulse / starts | Mean J |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | win | 31 | 0 | 0 | — | 0.0% | 0.1789 |
-| Ironclad | win2 | 22 | 0 | 0 | — | 0.0% | 0.1720 |
-| Ironclad | base | 217 | 6 | 0 | — | 0.0% | 0.2743 |
-| Ironclad | short | 244 | 6 | 0 | — | 0.0% | 0.2856 |
-| Ironclad | wide | 269 | 4 | 0 | — | 0.0% | 0.2916 |
-| Ironclad | long | 165 | 2 | 0 | — | 0.0% | 0.2613 |
-| Ironclad | full | 200 | 4 | 0 | — | 0.0% | 0.2665 |
-| Ironclad | off | 197 | 3 | 0 | — | 0.0% | 0.2648 |
-| Ironclad | boost | 215 | 3 | 0 | — | 0.0% | 0.2687 |
-| Silent | win | 8 | 0 | 0 | — | 0.0% | 0.1970 |
-| Silent | win2 | 2 | 0 | 0 | — | 0.0% | 0.1861 |
-| Silent | base | 95 | 0 | 0 | — | 0.0% | 0.3274 |
-| Silent | short | 85 | 0 | 0 | — | 0.0% | 0.3370 |
-| Silent | wide | 113 | 0 | 0 | — | 0.0% | 0.3458 |
-| Silent | long | 49 | 0 | 0 | — | 0.0% | 0.3056 |
-| Silent | full | 65 | 0 | 0 | — | 0.0% | 0.3131 |
-| Silent | off | 64 | 0 | 0 | — | 0.0% | 0.3106 |
-| Silent | boost | 64 | 0 | 0 | — | 0.0% | 0.3144 |
+| Hero | Actor | Act 1 | Act 2 | Wins | Pulse / wins | Pulse / starts | Mean J | Skip rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | base | 256 | 8 | 0 | — | 0.0% | 0.2770 | 0.15% |
+| Ironclad | win | 29 | 0 | 0 | — | 0.0% | 0.1736 | 22.54% |
+| Ironclad | unit | 249 | 6 | 0 | — | 0.0% | 0.2738 | 0.00% |
+| Ironclad | plain | 221 | 6 | 0 | — | 0.0% | 0.2757 | 0.34% |
+| Ironclad | full | 268 | 7 | 0 | — | 0.0% | 0.2851 | 0.61% |
+| Ironclad | cold | 265 | 6 | 0 | — | 0.0% | 0.2912 | 0.01% |
+| Ironclad | warm | 249 | 8 | 0 | — | 0.0% | 0.2613 | 0.29% |
+| Ironclad | off | 265 | 9 | 0 | — | 0.0% | 0.2834 | 0.79% |
+| Ironclad | boost | 267 | 7 | 0 | — | 0.0% | 0.2854 | 0.44% |
+| Silent | base | 94 | 0 | 0 | — | 0.0% | 0.3336 | 0.39% |
+| Silent | win | 18 | 0 | 0 | — | 0.0% | 0.1941 | 23.79% |
+| Silent | unit | 78 | 0 | 0 | — | 0.0% | 0.3307 | 0.00% |
+| Silent | plain | 111 | 2 | 0 | — | 0.0% | 0.3524 | 0.70% |
+| Silent | full | 81 | 0 | 0 | — | 0.0% | 0.3314 | 0.67% |
+| Silent | cold | 77 | 0 | 0 | — | 0.0% | 0.3357 | 0.00% |
+| Silent | warm | 85 | 0 | 0 | — | 0.0% | 0.3171 | 0.65% |
+| Silent | off | 81 | 0 | 0 | — | 0.0% | 0.3306 | 0.70% |
+| Silent | boost | 84 | 2 | 0 | — | 0.0% | 0.3327 | 0.44% |
 
 ## Reproduction
 
@@ -163,34 +158,37 @@ uv run --locked python g62_widen.py 9
 uv run --locked python g62_play.py
 uv run --locked python g62_panel.py hold 3
 uv run --locked python g63_mix.py
-uv run --locked python g63_pilot.py 4
 uv run --locked python g63_bank.py 8
 uv run --locked python g63_front.py 8
-uv run --locked python g63_reset.py 2
-uv run --locked python g63_play.py
-for arm in win win2 short long wide full; do
-  uv run --locked --with torch python g63_train.py "$arm" 2
+uv run --locked --with torch python g63_train.py wide 3
+uv run --locked python g64_mix.py
+uv run --locked python g64_pilot.py 6
+uv run --locked python g64_reset.py 3
+uv run --locked python g64_play.py
+for arm in full win unit plain; do
+  uv run --locked --with torch python g64_train.py "$arm" 3
 done
-uv run --locked --with torch python g63_replay.py
-uv run --locked --with torch python g63_audit.py
-uv run --locked --with torch python g63_breakdown.py
-uv run --locked --with torch python g63_validate.py
-uv run --locked python g63_run.py 6 base win win2 short wide long full off boost
-uv run --locked python g63_review.py 2 win2 short wide long full
-uv run --locked python g63_review.py merge
-uv run --locked python g63_execution.py
-uv run --locked python g63_search.py
-uv run --locked python g63_wins.py
-uv run --locked python g63_report.py
+uv run --locked --with torch python g64_pretrain.py 3
+for job in replay audit breakdown transfer validate; do
+  uv run --locked --with torch python "g64_${job}.py"
+done
+uv run --locked python g64_run.py 6 base win unit plain full cold warm off boost
+uv run --locked python g64_review.py 3 win unit plain full
+uv run --locked python g64_review.py merge
+uv run --locked python g64_execution.py
+uv run --locked python g64_search.py
+uv run --locked python g64_wins.py
+uv run --locked python g64_picks.py
+uv run --locked python g64_report.py
 ~~~
 
-The optional fixed-case study needs the original local discovery records. Recreate them with the following commands if absent.
+The fixed-case diagnostic uses the original local discovery records. The first two commands below recreate them if absent.
 
 ~~~sh
 uv run --locked --with torch python g62_train.py full 2
 uv run --locked python g62_run.py 4 full
-uv run --locked python g63_followup.py
-uv run --locked python g63_release.py
+uv run --locked python g64_followup.py
+uv run --locked python g64_release.py
 ~~~
 
-The verified Apple Silicon macOS bundle lives in `spirejoy/runs/g63/Scratch63.zip` in the training workspace. Extract it and follow `START.md`. The packager verifies 18 first-opening replays. GitHub stores code and aggregate research results. The live advisor remains unchanged.
+The offline Apple Silicon macOS package lives at `spirejoy/runs/g64/Scratch64.zip` on the training machine. Follow `START.md` after extraction. Packaging verifies 18 first-opening replays. GitHub stores code and aggregate results. The live game advisor remains unchanged.
