@@ -1,15 +1,16 @@
-# SpireJoy · Scratch 72
+# SpireJoy · Scratch 73
 
-A single policy plays Ironclad and Silent in a local A10 simulator. The build and combat towers share the first Transformer layer. All 209,810 trainable parameters start from a reproducible random initialization. The independent reward model is a fixed function of combat logs. The graph only changes how the evaluation policy divides the probability of taking a card among the cards on offer.
+A single policy plays Ironclad and Silent in a local A10 simulator. The build and combat towers share the first Transformer layer. All 209,810 trainable parameters start from a reproducible random initialization. The independent reward model is a fixed function of combat logs. The graph only changes how the fine-tuning and evaluation policies divide the probability of taking a card among the cards on offer.
 
-**Research checkpoint.** Full and the win-only control each finished 0 of 2,000 runs. Full cleared the first boss 155 times on Ironclad and 56 times on Silent, compared with 39 and 22 for win only. The conditional highlight rate is undefined. A wider combat search produced one Ironclad win below the independent highlight cutoff. It did not repeat in 64 new streams on that opening. No model was deployed.
+**Status.** Research policy for offline simulation. Full and the win-only control both recorded zero wins in 1,000 held-out starts per hero. The fraction of wins classified as highlights is undefined. No live advisor was changed.
 
-All 1,279 options at 320 main fine-tuning reward forks failed to finish the game. This left no within-menu victory contrast at those decisions. The graph shifted the first choice on 1,410 of 7,802 Ironclad menus and 879 of 6,005 Silent menus. These are direct effects on fixed inputs. Training without a graph cleared the first boss 158 and 75 times respectively. Evidence for learned graph benefits is inconclusive.
+Full and Mean use two continuations for every legal action at each selected draft. Full also trains on pairs whose ordering agrees across both streams. Ironclad cleared Act 1 in 160 starts with Full and 137 with Mean. Silent cleared it in 39 with either policy. In a [post-hoc swap](spirejoy/results/graph73-cross.json), changing only the draft network increased the Ironclad clear rate by 1.55 percentage points on average across both backgrounds. The estimate for Silent was −0.20 points. The paired 95% intervals were [0.25, 2.90] and [−0.95, 0.55] points respectively. All runs share one training initialization.
 
+The [fixed menu study](spirejoy/results/graph73-rare.json) found that skip probability fell below 1% on average during pretraining, even in a separate run with no graph. The additional pair loss reduced it further relative to Mean. There is no evidence yet of reliable deck completion or late-game execution.
 
-At four times the graph weight, the policy took Master Planner on 4 of 18 offers. It never played the card across 35 legal decision points. An [all-action replay](spirejoy/results/graph72-unpicked.json) of the 14 original offers found attributable follow-up effects in 3 of 112 continuations that selected the card. These post-hoc probes supplied no training data.
+Graph use matters at two different times. Removing the graph only for inference yielded 151 and 34 Act 1 clears for Ironclad and Silent. Training without it from the start yielded 163 and 63. Quadrupling its inference weight yielded 142 and 42. The gap for Silent merits a separate study of the pretraining decision head.
 
-[Evaluation report in Chinese](spirejoy/GRAPH72.md) · [Training protocol](spirejoy/GRAPH72_PLAN.md) · [Paired results](spirejoy/results/graph72.json) · [Menu interventions](spirejoy/results/graph72-panel.json) · [Code](spirejoy/g72_train.py)
+[Evaluation report in Chinese](spirejoy/GRAPH73.md) · [Training protocol](spirejoy/GRAPH73_PLAN.md) · [Paired results](spirejoy/results/graph73.json) · [Menu interventions](spirejoy/results/graph73-panel.json) · [Code](spirejoy/g73_train.py)
 
 ## Architecture
 
@@ -57,6 +58,14 @@ REWARD     Completed combat logs → separate, fixed JoyRM → J
                    paired PPO + all legal forks      + regularization
                        shared updates to both towers
 
+ Stage 2           Draft menu: all legal options
+                  /                        \
+              Stream 1                  Stream 2
+                  \                        /
+               Mean reward            Agreed margins
+                   │                        │
+             Fork PPO loss      Pair loss on clipped log ratios
+
  Draft KL    Frozen stage 1 and current policy on the same input
              [card A] [card B] [card C] [skip]
                   |      |      |          |
@@ -82,66 +91,70 @@ $$
 R_{\mathrm{pre}}=J/2,\qquad R_{\mathrm{fine}}=(J+W)/2,\qquad R_{\mathrm{control}}=W
 $$
 
-$W$ is full-run victory. Bridge replaces $W$ throughout fine-tuning with $W/2+(W_1+W_2)/4$, using indicators for the first two boss clears. There is no reward for following the graph, picking a named card, skipping, keeping a small deck or retaining HP. The independent [Pulse](spirejoy/pulse_reward.py) diagnostic applies only to the final two boss fights of a winning run. No human ratings were collected for these runs.
+$W$ is full-run victory. Future uses $J/2+W/4+L/4$ at swept actions, where $L$ measures the fraction of the next three fights cleared, including the current fight at a combat decision. Early run victory gets full credit for this window. There is no reward for following the graph, picking a named card, skipping, keeping a small deck or retaining HP. The independent [Pulse](spirejoy/pulse_reward.py) diagnostic applies only to the final two boss fights of a winning run. No human ratings were collected for these runs.
 
-Stage one uses 64 batches of 32 runs from floor one with the additive graph and a one-turn search. Stage two uses 32 batches of 32 runs, half from floor one and half from training-only self-play prefixes. All eight training arms share a schedule. Second-act reward resets use the first eligible reward. Prefix moves receive no gradient. Only two Ironclad openings and one Silent opening supply winning routes for the final battle resets. Success after a reset never counts as a held-out win.
+Stage one uses 64 batches of 32 runs from floor one with the additive graph and a one-turn search. Stage two uses 32 batches of 32 runs, half from floor one and half from training-only self-play prefixes. All six training arms share a schedule. Second-act reward resets use the first eligible reward. Prefix moves receive no gradient. Only two Ironclad openings and one Silent opening supply winning routes for the final battle resets. Success after a reset never counts as a held-out win.
 
-The [optimizer](spirejoy/g72_policy.py) uses clipped PPO with paired terminal returns. At a selected decision it samples a continuation for every legal choice and centers the returns under the previous action distribution. Other reward drafts do not receive a direct gradient. Combat forks have a separate uniform-action objective. Stage two penalizes excessive combat logit ranges and anchors other out-of-combat decisions to the frozen pretraining distribution. Training and sampling use the same graph and search offsets.
+The [optimizer](spirejoy/g73_policy.py) uses clipped PPO with paired terminal returns. At a selected decision it samples two paired continuations per legal draft choice or one per legal combat choice and centers the returns under the previous action distribution. Other reward drafts do not receive a direct gradient. Combat forks have a separate uniform-action objective. Stage two penalizes excessive combat logit ranges and anchors other out-of-combat decisions to the frozen pretraining distribution. Training and sampling use the same graph and search offsets.
 
-For a reward menu, $q$ is the frozen policy, $p$ the current policy and $A$ the set of cards. Collapse all card choices into a single take action in each starred distribution. Full pays both terms below, scaled by the draft weight of 0.30. Gate and Rank each retain one term. Free drops both. Spread instead pays 0.01 times the squared excess neural logit range above two before applying the draft weight.
+For a reward menu, $q$ is the frozen policy, $p$ the current policy and $A$ the set of cards. Collapse all card choices into a single take action in each starred distribution. All six fine-tuning arms use this penalty, scaled by the draft weight of 0.30.
 
 $$
 D=0.10\left[D_{\mathrm{KL}}(q^{*}\Vert p^{*})+q(A)D_{\mathrm{KL}}(q(\cdot\mid A)\Vert p(\cdot\mid A))\right].
 $$
 
+For each pair of legal offers, including a legal skip, let $d^u_{ij}=R_i^u-R_j^u$ be the return gap on stream $u$. Full uses the mean returns for PPO. It also adds a pair loss with coefficient $0.075$ to train on actions with low initial probability. Define $\ell_i$ as the policy log ratio clipped to $[-0.2,0.2]$. For a menu of size $n$ the loss is
+
+$$
+-\frac{1}{n^2}\sum_{i<j}\mathbf{1}[d^1_{ij}d^2_{ij}>0]\operatorname{sgn}(d^1_{ij})\min(|d^1_{ij}|,|d^2_{ij}|)(\ell_i-\ell_j).
+$$
+
+Mean removes this extra loss and keeps both continuations. All replaces the signed margin with the unfiltered mean gap. Both comparisons use identical search and sampling budgets. The [held-out probe](spirejoy/results/graph73-probe.json) tests whether probability moves to stronger actions on new menus.
+
 ## Independent floor-one evaluation
 
-Each policy plays the same 1,000 unseen openings per hero with sampling. Base uses the pretraining checkpoint with the same evaluation settings. Bare never uses the graph. Win uses victory alone with the same regularization as Full. Bridge also credits progress through the first two bosses. Off removes the graph at inference and Boost quadruples its weight. Block changes combat search. The comparison covers one training seed.
+Each policy plays the same 1,000 unseen openings per hero with sampling. Base uses the pretraining checkpoint with the same evaluation settings. Bare never uses the graph. Win uses victory alone with the same regularization as Full. Future also rewards clearing the next fights at forked decisions. Off removes the graph at inference and Boost quadruples its weight. Block changes combat search. The comparison covers one training seed.
 
 | Hero | Policy | Act-1 | Act-2 | Wins | Highlights/win | Highlights/start | Mean-J | Skip |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | win | 39 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1803 | 24.6% |
-| Ironclad | base | 136 | 5 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2356 | 0.7% |
-| Ironclad | full | 155 | 8 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2418 | 0.7% |
-| Ironclad | spread | 87 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2048 | 12.2% |
-| Ironclad | free | 181 | 6 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2499 | 1.4% |
-| Ironclad | gate | 159 | 9 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2438 | 0.7% |
-| Ironclad | rank | 154 | 9 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2415 | 0.7% |
-| Ironclad | bare | 158 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2305 | 0.7% |
-| Ironclad | off | 138 | 5 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2371 | 0.7% |
-| Ironclad | boost | 137 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2328 | 0.7% |
-| Ironclad | bridge | 121 | 7 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2348 | 0.7% |
-| Ironclad | block | 174 | 3 | 0.1% (1/1000) | 0.0% (0/1) | 0.0% (0/1000) | 0.241 | 0.7% |
-| Silent | win | 22 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2029 | 24.9% |
-| Silent | base | 36 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2644 | 0.6% |
-| Silent | full | 56 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.275 | 0.6% |
-| Silent | spread | 44 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2482 | 11.7% |
-| Silent | free | 55 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2816 | 1.4% |
-| Silent | gate | 42 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2825 | 0.5% |
-| Silent | rank | 42 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2726 | 0.6% |
-| Silent | bare | 75 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2857 | 0.5% |
-| Silent | off | 38 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2705 | 0.6% |
-| Silent | boost | 38 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2692 | 0.5% |
-| Silent | bridge | 43 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2653 | 0.7% |
-| Silent | block | 38 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2739 | 0.3% |
+| Ironclad | win | 50 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.1793 | 24.2% |
+| Ironclad | base | 149 | 3 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2362 | 0.6% |
+| Ironclad | full | 160 | 5 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2339 | 0.7% |
+| Ironclad | mean | 137 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2352 | 0.9% |
+| Ironclad | all | 142 | 4 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2348 | 0.6% |
+| Ironclad | future | 128 | 2 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2306 | 0.4% |
+| Ironclad | bare | 163 | 7 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2343 | 0.6% |
+| Ironclad | off | 151 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2314 | 0.6% |
+| Ironclad | boost | 142 | 5 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2307 | 0.6% |
+| Ironclad | block | 177 | 7 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2405 | 0.6% |
+| Silent | win | 17 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.204 | 24.9% |
+| Silent | base | 39 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2625 | 0.4% |
+| Silent | full | 39 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2674 | 0.4% |
+| Silent | mean | 39 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2677 | 0.5% |
+| Silent | all | 37 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2667 | 0.3% |
+| Silent | future | 43 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.268 | 0.2% |
+| Silent | bare | 63 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2806 | 0.5% |
+| Silent | off | 34 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2684 | 0.4% |
+| Silent | boost | 42 | 1 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2638 | 0.4% |
+| Silent | block | 54 | 0 | 0.0% (0/1000) | — | 0.0% (0/1000) | 0.2793 | 0.4% |
 
 ## Reward drafts
 
 Pick rates are conditional on an offer. The [community sample](spirejoy/results/graph15.json) uses a different mix of floors and deck states. These reference statistics only enter the report.
 
-| Card | Community | Win-only | Full | Spread | Bare | Off | Boost | Bridge |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| JUGGLING | 11.1% | 21.3% (35/164) | 1.9% (4/210) | 15.8% (28/177) | 0.5% (1/201) | 1.0% (2/210) | 13.6% (26/191) | 3.1% (6/192) |
-| THRASH | 39.7% | 33.3% (5/15) | 33.3% (16/48) | 28.6% (8/28) | 72.7% (32/44) | 65.1% (28/43) | 22.2% (10/45) | 44.9% (22/49) |
-| BLOODLETTING | 57.3% | 37.6% (70/186) | 74.4% (180/242) | 48.7% (91/187) | 29.3% (73/249) | 66.4% (154/232) | 68.1% (162/238) | 71.2% (158/222) |
-| STOKE | 49.7% | 15.0% (3/20) | 61.9% (26/42) | 47.6% (10/21) | 45.5% (15/33) | 63.2% (24/38) | 43.9% (18/41) | 60.6% (20/33) |
-| MASTER_PLANNER | 15.2% | 24.0% (6/25) | 0.0% (0/14) | 14.3% (2/14) | 0.0% (0/25) | 0.0% (0/19) | 22.2% (4/18) | 0.0% (0/17) |
-| CORROSIVE_WAVE | 13.0% | 23.5% (4/17) | 50.0% (11/22) | 43.5% (10/23) | 16.1% (5/31) | 36.4% (8/22) | 61.9% (13/21) | 68.0% (17/25) |
-| GRAND_FINALE | 3.7% | 21.4% (3/14) | 18.8% (3/16) | 12.5% (2/16) | 28.0% (7/25) | 16.7% (2/12) | 7.7% (1/13) | 16.7% (3/18) |
-| PREPARED | 37.7% | 34.3% (168/490) | 57.5% (314/546) | 43.8% (221/504) | 31.8% (187/588) | 50.0% (259/518) | 57.0% (299/525) | 62.1% (310/499) |
-| ACROBATICS | 45.0% | 32.4% (55/170) | 43.8% (85/194) | 47.7% (95/199) | 11.5% (24/209) | 29.9% (60/201) | 54.2% (104/192) | 51.5% (100/194) |
-| ADRENALINE | 76.0% | 40.0% (4/10) | 86.7% (13/15) | 35.3% (6/17) | 91.3% (21/23) | 81.8% (9/11) | 68.8% (11/16) | 76.5% (13/17) |
-| ENVENOM | 28.1% | 46.7% (7/15) | 11.5% (3/26) | 33.3% (6/18) | 0.0% (0/27) | 5.0% (1/20) | 31.8% (7/22) | 0.0% (0/23) |
+| Card | Community | Win-only | Full | Mean | All | Bare | Off | Boost | Future |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| JUGGLING | 11.1% | 18.8% (34/181) | 0.8% (2/238) | 2.2% (5/225) | 0.9% (2/228) | 0.9% (2/227) | 0.9% (2/228) | 11.3% (27/239) | 0.4% (1/225) |
+| THRASH | 39.7% | 15.4% (4/26) | 40.5% (15/37) | 44.1% (15/34) | 36.7% (18/49) | 58.8% (20/34) | 57.5% (23/40) | 26.8% (11/41) | 30.8% (12/39) |
+| BLOODLETTING | 57.3% | 40.6% (69/170) | 75.8% (166/219) | 72.3% (162/224) | 71.9% (166/231) | 32.3% (80/248) | 64.1% (139/217) | 73.0% (168/230) | 71.4% (155/217) |
+| STOKE | 49.7% | 10.5% (2/19) | 44.2% (19/43) | 39.0% (16/41) | 51.7% (15/29) | 40.0% (16/40) | 50.0% (15/30) | 47.7% (21/44) | 36.7% (11/30) |
+| MASTER_PLANNER | 15.2% | 15.4% (4/26) | 3.8% (1/26) | 4.5% (1/22) | 11.1% (2/18) | 0.0% (0/32) | 4.5% (1/22) | 3.4% (1/29) | 4.5% (1/22) |
+| CORROSIVE_WAVE | 13.0% | 26.7% (4/15) | 54.2% (13/24) | 56.5% (13/23) | 59.3% (16/27) | 19.2% (5/26) | 25.9% (7/27) | 48.1% (13/27) | 71.4% (15/21) |
+| GRAND_FINALE | 3.7% | 0.0% (0/13) | 24.0% (6/25) | 30.0% (6/20) | 20.0% (3/15) | 55.0% (11/20) | 32.0% (8/25) | 14.3% (3/21) | 16.0% (4/25) |
+| PREPARED | 37.7% | 35.8% (172/481) | 55.7% (284/510) | 57.9% (294/508) | 60.1% (309/514) | 36.4% (215/591) | 43.6% (228/523) | 55.2% (278/504) | 59.4% (307/517) |
+| ACROBATICS | 45.0% | 34.6% (53/153) | 50.8% (92/181) | 46.0% (80/174) | 42.6% (75/176) | 12.1% (21/173) | 33.9% (60/177) | 56.4% (101/179) | 45.1% (78/173) |
+| ADRENALINE | 76.0% | 27.8% (5/18) | 58.3% (14/24) | 69.2% (18/26) | 55.6% (10/18) | 58.6% (17/29) | 71.4% (15/21) | 38.1% (8/21) | 61.3% (19/31) |
+| ENVENOM | 28.1% | 38.9% (7/18) | 7.7% (1/13) | 0.0% (0/14) | 0.0% (0/18) | 4.5% (1/22) | 0.0% (0/11) | 20.0% (2/10) | 11.8% (2/17) |
 
 ## Reproduction
 
@@ -177,7 +190,7 @@ uv run --locked --with torch python g62_train.py full 2
 uv run --locked python g62_run.py 4 full
 ~~~
 
-The training split is fixed in [the protocol](spirejoy/GRAPH72_PLAN.md). Prepare the scratch parents and the development screen actor. The development screen uses the main pretraining checkpoint. Only the first 64 batches and optimizer state of each matching scratch parent are restored.
+The training split is fixed in [the protocol](spirejoy/GRAPH73_PLAN.md). Prepare the scratch parents and the development screen actor. The development screen uses the main pretraining checkpoint. Only the first 64 batches and optimizer state of each matching scratch parent are restored.
 
 ~~~sh
 uv run --locked --with torch python g65_train.py full 3
@@ -202,24 +215,28 @@ uv run --locked --with torch python g70_train.py full 3
 uv run --locked python g71_schedule.py
 uv run --locked --with torch python g71_train.py terminal 2
 uv run --locked python g72_schedule.py
-for arm in full free gate rank spread win bare bridge; do
-  uv run --locked --with torch python g72_train.py "$arm" 2
+uv run --locked --with torch python g72_train.py full 2
+mkdir -p runs/g73
+printf '%s' '{"coefficients": [4.800000190734863, 0.0, 0.0, 0.0, 3.200000047683716, 0.0, 0.0, 0.0, 0.0, 0.0]}' > runs/g73/boost.json
+for arm in full mean all win bare future; do
+  uv run --locked --with torch python g73_train.py "$arm" 2
 done
-uv run --locked python g72_eval.py 6 full win bare spread bridge free gate rank base prior off boost block
-uv run --locked python g72_review.py 3 full win bare off spread bridge base boost
-uv run --locked python g72_review.py merge
-uv run --locked python g72_follow.py 3
-uv run --locked python g72_panel.py 3
-uv run --locked python g72_unpicked.py 2
-uv run --locked python g72_pressure.py
-uv run --locked python g72_repeat.py 3
-uv run --locked python g72_windows.py
-uv run --locked python g72_wins.py
-uv run --locked python g72_picks.py
-uv run --locked --with torch python g72_audit.py
-uv run --locked --with torch python g72_gradient.py 2
-uv run --locked --with torch python g72_report.py
-uv run --locked python g72_release.py
+uv run --locked python g73_eval.py 6 full mean all win bare future base prior boost off block
+uv run --locked python g73_cross.py 4
+uv run --locked python g73_review.py 3 full win mean all prior off bare future boost
+uv run --locked python g73_review.py merge
+uv run --locked python g73_follow.py 3
+uv run --locked python g73_panel.py 3
+uv run --locked python g73_unpicked.py 2
+uv run --locked --with torch python g73_probe.py
+uv run --locked --with torch python g73_rare.py
+uv run --locked python g73_repeat.py 3
+uv run --locked python g73_windows.py
+uv run --locked python g73_wins.py
+uv run --locked python g73_picks.py
+uv run --locked --with torch python g73_audit.py
+uv run --locked --with torch python g73_report.py
+uv run --locked python g73_release.py
 ~~~
 
-The local Apple Silicon archive at `runs/g72/Scratch72.zip` includes a CPU runner, frozen weights, provenance and evidence. The release check extracts it and verifies the first evaluation opening for both heroes under each setting. This repository contains code and aggregate results. The live advisor is unchanged.
+The local Apple Silicon archive at `runs/g73/Scratch73.zip` includes a CPU runner, frozen weights, provenance and evidence. The release check extracts it and verifies the first evaluation opening for both heroes under each setting. This repository contains code and aggregate results. The live advisor is unchanged.
