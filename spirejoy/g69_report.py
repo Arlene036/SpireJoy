@@ -41,7 +41,7 @@ def verify_origin(arm, origin):
         if net.export(Path(tmp)) != origin["weights"]["0"] or opt.state:
             raise ValueError("could not regenerate the original learner")
     return {
-        "seed": SEED,
+        "initialization_rng": SEED,
         "fresh_adam": True,
         "trainable": sum(t.numel() for t in net.parameters() if t.requires_grad),
     }
