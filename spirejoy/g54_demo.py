@@ -31,7 +31,7 @@ def main():
         ROOT / cfg["combat"],
         args.hero,
         str(args.seed),
-        "cal",
+        cfg.get("mode", "cal"),
         "-",
         "--draft",
         ROOT / cfg["draft"],

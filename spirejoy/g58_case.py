@@ -20,9 +20,9 @@ from v8_collect import digest
 from v9_data import decode
 
 
-def inspect(job):
+def inspect(job, *, configure=settings):
     key, h, r, cards = job
-    cmd, env = settings(key, h, r["opening"], False)
+    cmd, env = configure(key, h, r["opening"], False)
     out = {name: Counter(games=1) for name in cards}
     with TemporaryDirectory() as tmp:
         p = Path(tmp) / "trace"

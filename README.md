@@ -1,14 +1,10 @@
-# SpireJoy · Scratch 58
+# SpireJoy · Scratch 59
 
-Can a randomly initialized deck-building and combat policy learn before it wins its first run? SpireJoy uses one shared policy for Ironclad and Silent, a directed knowledge graph at draft time, and an independent terminal rule model. All training trajectories come from the local simulator. There are no champion weights, human decisions or named-card incentives.
+SpireJoy trains one Ironclad and Silent policy from random weights. A directed graph modifies draft logits. An independent rule model scores combat events at the end of a run. Training uses simulator self-play only. It excludes pretrained champions, demonstration targets, named-card incentives and bonuses for health, deck size and skipping.
 
-**Status.** No complete A10 wins in any of the 16 primary configurations. Highlight wins per start are zero. The share among wins is undefined. Human enjoyment has not been validated. These are offline research policies. The live advisor remains unchanged.
+**A10 research checkpoint.** With 1,000 paired starts per hero, the progress policy cleared Act 1 in 200 Ironclad and 104 Silent runs, up from 143 and 48 before the final block. Only 6 Ironclad and 1 Silent run cleared Act 2. Greedy inference lifted Act 1 clears to 269 and 154, but skipped zero rewards in 9,055 and 7,976 draft menus. None of the 15 configurations finished a run. The enjoyable fraction of wins remains undefined. The policy is available for offline testing. No live adviser was changed.
 
-With 1,000 matched starts per hero, strict two-stage PPO cleared Act 1 in 97 Ironclad and 29 Silent games. Win-only cleared 30 and 6. Its weights never moved because none of the 4,096 main runs or 4,341 branches won. The strict arm also received zero positive victory signals. These experiments measure early progress and cannot identify an effect of the stage transition itself.
-
-Private combat distillation with terminal progress yielded 139 and 51 clears. Extra draft fitting reduced these to 33 and 7. Transplanting only the combat path from the combined model into the private arm preserved 144 and 53 clears. Transplanting the entire build path yielded just 27 and 13. Changing only camp and upgrade decisions cut Ironclad Act 1 clears from 139 to 99. The current draft objective is unsuitable for deployment.
-
-[Study and community picks](spirejoy/GRAPH58.md) · [Protocol](spirejoy/GRAPH58_PLAN.md) · [Full results](spirejoy/results/graph58.json) · [Held-out menus](spirejoy/results/graph58-audit.json) · [Deck context](spirejoy/results/graph58-context.json) · [Skip experiment](spirejoy/results/graph58-skip.json) · [Replay validation](spirejoy/results/graph58-validate.json) · [Card usage](spirejoy/results/graph58-usage.json)
+[Study, formulas and community picks](spirejoy/GRAPH59.md) · [Protocol](spirejoy/GRAPH59_PLAN.md) · [Results](spirejoy/results/graph59.json) · [Held-out branches](spirejoy/results/graph59-audit.json) · [Policy checks](spirejoy/results/graph59-validate.json) · [Deck context](spirejoy/results/graph59-context.json) · [Card usage](spirejoy/results/graph59-usage.json)
 
 ## Policy
 
@@ -42,124 +38,108 @@ PUBLIC TOKENS   One bracket = one token. Entity lists vary with the state.
              H = Y + SwiGLU(RMSNorm(Y))          32 → 80 → 32
 
 
- Stage 1    Fight events → independent terminal JoyRM → J/2
-            Paired PPO → shared encoder + both towers
- Stage 2    Keep the weights and reset Adam
-            PPO on both towers → optional private KL steps below
+ Stage 1    Joint PPO, shared parameters and both towers   J / 2
+ Stage 2    Same policy, paired PPO                        (J + win) / 2
+            Progress and duration variants change the terminal reward.
 
-           Draft branch returns                 One-turn simulation
-        [R_take A] [R_take B] [R_skip]     [b_play X] [b_play Y] [b_end]
-          softmax(R / 0.05)                       softmax(1.5 b)
-                 |                                       |
-          KL to softmax(z_build)                KL to softmax(z_combat)
-                 |                                       |
-          Block 2B + norm + head                Block 2C + norm + head
-                 └────── No KL update to the shared encoder ──────┘
-
- Return    Strict     (J + win)/2
-           Progress   Strict + 0.30 × terminal progress
- Control   Win only   win in both stages, same planner and graph
+ Separate experiment on the progress checkpoint
+   Frozen encoder + Build block 2B → copy of Build MLP for draft only
+   [take A] [take B] [take C] [skip]      two continuations per option
+         └── stabilized positive advantages → soft KL targets
+   Other build menus + combat keep their original parameters.
 ~~~
 
-The [two towers](spirejoy/g26_model.py) share the input encoder and one self-attention block. Each path has its own second block, normalization and legal-option readout. No learned query or extra actor selects the action. Build, combat and discard decisions are sampled over the legal menu. The fixed offsets are replayed inside PPO.
+The [model](spirejoy/g26_model.py) shares embeddings and one attention block. Each tower has a separate second block, normalization and legal-option head. Each head reads the option vector, global vector and option type. The two fixed score offsets are included in sampling and PPO probability recomputation.
 
-**Draft.** A directed graph increases a candidate logit when it fills a gap or has existing support. For a supported target group with $n$ existing copies the gap is $1/(1+n)$. The supply score for $m$ existing partners is $m/(m+2)$. Each channel takes its maximum over matched relations, with zero for no match. Eight other channels have zero coefficients, including the separate order signal. The graph targets v0.115.0 and the simulator targets v0.111.0, which leaves some relationships unmapped.
+**Draft.** For each candidate, an existing component can point to a missing role. A target role with $n$ existing copies gets a gap feature of $1/(1+n)$. In the opposite direction, a role with $m$ existing partners gives supply $m/(m+2)$. Each feature takes the maximum over matched relations or zero for no match. Only these two of ten graph coefficients are active. The graph targets v0.115.0 and the simulator v0.111.0. Some relations can be missing. Turning the graph off at inference changed draft trajectories in 536 Ironclad and 422 Silent runs on the isolated draft variant. This experiment does not establish that the network internalized the graph.
 
-**Combat.** For each legal action, search samples three hidden states consistent with public observations. Each state contributes the best of four randomized one-turn continuations. Their mean is $Q_i$. The planner considers effective damage, damage blocked, threats cancelled, kills, potions spent and combat outcomes. The planner runs again at the next decision. Short-term search remains active during Joy-only pretraining.
+**Combat.** For each legal option, the planner samples three worlds consistent with visible information, tries four randomized one-turn continuations per world and averages the best score in each world. It scores effective damage, defense, cancelled threats, kills, potions spent and battle outcomes. Search stays active during pretraining. The delay experiment extends the same planner by one turn with a 0.65 discount.
 
 ## Training
 
-[JoyRM](spirejoy/joyrm/settled30.py) scores the complete trajectory once at the end of the run, including failed runs. Its capped components measure burst damage, observed resource chains, productive draws and supported reuse. Public gameplay [observations](spirejoy/HORIZON_VIDEO.md) motivate the delayed payoff audit. Neither the rule model nor PPO rewards following the graph, skipping, a smaller deck or remaining HP.
+[JoyRM](spirejoy/joyrm/settled30.py) computes a terminal proxy. Each fight contributes four capped values. They measure peak effective damage per turn divided by 60, productive links in adjacent turns divided by 3, productive extra draws divided by 4 and distinct reused instances with support divided by 4. [Human playthroughs](spirejoy/HORIZON_VIDEO.md) motivate checks for resource recovery and delayed effects. No human enjoyment rating is inferred from a replay.
 
 $$
-J=\mathrm{mean}_b(0.35B_b+0.30C_b+0.20F_b+0.15E_b)
+J=\operatorname{mean}_{\text{fights}}(0.35B+0.30C+0.20F+0.15E)
 $$
 
-$$
-R_1=J/2,\quad R_{\mathrm{strict}}=(J+W)/2,\quad R_{\mathrm{win}}=W
-$$
-
-All policies start with the same random weights and static game tables. The [pretraining run](spirejoy/g56_train.py) masks full-run victory on main and branched trajectories. All [second-stage experiments](spirejoy/g58_train.py) use that same prefix. The [control trainer](spirejoy/g57_train.py) supplies the matched reference checkpoints. Each stage uses 64 batches of 32 trajectories. Adam resets at the boundary. Win-only trains from the same initialization on both blocks. Each selected menu includes every legal alternative. The learner uses paired returns and, at swept decisions, all probability-weighted centered action returns. PPO clips ratios to 0.8–1.2. Draft, other build and combat weights are 0.30, 0.15 and 0.55. Adam uses a learning rate of 0.00065 for up to two updates per batch.
-
-**Progress** adds $0.30C_t$ at termination during stage two. Over the 64 batches $t$ rises linearly from zero to one. Here $f$ is the number of fights cleared and $a$ counts the first two completed acts.
+[Pretraining](spirejoy/g56_train.py) masks full-run victory on primary and forked trajectories for 2,048 runs. [Fine-tuning](spirejoy/g57_train.py) and its [continuation](spirejoy/g59_train.py) run for 4,096 more. Adam resets every 2,048 runs. The win-only control has the same initialization and search. No training branch won, so its advantages were zero and the control received no updates.
 
 $$
-C_t=(1-t)\min(1,f/4)+t(0.5\min(1,f/10)+0.5a/2)
+R_{\text{pre}}=J/2,\qquad R_{\text{strict}}=(J+W)/2,\qquad R_{\text{control}}=W
 $$
 
-**Distillation** adds a separate post-PPO optimization step on up to 1,024 self-play combat menus per batch, in groups of 64. An independent Adam optimizer at 0.0015 updates only the second combat block, its norm and its head. A matched control also updates the shared encoder. It matches raw network logits $z$ to one-turn search offsets $b$. The combined arm also fits draft targets. Rollout budgets match. Compute and optimizer step counts differ.
+Progress adds $0.30 C_t$. With $f$ cleared encounters and $a$ cleared acts out of the first two, $t$ increases linearly from zero to one during the first 64 fine-tuning batches and remains one afterwards.
 
 $$
-L_{\mathrm{combat}}=\mathbb{E}_s D_{\mathrm{KL}}(\mathrm{softmax}(1.5b_s)\Vert\mathrm{softmax}(z_s))
+C_t=(1-t)\min(1,f/4)+t(0.5\min(1,f/10)+0.25a)
 $$
 
-**Draft training** uses the latest 128 all-action self-play menus and one continuation per action. After PPO, four batches of up to 32 menus update only the second build block, its norm and its head. Adam uses 0.00065. The explicit graph offset stays outside this loss. The uniform control has the same optimizer budget. Every auxiliary step group checks for changes outside its assigned parameters. All build decisions use the same readout.
+The [sustain variant](spirejoy/joyrm/sustained59.py) changes the last 64 batches only. It attenuates short-run joy and extends the progress horizon together. All reported J values use the original unscaled proxy.
 
 $$
-L_{mathrm{draft}}=mathbb E_s D_{mathrm{KL}}(mathrm{softmax}(R_s / 0.05)Vert mathrm{softmax}(z_s))
+e=\min(1,f/16),\qquad R_s=0.5(W+(0.25+0.75e)J)+0.30(0.5e+0.25a)
 $$
 
-## Independent A10 evaluation
+Each batch pairs two action streams across eight starts and two heroes. [PPO](spirejoy/g27_train.py) uses paired terminal return differences. At selected menus, it sweeps every legal option and uses centered action returns weighted by the old policy. It clips ratios to 0.8–1.2, weights draft, other build and combat at 0.30, 0.15 and 0.55, and takes up to two steps at 0.00065.
 
-Each row uses the same 1,000 held-out starts per character. J averages the terminal proxy over wins and losses. Skip rates here use all recorded draft menus. The report also gives rates on menus where skipping was legal.
+**Isolated draft experiment.** Starting from the 4,096-run progress checkpoint, [fit a copy of the readout](spirejoy/g59_fit.py) on 487 menus with 3,912 continuations. Only the draft path uses this copy. The target mixes the original probabilities with normalized squared positive advantages shared by both continuations. Mixing is capped at 35%. All 3,137 trainable parameters belong to that head. Other menus retain the parent policy. Neither the single-stream fit nor the paired fit uses human decisions.
 
-| Hero | Training and inference | Act 1 clears | Act 2 clears | Wins | Skip rate | Mean J |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Ironclad | Win only | 30 | 0 | 0 | 19.78% | 0.1721 |
-| Ironclad | Joy pretraining | 59 | 0 | 0 | 1.17% | 0.1973 |
-| Ironclad | Strict two-stage | 97 | 2 | 0 | 0.52% | 0.2336 |
-| Ironclad | Progress | 160 | 1 | 0 | 0.04% | 0.2251 |
-| Ironclad | Progress + shared combat distillation | 133 | 2 | 0 | 1.06% | 0.2218 |
-| Ironclad | Progress + private combat distillation | 139 | 4 | 0 | 0.47% | 0.2296 |
-| Ironclad | Progress + draft fitting | 28 | 1 | 0 | 17.47% | 0.1749 |
-| Ironclad | Private + uniform draft targets | 25 | 1 | 0 | 21.88% | 0.1696 |
-| Ironclad | Private + branch targets | 33 | 0 | 0 | 19.66% | 0.1757 |
-| Ironclad | Combined, graph off | 28 | 0 | 0 | 24.47% | 0.1696 |
-| Ironclad | Private, search off | 0 | 0 | 0 | 0.55% | 0.1478 |
-| Ironclad | Combined, search off | 0 | 0 | 0 | 20.46% | 0.1323 |
-| Silent | Win only | 6 | 0 | 0 | 21.35% | 0.2044 |
-| Silent | Joy pretraining | 22 | 1 | 0 | 1.16% | 0.2339 |
-| Silent | Strict two-stage | 29 | 0 | 0 | 0.42% | 0.2837 |
-| Silent | Progress | 51 | 0 | 0 | 0.05% | 0.2738 |
-| Silent | Progress + shared combat distillation | 56 | 0 | 0 | 1.00% | 0.2739 |
-| Silent | Progress + private combat distillation | 51 | 0 | 0 | 0.29% | 0.2843 |
-| Silent | Progress + draft fitting | 15 | 0 | 0 | 16.88% | 0.2107 |
-| Silent | Private + uniform draft targets | 8 | 0 | 0 | 23.12% | 0.1993 |
-| Silent | Private + branch targets | 7 | 0 | 0 | 21.08% | 0.2077 |
-| Silent | Combined, graph off | 4 | 0 | 0 | 24.64% | 0.2033 |
-| Silent | Private, search off | 0 | 0 | 0 | 0.44% | 0.1826 |
-| Silent | Combined, search off | 0 | 0 | 0 | 20.78% | 0.1463 |
+## Independent evaluation
 
-[Component swaps](spirejoy/results/graph58-split.json) isolate draft decisions from all other build decisions with combat fixed. Further [localized swaps](spirejoy/results/graph58-routes.json) measure map, rest and shop effects separately. A [paired decomposition](spirejoy/results/graph58-attribute.json) splits the average one-decision return change into skip probability and relative card weights, averaging over both replacement orders. These exploratory tests reuse the evaluation starts or the fixed menus. Their intervals condition on these weights and continuations.
+Each row uses the same 1,000 held-out A10 starts per hero. All policies sample at temperature 1 except the rows labeled greedy, which use the highest score for every decision. J includes losses. The paired intervals in the study condition on one training run.
+
+| Hero | Policy | Act 1 clears | Act 2 clears | Wins | Mean J |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Ironclad | Win only | 41 | 0 | 0 | 0.1750 |
+| Ironclad | Strict two-stage | 169 | 3 | 0 | 0.2721 |
+| Ironclad | Progress | 200 | 6 | 0 | 0.2322 |
+| Ironclad | Sustain | 174 | 6 | 0 | 0.2292 |
+| Ironclad | Progress before extension | 143 | 4 | 0 | 0.2259 |
+| Ironclad | Isolated paired draft | 137 | 2 | 0 | 0.2264 |
+| Ironclad | Isolated paired draft, graph off | 126 | 3 | 0 | 0.2218 |
+| Ironclad | Isolated paired draft, two turns | 188 | 4 | 0 | 0.2316 |
+| Ironclad | Win only, greedy | 126 | 3 | 0 | 0.2080 |
+| Ironclad | Progress, greedy | 269 | 11 | 0 | 0.2481 |
+| Ironclad | Sustain, greedy | 237 | 5 | 0 | 0.2374 |
+| Silent | Win only | 6 | 0 | 0 | 0.1990 |
+| Silent | Strict two-stage | 58 | 0 | 0 | 0.3166 |
+| Silent | Progress | 104 | 1 | 0 | 0.3065 |
+| Silent | Sustain | 87 | 0 | 0 | 0.2843 |
+| Silent | Progress before extension | 48 | 0 | 0 | 0.2772 |
+| Silent | Isolated paired draft | 49 | 0 | 0 | 0.2767 |
+| Silent | Isolated paired draft, graph off | 50 | 0 | 0 | 0.2740 |
+| Silent | Isolated paired draft, two turns | 49 | 1 | 0 | 0.2681 |
+| Silent | Win only, greedy | 52 | 0 | 0 | 0.2447 |
+| Silent | Progress, greedy | 154 | 4 | 0 | 0.3284 |
+| Silent | Sustain, greedy | 140 | 0 | 0 | 0.3016 |
 
 ## Reproduction
 
-Use the local simulator build trees and the locked environment inside `spirejoy/`. Run with fresh output directories. Evaluation uses an isolated [instance-aware event reader](spirejoy/g57_uid.py) for overlapping plays. Only the first 64 batches of the prefix builder enter the stage-two experiments. The remaining batches are irrelevant to these policies. The training manifest verifies the prefix and static code hashes.
+Use the project's local simulator build trees and the locked environment inside `spirejoy/`. Start with fresh output directories. The prefix builder produces two blocks. Only the first enters the policies in this study. The isolated [event reader](spirejoy/g57_uid.py) uses instance IDs for overlapping plays.
 
 ~~~sh
 uv run --locked python g56_runner.py
 uv run --locked python g56_mix.py
 uv run --locked --with torch python g56_train.py wide 3
-for arm in victory strict course distill full; do
+for arm in victory strict course; do
   uv run --locked --with torch python g57_train.py "$arm" 3
 done
-uv run --locked --with torch python g57_validate.py
-for arm in private rank combined flat; do
-  uv run --locked --with torch python g58_train.py "$arm" 3
+uv run --locked python g59_pilot.py 3
+for arm in victory strict course sustain; do
+  uv run --locked --with torch python g59_train.py "$arm" 2
 done
-uv run --locked python g58_panel.py 3
-uv run --locked --with torch python g58_audit.py
-uv run --locked --with torch python g58_attribute.py
-uv run --locked --with torch python g58_validate.py
-uv run --locked python g58_run.py 6 win pre strict course shared private rank flat full off swapBuild swapCombat raw barePrivate bareShared privateOff
-uv run --locked python g58_context.py
-uv run --locked --with torch python g58_skip.py 4
-uv run --locked python g58_split.py 4
-uv run --locked python g58_routes.py 4
-uv run --locked python g58_case.py 3
-uv run --locked python g58_review.py 4
-uv run --locked python g58_report.py
-uv run --locked python g58_release.py
+uv run --locked python g59_bank.py train 3
+uv run --locked python g59_bank.py hold 3
+uv run --locked --with torch python g59_fit.py
+uv run --locked --with torch python g59_audit.py
+uv run --locked --with torch python g59_validate.py
+uv run --locked --with torch python g59_rank.py
+uv run --locked python g59_run.py 6 win topWin strict course greedy sustain topSustain base topBase full topFull off delay single early
+uv run --locked python g59_review.py 3 full base delay strict course sustain
+uv run --locked python g59_review.py merge
+uv run --locked python g59_report.py
+uv run --locked python g59_release.py
 ~~~
 
-The local macOS Apple Silicon package is `spirejoy/runs/g58/Scratch58.zip`. Extract and follow `START.md`. The packager verifies the first test opening for each of the 32 model and hero combinations using the archived weights. Only sources and aggregate reports are committed. The simulator, raw runs and checkpoints remain local.
+On macOS Apple Silicon, extract `spirejoy/runs/g59/Scratch59.zip` and follow `START.md`. The packager replays one opening for each of 30 hero and policy combinations. The archive, raw trajectories and checkpoints stay local. This repository contains the code and evaluation summaries.

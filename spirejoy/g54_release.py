@@ -83,6 +83,10 @@ def archive(study=g54_eval, version=54, guide=START, extra=(), *, binary=BIN):
             "env": options,
         }
 
+        if cmd[5] == "eval":
+            actors[key]["mode"] = "eval"
+        elif cmd[5] != "cal":
+            raise ValueError("unknown sampling mode")
         if "SPIRE_NAV53" in env:
             actors[key]["navigation"] = register(Path(env["SPIRE_NAV53"]))
     with ZipFile(dest, "w", ZIP_DEFLATED, compresslevel=3) as z:
