@@ -1,0 +1,119 @@
+"""Previously selected audit state. No training reads this module or its observations."""
+
+import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+
+from g26_eval import encode
+from g53_screen import execute
+from g54_choices import events_after, result
+from g56_policy import offset
+from g62_followup import CARD
+from g65_search import score
+from g66_followup import root
+from g67_play import ARMS, configured, folder
+from v8_collect import digest
+from v9_data import decode
+
+N = 32
+
+
+def check(p, key, src, override=None):
+    opening, cut, prior, tokens, kinds = src
+    cfg = ARMS[key]
+    j = len(cut)
+    c, e = configured(
+        folder(cfg),
+        "Silent",
+        opening,
+        654000,
+        override or cfg.horizon,
+        cfg.mode,
+    )
+    c[5:7] = ["sweep", p, str(j)]
+    e.update(
+        SPIRE_PREFIX62=encode(cut),
+        SPIRE_TRAIL54="1",
+        SPIRE_FORK53="1",
+        SPIRE_REPS53=str(N + 1),
+    )
+    g, *arms = map(json.loads, execute(c, e).stdout.splitlines())
+    v = next(x for x in decode(p) if x["index"] == j)
+    np.testing.assert_array_equal(v["cls_kind"], kinds)
+    np.testing.assert_array_equal(v["cat"][v["cls_tok"], 17], tokens)
+    _, fight, turn, _, act, table, _, _ = next(x for x in g["probes51"] if x[0] == j)
+    m = len(tokens)
+    if (
+        g["trace54"][:j] != cut
+        or g["restart62"] != j
+        or (turn, act) != (prior["turn"], prior["act"])
+        or [x["fork"] for x in arms]
+        != [[j, act, u, i, m] for u in range(N + 1) for i in range(m)]
+        or any(g[t] != arms[v["a"]][t] for t in ("bosses", "deck", "floor", "won"))
+        or any(
+            x["retry"] or x["practice"] or ("cap" in x and x["cap"][0] != "turns")
+            for x in [g, *arms]
+        )
+    ):
+        raise ValueError("mismatched arms")
+    z = v["logits"]
+    q = offset(table)
+    values = np.array([result(x, fight) for x in arms[m:]]).reshape(N, m, 5)
+    actions = []
+    for i in range(m):
+        mask = np.arange(m) == i
+        logs = [events_after(x["bosses"][str(fight)], CARD) for x in arms[m + i :: m]]
+        if i == prior["candidate"] and None in logs:
+            raise ValueError("missing play")
+        actions.append(
+            {
+                "neural": score(z - q, mask)[0],
+                "joint": score(z, mask)[0],
+                "penalty": float(q[i]),
+                "cleared": int(values[:, i, 0].sum()),
+                "wins": int(values[:, i, 2].sum()),
+                "joy": float(values[:, i, 3].mean()),
+                "caps": sum("cap" in a for a in arms[m + i :: m]),
+                "plays": sum(x is not None for x in logs),
+                "marks": sum(x["proven_mark"] for x in logs if x is not None),
+            }
+        )
+    delta = values[:, prior["candidate"], 0] - values[:, prior["played"], 0]
+    print(key, actions[prior["candidate"]], flush=True)
+    return {
+        "model": digest(folder(cfg) / "scratch.pt"),
+        "actions": actions,
+        "gain": int((delta > 0).sum()),
+        "loss": int((delta < 0).sum()),
+    }
+
+
+def main():
+    with TemporaryDirectory() as temp, ThreadPoolExecutor(4) as pool:
+        p = Path(temp) / "snapshot"
+        src = root(p)
+        prior = src[2]
+        keys = ("base", "win", "joint", "free", "full", "bare")
+        jobs = {k: pool.submit(check, Path(temp) / k, k, src) for k in keys}
+        swaps = {
+            mode: pool.submit(check, Path(temp) / ("full-" + mode), "full", src, mode)
+            for mode in ("two", "both", "spread")
+        }
+        d = {
+            "held_full": {k: job.result() for k, job in swaps.items()},
+            "code": digest(Path(__file__)),
+            "reference": digest(Path("results/graph62-followup.json")),
+            "candidate": prior["candidate"],
+            "played": prior["played"],
+            "reps": N,
+            "cut": len(src[1]),
+            "arms": {k: jobs[k].result() for k in keys},
+        }
+    Path("results/graph67-followup.json").write_text(encode(d) + "\n")
+
+
+if __name__ == "__main__":
+    main()

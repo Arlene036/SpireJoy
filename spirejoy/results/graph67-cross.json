@@ -1,0 +1,305 @@
+{
+  "actors": {
+    "base": {
+      "actor": {
+        "arm": "base",
+        "graph": 1,
+        "greedy": false,
+        "horizon": "one",
+        "mode": "unit"
+      },
+      "code": {
+        "GRAPH67_PLAN.md": "c7e862cca22b71b9d37b420de2a2b56675e76ec0a514b81bc3106d70f605165e",
+        "g57_uid.py": "68a921e30104081d32f9de8daa157f66174c35e2d54679a850d2643ba5bfc8d9",
+        "g64_pilot.py": "9b6217c43db14388e2581aade9ba0e90ace31722919ea22ff04b71015f2b778b",
+        "g65_eval.py": "fad2ab30cd2a095960dda0fd789ffee4dbeb5f23fb776aaca624d14b71834b13",
+        "g65_play.py": "d233a76ff473cb3124a158e8ebfd07d7c9d84aac8b32e46e57e9d36d324da365",
+        "g67_eval.py": "0cbf7fe4f5448ee19c9899b6a9a61ba65d29153022a399a0d252fded871b3cdf",
+        "g67_play.py": "c71c1581926bdbc28840bb7f5bfddf27003eae5565518fa96ef638955ed659bf",
+        "g67_run.py": "bde05b84b12afc4a6e272fe6702291e5984d64bd7976f0cedd9dfd6620f3b745"
+      },
+      "files": {
+        "runs/g39/fast/build/target/release/examples/horizon64": "e10104446bef3cf1e65bd0ff4557e507971b53cfc47b1c29454fdaf011950079",
+        "runs/g67/full/step64/build.e2ew": "aff4b6855f8eaa63046613e31db5b1eb7f17b4c7d0663ab5d2bf8193dd6ee000",
+        "runs/g67/full/step64/combat.e2ew": "4e99fdede59d4c9dcdb24220a8f0adb726a9ca4bc44615a07dd7c027e0806c2a",
+        "runs/g67/full/step64/edges.json": "66deffaab18d98025174bc03b45150fee54ba88c709e64f7e95c0e2efb64503f"
+      },
+      "key": "base",
+      "search": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "source": "41cdbf2090a2771ed437a4e737c465758b70682e35a2034a9b84e8e5b27bf2f9"
+    },
+    "full": {
+      "actor": {
+        "arm": "full",
+        "graph": 1,
+        "greedy": false,
+        "horizon": "one",
+        "mode": "unit"
+      },
+      "code": {
+        "GRAPH67_PLAN.md": "c7e862cca22b71b9d37b420de2a2b56675e76ec0a514b81bc3106d70f605165e",
+        "g57_uid.py": "68a921e30104081d32f9de8daa157f66174c35e2d54679a850d2643ba5bfc8d9",
+        "g64_pilot.py": "9b6217c43db14388e2581aade9ba0e90ace31722919ea22ff04b71015f2b778b",
+        "g65_eval.py": "fad2ab30cd2a095960dda0fd789ffee4dbeb5f23fb776aaca624d14b71834b13",
+        "g65_play.py": "d233a76ff473cb3124a158e8ebfd07d7c9d84aac8b32e46e57e9d36d324da365",
+        "g67_eval.py": "0cbf7fe4f5448ee19c9899b6a9a61ba65d29153022a399a0d252fded871b3cdf",
+        "g67_play.py": "c71c1581926bdbc28840bb7f5bfddf27003eae5565518fa96ef638955ed659bf",
+        "g67_run.py": "bde05b84b12afc4a6e272fe6702291e5984d64bd7976f0cedd9dfd6620f3b745"
+      },
+      "files": {
+        "runs/g39/fast/build/target/release/examples/horizon64": "e10104446bef3cf1e65bd0ff4557e507971b53cfc47b1c29454fdaf011950079",
+        "runs/g67/full/step160/build.e2ew": "21aee870445574ff4307f360318c0c018ce9ee85a1f857744ea3db110b020162",
+        "runs/g67/full/step160/combat.e2ew": "b56ffb43f7a59fd0a99023a2997292b487974744aa71d90138dfa1d4f11cc45e",
+        "runs/g67/full/step160/edges.json": "66deffaab18d98025174bc03b45150fee54ba88c709e64f7e95c0e2efb64503f"
+      },
+      "key": "full",
+      "search": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "source": "55e91fbf82ed7cde2439efd8bdc46d00f2ee0d484a72e4ebc0223a143774ddef"
+    }
+  },
+  "diagonal": 16,
+  "heroes": {
+    "Ironclad": {
+      "base-base": {
+        "act1": 47,
+        "act2": 2,
+        "cap": 0,
+        "complete_j": 0.19134403450073528,
+        "met_boss": 283,
+        "met_elite": 756,
+        "skip": 0.05214370341560744,
+        "won": 0
+      },
+      "base-full": {
+        "act1": 51,
+        "act2": 4,
+        "cap": 0,
+        "complete_j": 0.19199182070017853,
+        "met_boss": 265,
+        "met_elite": 768,
+        "skip": 0.04788492516255674,
+        "won": 0
+      },
+      "build_at_base": {
+        "act1": [
+          77,
+          36
+        ],
+        "act2": [
+          0,
+          2
+        ],
+        "met_boss": [
+          242,
+          81
+        ],
+        "won": [
+          0,
+          0
+        ]
+      },
+      "build_at_full": {
+        "act1": [
+          71,
+          35
+        ],
+        "act2": [
+          3,
+          4
+        ],
+        "met_boss": [
+          247,
+          78
+        ],
+        "won": [
+          0,
+          0
+        ]
+      },
+      "combat_at_base": {
+        "act1": [
+          33,
+          29
+        ],
+        "act2": [
+          4,
+          2
+        ],
+        "met_boss": [
+          86,
+          104
+        ],
+        "won": [
+          0,
+          0
+        ]
+      },
+      "combat_at_full": {
+        "act1": [
+          45,
+          46
+        ],
+        "act2": [
+          3,
+          0
+        ],
+        "met_boss": [
+          97,
+          107
+        ],
+        "won": [
+          0,
+          0
+        ]
+      },
+      "full-base": {
+        "act1": 88,
+        "act2": 0,
+        "cap": 0,
+        "complete_j": 0.21694328939531327,
+        "met_boss": 444,
+        "met_elite": 770,
+        "skip": 0.07084999279616153,
+        "won": 0
+      },
+      "full-full": {
+        "act1": 87,
+        "act2": 3,
+        "cap": 0,
+        "complete_j": 0.21786139737094842,
+        "met_boss": 434,
+        "met_elite": 787,
+        "skip": 0.06781892808200858,
+        "won": 0
+      }
+    },
+    "Silent": {
+      "base-base": {
+        "act1": 9,
+        "act2": 0,
+        "cap": 0,
+        "complete_j": 0.2267586184093684,
+        "met_boss": 176,
+        "met_elite": 678,
+        "skip": 0.05212345987345987,
+        "won": 0
+      },
+      "base-full": {
+        "act1": 18,
+        "act2": 0,
+        "cap": 0,
+        "complete_j": 0.22637714798742922,
+        "met_boss": 190,
+        "met_elite": 681,
+        "skip": 0.05387546522105346,
+        "won": 0
+      },
+      "build_at_base": {
+        "act1": [
+          32,
+          6
+        ],
+        "act2": [
+          0,
+          0
+        ],
+        "met_boss": [
+          179,
+          71
+        ],
+        "won": [
+          0,
+          0
+        ]
+      },
+      "build_at_full": {
+        "act1": [
+          24,
+          16
+        ],
+        "act2": [
+          0,
+          0
+        ],
+        "met_boss": [
+          191,
+          71
+        ],
+        "won": [
+          0,
+          0
+        ]
+      },
+      "combat_at_base": {
+        "act1": [
+          16,
+          7
+        ],
+        "act2": [
+          0,
+          0
+        ],
+        "met_boss": [
+          95,
+          81
+        ],
+        "won": [
+          0,
+          0
+        ]
+      },
+      "combat_at_full": {
+        "act1": [
+          19,
+          28
+        ],
+        "act2": [
+          0,
+          0
+        ],
+        "met_boss": [
+          129,
+          103
+        ],
+        "won": [
+          0,
+          0
+        ]
+      },
+      "full-base": {
+        "act1": 35,
+        "act2": 0,
+        "cap": 0,
+        "complete_j": 0.26205781743780454,
+        "met_boss": 284,
+        "met_elite": 708,
+        "skip": 0.08127782248281475,
+        "won": 0
+      },
+      "full-full": {
+        "act1": 26,
+        "act2": 0,
+        "cap": 0,
+        "complete_j": 0.26471209927021505,
+        "met_boss": 310,
+        "met_elite": 717,
+        "skip": 0.08191087323409305,
+        "won": 0
+      }
+    }
+  },
+  "samples": {
+    "base-full": "d8ae7c34b36b8a0ccc5c57d481a62b0094129872e2d5389cde9f4c8668de27c5",
+    "full-base": "7a83b66074f68c133b5d2e45d2a5e60d6fc3d53c3e37159ee1de77bf1b937d05"
+  },
+  "source": "e7361fb9c6c38b709705792cfe29883805b2266e5c81cfe26c731a4973fefd17",
+  "version": 67
+}
