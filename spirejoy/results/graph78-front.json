@@ -1,0 +1,33 @@
+{
+  "bank": "1bf1c00d34360071a8d71db6d8d096bb9eb502443656a0f429080055fc71d7ec",
+  "groups": {
+    "Ironclad": {
+      "starts": 48,
+      "openings": 11,
+      "won_openings": 1,
+      "wins": 14,
+      "trials": 384,
+      "caps": 0,
+      "wins_by_combat_T": {
+        "1": 2,
+        "0.3": 12
+      },
+      "finish_distinct": 28,
+      "late_distinct": 6
+    },
+    "Silent": {
+      "starts": 70,
+      "openings": 2,
+      "won_openings": 1,
+      "wins": 1,
+      "trials": 560,
+      "caps": 0,
+      "wins_by_combat_T": {
+        "1": 1,
+        "0.3": 0
+      },
+      "finish_distinct": 4,
+      "late_distinct": 2
+    }
+  }
+}
