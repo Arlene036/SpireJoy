@@ -1,8 +1,8 @@
-# SpireJoy · Scratch 91
+# SpireJoy · Scratch 92
 
-**An offline two-stage policy for Ironclad and Silent.** It cleared the first boss 93 and 48 times in 1,000 A10 starts per hero. There were no complete wins. No in-game assistant was replaced.
+An offline two-stage Transformer policy for Ironclad and Silent. It combines a build tower, a combat tower and a directed knowledge graph. A separate rule model scores realized combat effects after each run. No live advisor was updated.
 
-[Study plan](spirejoy/GRAPH91_PLAN.md) · [Detailed report](spirejoy/GRAPH91.md) · [Paired results](spirejoy/results/graph91.json) · [Replay checks](spirejoy/results/graph91-audit.json) · [Graph effects](spirejoy/results/graph91-gap.json)
+[Experiment plan](spirejoy/GRAPH92_PLAN.md) · [Technical report](spirejoy/GRAPH92.md) · [Results](spirejoy/results/graph92.json) · [Fixed encounters](spirejoy/results/graph92-exam.json) · [Graph and action audits](spirejoy/results/graph92-audit.json)
 
 ## Architecture
 
@@ -47,64 +47,66 @@ One bracket = one token. Build and Combat are separate decision snapshots.
               score = wᵀ SiLU(Wo h_option + Ws h_state + Wk e_kind + b) + c
 
  TRAINING     Joint PPO and fork ranking update both towers
-              Successful combat distributions → KL on unassisted logits
+              Won fights → KL over legal actions + KL among card plays
               KL updates token encoder + block 1 + combat block and head
               Independent terminal JoyRM reads completed battle logs
 ~~~
 
-The policy shares 209,810 parameters across both heroes. The graph adds a conditional card score from the current deck and the offered cards. The model retains full control over the probability of skipping. Standard combat inference simulates three possible worlds with hidden future draw order, samples four lines per action and extends one line by four turns.
+One 209,810-parameter network serves both heroes. The first Transformer block is shared. The second block and action heads specialize by task. Each block computes self-attention over the current state and the legal options. The directed graph modifies relative card scores while preserving total skip probability at a given offer. Unmapped edges have no effect. The graph targets v0.115.0 and the simulator uses v0.111.0.
 
 ## Training
 
-Both towers originate from a single random initialization. There are no author policy weights, human actions, card preferences, deck size bonuses, skip bonuses or remaining health rewards. Human evidence is for evaluation. The simulator, rule scores, self-generated practice states, search and knowledge graph supply prior information.
+1. Start from a verified random initialization. Pretrain on $J/2$ for 64 batches. Retain both weights and optimizer state.
+2. Train on $(W+J)/2$ for 64 batches. $W$ is one for a completed climb. Use paired PPO and same-state comparisons, with card ranking, battle outcome and relative skip ordering losses. Evaluate all legal actions at selected forks. Every batch includes fresh runs and training-only resets, with two third-act resets per hero.
+3. Within each fine-tuning batch, distill successful search-assisted combat decisions into the shared encoder and combat tower for 48 updates. Use full-action KL plus the teacher probability of playing a card times the conditional KL among playable alternatives. The teacher distribution is detached.
 
-[JoyRM](spirejoy/joyrm/settled30.py) is a separate rule model. It averages capped combat scores for effective burst (35%), realized resource links (30%), useful draw (20%) and supported reuse (15%). Failed runs retain this score J. The win bit W measures a complete climb.
+[JoyRM](spirejoy/joyrm/settled30.py) averages capped scores for peak effective output (35%), realized resource links (30%), useful draw (20%) and supported reuse (15%) across combats. Losing runs retain J. No author policy weights or player decisions enter training. No rewards for particular cards, deck size, skipping, graph compliance or remaining HP. Search, the simulator, self-play resets and the graph contribute domain knowledge.
 
-1. Pretrain for 64 batches on J/2. Both heroes share a checkpoint and optimizer state.
-2. Train for 64 batches on (W+J)/2. Sample legal alternatives from the same state. Combine PPO with fork comparisons, card ranking, combat outcome and relative skip ordering. The local terms compare the current or next fight and resource use among clears. Distill the policy's own successful search distributions into the shared encoder and combat tower.
+## Paired evaluation
 
-## A10 results
+Each arm starts at floor one on the same 1,000 A10 openings per hero. A proxy joy win requires a full win and $J\ge 0.70$. A dash means the denominator is zero. J measures battle events. It has no human calibration.
 
-Every cell is Ironclad / Silent. Counts use 1,000 paired starts per hero. J is a rule proxy over all runs. A highlight win requires a complete win with J at least 0.70. Its rate per start was 0% and its share of wins is undefined.
+| Policy | Hero | Act 1 clear | Act 2 clear | Full wins | Proxy joy / wins | Mean J |
+| --- | --- | --- | --- | --- | --- | --- |
+| Win only | Ironclad | 4.5% (45/1000) | 0.2% (2/1000) | 0.0% (0/1000) | — | 0.1848 |
+| Win only | Silent | 2.7% (27/1000) | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2062 |
+| Joy only | Ironclad | 9.4% (94/1000) | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2055 |
+| Joy only | Silent | 5.0% (50/1000) | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2344 |
+| Full | Ironclad | 13.6% (136/1000) | 0.2% (2/1000) | 0.0% (0/1000) | — | 0.2257 |
+| Full | Silent | 6.1% (61/1000) | 0.1% (1/1000) | 0.0% (0/1000) | — | 0.2754 |
+| Graph off | Ironclad | 11.6% (116/1000) | 0.1% (1/1000) | 0.0% (0/1000) | — | 0.2195 |
+| Graph off | Silent | 5.1% (51/1000) | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2745 |
+| Graph ×4 | Ironclad | 13.9% (139/1000) | 0.4% (4/1000) | 0.0% (0/1000) | — | 0.2242 |
+| Graph ×4 | Silent | 7.3% (73/1000) | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2705 |
+| No battle search | Ironclad | 0.7% (7/1000) | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.1730 |
+| No battle search | Silent | 0.0% (0/1000) | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2164 |
 
-| Policy | Boss 1 I / S | Boss 2 I / S | Run wins I / S | Mean J, I / S | Skip I / S |
-| --- | --- | --- | --- | --- | --- |
-| binary | 67 / 31 | 1 / 0 | 0 / 0 | 0.186 / 0.210 | 23.4% / 23.4% |
-| full | 93 / 48 | 0 / 1 | 0 / 0 | 0.209 / 0.261 | 17.1% / 14.3% |
-| off | 86 / 35 | 0 / 0 | 0 / 0 | 0.210 / 0.258 | 16.7% / 14.2% |
-| boost | 100 / 52 | 0 / 1 | 0 / 0 | 0.208 / 0.259 | 17.0% / 14.5% |
-| search | 76 / 28 | 3 / 0 | 0 / 0 | 0.208 / 0.253 | 16.2% / 13.7% |
-| full_net | 1 / 0 | 0 / 0 | 0 / 0 | 0.148 / 0.190 | 14.4% / 12.7% |
-| full_retain | 77 / 44 | 2 / 0 | 0 / 0 | 0.212 / 0.261 | 15.9% / 13.4% |
+Full cleared Act 1 in 13.6% of Ironclad starts and 6.1% of Silent starts. Only three of the 2,000 runs cleared Act 2. No Full run won the climb. The share of proxy joy wins among wins is undefined. The model remains experimental.
 
-Full uses the standard graph. Off disables it, boost scales it fourfold, search zeros combat network scores, full_net removes combat search and full_retain delays filtering candidate lines. Binary uses the same initial weights and standard inference with a win-only objective. Its sparse feedback produced only 14 main updates compared with 256 main updates and 768 combat distillation updates for Full.
+On 512 fixed boss entrances, the network alone won 91 fights. Search restricted to card and target ranking won 192. Search restricted to the overall probability of playing a card and other actions won 136. Full search won 249. Search with combat network scores zeroed won 248. These encounters measure combat on prebuilt decks.
 
-Only 7 of 639 Full draft menus showed a difference in empirical run win rate between options. All seven were Ironclad menus. For Silent, the win term provided no separation in these paired return estimates.
+Disabling the graph on identical Full offers changed the top action on 2,406 of 7,306 Ironclad menus and 1,497 of 6,248 Silent menus. This shows inference sensitivity. Testing whether the network retains graph information requires a matched training control.
 
-## Draft behavior
+## Reward-menu pick rates
 
-[Community counts](spirejoy/results/graph15.json) are descriptive. [Policy picks](spirejoy/results/graph91-choices.json) count reward menus that offered each card. Population, game version and survival differ across samples.
+[Model choices](spirejoy/results/graph92-choices.json) use picks divided by offers. [Community aggregates](spirejoy/results/graph15.json) are descriptive. Versions and offer mixes differ. Rare cards have few observations.
 
 | Card | Community | Win only | Full | Graph off |
 | --- | --- | --- | --- | --- |
-| Bloodletting | 57.3% | 40.9% (81/198) | 46.1% (95/206) | 39.6% (82/207) |
-| Juggling | 11.1% | 23.4% (46/197) | 20.9% (40/191) | 12.9% (25/194) |
-| Stoke | 49.7% | 15.0% (3/20) | 13.0% (3/23) | 36.4% (8/22) |
-| Thrash | 39.7% | 10.7% (3/28) | 14.3% (5/35) | 23.5% (8/34) |
-| Acrobatics | 45.0% | 35.7% (61/171) | 44.1% (82/186) | 28.1% (52/185) |
-| Adrenaline | 76.0% | 23.8% (5/21) | 52.0% (13/25) | 72.0% (18/25) |
-| Corrosive Wave | 13.0% | 38.5% (5/13) | 63.2% (12/19) | 26.1% (6/23) |
-| Envenom | 28.1% | 66.7% (12/18) | 30.4% (7/23) | 5.9% (1/17) |
-| Grand Finale | 3.7% | 23.5% (4/17) | 38.9% (7/18) | 43.8% (7/16) |
-| Master Planner | 15.2% | 30.8% (4/13) | 16.7% (2/12) | 23.1% (3/13) |
-| Prepared | 37.7% | 32.4% (167/516) | 58.4% (307/526) | 60.4% (317/525) |
-
-## Evidence and limitations
-
-- Removing the graph changed 74 of 320 first choices on fixed menus. The graph had little effect on estimated continuation returns in the separate Act 2 sample.
-- On [512 fixed boss starts](spirejoy/results/graph91-exam.json), the policy won 247 fights with search, 48 without search and 248 with search alone. These are individual fights from repeated diagnostic positions.
-- In [natural play](spirejoy/results/graph91-full-receipts.json), the policy took Master Planner in two runs. It played the card in both. This is insufficient evidence for reliable setup or synergy. Human enjoyment is unmeasured.
+| Bloodletting | 57.3% | 36.5% (66/181) | 64.5% (136/211) | 52.4% (110/210) |
+| Juggling | 11.1% | 22.2% (42/189) | 9.7% (22/227) | 11.1% (24/216) |
+| Stoke | 49.7% | 14.8% (4/27) | 33.3% (12/36) | 36.8% (14/38) |
+| Thrash | 39.7% | 11.1% (2/18) | 16.2% (6/37) | 52.8% (19/36) |
+| Ironclad skip | — | 24.5% (1482/6061) | 8.7% (637/7306) | 8.8% (619/7058) |
+| Acrobatics | 45.0% | 34.8% (54/155) | 52.4% (97/185) | 41.3% (78/189) |
+| Adrenaline | 76.0% | 18.8% (3/16) | 50.0% (12/24) | 68.2% (15/22) |
+| Corrosive Wave | 13.0% | 27.3% (3/11) | 75.0% (9/12) | 38.9% (7/18) |
+| Envenom | 28.1% | 53.3% (8/15) | 34.8% (8/23) | 10.5% (2/19) |
+| Grand Finale | 3.7% | 12.5% (2/16) | 20.0% (6/30) | 37.0% (10/27) |
+| Master Planner | 15.2% | 13.3% (2/15) | 11.8% (2/17) | 4.8% (1/21) |
+| Prepared | 37.7% | 31.9% (160/501) | 54.3% (300/552) | 49.1% (278/566) |
+| Silent skip | — | 24.6% (1354/5500) | 7.4% (461/6248) | 7.5% (462/6123) |
 
 ## Reproduction
 
-See [setup and commands](spirejoy/GRAPH91.md#reproduction). The offline bundle targets Apple Silicon.
+[Commands, checkpoints and limitations](spirejoy/GRAPH92.md#reproduction). The standalone evaluation package targets macOS on Apple Silicon. The public repository contains code and aggregate results. Rebuilding the training runs also requires local self-play records and the simulator build.
