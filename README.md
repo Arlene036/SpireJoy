@@ -1,8 +1,8 @@
-# SpireJoy · Scratch 89
+# SpireJoy · Scratch 90
 
-**The scratch policy defeated the first boss in 110 of 1,000 Ironclad runs and 40 of 1,000 Silent runs.** The win-only control cleared it 55 and 21 times, respectively. Neither hero won a full run. This is an offline research checkpoint.
+**The two-stage Full policy cleared the first boss in 88 of 1,000 Ironclad runs and 36 of 1,000 Silent runs.** The win-only control with matched inference cleared it 49 and 17 times. Full recorded 0 complete wins across 2,000 starts. The share of highlight wins among wins is undefined. This is an offline research model.
 
-[Training plan](spirejoy/GRAPH89_PLAN.md) · [Methods and findings](spirejoy/GRAPH89.md) · [Paired results](spirejoy/results/graph89.json) · [Graph audit](spirejoy/results/graph89-conflict.json)
+[Study plan](spirejoy/GRAPH90_PLAN.md) · [Detailed report](spirejoy/GRAPH90.md) · [Paired results](spirejoy/results/graph90.json) · [Search audit](spirejoy/results/graph90-transfer.json) · [Knowledge graph](spirejoy/results/graph90-conflict.json)
 
 ## Architecture
 
@@ -26,7 +26,7 @@ INPUT    Each bracket represents one token. Both heroes share the weights.
            [option i] [global] [kind i]     [option i] [global] [kind i]
                     Build head z                 Combat head u
                      /         \                         │
-       total take & skip    card scores + g      scores + search bonus
+       total take & skip    card scores + g      scores + search offset
              softmax       cards-only softmax            softmax
                  │               │                       │
            [skip] [take mass × card probabilities]  [play X] [end turn]
@@ -46,7 +46,7 @@ INPUT    Each bracket represents one token. Both heroes share the weights.
           Build   [A] [B] [C] [Skip]   four continuations per option
                   all actions  → paired return differences in PPO
                   cards only   → conditional ranking loss
-                  two menus    → order skip odds by relative returns (Full)
+                  two menus    → order skip odds by relative returns
 
           Combat  [X] [Y] [End turn]   all legal alternatives at sampled roots
                   battle result → pairwise combat loss
@@ -54,6 +54,7 @@ INPUT    Each bracket represents one token. Both heroes share the weights.
                   combat without search      → match targets on the same inputs
                   only Block 2C, its RMSNorm and combat head train in this step
 ~~~
+
 
 The policy shares 209,810 trainable parameters across Ironclad and Silent. The first Transformer block reads public observations. The second block and scoring head specialize in combat or deck building. Graph scores adjust the conditional distribution over offered cards while preserving each menu's skip probability. Combat search evaluates candidate actions in three sampled worlds. Both the graph and search are available in the win-only control.
 
@@ -73,68 +74,60 @@ $$
 
 After each joint batch, the combat block and head take 12 additional steps to match the policy's own search-assisted action distributions from cleared battles. The shared block and build tower stay fixed for these steps. The fraction of paired roots that play an entire suffix without search rises from one eighth to one half. Training excludes external checkpoints, human decisions, named-card incentives, and rewards for HP, deck size, skipping or graph agreement.
 
-**Model key**
+## Combat search
 
-Binary trains on W alone. Base stops after stage one. Dense includes card and combat ranking. Self adds self-distillation. Fade also reduces search during training. Full adds the stopping loss. Off and Boost change only the inference graph weight to zero or four times its default. Net removes combat search from Full. The other models with a net suffix do the same for their named policy. Search zeros out Full's neural combat logits.
+The search estimates the rest of the turn and up to four future turns in three blinded worlds. Full compresses each score gap d to the rounded value of 120d/(120+d), capped at 108. Long caps d at 108 directly. Both average the penalties across worlds and apply the relative differences to the combat logits. Search affects action sampling and the PPO probability calculation. The terminal reward is identical in both runs.
 
 ## A10 results
 
-Each actor starts on the same 1,000 openings per hero. A highlight win is a full clear with J ≥ 0.70. A dash means the share is undefined. The score is a rule proxy. These runs have no independent human ratings.
+Each row covers the same 1,000 openings per character. **Matched** and **Binary** share the win-only checkpoint. Matched uses Full's inference settings. Binary uses short search. Base stops after stage one. Net disables Full's combat search. Search keeps Full's build tower and zeroes the combat logits before adding search. Off removes the graph, Boost quadruples its weight. A highlight win requires W = 1 and J ≥ 0.70. A dash means there were no wins to rate. One Ironclad run in Long reached the turn limit and remains in the denominator. J is a rule proxy, with no human evaluations on these starts.
 
 | Policy | Hero | Boss 1 reached | Act 1 clear | Act 2 clear | Wins | Highlight wins | Among wins | Mean J | Skip | Capped |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| binary | Ironclad | 237 | 55 | 1 | 0 (0.0%) | 0/1000 | — | 0.183 | 23.1% | 0 |
-| binary | Silent | 139 | 21 | 0 | 0 (0.0%) | 0/1000 | — | 0.201 | 23.5% | 0 |
-| base | Ironclad | 296 | 74 | 2 | 0 (0.0%) | 0/1000 | — | 0.200 | 9.8% | 0 |
-| base | Silent | 178 | 28 | 0 | 0 (0.0%) | 0/1000 | — | 0.228 | 10.2% | 0 |
-| dense | Ironclad | 323 | 96 | 1 | 0 (0.0%) | 0/1000 | — | 0.211 | 9.1% | 0 |
-| dense | Silent | 205 | 39 | 0 | 0 (0.0%) | 0/1000 | — | 0.244 | 9.6% | 0 |
-| self | Ironclad | 326 | 95 | 2 | 0 (0.0%) | 0/1000 | — | 0.208 | 9.1% | 0 |
-| self | Silent | 188 | 27 | 0 | 0 (0.0%) | 0/1000 | — | 0.242 | 9.7% | 0 |
-| fade | Ironclad | 313 | 92 | 4 | 0 (0.0%) | 0/1000 | — | 0.208 | 9.6% | 0 |
-| fade | Silent | 191 | 34 | 0 | 0 (0.0%) | 0/1000 | — | 0.240 | 10.8% | 0 |
-| full | Ironclad | 354 | 110 | 0 | 0 (0.0%) | 0/1000 | — | 0.212 | 8.0% | 0 |
-| full | Silent | 179 | 40 | 0 | 0 (0.0%) | 0/1000 | — | 0.245 | 4.4% | 0 |
-| off | Ironclad | 358 | 90 | 3 | 0 (0.0%) | 0/1000 | — | 0.211 | 7.4% | 0 |
-| off | Silent | 187 | 30 | 0 | 0 (0.0%) | 0/1000 | — | 0.245 | 4.5% | 0 |
-| boost | Ironclad | 349 | 110 | 2 | 0 (0.0%) | 0/1000 | — | 0.210 | 7.7% | 0 |
-| boost | Silent | 192 | 40 | 0 | 0 (0.0%) | 0/1000 | — | 0.243 | 4.1% | 0 |
-| net | Ironclad | 9 | 1 | 0 | 0 (0.0%) | 0/1000 | — | 0.141 | 6.1% | 0 |
-| net | Silent | 6 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.160 | 2.9% | 0 |
-| dense_net | Ironclad | 2 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.120 | 8.9% | 0 |
-| dense_net | Silent | 2 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.135 | 10.3% | 0 |
-| self_net | Ironclad | 7 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.135 | 9.5% | 0 |
-| self_net | Silent | 1 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.152 | 9.4% | 0 |
-| fade_net | Ironclad | 6 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.139 | 9.9% | 0 |
-| fade_net | Silent | 4 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.153 | 10.9% | 0 |
-| search | Ironclad | 353 | 105 | 1 | 0 (0.0%) | 0/1000 | — | 0.212 | 7.9% | 0 |
-| search | Silent | 195 | 29 | 0 | 0 (0.0%) | 0/1000 | — | 0.244 | 3.9% | 0 |
+| binary | Ironclad | 224 | 47 | 0 | 0 (0.0%) | 0/1000 | — | 0.179 | 23.7% | 0 |
+| binary | Silent | 143 | 16 | 0 | 0 (0.0%) | 0/1000 | — | 0.200 | 24.2% | 0 |
+| matched | Ironclad | 238 | 49 | 3 | 0 (0.0%) | 0/1000 | — | 0.178 | 24.2% | 0 |
+| matched | Silent | 143 | 17 | 0 | 0 (0.0%) | 0/1000 | — | 0.199 | 25.2% | 0 |
+| base | Ironclad | 302 | 76 | 2 | 0 (0.0%) | 0/1000 | — | 0.203 | 9.9% | 0 |
+| base | Silent | 174 | 30 | 0 | 0 (0.0%) | 0/1000 | — | 0.232 | 10.0% | 0 |
+| long | Ironclad | 343 | 99 | 3 | 0 (0.0%) | 0/1000 | — | 0.212 | 7.4% | 1 |
+| long | Silent | 213 | 52 | 0 | 0 (0.0%) | 0/1000 | — | 0.248 | 5.3% | 0 |
+| full | Ironclad | 318 | 88 | 4 | 0 (0.0%) | 0/1000 | — | 0.206 | 15.0% | 0 |
+| full | Silent | 187 | 36 | 1 | 0 (0.0%) | 0/1000 | — | 0.236 | 8.7% | 0 |
+| net | Ironclad | 6 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.139 | 14.5% | 0 |
+| net | Silent | 3 | 0 | 0 | 0 (0.0%) | 0/1000 | — | 0.156 | 8.0% | 0 |
+| search | Ironclad | 304 | 67 | 3 | 0 (0.0%) | 0/1000 | — | 0.202 | 15.2% | 0 |
+| search | Silent | 179 | 23 | 0 | 0 (0.0%) | 0/1000 | — | 0.238 | 9.5% | 0 |
+| off | Ironclad | 298 | 72 | 1 | 0 (0.0%) | 0/1000 | — | 0.205 | 15.0% | 0 |
+| off | Silent | 180 | 23 | 1 | 0 (0.0%) | 0/1000 | — | 0.237 | 8.7% | 0 |
+| boost | Ironclad | 324 | 88 | 3 | 0 (0.0%) | 0/1000 | — | 0.206 | 15.0% | 0 |
+| boost | Silent | 179 | 34 | 1 | 0 (0.0%) | 0/1000 | — | 0.235 | 8.9% | 0 |
 
 ### Reward-card picks
 
-Rates use offers as denominators. Community data come from [an existing reference panel](spirejoy/results/graph15.json) and were used only for comparison. Versions and player populations may differ.
+These [community totals](spirejoy/results/graph15.json) are a descriptive comparison. Training has no access to the table. Rates condition on the offer, so a different policy can face a different set of opportunities.
 
-| Card | Community | binary | dense | full |
+| Card | Community | matched | long | full |
 | --- | --- | --- | --- | --- |
-| Bloodletting | 57.3% | 39.6% (74/187) | 62.4% (116/186) | 56.9% (111/195) |
-| Juggling | 11.1% | 25.5% (48/188) | 17.5% (37/211) | 16.3% (34/209) |
-| Stoke | 49.7% | 20.0% (5/25) | 24.3% (9/37) | 17.9% (5/28) |
-| Thrash | 39.7% | 22.2% (4/18) | 17.6% (6/34) | 16.2% (6/37) |
-| Acrobatics | 45.0% | 30.6% (49/160) | 48.3% (85/176) | 49.4% (77/156) |
-| Adrenaline | 76.0% | 10.5% (2/19) | 50.0% (9/18) | 40.0% (8/20) |
-| Corrosive Wave | 13.0% | 53.8% (7/13) | 57.9% (11/19) | 53.8% (7/13) |
-| Envenom | 28.1% | 64.3% (9/14) | 25.0% (4/16) | 43.5% (10/23) |
-| Grand Finale | 3.7% | 21.4% (3/14) | 13.3% (2/15) | 21.4% (3/14) |
-| Master Planner | 15.2% | 25.0% (4/16) | 12.0% (3/25) | 17.6% (3/17) |
-| Prepared | 37.7% | 34.5% (176/510) | 56.0% (297/530) | 58.8% (311/529) |
+| Bloodletting | 57.3% | 37.4% (73/195) | 55.3% (121/219) | 67.5% (135/200) |
+| Juggling | 11.1% | 25.9% (44/170) | 25.9% (51/197) | 14.7% (28/191) |
+| Stoke | 49.7% | 33.3% (5/15) | 19.4% (6/31) | 19.0% (4/21) |
+| Thrash | 39.7% | 15.0% (3/20) | 28.1% (9/32) | 11.1% (3/27) |
+| Acrobatics | 45.0% | 38.3% (67/175) | 48.7% (96/197) | 57.6% (102/177) |
+| Adrenaline | 76.0% | 20.0% (2/10) | 25.0% (3/12) | 45.5% (5/11) |
+| Corrosive Wave | 13.0% | 35.7% (5/14) | 70.6% (12/17) | 72.2% (13/18) |
+| Envenom | 28.1% | 47.1% (8/17) | 50.0% (11/22) | 36.8% (7/19) |
+| Grand Finale | 3.7% | 8.3% (1/12) | 14.8% (4/27) | 26.3% (5/19) |
+| Master Planner | 15.2% | 30.0% (3/10) | 31.8% (7/22) | 33.3% (5/15) |
+| Prepared | 37.7% | 33.9% (156/460) | 55.1% (291/528) | 56.3% (267/474) |
 
-## Diagnostics
+## Evidence
 
-- **Combat transfer.** On [512 matched boss starts](spirejoy/results/graph89-exam.json), the unaided Full policy won 23 fights, compared with 17 for Dense and 32 for Fade. Full won 237 with search. Search alone with the same builds won 241.
-- **Build execution.** Silent took Master Planner three times. On 37 subsequent decisions where the card was playable, the mean probability assigned to it fell from 22.7% to 0.8% when the search scores were added. The policy never played it. [Action probabilities](spirejoy/results/graph89-opportunities.json) condition on the same observed hands. They do not measure the outcome of removing search for the whole run.
-- **Knowledge graph.** Disabling the graph changed the top choice on 86 of 320 new draft menus. Quadrupling its weight changed another 15 relative to the default. The model may still depend on the graph at inference.
-- **Stopping decisions.** On [251 held Act 2 menus](spirejoy/results/graph89-stop.json), the stopping score ranked menus favoring a skip above those favoring a take only about 52% of the time. Only 7 of the 639 training draft forks in Full had different observed clear rates across options. These estimates are from a single training initialization.
+- **Learning without search.** On [512 fixed boss starts](spirejoy/results/graph90-exam.json), Full cleared 238, the same network without search cleared 29, and search without neural combat logits cleared 245. Boss starts are a separate diagnostic.
+- **Delayed setup.** The [same 37 opportunities](spirejoy/results/graph90-transfer.json) gave Master Planner mean play probability 26.3% under the raw Full network and 3.2% with search. The 37 positions came from three runs. On [forced replays](spirejoy/results/graph90-links.json) with a fixed reference continuation, only two of 39 branches had a traceable activation.
+- **Drafting.** Removing the graph switched 82 of 320 first choices. Quadrupling it switched 6 relative to default. In held Act 2 states, Full's skip probability ranked decisions favoring a skip above decisions favoring a take in 41.7% of Ironclad comparisons and 59.6% of Silent comparisons.
+- **Training signal.** Only 7 of 639 draft forks in stage two showed any difference in empirical full-run win rate across legal options. [Training audit](spirejoy/results/graph90-credit.json) uses repeated continuations. One random initialization limits generalization.
 
 ## Reproduction
 
-See [setup and commands](spirejoy/GRAPH89.md#reproduction). The offline bundle runs on Apple Silicon. The in-game advisor remains unchanged.
+See [setup and commands](spirejoy/GRAPH90.md#reproduction). The offline bundle targets Apple Silicon. The installed advisor remains unchanged.
