@@ -1,8 +1,8 @@
-# SpireJoy · Scratch 84
+# SpireJoy · Scratch 85
 
-**The new draft loss improved local choices but hurt Ironclad survival.** In 1,000 paired starts per hero, Full cleared the first boss 81 times as Ironclad and 30 times as Silent. Strict cleared it 106 and 34 times. The win-only control cleared it 45 and 28 times. None of the ten settings won a complete run. The fraction of wins rated as highlights remains undefined. This checkpoint is for offline research.
+**The scratch policy cleared the first boss in 108 of 1,000 Ironclad runs and 46 of 1,000 Silent runs.** The matched win-only control cleared it 57 and 25 times. Only two Rank runs reached Act 3. Across all twelve settings no run cleared the game from floor one. The share of wins rated as highlights is undefined. This is an offline research checkpoint.
 
-[Experiment plan](spirejoy/GRAPH84_PLAN.md) · [Full research report](spirejoy/GRAPH84.md) · [Results](spirejoy/results/graph84.json) · [Draft analysis](spirejoy/results/graph84-transfer.json)
+[Experiment plan](spirejoy/GRAPH85_PLAN.md) · [Methods and findings](spirejoy/GRAPH85.md) · [Paired results](spirejoy/results/graph85.json) · [Knowledge graph audit](spirejoy/results/graph85-conflict.json)
 
 ## Architecture
 
@@ -52,89 +52,98 @@ REWARD     Completed combat logs → separate, fixed JoyRM → J
 TRAINING   Scratch weights → 64 batches J/2 → 64 batches (J+W)/2
                      shared gradients from both towers
 
- Stage 2    [A]   [B]   [C]   [skip]    All legal options
-             |     |     |      |
-             Four matched continuations per option
-               /                        \
-    All four incl. factual             Three alternate streams only
-              |                                      |
-   PPO + paired ranking               Soft targets over terminal returns
-              |                                      |
-   Projected action probabilities     Cross-entropy with raw softmax(z)
-              |                                      |
-    PPO and KL penalties               Full and Bare only, no graph bias
-    paired combat and draft losses      Current menus + up to 22 replays
-               \                         /
-                 Same clipped Adam update
+ Stage 2   [A]   [B]   [C]   [skip]         One sampled draft
+            |     |     |      |
+           Four matched continuations for every legal action
+                     /                       \
+              All four streams               Streams 2, 3, 4
+              [A] [B] [C] [skip]             [A] [B] [C] only
+                      |                           |
+           Joint PPO and paired loss          Rank or Late   Soft targets
+           KL to frozen stage 1               Flat           Uniform targets
+                      |                           |
+             Projected distribution           Raw card logits, no graph
+                      |                           |
+                   L_joint                 0.08 × CrossEntropy
+                       \                         /
+                         One joint Adam update
 ~~~
 
-The two heroes share one policy with 209,810 trainable parameters. The first Transformer block is shared. The second block and action head specialize in combat or build decisions. The directed graph adjusts the conditional distribution over offered cards only. The actor sets the overall probability of taking a card.
+One policy with 209,810 trainable parameters serves Ironclad and Silent. Its first Transformer block is shared. Build and combat have separate second blocks and action readouts. Each token uses the applicable fields. Static card features encode selected properties, including cost and targeting, with incomplete coverage of conditional effects.
+
+The directed [knowledge graph](spirejoy/knowledge/README.md) adds 1.2 times unmet demand plus 0.8 times existing support **within the conditional card distribution**. The network controls the total probability of taking a card. The graph affects both collection and policy updates. Its coefficients stay fixed. The rule model sees the resulting combat events and never grades agreement with the graph.
 
 ## Training
 
 Each stage has 64 batches of 32 main episodes. The first stage starts at floor one and uses terminal J/2 even for losses. The second stage uses (J+W)/2 and includes 20 starts per batch restored from simulator-generated prefixes. W denotes a full clear. The independent [rule model](spirejoy/joyrm/settled30.py) averages combat scores with weights of 35% on peak damage, 30% on resource chains, 20% on productive draw and 15% on reuse.
 
-Full adds [menu cross-entropy](spirejoy/g84_policy.py) with weight 0.08 to stage two. Every sampled draft forks all legal actions. PPO uses four continuations per action. Only three new streams form the auxiliary soft targets at temperature 0.015. The student predicts them at temperature 1 without an external graph offset. Up to 22 older self-play menus per update supplement new ones. No author weights, human gameplay choices, named-card bonuses, deck-size incentives, skip bonuses or HP rewards enter this training.
+Rank adds [conditional cross-entropy](spirejoy/g85_policy.py) with weight 0.08 to stage two. Every sampled draft forks all legal actions. PPO uses four continuations per action. Three fresh streams form the soft targets at temperature 0.015. Only card options enter the additional loss. It uses the raw neural logits with a temperature of 1. Up to 22 earlier self-play menus supplement new examples in each batch. Human gameplay decisions, author checkpoints, individual card bonuses, deck size, skips and remaining HP supply no training targets.
+
+Win receives the binary outcome throughout. Base ends at pretraining. Strict omits replay cross-entropy. Full trains it over all legal actions. Flat uses uniform card targets. Late matches Rank with a subset of training restarts closer to the end of the run. Off and Control disable graph inference on Rank and Strict. Boost multiplies the Rank graph term by four. Cold and Sharpen set combat temperature to 0.3 on Rank and Strict.
 
 ## Paired A10 evaluation
 
-Each arm plays 1,000 fresh starts per hero. Act columns count boss clears. The fixed Pulse threshold defines a proxy-positive win. A dash denotes an undefined rate. Final card counts include losses.
-
-Win optimizes only W. Base ends after pretraining. Strict uses two stages without the new loss. Bare trains Full with graph weights zero. Off and Control remove the graph at inference from Full and Strict respectively. Boost multiplies Full's graph offset by four. Cold and Sharpen set combat temperature to 0.3 on Full and Strict respectively.
+Each arm uses the same 1,000 unseen starts per hero. Act columns count boss clears. A proxy win requires both victory and a passing score under the frozen Pulse evaluator. The conditional fraction is undefined without victories. Deck sizes include early deaths. Intervals in the full report reflect test starts only. This experiment uses one training initialization.
 
 | Hero | Arm | Act 1 | Act 2 | Run wins | Proxy wins / starts | Proxy wins / wins | Mean J | Skip | Cards |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | win | 45 | 0 | 0.0% (0/1000) | 0.0% | — | 0.1797 | 23.5% | 16.4 |
-| Ironclad | base | 81 | 3 | 0.0% (0/1000) | 0.0% | — | 0.1998 | 9.4% | 17.9 |
-| Ironclad | strict | 106 | 3 | 0.0% (0/1000) | 0.0% | — | 0.2086 | 8.8% | 18.4 |
-| Ironclad | full | 81 | 4 | 0.0% (0/1000) | 0.0% | — | 0.2120 | 15.4% | 17.6 |
-| Ironclad | bare | 78 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2043 | 15.7% | 17.5 |
-| Ironclad | control | 93 | 4 | 0.0% (0/1000) | 0.0% | — | 0.2049 | 8.7% | 18.2 |
-| Ironclad | off | 74 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2115 | 15.5% | 17.4 |
-| Ironclad | boost | 96 | 4 | 0.0% (0/1000) | 0.0% | — | 0.2111 | 15.4% | 17.7 |
-| Ironclad | sharpen | 130 | 2 | 0.0% (0/1000) | 0.0% | — | 0.2156 | 8.5% | 18.7 |
-| Ironclad | cold | 119 | 3 | 0.0% (0/1000) | 0.0% | — | 0.2227 | 15.9% | 17.9 |
-| Silent | win | 28 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2058 | 24.0% | 17.9 |
-| Silent | base | 36 | 1 | 0.0% (0/1000) | 0.0% | — | 0.2360 | 9.3% | 18.9 |
-| Silent | strict | 34 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2476 | 9.0% | 19.1 |
-| Silent | full | 30 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2565 | 15.3% | 18.5 |
-| Silent | bare | 34 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2516 | 14.4% | 18.7 |
-| Silent | control | 33 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2416 | 8.7% | 19.0 |
-| Silent | off | 26 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2589 | 15.0% | 18.5 |
-| Silent | boost | 31 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2530 | 15.4% | 18.5 |
-| Silent | sharpen | 56 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2507 | 8.6% | 19.3 |
-| Silent | cold | 35 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2608 | 14.7% | 18.7 |
+| Ironclad | win | 57 | 1 | 0.0% (0/1000) | 0.0% | — | 0.1792 | 23.9% | 16.3 |
+| Ironclad | base | 64 | 2 | 0.0% (0/1000) | 0.0% | — | 0.1998 | 9.8% | 17.8 |
+| Ironclad | strict | 87 | 2 | 0.0% (0/1000) | 0.0% | — | 0.2064 | 8.6% | 18.1 |
+| Ironclad | full | 79 | 3 | 0.0% (0/1000) | 0.0% | — | 0.2112 | 15.1% | 17.6 |
+| Ironclad | flat | 80 | 3 | 0.0% (0/1000) | 0.0% | — | 0.2019 | 8.9% | 18.0 |
+| Ironclad | rank | 108 | 2 | 0.0% (0/1000) | 0.0% | — | 0.2156 | 8.7% | 18.3 |
+| Ironclad | late | 89 | 1 | 0.0% (0/1000) | 0.0% | — | 0.2169 | 9.1% | 18.2 |
+| Ironclad | control | 70 | 1 | 0.0% (0/1000) | 0.0% | — | 0.2037 | 8.7% | 18.0 |
+| Ironclad | off | 84 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2142 | 8.7% | 18.2 |
+| Ironclad | boost | 105 | 3 | 0.0% (0/1000) | 0.0% | — | 0.2147 | 8.4% | 18.4 |
+| Ironclad | sharpen | 116 | 3 | 0.0% (0/1000) | 0.0% | — | 0.2136 | 9.0% | 18.5 |
+| Ironclad | cold | 124 | 2 | 0.0% (0/1000) | 0.0% | — | 0.2230 | 9.4% | 18.5 |
+| Silent | win | 25 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2020 | 23.3% | 18.0 |
+| Silent | base | 36 | 1 | 0.0% (0/1000) | 0.0% | — | 0.2368 | 9.5% | 19.1 |
+| Silent | strict | 41 | 1 | 0.0% (0/1000) | 0.0% | — | 0.2436 | 9.0% | 19.2 |
+| Silent | full | 24 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2495 | 15.6% | 18.5 |
+| Silent | flat | 46 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2409 | 9.6% | 19.2 |
+| Silent | rank | 46 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2533 | 9.1% | 19.2 |
+| Silent | late | 43 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2590 | 8.4% | 19.3 |
+| Silent | control | 33 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2416 | 9.0% | 19.2 |
+| Silent | off | 28 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2515 | 9.1% | 19.2 |
+| Silent | boost | 40 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2500 | 9.0% | 19.2 |
+| Silent | sharpen | 38 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2495 | 9.4% | 19.5 |
+| Silent | cold | 37 | 0 | 0.0% (0/1000) | 0.0% | — | 0.2614 | 9.2% | 19.3 |
 
 ## Drafts and execution
 
-| Hero | Card | Community | Win | Strict | Full | Off | Bare |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | Bloodletting | 57.3% | 34.5% (61/177) | 56.8% (117/206) | 60.9% (120/197) | 62.6% (114/182) | 49.7% (97/195) |
-| Ironclad | Juggling | 11.1% | 28.3% (51/180) | 17.2% (34/198) | 16.9% (33/195) | 12.2% (24/197) | 8.9% (18/202) |
-| Ironclad | Stoke | 49.7% | 15.0% (3/20) | 25.7% (9/35) | 32.3% (10/31) | 27.8% (10/36) | 26.7% (8/30) |
-| Ironclad | Thrash | 39.7% | 20.0% (4/20) | 14.7% (5/34) | 15.6% (5/32) | 25.0% (8/32) | 39.1% (9/23) |
-| Silent | Acrobatics | 45.0% | 36.8% (68/185) | 50.5% (94/186) | 48.4% (91/188) | 42.5% (79/186) | 36.7% (65/177) |
-| Silent | Adrenaline | 76.0% | 17.6% (3/17) | 66.7% (10/15) | 43.8% (7/16) | 64.7% (11/17) | 58.3% (7/12) |
-| Silent | Corrosive Wave | 13.0% | 40.0% (6/15) | 40.0% (6/15) | 36.8% (7/19) | 20.0% (3/15) | 7.1% (1/14) |
-| Silent | Envenom | 28.1% | 38.5% (5/13) | 53.8% (7/13) | 44.4% (4/9) | 22.2% (2/9) | 17.6% (3/17) |
-| Silent | Grand Finale | 3.7% | 9.5% (2/21) | 17.6% (3/17) | 5.0% (1/20) | 18.8% (3/16) | 14.3% (3/21) |
-| Silent | Master Planner | 15.2% | 20.0% (4/20) | 17.6% (3/17) | 10.5% (2/19) | 5.3% (1/19) | 16.7% (4/24) |
-| Silent | Prepared | 37.7% | 35.4% (163/461) | 57.3% (263/459) | 63.5% (290/457) | 61.5% (286/465) | 48.4% (227/469) |
+| Hero | Card | Community | Win | Strict | Full | Flat | Rank | Off | Boost | Late |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | Bloodletting | 57.3% | 36.8% (60/163) | 49.0% (97/198) | 54.0% (109/202) | 48.0% (98/204) | 57.7% (127/220) | 51.6% (110/213) | 58.2% (124/213) | 62.1% (121/195) |
+| Ironclad | Juggling | 11.1% | 25.5% (49/192) | 15.0% (33/220) | 12.8% (28/219) | 17.5% (35/200) | 10.4% (22/212) | 10.5% (22/209) | 18.3% (39/213) | 17.1% (36/211) |
+| Ironclad | Stoke | 49.7% | 17.9% (5/28) | 27.8% (10/36) | 26.7% (8/30) | 20.6% (7/34) | 25.0% (10/40) | 48.7% (19/39) | 20.0% (7/35) | 24.2% (8/33) |
+| Ironclad | Thrash | 39.7% | 23.5% (4/17) | 12.9% (4/31) | 14.8% (4/27) | 16.7% (5/30) | 13.2% (5/38) | 19.4% (6/31) | 13.5% (5/37) | 20.7% (6/29) |
+| Silent | Acrobatics | 45.0% | 29.3% (46/157) | 47.9% (79/165) | 50.7% (76/150) | 50.3% (85/169) | 47.7% (71/149) | 33.1% (51/154) | 47.1% (73/155) | 49.7% (78/157) |
+| Silent | Adrenaline | 76.0% | 28.6% (4/14) | 31.2% (5/16) | 35.7% (5/14) | 11.1% (2/18) | 61.5% (8/13) | 46.2% (6/13) | 36.4% (4/11) | 41.2% (7/17) |
+| Silent | Corrosive Wave | 13.0% | 20.0% (3/15) | 41.2% (7/17) | 42.1% (8/19) | 75.0% (12/16) | 50.0% (12/24) | 50.0% (8/16) | 54.5% (12/22) | 42.1% (8/19) |
+| Silent | Envenom | 28.1% | 15.4% (2/13) | 33.3% (6/18) | 17.6% (3/17) | 47.8% (11/23) | 33.3% (7/21) | 7.7% (1/13) | 45.0% (9/20) | 35.0% (7/20) |
+| Silent | Grand Finale | 3.7% | 22.2% (4/18) | 17.4% (4/23) | 26.3% (5/19) | 8.0% (2/25) | 18.2% (4/22) | 17.6% (3/17) | 12.5% (3/24) | 9.1% (2/22) |
+| Silent | Master Planner | 15.2% | 18.8% (3/16) | 33.3% (7/21) | 33.3% (4/12) | 38.1% (8/21) | 27.8% (5/18) | 15.4% (2/13) | 27.8% (5/18) | 29.0% (9/31) |
+| Silent | Prepared | 37.7% | 31.7% (158/499) | 50.6% (260/514) | 62.5% (302/483) | 48.1% (250/520) | 58.4% (296/507) | 56.2% (282/502) | 54.5% (269/494) | 62.2% (323/519) |
 
-Counts give takes per offer. The [historical community panel](spirejoy/results/graph15.json) covers solo A10, simulator version 0.111.0. Floor, deck and offer distributions differ. The graph is from v0.115.0 and some relations may be missing. The panel is used for reporting only.
+Counts give takes per offer. The [historical community panel](spirejoy/results/graph15.json) covers solo A10, version 0.111.0. The simulator uses 0.111.0 and the graph uses 0.115.0. Floor, deck and offer distributions differ. Community statistics are for evaluation only.
 
-On 128 independent menus per hero with inference graph weights zeroed, the new actor changed 42 Ironclad and 23 Silent top choices compared with the corresponding Strict control. Holding the later policy fixed, the expected return from card ranking improved by 0.00205 and 0.00232 respectively. The shift toward skipping cost 0.00051 and 0.00067. Improvements did not transfer reliably to the last draft before the Act 2 boss.
+With the same Rank weights, disabling the graph reduced first boss clears to 84 and 28. Quadrupling the graph term yielded 105 and 40. About half the independent draft menus had no differential graph signal. The effect at inference is measurable. Internalization of the graph during training remains unproven.
 
-Only 10 of 320 Ironclad training menus and none of 320 Silent menus saw different clear rates across options. The win-only run made 18 effective optimizer steps across both stages, compared with 256 each for Full and Strict. Every setting used one training seed. The Silent picked Master Planner twice in 19 offers with no verified enchantment payoff. The Ironclad compressed its active pool to eight cards or fewer after an active exhaust in three of 346 boss fights, with no confirmed follow-up replay of the same damaging card. See [the gradient analysis](spirejoy/results/graph84-pressure.json), [execution audit](spirejoy/results/graph84-settlement.json) and [post-training graph test](spirejoy/results/graph84-rank.json).
+On fresh fixed menus, Rank improved expected terminal return over Flat by 0.00099 for Ironclad and 0.00160 for Silent with a common follow-up policy. Only seven Ironclad training menus and no Silent training menus supplied different clear rates between the card options used for ranking. Moving some restarts to the endgame supplied informative combat comparisons for Silent from a single start.
+
+In [five Silent runs](spirejoy/results/graph85-rank-cases.json), Master Planner was playable after acquisition. It was played in two runs with no confirmed enchantment activation. In 378 Ironclad boss fights, the active pool fell to eight or fewer after active exhaust in five fights. Three had a confirmed redraw and replay of the same original damaging card. These are observable behaviors. No human enjoyment rating was collected.
 
 ## Reproduction
 
-From [spirejoy](spirejoy/) in the local research simulator environment, prepare the self-play starts and train a fresh model with checkpoint reads disabled.
+In the [local simulator environment](spirejoy/GRAPH85.md#reproduction) start a fresh training run from the spirejoy directory.
 
 ~~~sh
-mkdir -p runs/g82 runs/g84
+mkdir -p runs/g82 runs/g85
 gzip -dc results/graph82-plan.json.gz > runs/g82/plan.json
-uv run --locked --with torch python g84_train.py full 4
+uv run --locked --with torch python g85_train.py rank 4
 ~~~
 
-See [the paired evaluation and offline packaging commands](spirejoy/GRAPH84.md#reproduction). GitHub contains code and aggregate evidence. The local macOS research bundle includes the CPU runner and policy weights. The live advisor is unchanged.
+[Evaluation and offline packaging](spirejoy/GRAPH85.md#reproduction) require the local simulator, matched controls and saved self-play diagnostics. GitHub contains source, aggregate results and simulator-generated training prefixes. The local Apple Silicon research bundle includes the CPU runner and trained policies. The live game advisor is unchanged.
