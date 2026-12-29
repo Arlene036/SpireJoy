@@ -1,0 +1,129 @@
+"""One train-independent eligible menu per new seed, then every legal option.
+
+Vary the graph only at the fork. Continue all options with the fixed Fight policy.
+Drop the stream used to select the menu. Never select a card by ID.
+"""
+
+import json
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+
+from g26_eval import HEROES, encode
+from g27_graph import COEFS
+from g53_screen import execute
+from g55_bank import FIELDS, offset, pay
+from g87_play import BASE, settings, stamp
+from v8_collect import digest
+from v9_data import decode
+
+START = 215700000
+COUNT = 128
+REPS = 2
+ROOT = BASE / "panel"
+
+
+def collect(job):
+    h, s, source = job
+    out = ROOT / f"{h}-{s}.json"
+    if out.exists():
+        row = json.loads(out.read_text())
+        if row["source"] != source or row["hero"] != h or row["opening"] != s:
+            raise ValueError("stale menu")
+        return row
+    c, e = settings("fight", h, s, False)
+    e["SPIRE_TRAIL54"] = "1"
+    g = json.loads(execute(c, e).stdout)
+    if g["retry"] or g["practice"] or g["restart62"]:
+        raise ValueError("bad root")
+    row = {"hero": h, "opening": s, "source": source, "status": "missing"}
+    menus = []
+    context = {x[0]: x for x in g["kg"]}
+    for menu in g["picks"]:
+        act, floor, cards, idx, j = menu
+        if (
+            len(cards) < 3
+            or len(cards) > 6
+            or sum(k == 18 for k, _ in cards) != 1
+            or not all(k in (17, 18) for k, _ in cards)
+        ):
+            continue
+        menus.append(menu)
+    if menus:
+        act, floor, cards, idx, j = menus[(s - START) % len(menus)]
+        n = len(cards)
+        _, _, _, raw, edges, z = context[j]
+        bias = np.asarray(edges) @ COEFS["strong"]
+        with TemporaryDirectory() as tmp:
+            c[5:7] = ["sweep", Path(tmp) / "fork", str(j)]
+            e.update(SPIRE_FORK53="10", SPIRE_REPS53=str(REPS + 1))
+            ref, *arms = map(json.loads, execute(c, e).stdout.splitlines())
+            snap = next(x for x in decode(Path(tmp) / "fork") if x["index"] == j)
+            if snap["dtype"] != 10 or snap["n_classes"] != n or snap["a"] != idx:
+                raise ValueError("wrong snapshot")
+            snap["edge"] = edges
+        if (
+            ref["trace54"] != g["trace54"]
+            or any(
+                ref[k] != g[k] or arms[idx][k] != g[k]
+                for k in ("won", "deck", "floor", "bosses")
+            )
+            or [x["fork"] for x in arms]
+            != [[j, act, u, i, n] for u in range(REPS + 1) for i in range(n)]
+            or any(x["retry"] or x["practice"] for x in arms)
+        ):
+            raise ValueError("failed factual replay")
+        f = offset(g, j, False)
+        if any(
+            x["bosses"][str(i)] != g["bosses"][str(i)] for i in range(f) for x in arms
+        ):
+            raise ValueError("different history")
+        if any("cap" in x for x in arms):
+            row["status"] = "cap"
+        else:
+            row.update(
+                status="ok",
+                act=act,
+                floor=floor,
+                take=[k == 17 for k, _ in cards],
+                raw=raw,
+                bias=bias.tolist(),
+                scores=z,
+                returns=np.array([pay(x, f) for x in arms[n:]])
+                .reshape(REPS, n, len(FIELDS))
+                .tolist(),
+            )
+            np.savez_compressed(out.with_suffix(".npz"), **snap)
+            row["snapshot"] = digest(out.with_suffix(".npz"))
+    out.with_suffix(".tmp").write_text(encode(row))
+    out.with_suffix(".tmp").replace(out)
+    return row
+
+
+def run(n):
+    ROOT.mkdir(exist_ok=True, parents=True)
+    meta = {"actor": stamp("fight"), "code": digest(Path(__file__)), "reps": REPS}
+    with ProcessPoolExecutor(n) as pool:
+        data = list(
+            pool.map(
+                collect,
+                [(h, s, meta) for s in range(START, START + COUNT) for h in HEROES],
+            )
+        )
+    out = {"source": meta, "heroes": {}}
+    for h in HEROES:
+        rows = [x for x in data if x["hero"] == h and x["status"] == "ok"]
+        out["heroes"][h] = {
+            "n": len(rows),
+            "total": COUNT,
+            "options": sum(len(r["take"]) for r in rows),
+            "caps": sum(r["status"] == "cap" and r["hero"] == h for r in data),
+        }
+    Path("results/graph87-panel.json").write_text(encode(out) + "\n")
+
+
+if __name__ == "__main__":
+    run(int(sys.argv[1]))
