@@ -90,6 +90,7 @@ def archive(
                 "SPIRE_CARD_TEMP69",
                 "SPIRE_GATE52",
                 "SPIRE_KIND53",
+                "SPIRE_COPIES98",
                 "VECLIB_MAXIMUM_THREADS",
             )
             if k in env

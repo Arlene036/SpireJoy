@@ -1,10 +1,16 @@
-# SpireJoy · Scratch 97
+# SpireJoy · Scratch 98
 
-A from-scratch Transformer for deck building and combat. Ironclad and Silent share a token encoder and the first attention block. A directed knowledge graph adjusts card rankings within the take probability. An independent rule model scores the battle log at the end of each run.
+SpireJoy studies how deck building and combat execution interact in Slay the Spire 2. A single policy serves Ironclad and Silent. A separate rule-based model scores observed combat. Human card choices and annotations are excluded from optimization.
 
-[Full study](spirejoy/GRAPH97.md) · [Architecture and losses](spirejoy/GRAPH97.md#1-模型训练数据和损失) · [Evaluation](spirejoy/results/graph97.json) · [Draft audit](spirejoy/results/graph97-choices.json)
+**Research checkpoint.** All 47 initial state tensors were reproduced from the random seed. The win-only objective supplied no effective updates in the first 64 batches. Joy pretraining produced 128 main updates. At batch 128, the two-stage system cleared Act 1 on 124 Ironclad and 55 Silent starts out of 1,000 each. The win-only controls cleared 64 and 28 respectively. Auxiliary training differs in the second stage. The experiment cannot attribute the whole gap to terminal reward design.
 
-## Architecture
+Full cleared Act 1 on 194 Ironclad and 111 Silent runs, then Act 2 on 5 and 2 runs, respectively. Neither hero cleared the game. Joy wins per victory remain undefined. The checkpoint is intended for offline research. The live assistant is unchanged.
+
+Disabling combat search reduced those Act 1 counts to 13 and 9. Disabling graph bias changed the top recommendation on 2,718 of 7,954 Ironclad menus and 1,897 of 6,752 Silent menus. Correcting duplicate counts alone rarely changed sampled picks. Deck sizes increased at matched early rewards. The [skip audit](spirejoy/results/graph98-skip.json) found that 635 of 639 eligible pretraining menus came from Act 1. Later decisions need more coverage.
+
+[Results and diagnostic tables in Chinese](spirejoy/GRAPH98.md) · [Experimental design](spirejoy/GRAPH98_PLAN.md) · [Policy checks](spirejoy/results/graph98-audit.json) · [Machine-readable results](spirejoy/results/graph98.json)
+
+## Model
 
 ~~~text
 One bracket = one token. Build and Combat are separate decision snapshots.
@@ -18,6 +24,7 @@ One bracket = one token. Build and Combat are separate decision snapshots.
 
  State includes hero, act and contextual resources.
  Card tokens carry entity ID, location and available state such as upgrades.
+ Take tokens also receive the matching deck multiplicity divided by five.
 
         Section + ID + categorical embeddings + optional pooled IDs
                                      +
@@ -56,95 +63,105 @@ One bracket = one token. Build and Combat are separate decision snapshots.
               Draft forks → card ranking and relative value of stopping
               Assisted fights → all-action KL + conditional play KL
               KL updates token encoder + block 1 + combat block and head
+              Combat-only practice → pairwise ranking from legal continuations
               Independent terminal JoyRM reads completed battle logs
 ~~~
 
-## Two-stage training
+Each bracket is a token. The model matches offered card IDs against the deck pool and supplies a normalized duplicate count. The directed knowledge graph adjusts the conditional distribution over offered cards and preserves skip probability. No action or named card earns a preference bonus.
 
-Start from a random initialization. For 64 batches, suppress the win term in both the paired runs and the alternatives. Use $J/2$ as the terminal return. For the next 64 batches, use $(W+J)/2$. The graph and simulator can supply domain knowledge. The learner uses its own checkpoints and self-play data. No author policy or human actions are used for training.
+[JoyRM](spirejoy/joyrm/settled30.py) computes an independent score from the completed battle record. Each component is capped at one. The terms measure peak effective turn damage, productive two-turn resource links, usable extra draws and repeat contributions from supported card instances. Deaths retain their score. The reward excludes remaining HP, deck size and skip frequency.
 
-[JoyRM](spirejoy/joyrm/settled30.py) averages the following capped components over fights. Losing trajectories retain J.
+$$
+J=\frac{1}{\max(1,N)}\sum_{b=1}^N (0.35 B_b +0.30 L_b+0.20 F_b+0.15 E_b)
+$$
 
-| Evidence | Weight |
-| --- | --- |
-| Peak effective output in a turn | 35% |
-| Resource links realized over adjacent turns | 30% |
-| Useful extra draws | 20% |
-| Supported reuse | 15% |
+The shared network starts from reproducible random weights. The first 64 batches use $J/2$ as the terminal return. Batches 65–152 use $(J+W)/2$ with $W=1$ for a complete victory. PPO uses paired runs and forks over legal actions. Combat training also uses search distributions. A frozen build encoder scores routes and camps during the last 24 batches.
 
+[Extra practice](spirejoy/g98_train.py) ranks legal combat actions by mean fight completion and fight score over three matched continuations. It trains the shared encoder and combat layers. Early and Full use identical budgets of 192 additional updates, respectively targeting Act 1 and Act 2. [Practice coverage and transfer](spirejoy/results/graph98-fights.json) report measurements on held-out openings from the same self-play bank. Independent evaluation starts on floor one.
 
-The learner combines clipped PPO with legal-action ranking and auxiliary losses for combat, draft selection and the relative value of stopping. Each sampled draft fork tests all legal actions, including skip when available, with four continuations per action. The model can use HP and deck size as state. Neither feature yields a reward. Named cards, skipping and graph agreement receive no bonus.
+## A10 results
 
+1,000 paired starts per hero per configuration. All variants share the same 2,000 hero-opening pairs. A proxy joy win requires a complete victory with $J\ge0.70$. A dash indicates zero victories. Scores are rule-based proxies without human validation.
 
-Combat search simulates three hidden worlds and four turn continuations per legal action, with up to four turns of lookahead. The policy distills its own search distribution in won fights with 48 transfer steps per batch.
+| Hero | Policy | Act 1 clears | Act 2 clears | Wins | Joy wins | Joy / wins | Mean J |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | start | 72 | 0 | 0 | 0 | — | 0.1850 |
+| Ironclad | win64 | 72 | 0 | 0 | 0 | — | 0.1850 |
+| Ironclad | joy64 | 84 | 1 | 0 | 0 | — | 0.2018 |
+| Ironclad | binary | 64 | 0 | 0 | 0 | — | 0.1850 |
+| Ironclad | practice | 124 | 1 | 0 | 0 | — | 0.2226 |
+| Ironclad | bridge | 207 | 12 | 0 | 0 | — | 0.2385 |
+| Ironclad | terminal | 194 | 8 | 0 | 0 | — | 0.2341 |
+| Ironclad | patched | 194 | 8 | 0 | 0 | — | 0.2340 |
+| Ironclad | fixed | 198 | 11 | 0 | 0 | — | 0.2328 |
+| Ironclad | revert | 198 | 11 | 0 | 0 | — | 0.2329 |
+| Ironclad | early | 202 | 4 | 0 | 0 | — | 0.2329 |
+| Ironclad | full | 194 | 5 | 0 | 0 | — | 0.2383 |
+| Ironclad | off | 167 | 2 | 0 | 0 | — | 0.2358 |
+| Ironclad | boost | 195 | 8 | 0 | 0 | — | 0.2343 |
+| Ironclad | fixed_net | 17 | 0 | 0 | 0 | — | 0.1861 |
+| Ironclad | full_net | 13 | 0 | 0 | 0 | — | 0.1870 |
+| Silent | start | 27 | 0 | 0 | 0 | — | 0.2078 |
+| Silent | win64 | 27 | 0 | 0 | 0 | — | 0.2078 |
+| Silent | joy64 | 43 | 0 | 0 | 0 | — | 0.2297 |
+| Silent | binary | 28 | 0 | 0 | 0 | — | 0.2093 |
+| Silent | practice | 55 | 2 | 0 | 0 | — | 0.2659 |
+| Silent | bridge | 82 | 0 | 0 | 0 | — | 0.2774 |
+| Silent | terminal | 90 | 0 | 0 | 0 | — | 0.2808 |
+| Silent | patched | 90 | 0 | 0 | 0 | — | 0.2808 |
+| Silent | fixed | 112 | 1 | 0 | 0 | — | 0.2850 |
+| Silent | revert | 112 | 1 | 0 | 0 | — | 0.2850 |
+| Silent | early | 80 | 1 | 0 | 0 | — | 0.2784 |
+| Silent | full | 111 | 2 | 0 | 0 | — | 0.2836 |
+| Silent | off | 102 | 1 | 0 | 0 | — | 0.2806 |
+| Silent | boost | 106 | 2 | 0 | 0 | — | 0.2806 |
+| Silent | fixed_net | 7 | 0 | 0 | 0 | — | 0.2434 |
+| Silent | full_net | 9 | 0 | 0 | 0 | — | 0.2360 |
 
-## Navigation supervision
-
-A frozen copy of the build policy controls map and camp choices. Each training menu includes every legal option and three paired continuations per option. There are 2,304 training menus and 512 held-out menus. All 16,212 training continuations ended in losses, so the win term gave no ranking information here.
-
-The navigation loss ranks actions by their mean simulated return. For each unordered pair, the higher-return action gets a logistic ranking loss weighted by the absolute return difference capped at 0.35. Ties contribute zero. Terminal uses the sum of win and JoyRM scores. Bridge adds 0.35 times the current act completion flag. This auxiliary term affects only the navigation copy.
-
-More and Full share the same step-128 scratch weights and 24 additional joint training batches. More freezes the original navigation policy. Full freezes Bridge. Both exclude these decisions from PPO. Training Bridge requires the additional offline simulation budget above.
-
-## Evaluation
-
-The A10 evaluation uses 1,000 matched floor-one starts per character and configuration, with a single training initialization. A proxy joy win requires victory and a terminal JoyRM score of at least 0.70. No run won. The fraction of wins meeting the threshold is undefined. JoyRM scores are uncalibrated proxies and include losses.
-
-| Policy | Hero | Act 1 clear | Act 2 clear | Win | Proxy joy win / run | Mean J |
-| --- | --- | --- | --- | --- | --- | --- |
-| Win only | Ironclad | 7.3% | 0.2% | 0.0% | 0.0% | 0.1785 |
-| Win only | Silent | 2.6% | 0.0% | 0.0% | 0.0% | 0.2075 |
-| Joy pretraining | Ironclad | 9.0% | 0.2% | 0.0% | 0.0% | 0.1974 |
-| Joy pretraining | Silent | 4.4% | 0.0% | 0.0% | 0.0% | 0.2338 |
-| Practice | Ironclad | 13.2% | 0.2% | 0.0% | 0.0% | 0.2214 |
-| Practice | Silent | 5.5% | 0.1% | 0.0% | 0.0% | 0.2671 |
-| Terminal navigation | Ironclad | 17.6% | 0.9% | 0.0% | 0.0% | 0.2291 |
-| Terminal navigation | Silent | 7.8% | 0.2% | 0.0% | 0.0% | 0.2794 |
-| Bridge map only | Ironclad | 15.8% | 0.6% | 0.0% | 0.0% | 0.2273 |
-| Bridge map only | Silent | 6.7% | 0.1% | 0.0% | 0.0% | 0.2763 |
-| Bridge camp only | Ironclad | 13.8% | 0.2% | 0.0% | 0.0% | 0.2224 |
-| Bridge camp only | Silent | 5.2% | 0.1% | 0.0% | 0.0% | 0.2678 |
-| Bridge navigation | Ironclad | 16.6% | 1.0% | 0.0% | 0.0% | 0.2288 |
-| Bridge navigation | Silent | 7.2% | 0.1% | 0.0% | 0.0% | 0.2777 |
-| More | Ironclad | 14.4% | 0.4% | 0.0% | 0.0% | 0.2275 |
-| More | Silent | 6.1% | 0.1% | 0.0% | 0.0% | 0.2667 |
-| Full | Ironclad | 18.8% | 0.8% | 0.0% | 0.0% | 0.2335 |
-| Full | Silent | 9.1% | 0.1% | 0.0% | 0.0% | 0.2813 |
-| Full without graph | Ironclad | 18.3% | 0.9% | 0.0% | 0.0% | 0.2362 |
-| Full without graph | Silent | 8.2% | 0.1% | 0.0% | 0.0% | 0.2773 |
-| Full at 4× graph | Ironclad | 20.2% | 0.6% | 0.0% | 0.0% | 0.2331 |
-| Full at 4× graph | Silent | 9.5% | 0.1% | 0.0% | 0.0% | 0.2799 |
-| Full without combat search | Ironclad | 2.1% | 0.0% | 0.0% | 0.0% | 0.1842 |
-| Full without combat search | Silent | 0.6% | 0.0% | 0.0% | 0.0% | 0.2298 |
-
-Full improved Act 1 clearance over More by 4.4 percentage points for Ironclad and 3.0 for Silent. Paired 95% bootstrap intervals were [1.5, 7.3] and [0.9, 5.1]. Deaths in Act 1 elite encounters fell by 103 and 105 per thousand starts. Act 2 gains remain uncertain. The [camp analysis](spirejoy/results/graph97-camp.json) found weaker subsequent engine outcomes on Silent camp menus when the auxiliary term was enabled.
-
-## Knowledge graph and context
-
-On a fixed panel of 80 graph-sensitive menus per character, the graph changed Full's top card in 46.3% and 47.5% of cases, respectively. With external scores disabled, the network's agreement with the graph fell from 54.6% to 54.0% on Ironclad and from 57.3% to 52.5% on Silent. These comparisons measure sensitivity. They cannot establish whether following the graph helps win.
-
-In [separate input interventions](spirejoy/results/graph97-context.json), replacing deck tokens with the graph disabled changed the leading card on 2/78 Ironclad and 6/78 Silent menus. Replacing relics alone gave the same counts. These synthetic interventions do not estimate causal value. One option field for duplicate counts was zero in all 57 cases where a matching deck ID was present. Recomputing the field offline changed the top action on 1/50 affected menus. The released models and evaluation retain the original inputs.
+Start is the random network with search and graph assistance. Win64 and Binary use a win-only terminal objective for 64 and 128 batches. Joy64 and Practice are the two training checkpoints at batches 64 and 128. Bridge is a navigation control. Terminal uses a frozen route and camp ranker fitted on terminal returns. Fixed corrects the candidate count feature. Patched and Revert switch that correction on or off at inference only. Off and Boost remove or quadruple graph bias in Full. The net suffix disables combat search.
 
 ## Reward-menu pick rates
 
-The [community panel](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent runs in Spire Codex v0.111.0. Version and progression differences limit comparability. Pick rates use offers as the denominator. The panel is held out of training.
+[Community reference](spirejoy/V8_FORK_RESULTS.md) and [simulation counts](spirejoy/results/graph98-choices.json) use offers as denominators. Skips use reward menus. The reference population and progression differ from the experiment. The graph targets v0.115.0 and the simulator targets v0.111.0. Unmapped interactions receive no graph adjustment.
 
-| Card | Community | Win only | Full | Graph off |
-| --- | --- | --- | --- | --- |
-| Bloodletting | 57.3% | 34.9% (66/189) | 51.9% (124/239) | 48.4% (105/217) |
-| Juggling | 11.1% | 25.1% (45/179) | 21.7% (47/217) | 13.5% (30/223) |
-| Stoke | 49.7% | 12.5% (2/16) | 18.4% (9/49) | 24.5% (12/49) |
-| Thrash | 39.7% | 11.5% (3/26) | 31.2% (15/48) | 37.3% (19/51) |
-| Ironclad skip | — | 25.1% (1554/6186) | 5.8% (455/7855) | 5.6% (443/7898) |
-| Acrobatics | 45.0% | 36.0% (64/178) | 48.5% (99/204) | 37.7% (77/204) |
-| Adrenaline | 76.0% | 22.2% (4/18) | 27.3% (6/22) | 57.1% (12/21) |
-| Corrosive Wave | 13.0% | 35.7% (5/14) | 59.1% (13/22) | 33.3% (8/24) |
-| Envenom | 28.1% | 38.9% (7/18) | 31.6% (12/38) | 18.5% (5/27) |
-| Grand Finale | 3.7% | 27.3% (3/11) | 23.1% (6/26) | 44.8% (13/29) |
-| Master Planner | 15.2% | 19.0% (4/21) | 22.9% (8/35) | 17.2% (5/29) |
-| Prepared | 37.7% | 33.9% (162/478) | 58.5% (327/559) | 50.6% (274/541) |
-| Silent skip | — | 24.4% (1338/5480) | 7.3% (481/6611) | 6.9% (448/6509) |
+| Card | Community | Win only | Joy 64 | Joint 128 | Full | Graph off |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bloodletting | 57.3% | 35.9% (65/181) | 51.7% (104/201) | 52.6% (122/232) | 54.7% (139/254) | 40.1% (95/237) |
+| Juggling | 11.1% | 27.9% (57/204) | 17.5% (39/223) | 16.5% (38/231) | 24.5% (60/245) | 16.9% (40/237) |
+| Stoke | 49.7% | 25.8% (8/31) | 31.0% (9/29) | 16.7% (5/30) | 15.2% (7/46) | 27.8% (10/36) |
+| Thrash | 39.7% | 23.8% (5/21) | 25.0% (5/20) | 17.1% (6/35) | 20.0% (8/40) | 54.8% (17/31) |
+| Ironclad skip | — | 24.6% (1531/6235) | 10.0% (652/6515) | 8.0% (574/7182) | 5.7% (455/7954) | 5.7% (438/7689) |
+| Acrobatics | 45.0% | 41.7% (73/175) | 37.6% (67/178) | 47.1% (80/170) | 52.6% (112/213) | 27.0% (55/204) |
+| Adrenaline | 76.0% | 25.0% (4/16) | 38.9% (7/18) | 63.2% (12/19) | 52.9% (18/34) | 60.6% (20/33) |
+| Corrosive Wave | 13.0% | 53.3% (8/15) | 58.8% (10/17) | 44.8% (13/29) | 46.9% (15/32) | 38.5% (10/26) |
+| Envenom | 28.1% | 38.1% (8/21) | 27.8% (5/18) | 43.5% (10/23) | 57.6% (19/33) | 28.1% (9/32) |
+| Grand Finale | 3.7% | 21.4% (3/14) | 9.1% (1/11) | 6.2% (1/16) | 25.7% (9/35) | 35.7% (10/28) |
+| Master Planner | 15.2% | 27.8% (5/18) | 20.8% (5/24) | 25.0% (6/24) | 16.7% (5/30) | 19.4% (6/31) |
+| Prepared | 37.7% | 32.6% (168/516) | 44.9% (243/541) | 58.3% (342/587) | 55.6% (342/615) | 50.6% (301/595) |
+| Silent skip | — | 24.1% (1330/5529) | 9.7% (558/5736) | 6.5% (390/5998) | 5.6% (378/6752) | 5.8% (388/6722) |
+
+[Input interventions](spirejoy/results/graph98-context.json) · [Natural card use](spirejoy/results/graph98-full-receipts.json) · [Post-pick continuations](spirejoy/results/graph98-followup.json)
 
 ## Reproduction
 
-[Commands and dependencies](spirejoy/GRAPH97.md#reproduction). This branch contains the code and aggregate results. Exact reproduction also requires the generated simulation environment, self-play banks and scratch checkpoints. This is a research model. The in-game advisor remains unchanged.
+Run inside `spirejoy` with the isolated simulator worktree, self-play banks, self-trained checkpoints and navigation models. Public files contain code and aggregates. Exact reproduction requires the local generated inputs. The offline Apple Silicon macOS archive includes trained inference weights and a replay executable.
+
+~~~sh
+uv run --locked python g98_runner.py
+uv run --locked python g98_bank.py 6
+for k in terminal fixed early full
+do
+    uv run --locked --with torch python g98_train.py "$k" 4
+done
+uv run --locked python g98_stages.py 3
+uv run --locked python g98_skip.py
+uv run --locked python g98_eval.py 5 binary practice bridge terminal fixed early full off boost full_net fixed_net patched revert
+for k in practice terminal fixed early full
+do
+    uv run --locked python g98_cases.py "$k" 4
+done
+for task in audit context fights followup report release
+do
+    uv run --locked --with torch python "g98_${task}.py" 3
+done
+~~~
