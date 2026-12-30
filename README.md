@@ -1,8 +1,8 @@
-# SpireJoy · Scratch 94
+# SpireJoy · Scratch 95
 
 A from-scratch Transformer for deck building and combat. Ironclad and Silent share a token encoder and the first attention block. A directed knowledge graph adjusts card rankings within the take probability. An independent rule model scores the battle log at the end of each run.
 
-[Full study](spirejoy/GRAPH94.md) · [Architecture and losses](spirejoy/GRAPH94.md#1-模型训练数据和损失) · [Evaluation](spirejoy/results/graph94.json) · [Draft audit](spirejoy/results/graph94-choices.json)
+[Full study](spirejoy/GRAPH95.md) · [Architecture and losses](spirejoy/GRAPH95.md#1-模型训练数据和损失) · [Evaluation](spirejoy/results/graph95.json) · [Draft audit](spirejoy/results/graph95-choices.json)
 
 ## Architecture
 
@@ -34,7 +34,7 @@ One bracket = one token. Build and Combat are separate decision snapshots.
                        │                           │
          Score each legal build option     Score each legal combat action
                ╱             ╲                     │
-        Take mass, skip    Rank cards        Search offset (4 or 10)
+        Take mass, skip    Rank cards        Search offset (4 trials)
               │            + graph bias            │
               │            softmax(T=.35)        softmax
               ╰──────────────┘                     │
@@ -49,6 +49,8 @@ One bracket = one token. Build and Combat are separate decision snapshots.
  TRAINING     Paired self-play → joint PPO and legal-action ranking
               Draft forks → card ranking and relative value of stopping
               Assisted fights → all-action KL + conditional play KL
+              Repeated combat forks → pair loss on streams 1–3
+              Stream 4 → held diagnostic, never a training target
               KL updates token encoder + block 1 + combat block and head
               Independent terminal JoyRM reads completed battle logs
 ~~~
@@ -69,37 +71,35 @@ Start from a random initialization. For 64 batches, suppress the win term in bot
 
 The learner combines clipped PPO with legal-action ranking and auxiliary losses for combat, draft selection and the relative value of stopping. Each sampled draft fork includes every legal action, including skip, with four continuations per action. The model can use HP and deck size as state. Neither feature yields a reward. Named cards, skipping and graph agreement receive no bonus.
 
-At each assisted combat decision, the search samples three possible hidden worlds. It tries ten within-turn continuations per action in each world, keeps the best and looks up to four turns ahead with a discount of 0.65. Full distills its own detached search distribution from both won and lost fights into the shared encoder and combat tower. There are 48 distillation updates per fine-tuning batch. The two terms are KL over all options and KL over legal card plays weighted by their total teacher probability.
+
+At each assisted combat decision, the search simulates three hidden worlds with four turn continuations per legal action, then looks ahead up to four turns. The frozen teaching target adds the search correction to half the network logits. All fights contribute. Failed elites and Act 2 losses have a second entry in the pool. There are 48 transfer steps per batch. Every fourth step also trains on relative fight outcomes from three replay streams. A fourth stream is reserved for diagnostics.
 
 ## Paired evaluation
 
-Final checkpoints on identical A10 starts from floor one. A proxy joy win requires a full win with $J\ge 0.70$. A dash means the denominator is zero. Scores have no human calibration. The win-only reference shares the random initialization and evaluation conditions. It also differs in auxiliary training. Wide restricts distillation to won fights. Practice uses the same filter and trains with four within-turn trials. The main evaluation uses ten trials for each model.
+Final checkpoints on identical A10 starts from floor one. A proxy joy win requires a full win with $J\ge 0.70$. A dash means no wins. The scores have no human calibration. The win-only reference shares the random initialization and evaluation conditions but differs in auxiliary training. Practice distills only successful battles using the original search policy. Equal and Full share the modified training setup. Full weights the combat loss by agreement across simulations. Equal gives each eligible menu equal weight.
 
 | Model | Hero | Act 1 clears | Act 2 clears | Win rate | Joy wins / starts | Joy wins / wins | Mean J |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Win only | Ironclad | 71 | 3 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.1869 |
-| Win only | Silent | 27 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2135 |
-| Joy pretraining | Ironclad | 109 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2126 |
-| Joy pretraining | Silent | 45 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2433 |
-| Practice | Ironclad | 160 | 8 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2342 |
-| Practice | Silent | 54 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2800 |
-| Wide | Ironclad | 124 | 3 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2242 |
-| Wide | Silent | 42 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2766 |
-| Full | Ironclad | 134 | 4 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2289 |
-| Full | Silent | 64 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2810 |
-| Full without graph at inference | Ironclad | 130 | 2 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2255 |
-| Full without graph at inference | Silent | 51 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2777 |
-| Full without combat search | Ironclad | 7 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.1724 |
-| Full without combat search | Silent | 1 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2240 |
+| Win only | Ironclad | 54 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.1830 |
+| Win only | Silent | 27 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2117 |
+| Joy pretraining | Ironclad | 111 | 2 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.1982 |
+| Joy pretraining | Silent | 36 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2347 |
+| Practice | Ironclad | 159 | 7 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2256 |
+| Practice | Silent | 52 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2701 |
+| Equal | Ironclad | 110 | 2 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2057 |
+| Equal | Silent | 56 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2631 |
+| Full | Ironclad | 124 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2163 |
+| Full | Silent | 69 | 3 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2744 |
+| Full without graph at inference | Ironclad | 138 | 3 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2157 |
+| Full without graph at inference | Silent | 49 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2695 |
+| Full without combat search | Ironclad | 2 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.1601 |
+| Full without combat search | Silent | 4 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2085 |
 
-### What the tests show
+**Research checkpoint.** Full improved mean J over Equal by 0.0105 on Ironclad and 0.0114 on Silent. The paired Act 1 differences were +1.4 and +1.3 percentage points. Both intervals included zero. Against Practice, Full cleared Act 1 less often on Ironclad (−3.5 points, 95% paired interval −6.3 to −0.8). No primary model won a complete run. The 70% objective remains unverified.
 
-- **The network still relies on search.** On 512 identical Boss entrances, Full won 95 fights unaided, 245 with four trials and 250 with ten. The ten-trial gain over four was 0.98 percentage points with a paired 95% interval of −1.95 to +3.91.
-- **The terminal win signal is sparse.** Only 8 of 640 Full draft forks had different win rates across actions. Full won two paired training trajectories, both from restored states of a single opening. It did not win from floor one in the main evaluation.
-- **A graph can change a choice immediately.** On Full's own menus the graph changed the top action in 2,608/7,310 Ironclad and 1,651/6,287 Silent decisions. This measures the external adjustment. It cannot establish that the network has learned to use the suggested components in combat.
-- **This is a research checkpoint.** The first-act changes relative to Practice were −2.6 points for Ironclad and +1.0 for Silent. Both paired intervals include zero. The live advisor is unchanged.
+Only one of Full's 2,048 paired fine-tuning trajectories won, from a restored late Ironclad position. Removing the win term from the recorded forks changed the card target on five of 320 Ironclad menus and zero of 320 Silent menus. Among 39 matched context pairs per hero, moving the same options to a different state with graph assistance disabled changed Full's preferred card in 8 of 78 Ironclad and 5 of 78 Silent decisions. Transfer of specific graph relationships remains unproven.
 
-On five natural Full runs with Master Planner, the log recorded 34 draws and one play. Trying the first legal play in 19 fights lowered estimated fight success by 14.1 percentage points against taking another action first. These 447 continuations share only five starts. The result depends on the decks and the continuation policy. [Replay evidence](spirejoy/GRAPH94.md#谋划专家的五次自然抓取)
+Full took Master Planner in six Silent runs but never played it. Four of 6,925 Silent fights showed an observed discard refund from a positive energy balance funding another draw. In one of those fights a newly drawn instance was played for a directly attributed result in the same turn. No card name enters the objective. The [matched-context test](spirejoy/results/graph95-context.json) and [post-run forks](spirejoy/results/graph95-followup.json) are diagnostics only.
 
 ## Reward-menu pick rates
 
@@ -107,20 +107,20 @@ Each entry is conditional on the card being offered. The [community panel](spire
 
 | Card | Community | Win only | Full | Graph off |
 | --- | --- | --- | --- | --- |
-| Bloodletting | 57.3% | 35.7% (80/224) | 53.3% (129/242) | 43.8% (110/251) |
-| Juggling | 11.1% | 19.0% (33/174) | 22.5% (50/222) | 14.3% (31/217) |
-| Stoke | 49.7% | 20.0% (6/30) | 22.5% (9/40) | 27.3% (9/33) |
-| Thrash | 39.7% | 15.4% (4/26) | 18.2% (6/33) | 30.2% (13/43) |
-| Ironclad skip | — | 24.9% (1590/6398) | 6.0% (438/7310) | 6.1% (452/7369) |
-| Acrobatics | 45.0% | 34.2% (66/193) | 54.8% (119/217) | 49.1% (106/216) |
-| Adrenaline | 76.0% | 28.0% (7/25) | 39.1% (9/23) | 65.2% (15/23) |
-| Corrosive Wave | 13.0% | 64.7% (11/17) | 50.0% (10/20) | 29.4% (5/17) |
-| Envenom | 28.1% | 29.4% (5/17) | 42.1% (8/19) | 33.3% (6/18) |
-| Grand Finale | 3.7% | 21.4% (3/14) | 16.7% (4/24) | 40.0% (6/15) |
-| Master Planner | 15.2% | 21.1% (4/19) | 26.3% (5/19) | 15.0% (3/20) |
-| Prepared | 37.7% | 33.2% (185/558) | 60.8% (356/586) | 55.9% (321/574) |
-| Silent skip | — | 23.7% (1357/5726) | 5.3% (336/6287) | 5.1% (314/6129) |
+| Bloodletting | 57.3% | 40.5% (75/185) | 53.6% (111/207) | 43.6% (92/211) |
+| Juggling | 11.1% | 20.6% (40/194) | 14.6% (35/239) | 12.4% (30/241) |
+| Stoke | 49.7% | 40.9% (9/22) | 21.3% (10/47) | 29.7% (11/37) |
+| Thrash | 39.7% | 5.6% (1/18) | 10.0% (4/40) | 26.5% (9/34) |
+| Ironclad skip | — | 24.6% (1520/6178) | 9.6% (692/7223) | 9.9% (721/7290) |
+| Acrobatics | 45.0% | 37.8% (68/180) | 48.3% (101/209) | 36.8% (74/201) |
+| Adrenaline | 76.0% | 33.3% (5/15) | 44.0% (11/25) | 43.8% (7/16) |
+| Corrosive Wave | 13.0% | 37.5% (6/16) | 45.5% (10/22) | 43.5% (10/23) |
+| Envenom | 28.1% | 50.0% (10/20) | 44.0% (11/25) | 0.0% (0/18) |
+| Grand Finale | 3.7% | 23.5% (4/17) | 33.3% (9/27) | 42.9% (9/21) |
+| Master Planner | 15.2% | 16.7% (2/12) | 28.6% (6/21) | 23.8% (5/21) |
+| Prepared | 37.7% | 32.5% (163/501) | 58.0% (318/548) | 55.1% (298/541) |
+| Silent skip | — | 22.7% (1272/5613) | 7.8% (494/6329) | 7.3% (451/6161) |
 
 ## Reproduction
 
-[Commands and dependencies](spirejoy/GRAPH94.md#reproduction). The public repository includes aggregate data and code. Exact training also uses the local self-play cache and simulation build. The offline inference bundle targets macOS on Apple Silicon and does not connect to a running game.
+[Commands and dependencies](spirejoy/GRAPH95.md#reproduction). The public repository includes aggregate data and code. Exact training also uses the local self-play cache and simulation build. The offline inference bundle targets macOS on Apple Silicon and does not connect to a running game.
