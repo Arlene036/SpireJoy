@@ -1,0 +1,3 @@
+# Additional exploratory arm
+
+The first replay at batch 152 showed a 2.09 percentage point reduction in Ironclad skip mass after one joint batch. Removing only the within-hero stop ordering term reduced that fall to 0.35 points. Test this with a separate 24-batch training run from the same parent as Focus. Remove only the extra cross-menu stop ordering loss. Keep stop in PPO, in state forks and in the legal actions. Keep both combat auxiliary phases updating shared weights. Evaluate on the same fresh 1,000 starts per hero. This is an exploratory follow-up selected using the training-batch diagnostic. No evaluation of the new arms was available when the hypothesis was chosen.

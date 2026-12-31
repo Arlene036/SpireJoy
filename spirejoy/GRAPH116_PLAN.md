@@ -1,0 +1,7 @@
+# Scratch116 · interference between combat transfer and drafting
+
+Freeze only the shared parameters in the auxiliary combat optimizer. Use three arms, all initialized from the same self-trained scratch batch 152, following the same Focus schedule, rule, search, archive draws and 24 batches. Control reproduces Focus (online + archive), Local reproduces Split (online only), Full prevents both phases from writing shared tensors. All retain joint PPO and full combat-private updates. Apply the veto after the existing global gradient clip but before Adam. Check the two reproductions against their existing exports.
+
+Log the policy over the same repaired 160 menus per hero at entry, after joint PPO, after 48 live distillation steps, and after 96 archive steps. Track skip mass and action probability drift both with graph and without. No panel data or scores enter optimization. Zero movement in the isolated phases is an implementation test, not evidence of better play.
+
+Use 250 fresh openings each starting at 280100000, 280300000, 280500000 and 280700000 per hero. Report paired full victories and rule-proxy joyous victories, act clears, plus search-off, graph and potion sensitivity. Discovery only. Compare pure victory and early training controls separately. If survival remains scarce, inspect every late arrival and the known later-state panel rather than relaxing the win criterion. No policy deployment.
