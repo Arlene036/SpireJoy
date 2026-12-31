@@ -1,0 +1,9 @@
+# Scratch 100 · Does a shorter credit horizon help?
+
+Compare self-trained stage-two continuations from Practice 128, all with the same 24 joint updates in batches, navigation and teacher at T=1. Fixed is the existing continuation. Change only an additional auxiliary ordering loss, keeping terminal PPO and the independent JoyRM unchanged. Binary 128 and Practice 128 are earlier checkpoints with different budgets.
+
+* Sample one combat decision and one reward menu per act on the same first two acts of 192 simulator openings. Separate 72 training and 24 validation openings per hero. Freeze the Fixed continuation, combat T=.30. Replay every legal choice on three matched streams to termination. Remove an entire decision if any arm hits a cap.
+* Compare terminal (W+J)/2, soon (clear first fight + J)/2 and full (mean of clearing the next one, two and three fights + J)/2. At a game win complete any shorter window. Combat includes the current fight. J is always the terminal score. No HP terms, human decisions, pick incentives or loyalty to the graph.
+* Use the same 16 menus per act and decision family per batch. For oriented pairs require a margin above .005 on at least two of three streams and on average. Weight by min(mean margin/.05,1), average over unordered pairs within a menu, then over menus. Use .08 times this loss on raw scores. Abstain on ties. Check transfer to held-out openings and a third stream.
+* Primary comparison Full vs Terminal and Fixed in independent A10 runs. First and second act diagnostics cannot substitute for game wins or human ratings. Check inference-only temperature, discount, search and graph switches separately. Do not deploy.
+* Reserve 250 seeds in each block 245100000, 245300000, 245500000 and 245700000 for both heroes. Development-only discount screen used 80 different seeds per hero beginning 243100000. No test selection.
