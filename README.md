@@ -1,14 +1,12 @@
-# SpireJoy · Scratch 98
+# SpireJoy · Scratch 99
 
-SpireJoy studies how deck building and combat execution interact in Slay the Spire 2. A single policy serves Ironclad and Silent. A separate rule-based model scores observed combat. Human card choices and annotations are excluded from optimization.
+SpireJoy studies how deck building and combat execution interact in Slay the Spire 2. One two-tower Transformer serves Ironclad and Silent. A separate rule-based reward model scores observed combat. No author-trained weights, human actions or human ratings enter optimization.
 
-**Research checkpoint.** All 47 initial state tensors were reproduced from the random seed. The win-only objective supplied no effective updates in the first 64 batches. Joy pretraining produced 128 main updates. At batch 128, the two-stage system cleared Act 1 on 124 Ironclad and 55 Silent starts out of 1,000 each. The win-only controls cleared 64 and 28 respectively. Auxiliary training differs in the second stage. The experiment cannot attribute the whole gap to terminal reward design.
+**Research checkpoint.** Across 17 configurations on 1,000 A10 openings per hero, there were no full-game victories. The share of enjoyable victories among wins is undefined. Full cleared Act 1 on 155 Ironclad and 70 Silent starts. Its matched control without the extra draft loss, Teach, cleared 207 and 87 respectively. The game assistant is unchanged.
 
-Full cleared Act 1 on 194 Ironclad and 111 Silent runs, then Act 2 on 5 and 2 runs, respectively. Neither hero cleared the game. Joy wins per victory remain undefined. The checkpoint is intended for offline research. The live assistant is unchanged.
+**What changed in the policy?** In Full, the two heroes skipped 17.9% and 16.2% of reward menus. Teach skipped 5.5% and 6.1%. Uniform targets induced even more skipping. In four hero-by-act comparisons, the differences in selective skipping between the simulated-return and uniform targets all had intervals spanning zero. The experiment has yet to demonstrate that the policy recognizes a finished deck.
 
-Disabling combat search reduced those Act 1 counts to 13 and 9. Disabling graph bias changed the top recommendation on 2,718 of 7,954 Ironclad menus and 1,897 of 6,752 Silent menus. Correcting duplicate counts alone rarely changed sampled picks. Deck sizes increased at matched early rewards. The [skip audit](spirejoy/results/graph98-skip.json) found that 635 of 639 eligible pretraining menus came from Act 1. Later decisions need more coverage.
-
-[Results and diagnostic tables in Chinese](spirejoy/GRAPH98.md) · [Experimental design](spirejoy/GRAPH98_PLAN.md) · [Policy checks](spirejoy/results/graph98-audit.json) · [Machine-readable results](spirejoy/results/graph98.json)
+[Chinese report](spirejoy/GRAPH99.md) · [Protocol](spirejoy/GRAPH99_PLAN.md) · [Results](spirejoy/results/graph99.json) · [Policy checks](spirejoy/results/graph99-audit.json)
 
 ## Model
 
@@ -61,9 +59,9 @@ One bracket = one token. Build and Combat are separate decision snapshots.
 
  TRAINING     Paired self-play → joint PPO and legal-action ranking
               Draft forks → card ranking and relative value of stopping
-              Assisted fights → all-action KL + conditional play KL
+              Assisted fights → teacher T=.30 → full KL + play-only KL
               KL updates token encoder + block 1 + combat block and head
-              Combat-only practice → pairwise ranking from legal continuations
+              Reward menus → softmax of simulated outcomes, including skip
               Independent terminal JoyRM reads completed battle logs
 ~~~
 
@@ -77,91 +75,83 @@ $$
 
 The shared network starts from reproducible random weights. The first 64 batches use $J/2$ as the terminal return. Batches 65–152 use $(J+W)/2$ with $W=1$ for a complete victory. PPO uses paired runs and forks over legal actions. Combat training also uses search distributions. A frozen build encoder scores routes and camps during the last 24 batches.
 
-[Extra practice](spirejoy/g98_train.py) ranks legal combat actions by mean fight completion and fight score over three matched continuations. It trains the shared encoder and combat layers. Early and Full use identical budgets of 192 additional updates, respectively targeting Act 1 and Act 2. [Practice coverage and transfer](spirejoy/results/graph98-fights.json) report measurements on held-out openings from the same self-play bank. Independent evaluation starts on floor one.
+The [trainer](spirejoy/g99_train.py) restores batch 128 of the self-trained policy and runs 24 further batches. All 47 initial tensors were reproduced from the original random seed. Teacher temperature 0.30 applies to combat distillation in Teach, Flat and Full. PPO still samples and recomputes behavior probabilities at temperature 1. The combat teacher assigns probabilities to all legal actions, with a second loss conditional on playing a card.
 
-## A10 results
+The [draft bank](spirejoy/g99_bank.py) has 768 self-play menus. Each legal action gets three matched continuations under the same frozen policy. The two acts of a training opening stay in the same partition. The split holds back 24 of the 96 openings per hero for testing these labels. Older policies may have seen these starts. The independent evaluation always starts on floor one.
 
-1,000 paired starts per hero per configuration. All variants share the same 2,000 hero-opening pairs. A proxy joy win requires a complete victory with $J\ge0.70$. A dash indicates zero victories. Scores are rule-based proxies without human validation.
+For each action, average $(J+W)/2$ over the three continuations to obtain $u_a$. Full learns a distribution $q=\operatorname{softmax}(u/0.015)$ across all legal options. The training loss adds $0.08\,\mathrm{CE}(q,\pi_{\mathrm{raw}})$ to the joint objective. Flat uses a uniform target with the same weight and data. The 9,318 continuations did not include a full win, so only J distinguished actions here. In a separate diagnostic from 151 restored Act 3 menus, all nine successful continuations came from one Ironclad opening. They are excluded from training and full-run results.
 
-| Hero | Policy | Act 1 clears | Act 2 clears | Wins | Joy wins | Joy / wins | Mean J |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | start | 72 | 0 | 0 | 0 | — | 0.1850 |
-| Ironclad | win64 | 72 | 0 | 0 | 0 | — | 0.1850 |
-| Ironclad | joy64 | 84 | 1 | 0 | 0 | — | 0.2018 |
-| Ironclad | binary | 64 | 0 | 0 | 0 | — | 0.1850 |
-| Ironclad | practice | 124 | 1 | 0 | 0 | — | 0.2226 |
-| Ironclad | bridge | 207 | 12 | 0 | 0 | — | 0.2385 |
-| Ironclad | terminal | 194 | 8 | 0 | 0 | — | 0.2341 |
-| Ironclad | patched | 194 | 8 | 0 | 0 | — | 0.2340 |
-| Ironclad | fixed | 198 | 11 | 0 | 0 | — | 0.2328 |
-| Ironclad | revert | 198 | 11 | 0 | 0 | — | 0.2329 |
-| Ironclad | early | 202 | 4 | 0 | 0 | — | 0.2329 |
-| Ironclad | full | 194 | 5 | 0 | 0 | — | 0.2383 |
-| Ironclad | off | 167 | 2 | 0 | 0 | — | 0.2358 |
-| Ironclad | boost | 195 | 8 | 0 | 0 | — | 0.2343 |
-| Ironclad | fixed_net | 17 | 0 | 0 | 0 | — | 0.1861 |
-| Ironclad | full_net | 13 | 0 | 0 | 0 | — | 0.1870 |
-| Silent | start | 27 | 0 | 0 | 0 | — | 0.2078 |
-| Silent | win64 | 27 | 0 | 0 | 0 | — | 0.2078 |
-| Silent | joy64 | 43 | 0 | 0 | 0 | — | 0.2297 |
-| Silent | binary | 28 | 0 | 0 | 0 | — | 0.2093 |
-| Silent | practice | 55 | 2 | 0 | 0 | — | 0.2659 |
-| Silent | bridge | 82 | 0 | 0 | 0 | — | 0.2774 |
-| Silent | terminal | 90 | 0 | 0 | 0 | — | 0.2808 |
-| Silent | patched | 90 | 0 | 0 | 0 | — | 0.2808 |
-| Silent | fixed | 112 | 1 | 0 | 0 | — | 0.2850 |
-| Silent | revert | 112 | 1 | 0 | 0 | — | 0.2850 |
-| Silent | early | 80 | 1 | 0 | 0 | — | 0.2784 |
-| Silent | full | 111 | 2 | 0 | 0 | — | 0.2836 |
-| Silent | off | 102 | 1 | 0 | 0 | — | 0.2806 |
-| Silent | boost | 106 | 2 | 0 | 0 | — | 0.2806 |
-| Silent | fixed_net | 7 | 0 | 0 | 0 | — | 0.2434 |
-| Silent | full_net | 9 | 0 | 0 | 0 | — | 0.2360 |
+## A10 evaluation
 
-Start is the random network with search and graph assistance. Win64 and Binary use a win-only terminal objective for 64 and 128 batches. Joy64 and Practice are the two training checkpoints at batches 64 and 128. Bridge is a navigation control. Terminal uses a frozen route and camp ranker fitted on terminal returns. Fixed corrects the candidate count feature. Patched and Revert switch that correction on or off at inference only. Off and Boost remove or quadruple graph bias in Full. The net suffix disables combat search.
+Binary uses terminal victory alone. Practice uses the two-stage return and auxiliary training. Both end at batch 128. Fixed, Teach, Flat and Full share the same parent weights and training budget. Fixed uses temperature 1 for distillation. Off disables graph advice at inference, Chill lowers the combat sampling temperature to 0.30, and Full_net removes combat search. These three variants share Full's weights. Act columns count cleared acts. A joy win requires a full victory with $J \ge 0.70$. Mean J includes losses.
+
+
+| Hero | Arm | Act 1 | Act 2 | Win rate | Joy wins / runs | Joy wins / wins | Mean J | Caps |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | binary | 57 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.1800 | 0 |
+| Ironclad | practice | 114 | 5 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2259 | 0 |
+| Ironclad | fixed | 198 | 4 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2402 | 0 |
+| Ironclad | teach | 207 | 12 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2416 | 0 |
+| Ironclad | flat | 128 | 5 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2168 | 0 |
+| Ironclad | full | 155 | 6 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2286 | 0 |
+| Ironclad | off | 128 | 3 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2257 | 0 |
+| Ironclad | chill | 175 | 8 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2323 | 0 |
+| Ironclad | full_net | 17 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.1902 | 0 |
+| Silent | binary | 37 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2119 | 0 |
+| Silent | practice | 72 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2764 | 0 |
+| Silent | fixed | 105 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2865 | 0 |
+| Silent | teach | 87 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2831 | 0 |
+| Silent | flat | 79 | 1 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2588 | 0 |
+| Silent | full | 70 | 4 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2750 | 0 |
+| Silent | off | 74 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2742 | 0 |
+| Silent | chill | 91 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2800 | 0 |
+| Silent | full_net | 17 | 0 | 0.0% (0/1000) | 0.0% (0/1000) | — | 0.2393 | 0 |
+
+Disabling graph advice changed the top action on 2,501/7,563 Ironclad and 1,673/6,444 Silent menus reached by Full. Without that advice, replacing deck tokens changed the top action on 1/78 and 2/78 paired interventions. These tests measure sensitivity. They cannot establish independent understanding of card interactions.
+
+[Menu and battle interventions](spirejoy/results/graph99-probes.json) · [Observed effects](spirejoy/results/graph99-full-receipts.json) · [Setup actions](spirejoy/results/graph99-followup.json)
 
 ## Reward-menu pick rates
 
-[Community reference](spirejoy/V8_FORK_RESULTS.md) and [simulation counts](spirejoy/results/graph98-choices.json) use offers as denominators. Skips use reward menus. The reference population and progression differ from the experiment. The graph targets v0.115.0 and the simulator targets v0.111.0. Unmapped interactions receive no graph adjustment.
+[Community reference](spirejoy/V8_FORK_RESULTS.md) and [policy counts](spirejoy/results/graph99-choices.json) use offers as denominators. Skips use reward menus. The reference population and progression differ from the experiment. The graph targets v0.115.0 and the simulator targets v0.111.0. Unmapped interactions receive no graph adjustment.
 
-| Card | Community | Win only | Joy 64 | Joint 128 | Full | Graph off |
-| --- | --- | --- | --- | --- | --- | --- |
-| Bloodletting | 57.3% | 35.9% (65/181) | 51.7% (104/201) | 52.6% (122/232) | 54.7% (139/254) | 40.1% (95/237) |
-| Juggling | 11.1% | 27.9% (57/204) | 17.5% (39/223) | 16.5% (38/231) | 24.5% (60/245) | 16.9% (40/237) |
-| Stoke | 49.7% | 25.8% (8/31) | 31.0% (9/29) | 16.7% (5/30) | 15.2% (7/46) | 27.8% (10/36) |
-| Thrash | 39.7% | 23.8% (5/21) | 25.0% (5/20) | 17.1% (6/35) | 20.0% (8/40) | 54.8% (17/31) |
-| Ironclad skip | — | 24.6% (1531/6235) | 10.0% (652/6515) | 8.0% (574/7182) | 5.7% (455/7954) | 5.7% (438/7689) |
-| Acrobatics | 45.0% | 41.7% (73/175) | 37.6% (67/178) | 47.1% (80/170) | 52.6% (112/213) | 27.0% (55/204) |
-| Adrenaline | 76.0% | 25.0% (4/16) | 38.9% (7/18) | 63.2% (12/19) | 52.9% (18/34) | 60.6% (20/33) |
-| Corrosive Wave | 13.0% | 53.3% (8/15) | 58.8% (10/17) | 44.8% (13/29) | 46.9% (15/32) | 38.5% (10/26) |
-| Envenom | 28.1% | 38.1% (8/21) | 27.8% (5/18) | 43.5% (10/23) | 57.6% (19/33) | 28.1% (9/32) |
-| Grand Finale | 3.7% | 21.4% (3/14) | 9.1% (1/11) | 6.2% (1/16) | 25.7% (9/35) | 35.7% (10/28) |
-| Master Planner | 15.2% | 27.8% (5/18) | 20.8% (5/24) | 25.0% (6/24) | 16.7% (5/30) | 19.4% (6/31) |
-| Prepared | 37.7% | 32.6% (168/516) | 44.9% (243/541) | 58.3% (342/587) | 55.6% (342/615) | 50.6% (301/595) |
-| Silent skip | — | 24.1% (1330/5529) | 9.7% (558/5736) | 6.5% (390/5998) | 5.6% (378/6752) | 5.8% (388/6722) |
-
-[Input interventions](spirejoy/results/graph98-context.json) · [Natural card use](spirejoy/results/graph98-full-receipts.json) · [Post-pick continuations](spirejoy/results/graph98-followup.json)
+| Card | Community | binary | practice | fixed | teach | flat | full | off |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bloodletting | 57.3% | 38.6% (78/202) | 58.2% (139/239) | 59.2% (148/250) | 54.9% (152/277) | 48.4% (107/221) | 56.0% (136/243) | 43.6% (106/243) |
+| Juggling | 11.1% | 31.1% (52/167) | 23.5% (48/204) | 22.1% (52/235) | 19.1% (42/220) | 18.7% (39/209) | 13.3% (26/196) | 9.9% (19/191) |
+| Stoke | 49.7% | 15.0% (3/20) | 28.6% (6/21) | 15.2% (7/46) | 14.3% (6/42) | 13.5% (5/37) | 24.3% (9/37) | 28.9% (11/38) |
+| Thrash | 39.7% | 25.0% (5/20) | 33.3% (7/21) | 25.0% (12/48) | 30.8% (12/39) | 32.1% (9/28) | 32.6% (14/43) | 54.5% (18/33) |
+| Ironclad skip | — | 24.2% (1483/6127) | 7.8% (565/7284) | 5.3% (429/8025) | 5.5% (452/8151) | 21.2% (1540/7270) | 17.9% (1357/7563) | 17.6% (1290/7333) |
+| Acrobatics | 45.0% | 36.0% (68/189) | 54.4% (123/226) | 50.9% (118/232) | 54.0% (121/224) | 43.0% (95/221) | 46.3% (99/214) | 31.7% (69/218) |
+| Adrenaline | 76.0% | 35.7% (5/14) | 50.0% (11/22) | 40.6% (13/32) | 52.0% (13/25) | 54.2% (13/24) | 42.9% (9/21) | 47.1% (8/17) |
+| Corrosive Wave | 13.0% | 53.3% (8/15) | 45.0% (9/20) | 46.7% (14/30) | 50.0% (9/18) | 47.4% (9/19) | 50.0% (11/22) | 14.3% (2/14) |
+| Envenom | 28.1% | 47.4% (9/19) | 51.6% (16/31) | 31.8% (7/22) | 40.0% (14/35) | 44.4% (16/36) | 63.6% (14/22) | 28.0% (7/25) |
+| Grand Finale | 3.7% | 29.4% (5/17) | 31.6% (6/19) | 46.2% (12/26) | 48.0% (12/25) | 15.4% (4/26) | 52.6% (10/19) | 45.5% (10/22) |
+| Master Planner | 15.2% | 33.3% (7/21) | 33.3% (7/21) | 20.7% (6/29) | 20.7% (6/29) | 18.8% (6/32) | 21.2% (7/33) | 17.9% (5/28) |
+| Prepared | 37.7% | 34.3% (189/551) | 58.5% (344/588) | 55.0% (340/618) | 53.2% (312/587) | 41.9% (257/614) | 49.7% (291/586) | 42.4% (253/596) |
+| Silent skip | — | 24.0% (1371/5701) | 6.2% (392/6324) | 6.5% (441/6778) | 6.1% (400/6597) | 21.4% (1396/6538) | 16.2% (1046/6444) | 16.0% (1040/6490) |
 
 ## Reproduction
 
-Run inside `spirejoy` with the isolated simulator worktree, self-play banks, self-trained checkpoints and navigation models. Public files contain code and aggregates. Exact reproduction requires the local generated inputs. The offline Apple Silicon macOS archive includes trained inference weights and a replay executable.
+Run from the spirejoy directory with the isolated simulator worktree, self-play banks, navigation model and self-trained checkpoints. The repository contains the source and aggregates. Exact replay requires generated local inputs. The local Apple Silicon research archive contains the inference weights and simulator. Its START.md documents the offline command.
 
 ~~~sh
 uv run --locked python g98_runner.py
-uv run --locked python g98_bank.py 6
-for k in terminal fixed early full
+uv run --locked python g99_pilot.py
+uv run --locked python g99_bank.py 6
+uv run --locked python g99_late.py 2
+for k in teach flat full
 do
-    uv run --locked --with torch python g98_train.py "$k" 4
+    uv run --locked --with torch python g99_train.py "$k" 4
 done
-uv run --locked python g98_stages.py 3
-uv run --locked python g98_skip.py
-uv run --locked python g98_eval.py 5 binary practice bridge terminal fixed early full off boost full_net fixed_net patched revert
-for k in practice terminal fixed early full
+uv run --locked python g99_eval.py 5 win64 joy64 binary practice fixed teach flat full off boost fixed_net teach_net full_net binary_cold cold teach_cold chill
+for k in fixed flat full
 do
-    uv run --locked python g98_cases.py "$k" 4
+    uv run --locked python g99_cases.py "$k" 4
 done
-for task in audit context fights followup report release
-do
-    uv run --locked --with torch python "g98_${task}.py" 3
-done
+uv run --locked --with torch python g99_audit.py
+uv run --locked --with torch python g99_probes.py
+uv run --locked --with torch python g99_followup.py 3
+uv run --locked --with torch python g99_report.py
+uv run --locked python g99_release.py
 ~~~
