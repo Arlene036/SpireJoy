@@ -37,7 +37,9 @@ def supplement(record, result, settings):
         or len(g["deck"]) != record["size"]
     ):
         raise ValueError("not a natural victory")
-    result["deck"] = g["deck"]
+    if Counter(k for k, _ in g["deck"]) != result["terminal_counts"]:
+        raise ValueError("terminal summary changed")
+    result["upgraded_counts"] = Counter(k for k, plus in g["deck"] if plus)
     bosses = [g["bosses"][str(i)] for i in range(len(g["bosses"]))]
     for b, r in zip(
         [b for b in bosses if b["act"] == 3 and b["room"] == "boss"],
@@ -77,7 +79,15 @@ def render(report, repeat, nodes):
     for win, d in zip(report["verified_wins"], report["winning_output"], strict=True):
         if any(win[k] != d[k] for k in ("key", "hero", "opening")):
             raise ValueError("unpaired replay")
-        deck = Counter(label(k) + ("+" if plus else "") for k, plus in d["deck"])
+        deck = Counter()
+        for key, total in d["terminal_counts"].items():
+            plus = d["upgraded_counts"].get(key, 0)
+            if not 0 <= plus <= total:
+                raise ValueError("invalid upgrade count")
+            if total > plus:
+                deck[label(key)] += total - plus
+            if plus:
+                deck[label(key) + "+"] += plus
         stages = " → ".join(f"{v:.3f}" for v in win["mean_by_act"])
         rows.extend(
             [
