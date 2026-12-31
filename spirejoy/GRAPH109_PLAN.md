@@ -1,0 +1,17 @@
+# Scratch 109 · Can a different play improve the next three battles?
+
+## Question and provenance
+
+Compare a fixed search teacher with the same teacher corrected by paired action outcomes. Keep the two-stage parent, shared 32-wide Transformer, joint PPO, exploration schedule, route policy, simulator and independent rule reward fixed. Parent training uses our random initialization, 64 joy-only then 64 mixed batches. Never train on community decisions, preference annotations or the evaluation panel. Exclude all named-card bonuses, size, skipping, remaining HP and graph compliance from rewards.
+
+## Data and controls
+
+Use our batch-128 actor with search at combat sampling temperature 0.30, as in the replay bank. Take fresh openings from 265100000 with distinct seeds per hero. Collect 128 Act 1 boss roots per hero then 128 Act 2 roots per hero. For each opening draw uniformly from the eligible combat menus observed in turns up to 3 within that stratum, before inspecting branch outcomes. Act 2 samples condition on survival. Force every legal choice on each of three paired random streams and resume the same policy. Retain identical prefixes, check the sampled branch and reject incomplete training streams. Hold stream three out of target construction. It tests repeatability at known states. Separate 192-menu and natural evaluation panels test transfer to unseen states.
+
+Let p be the fraction of the next three battles cleared consecutively, giving full credit to overall victories. Let q be mean settled JoyRM quality over available battles in that window. Let u=p(1+q)/2. Subtract each stream's legal-menu mean. For each option use the smaller absolute deviation when both streams agree in sign, else zero. Apply a factor of six and clip to ±3. Compare the full adjusted soft target to the local target with exactly zero adjustment. Both start with search logits restored before sampling and divided by two, retaining all alternatives. The third stream never affects eligibility or sampling. Compare to uniform, unadjusted and hindsight bounds. Also report how much search gains or loses relative to the naked policy on the same menus.
+
+Keep 24 further joint batches with identical opening, routing and policy update schedules. Control is the unmodified Scratch 106 replay arm. Local and Full add an equally weighted cross-entropy term every fourth archive update, using 16 balanced fork rows. Both add 9,216 menu exposures. Only the adjustment differs between these two. Each training branch has its own continuation choices for the online part. All new scores are training targets, unavailable at deployment.
+
+## Evaluation
+
+Primary end point is paired Act 2 clear, Full versus Local. Keep the same 1,000 independent A10 starts per hero and arm drawn in four blocks from 266100000, 266300000, 266500000 and 266700000. Include pure victory and mixed batch-128 actors. Recheck graph removal and fourfold strength, combat search removal, and colder search. Separately screen seven discount and effective-block settings on 72 starts per hero from 265700000. Use the highest combined first-act count, breaking ties with Act 2 count then preset order, for an exploratory fresh-start comparison. No changes to training search. Report full wins and J ≥ 0.70 wins among starts and victories separately. Preserve the original scoring function. Check how early, later and repeated execution differ without changing that threshold.
