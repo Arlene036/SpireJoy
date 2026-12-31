@@ -1,0 +1,9 @@
+# Scratch 105 · Can a reverse curriculum bring a win signal back to earlier decisions?
+
+Use the existing random-start, two-stage Practice checkpoint (128 batches). Preserve the terminal rule, PPO, search, graph bias, shared search distillation, frozen navigation and exhaustive legal forks. No human decisions, external policies, named-card bonuses, deck-size, skipping, HP or graph-agreement rewards. Never modify the game advisor.
+
+Generate a disjoint archive from our own checkpoint using retries from saved decisions. Count all attempts and report training restarts separately from natural wins. Use the first 36 opening pairs only for training. Reserve the last 12 pairs for transfer probes, separate from the 1,000 fresh A10 starts per hero in four blocks of 250 from 258100000, 258300000, 258500000 and 258700000. Neither test set may enter training.
+
+Compare equal 24-batch continuations. Reuse the regular control with verified weights. Use a set of late-to-early combat decisions in reverse curriculum and a permutation of the same set as an order control. Keep the other menu families and paired full starts matched. Use new policy streams after each reset and learn only from the suffix. Include additional matched draft situations from the new archive if enough Act 3 states are available. Report coverage and concentration of nonzero win targets. Test the independent combat tower and the assisted policy separately. Compare with the pure-win scratch reference on the same test openings. Check graph use at fixed menus and with graph removed.
+
+Primary outcomes are the fraction of wins with original JoyRM J >= 0.70 (undefined without wins) and their fraction of all starts versus the pure-win reference. Count caps as failures. Report first and second act progression, real component use, community pick rates, score saturation and paired uncertainty by opening. No selection by evaluation outcomes.
