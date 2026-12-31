@@ -16,7 +16,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("hero", choices=("Ironclad", "Silent"))
     ap.add_argument("seed", type=int)
-    ap.add_argument("--model", choices=sorted(spec), default="full")
+    default_path = ROOT / "default.json"
+    default = json.loads(default_path.read_text()) if default_path.exists() else "full"
+    ap.add_argument("--model", choices=sorted(spec), default=default)
     ap.add_argument("--trace", type=Path)
     args = ap.parse_args()
     cfg = spec[args.model]

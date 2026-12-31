@@ -1,10 +1,10 @@
-# SpireJoy · Scratch 116
+# SpireJoy · Scratch 117
 
-Two Transformer towers play the Ironclad and the Silent at A10. One policy builds the deck and fights. A directed graph adjusts the choice between offered cards. A separate rule model scores outcomes at the end of each episode. All learned weights descend from our own random initialization. The training set excludes human play and ratings.
+SpireJoy trains one two-tower Transformer for Ironclad and Silent on A10. A directed knowledge graph adjusts card selection. A separate rule model scores realized play at episode end. All learned weights descend from our own random initialization. Human actions, annotations and community frequencies are excluded from training.
 
-**Research checkpoint.** All 17 configurations had zero full wins on the same 1,000 openings per hero. A win-conditional joy rate cannot be estimated. The 128-batch staged policy cleared Act 1 in 136 Ironclad and 50 Silent runs versus 74 and 33 for victory-only training. When both arms used identical second-stage training, the victory-first control cleared Act 1 in 105 and 39 runs. Additional combat training still leaves most runs short of Act 2. No weights were deployed.
+**Research checkpoint.** All 14 configurations recorded zero full victories on 1,000 shared openings per hero. The staged policy clears Act 1 more often than the equal-budget victory-only control. Additional practice on repeated Act 2 battles helps on some selected losses, with no reliable improvement three fights later. The game advisor is unchanged.
 
-[Technical report](spirejoy/GRAPH116.md) · [Training protocol](spirejoy/GRAPH116_PLAN.md) · [Additional control](spirejoy/GRAPH116_STOP.md) · [Checks](spirejoy/results/graph116-training.json) · [Full starts](spirejoy/results/graph116.json) · [Victory log](spirejoy/GRAPH116_WINS.md)
+[Technical report in Chinese](spirejoy/GRAPH117.md) · [Study plan](spirejoy/GRAPH117_PLAN.md) · [Training audit](spirejoy/results/graph117-training.json) · [Full runs](spirejoy/results/graph117.json) · [Tower swaps](spirejoy/results/graph117-cross.json) · [Drafts](spirejoy/results/graph117-choices.json)
 
 ## Architecture
 
@@ -59,317 +59,250 @@ One bracket = one token. Build and Combat are separate decision snapshots.
               Draft forks → card ranking and relative value of stopping
               Online fight wins → teacher T=1.0 → full KL + play-only KL
               Offline self-play → 96 updates per batch, both wins and losses
-              Shared weights during combat transfer
-              control, noorder    live + archive
-              local               live only
-              full                neither (joint PPO still trains both towers)
+              Shared block and Combat tower updated in both treatments
 
-              Per hero   3 fresh + 5 resumed starts in a batch of 8
-              Two resumed starts use Act 3 decisions
-               [Act 3 draft]       [Act 3 combat]
-                     ↓                    ↓
-               All legal picks      All legal actions
-               4 streams each       1 stream each
-                      ╲                  ╱
-                   Self-play to episode end
-                              ↓
- INDEPENDENT    [Fight 1] ... [Fight N] → burst, links, flow, reuse
- RULE JOYRM     J = mean across fights, including the last fight
-                K = top 4 clears per act, sum / 12
-                              ↓
- TERMINAL       Batches 1–64          J / 2
- RETURN         Batches 65–152        (J + W) / 2
-                Batches 153–176       (W + Q) / 2
-                Q = .90 K + .10 J   (all four final arms)
-                Evaluation          same J and W for every actor
+               [Same Act 2 start] → 6 sampled continuations, parent frozen
+                        │                       │
+                Search distributions     Fight clear + observed joy
+                        │                       │
+                 KL on all 6 trials     Outcome minus other 5 trials
+                        │                       │
+                  imitate & rescue       Clipped ratio, rescue only
+                         ╰──────────┬────────────╯
+                               Combat loss
+
+ INDEPENDENT   [Fight 1] ... [Fight N] → burst, links, flow, reuse
+ RULE JOYRM    J = mean fight score      K = top 4 cleared per act / 12
+               W = full run victory        ↓
+ TERMINAL      Batches 1–64       J / 2
+ RETURN        Batches 65–152     (W + J) / 2
+               Batches 153–200    (W + 0.90 K + 0.10 J) / 2
+ EVALUATION    Same W and J across all arms. Joy win = W and J ≥ .70
 ~~~
 
-The graph shifts the relative scores of offered cards through their unmet requirements and available suppliers. Reordering happens inside the take distribution. The network chooses the total probability of taking a card. Turning up the graph gain leaves that total unchanged on the same menu. The card temperature at evaluation is 0.35. A graph built for v0.115.0 is mapped to a v0.111.0 simulator. Unmapped relations contribute no bias.
+The graph adjusts scores only among take actions. It preserves total take probability and the probability of skipping. Its contribution is 1.2 times the gap score plus 0.8 times the supply score at ordinary strength. Unmapped relations have no matching contribution. Graph data target v0.115.0 and simulations use v0.111.0. The probabilities in the diagram describe evaluation. Conditional card temperature is 1 during the first stage. The search ranks legal combat actions using simulated continuations with future deck order hidden.
 
-## Training and credit
+## Training and reward
 
-The [rule-based JoyRM](spirejoy/joyrm/settled30.py) scores completed battles at the end of the run. It combines realized burst, resource links, productive extra draws and supported reuse. Each dimension is bounded by one. Defeats keep the joy term. Neither a card name, graph agreement, skipping, deck length nor remaining health earns a reward.
+The [initialization audit](spirejoy/results/graph103-origin.json) reconstructs all 47 tensors from seed 561216. The first 64 batches mask full victories in the terminal return. [Replay](spirejoy/results/graph115-start.json) verifies that no main episode or fork reached victory at this stage. Adding a victory term from the start would have produced identical returns on those paths. Both runs produced identical parameters and optimizer state. The advantage of having early feedback is measurable. The separate effect of postponing the win term remains unresolved.
 
-$$
-J=\frac{\sum_{b=1}^N(.35 B_b+.30 L_b+.20 F_b+.15 E_b)}{\max(1,N)}
-\qquad R_{1:64}=J/2 \qquad R_{65:152}=(J+W)/2
-$$
+The [rule model](spirejoy/joyrm/settled30.py) scores each fight using effective burst damage (35%), linked resources (30%), productive extra draws (20%) and reuse of supported card instances (15%). The components saturate at 60, 3, 4 and 4 respectively. J averages across fights including losses. K takes the top four cleared scores per act, fills missing slots with zero and divides the total by 12. W is a full-run victory. There is no bonus for matching a graph edge, taking a specific card, skipping, a small deck or remaining health. These scores do not measure subjective enjoyment directly.
 
-The win indicator $W$ enters the terminal return at batch 65. Tactical search can evaluate local combat outcomes throughout. The [joint optimizer](spirejoy/g116_train.py) uses clipped PPO, paired continuations for every legal choice at sampled branch points, relative action rankings and regularization. A second optimizer distills successful search-assisted fights into the combat policy with a full-action KL and a conditional play-action KL.
+The [joint optimizer](spirejoy/g117_train.py) uses paired PPO with a clipped ratio, same-state legal-action comparisons, KL control on build actions and auxiliary rankings of draft, combat and stop decisions. Every legal action at each chosen fork gets a rollout. Search imitation uses distributions generated by the policy's own combat search. Both extensions use the same number of optimizer steps and replay the same archived starts. The 380 Act 2 battles yield 2,280 attempts and 50,816 multi-action decisions. Only 87 battles include both successes and failures.
 
-The [initialization audit](spirejoy/results/graph103-origin.json) recreates 47 tensors. The [first stage](spirejoy/results/graph116-stages.json) removes the run win flag before computing policy advantages. Search can still assess local fight outcomes. The 128-batch pure win and staged references have the same batch count. The pure win policy had too little signal for a main optimizer step in its first 64 batches. The staged policy took 128 steps in that period. The comparison includes this difference in update frequency.
+For the [additional offline objective](spirejoy/g117_objective.py), each attempt receives 0.7 times fight victory plus 0.3 times the observed fight score. Its advantage is the difference from the mean of its five siblings. The rescue arm adds the clipped probability-ratio objective with coefficient 2 to the imitation loss, holding the original search offsets fixed. The ratio is clipped to [0.8, 1.2]. Long battles contribute more decisions. The reward model stays fixed.
 
-| Policy | Training batches | Signal or intervention |
-| --- | --- | --- |
-| win64, binary | 64, 128 | Full victory only |
-| joy64, practice | 64, 128 | Joy only for 64 batches, then the mixed return |
-| parent | 152 | Joint PPO and combat distillation |
-| bridge | 128 | Win only for 64 batches, then the same mixed training as practice |
-| control | 176 | Shared parameters receive online and archive combat updates |
-| local | 176 | Only online combat updates reach shared parameters |
-| full | 176 | Both combat transfer phases update combat-private parameters only |
-| noorder | 176 | Same as control with the auxiliary stop ordering loss removed |
+| Actor | Batches | Joint steps | Online | Offline | Menus | Options | Forks | Wins | Fork wins | Ratio outside |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| imitate | 24 | 48 | 1152 | 2304 | 384 | 1741 | 4627 | 8 | 23 | 14.2% |
+| rescue | 24 | 48 | 1152 | 2304 | 384 | 1735 | 4618 | 10 | 20 | 13.6% |
 
-The four arms use 24 matched batches from the same batch-152 checkpoint. Joint PPO always trains both towers. For the two auxiliary combat phases we suppress selected gradients after clipping and before the Adam step. An online step uses up to 64 combat states. Each of 96 archive steps samples 16 decisions per hero from each of Acts 1 and 2. All examples come from self-play. The offline pool includes wins and losses.
+Training wins above include resumed states. All main-trajectory wins in the extensions came from Act 3 restarts. They are excluded from full-run performance.
 
-$$
-K=\frac{1}{12}\sum_{a=1}^3\sum_{i=1}^4s_{a,i},
-\qquad R_{153:176}=\tfrac12(W+0.9K+0.1J).
-$$
+## Matched A10 evaluations
 
-$s_{a,i}$ is the $i$-th highest fight score among clears of act $a$, padded with zeros. Early death leaves later acts empty. Evaluation uses $J$ for every arm. This is a gameplay proxy with no human preference labels.
+Each row uses the same 1,000 opening seeds per hero, with no restarts. Act columns count clears. A joy win requires victory and J of at least 0.70. With no victories, the conditional rate is undefined. Exit size includes defeats.
 
-$$
-L_{\mathrm{main}}=L_{\mathrm{joint}}+0.08L_{\mathrm{cards}}+0.03L_{\mathrm{fight}}+cL_{\mathrm{order}}.
-$$
-
-The joint term includes clipped PPO, within-state rollout comparisons, KL against the starting build policy and a combat logit penalty. The remaining terms fit the distribution over cards, compare combat actions and rank skip odds between comparable menus. $c=0.06$ except for noorder, where it is zero. All legal actions including skip remain available. Noorder was added after inspecting the first optimizer replay. Both auxiliary combat phases use full-action KL plus conditional play KL weighted by the teacher's probability of playing a card.
-
-## Results from floor one
-
-Each arm uses the same 1,000 fresh openings per hero. Win rates require full completion. A proxy joy win requires both a win and $J\ge0.70$. Empty win denominators are undefined. Exit size includes losses. Net suffixes disable combat search. Off and boost change the graph gain on full. The saving and save_focus configurations change combat sampling and potion search on full and local, respectively.
-
-| Hero | Contrast | Win-only J | Staged J | Win-only Act 1 | Staged Act 1 | Δ Act 1 | Δ Act 2 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | joy64 − win64 | 0.1848 | 0.2049 | 76 | 87 | +1.10 [-1.10, +3.30] | +0.20 [+0.00, +0.50] |
-| Ironclad | practice − binary | 0.1860 | 0.2263 | 74 | 136 | +6.20 [+3.80, +8.60] | +0.20 [+0.00, +0.50] |
-| Silent | joy64 − win64 | 0.2049 | 0.2361 | 29 | 50 | +2.10 [+0.50, +3.80] | -0.10 [-0.30, +0.00] |
-| Silent | practice − binary | 0.2057 | 0.2693 | 33 | 50 | +1.70 [-0.10, +3.50] | -0.10 [-0.30, +0.00] |
+- **binary**, **practice** and **bridge** each train for 128 batches. Binary uses victory only. Practice uses the two stages above. Bridge trains for victory in the first 64 batches and uses the same second stage as practice.
+- **parent** is the staged checkpoint at batch 176. **imitate** and **rescue** continue it to 200 batches. Their contrast tests the effect of the sibling objective.
+- **_net** disables combat search. **off** and **boost** change the rescue graph coefficient to 0 and 4 at inference. **save_ref** and **saving** lower combat temperature and raise simulated potion cost on imitate and rescue respectively.
 
 | Arm | Hero | Act 1 | Act 2 | Wins | Win rate | Joy wins / runs | Joy wins / wins | Mean J | Exit size | Capped |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| binary | Ironclad | 74 | 0 | 0 | 0.0% | 0.0% | — | 0.1860 | 16.6 | 0 |
-| binary | Silent | 33 | 1 | 0 | 0.0% | 0.0% | — | 0.2057 | 18.0 | 0 |
-| practice | Ironclad | 136 | 2 | 0 | 0.0% | 0.0% | — | 0.2263 | 18.7 | 0 |
-| practice | Silent | 50 | 0 | 0 | 0.0% | 0.0% | — | 0.2693 | 19.5 | 0 |
-| bridge | Ironclad | 105 | 0 | 0 | 0.0% | 0.0% | — | 0.2034 | 17.4 | 0 |
-| bridge | Silent | 39 | 0 | 0 | 0.0% | 0.0% | — | 0.2292 | 18.3 | 0 |
-| parent | Ironclad | 189 | 4 | 0 | 0.0% | 0.0% | — | 0.2380 | 19.5 | 0 |
-| parent | Silent | 88 | 1 | 0 | 0.0% | 0.0% | — | 0.2767 | 20.2 | 0 |
-| control | Ironclad | 226 | 8 | 0 | 0.0% | 0.0% | — | 0.2343 | 20.2 | 0 |
-| control | Silent | 111 | 0 | 0 | 0.0% | 0.0% | — | 0.2774 | 20.5 | 0 |
-| local | Ironclad | 198 | 4 | 0 | 0.0% | 0.0% | — | 0.2298 | 19.3 | 0 |
-| local | Silent | 93 | 3 | 0 | 0.0% | 0.0% | — | 0.2648 | 20.0 | 0 |
-| full | Ironclad | 201 | 8 | 0 | 0.0% | 0.0% | — | 0.2347 | 20.2 | 0 |
-| full | Silent | 101 | 1 | 0 | 0.0% | 0.0% | — | 0.2717 | 20.4 | 0 |
-| noorder | Ironclad | 205 | 11 | 0 | 0.0% | 0.0% | — | 0.2333 | 19.6 | 0 |
-| noorder | Silent | 90 | 3 | 0 | 0.0% | 0.0% | — | 0.2773 | 20.2 | 0 |
-| control_net | Ironclad | 32 | 0 | 0 | 0.0% | 0.0% | — | 0.1877 | 17.3 | 0 |
-| control_net | Silent | 11 | 0 | 0 | 0.0% | 0.0% | — | 0.2250 | 18.6 | 0 |
-| local_net | Ironclad | 16 | 0 | 0 | 0.0% | 0.0% | — | 0.1779 | 16.7 | 0 |
-| local_net | Silent | 8 | 0 | 0 | 0.0% | 0.0% | — | 0.2103 | 18.2 | 0 |
-| full_net | Ironclad | 24 | 0 | 0 | 0.0% | 0.0% | — | 0.1840 | 17.1 | 0 |
-| full_net | Silent | 8 | 0 | 0 | 0.0% | 0.0% | — | 0.2180 | 18.3 | 0 |
-| off | Ironclad | 183 | 2 | 0 | 0.0% | 0.0% | — | 0.2320 | 19.8 | 1 |
-| off | Silent | 97 | 0 | 0 | 0.0% | 0.0% | — | 0.2647 | 20.3 | 0 |
-| boost | Ironclad | 207 | 9 | 0 | 0.0% | 0.0% | — | 0.2334 | 20.2 | 0 |
-| boost | Silent | 95 | 0 | 0 | 0.0% | 0.0% | — | 0.2701 | 20.4 | 0 |
-| save_focus | Ironclad | 224 | 4 | 0 | 0.0% | 0.0% | — | 0.2351 | 19.8 | 0 |
-| save_focus | Silent | 126 | 2 | 0 | 0.0% | 0.0% | — | 0.2696 | 20.4 | 0 |
-| saving | Ironclad | 251 | 12 | 0 | 0.0% | 0.0% | — | 0.2404 | 20.6 | 0 |
-| saving | Silent | 129 | 1 | 0 | 0.0% | 0.0% | — | 0.2794 | 20.7 | 0 |
+| binary | Ironclad | 58 | 1 | 0 | 0.0% | 0.0% | — | 0.1843 | 16.7 | 0 |
+| binary | Silent | 31 | 3 | 0 | 0.0% | 0.0% | — | 0.2033 | 17.9 | 0 |
+| practice | Ironclad | 115 | 3 | 0 | 0.0% | 0.0% | — | 0.2215 | 18.6 | 0 |
+| practice | Silent | 57 | 2 | 0 | 0.0% | 0.0% | — | 0.2651 | 19.6 | 0 |
+| bridge | Ironclad | 97 | 2 | 0 | 0.0% | 0.0% | — | 0.1985 | 17.3 | 0 |
+| bridge | Silent | 41 | 0 | 0 | 0.0% | 0.0% | — | 0.2227 | 18.3 | 0 |
+| parent | Ironclad | 214 | 7 | 0 | 0.0% | 0.0% | — | 0.2329 | 20.1 | 0 |
+| parent | Silent | 121 | 1 | 0 | 0.0% | 0.0% | — | 0.2714 | 20.5 | 0 |
+| imitate | Ironclad | 197 | 12 | 0 | 0.0% | 0.0% | — | 0.2314 | 20.1 | 0 |
+| imitate | Silent | 110 | 1 | 0 | 0.0% | 0.0% | — | 0.2717 | 20.5 | 0 |
+| rescue | Ironclad | 203 | 9 | 0 | 0.0% | 0.0% | — | 0.2302 | 20.0 | 0 |
+| rescue | Silent | 96 | 0 | 0 | 0.0% | 0.0% | — | 0.2746 | 20.4 | 0 |
+| imitate_net | Ironclad | 39 | 0 | 0 | 0.0% | 0.0% | — | 0.1890 | 17.4 | 0 |
+| imitate_net | Silent | 5 | 0 | 0 | 0.0% | 0.0% | — | 0.2220 | 18.5 | 0 |
+| rescue_net | Ironclad | 30 | 0 | 0 | 0.0% | 0.0% | — | 0.1874 | 17.4 | 0 |
+| rescue_net | Silent | 14 | 0 | 0 | 0.0% | 0.0% | — | 0.2251 | 18.6 | 0 |
+| off | Ironclad | 183 | 6 | 0 | 0.0% | 0.0% | — | 0.2266 | 19.8 | 0 |
+| off | Silent | 91 | 0 | 0 | 0.0% | 0.0% | — | 0.2693 | 20.4 | 0 |
+| boost | Ironclad | 194 | 9 | 0 | 0.0% | 0.0% | — | 0.2274 | 19.9 | 0 |
+| boost | Silent | 108 | 1 | 0 | 0.0% | 0.0% | — | 0.2708 | 20.4 | 0 |
+| save_ref | Ironclad | 235 | 4 | 0 | 0.0% | 0.0% | — | 0.2383 | 20.5 | 0 |
+| save_ref | Silent | 131 | 3 | 0 | 0.0% | 0.0% | — | 0.2793 | 20.8 | 0 |
+| saving | Ironclad | 256 | 12 | 0 | 0.0% | 0.0% | — | 0.2415 | 20.6 | 0 |
+| saving | Silent | 139 | 2 | 0 | 0.0% | 0.0% | — | 0.2831 | 21.0 | 0 |
 
-### Where runs stop
+All intervals below are exploratory 95% paired bootstrap intervals across openings with 3,000 resamples. They exclude variation across training seeds. Repeated arms share openings. No correction for multiple testing was applied.
 
-Counts refer to natural openings. Only 6 of the 111 Silent control runs entering Act 2 reached its boss. Improving the boss fight alone would miss most losses in this act.
-
-| Hero | Policy | Act 1 boss | Entered Act 2 | Cleared ≥3 in Act 2 | Act 2 boss | Cleared Act 2 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | binary | 264 | 74 | 58 | 7 | 0 |
-| Ironclad | practice | 420 | 136 | 117 | 16 | 2 |
-| Ironclad | bridge | 369 | 105 | 92 | 13 | 0 |
-| Ironclad | control | 541 | 226 | 181 | 39 | 8 |
-| Ironclad | local | 518 | 198 | 159 | 31 | 4 |
-| Ironclad | full | 542 | 201 | 169 | 43 | 8 |
-| Ironclad | noorder | 552 | 205 | 173 | 47 | 11 |
-| Ironclad | saving | 582 | 251 | 203 | 49 | 12 |
-| Silent | binary | 168 | 33 | 26 | 2 | 1 |
-| Silent | practice | 255 | 50 | 39 | 5 | 0 |
-| Silent | bridge | 223 | 39 | 22 | 2 | 0 |
-| Silent | control | 392 | 111 | 79 | 6 | 0 |
-| Silent | local | 364 | 93 | 61 | 8 | 3 |
-| Silent | full | 398 | 101 | 70 | 10 | 1 |
-| Silent | noorder | 369 | 90 | 69 | 12 | 3 |
-| Silent | saving | 417 | 129 | 94 | 9 | 1 |
-
-### Paired comparisons
-
-Intervals resample paired openings. Training uncertainty across initializations remains unknown. Practice and bridge use identical second-stage training budgets after different early feedback. Training on victory alone produced zero first-stage policy updates, so this comparison includes a difference in effective optimizer steps.
-
-| Difference | Hero | Act 1 (pp) | Act 2 (pp) | J × 100 |
+| Contrast | Hero | Act 1 pp | Act 2 pp | J × 100 |
 | --- | --- | --- | --- | --- |
-| practice-bridge | Ironclad | +3.10 [+0.50, +5.80] | +0.20 [+0.00, +0.50] | +2.29 [+1.71, +2.87] |
-| practice-bridge | Silent | +1.10 [-0.60, +2.90] | +0.00 [+0.00, +0.00] | +4.01 [+3.34, +4.68] |
-| practice-binary | Ironclad | +6.20 [+3.80, +8.60] | +0.20 [+0.00, +0.50] | +4.03 [+3.44, +4.62] |
-| practice-binary | Silent | +1.70 [-0.10, +3.50] | -0.10 [-0.30, +0.00] | +6.37 [+5.73, +7.04] |
-| local-control | Ironclad | -2.80 [-5.60, +0.30] | -0.40 [-1.10, +0.30] | -0.45 [-0.96, +0.08] |
-| local-control | Silent | -1.80 [-4.20, +0.50] | +0.30 [+0.00, +0.70] | -1.26 [-1.84, -0.68] |
-| full-local | Ironclad | +0.30 [-2.60, +3.20] | +0.40 [-0.20, +1.00] | +0.50 [-0.06, +1.05] |
-| full-local | Silent | +0.80 [-1.50, +3.10] | -0.20 [-0.50, +0.00] | +0.69 [+0.09, +1.30] |
-| full-control | Ironclad | -2.50 [-5.60, +0.70] | +0.00 [-0.70, +0.80] | +0.04 [-0.49, +0.61] |
-| full-control | Silent | -1.00 [-3.30, +1.30] | +0.10 [+0.00, +0.30] | -0.56 [-1.12, +0.01] |
-| noorder-control | Ironclad | -2.10 [-4.80, +0.70] | +0.30 [-0.50, +1.10] | -0.10 [-0.56, +0.36] |
-| noorder-control | Silent | -2.10 [-4.30, +0.10] | +0.30 [+0.00, +0.70] | -0.01 [-0.52, +0.50] |
-| full-parent | Ironclad | +1.20 [-1.60, +4.00] | +0.40 [-0.30, +1.10] | -0.33 [-0.90, +0.27] |
-| full-parent | Silent | +1.30 [-0.80, +3.50] | +0.00 [-0.30, +0.30] | -0.49 [-1.08, +0.12] |
-| full-off | Ironclad | +1.80 [-0.90, +4.40] | +0.60 [+0.00, +1.30] | +0.27 [-0.17, +0.71] |
-| full-off | Silent | +0.40 [-1.60, +2.40] | +0.10 [+0.00, +0.30] | +0.70 [+0.28, +1.13] |
-| boost-full | Ironclad | +0.60 [-1.50, +2.70] | +0.10 [-0.50, +0.70] | -0.13 [-0.45, +0.19] |
-| boost-full | Silent | -0.60 [-2.00, +0.70] | -0.10 [-0.30, +0.00] | -0.17 [-0.41, +0.07] |
-| full-full_net | Ironclad | +17.70 [+15.20, +20.20] | +0.80 [+0.30, +1.40] | +5.07 [+4.53, +5.62] |
-| full-full_net | Silent | +9.30 [+7.40, +11.20] | +0.10 [+0.00, +0.30] | +5.38 [+4.79, +6.02] |
-| full_net-control_net | Ironclad | -0.80 [-2.20, +0.50] | +0.00 [+0.00, +0.00] | -0.37 [-0.80, +0.06] |
-| full_net-control_net | Silent | -0.30 [-1.10, +0.50] | +0.00 [+0.00, +0.00] | -0.71 [-1.21, -0.19] |
-| saving-full | Ironclad | +5.00 [+1.90, +8.10] | +0.40 [-0.40, +1.30] | +0.56 [-0.03, +1.12] |
-| saving-full | Silent | +2.80 [+0.20, +5.30] | +0.00 [-0.30, +0.30] | +0.77 [+0.17, +1.35] |
+| practice-binary | Ironclad | +5.70 [+3.50, +8.00] | +0.20 [-0.20, +0.60] | +3.72 [+3.18, +4.27] |
+| practice-binary | Silent | +2.60 [+0.90, +4.40] | -0.10 [-0.60, +0.30] | +6.17 [+5.54, +6.82] |
+| practice-bridge | Ironclad | +1.80 [-0.70, +4.30] | +0.10 [-0.30, +0.60] | +2.30 [+1.72, +2.90] |
+| practice-bridge | Silent | +1.60 [-0.10, +3.40] | +0.20 [+0.00, +0.50] | +4.24 [+3.58, +4.87] |
+| imitate-parent | Ironclad | -1.70 [-4.60, +1.40] | +0.50 [-0.30, +1.40] | -0.16 [-0.70, +0.40] |
+| imitate-parent | Silent | -1.10 [-3.50, +1.30] | +0.00 [-0.30, +0.30] | +0.02 [-0.56, +0.61] |
+| rescue-parent | Ironclad | -1.10 [-4.30, +1.90] | +0.20 [-0.60, +1.00] | -0.28 [-0.84, +0.27] |
+| rescue-parent | Silent | -2.50 [-4.90, -0.30] | -0.10 [-0.30, +0.00] | +0.31 [-0.24, +0.87] |
+| rescue-imitate | Ironclad | +0.60 [-2.20, +3.40] | -0.30 [-1.10, +0.50] | -0.12 [-0.65, +0.38] |
+| rescue-imitate | Silent | -1.40 [-3.70, +0.90] | -0.10 [-0.30, +0.00] | +0.29 [-0.24, +0.81] |
+| rescue_net-imitate_net | Ironclad | -0.90 [-2.30, +0.50] | +0.00 [+0.00, +0.00] | -0.16 [-0.61, +0.26] |
+| rescue_net-imitate_net | Silent | +0.90 [+0.10, +1.70] | +0.00 [+0.00, +0.00] | +0.31 [-0.20, +0.80] |
+| rescue-rescue_net | Ironclad | +17.30 [+14.70, +19.80] | +0.90 [+0.40, +1.50] | +4.28 [+3.70, +4.82] |
+| rescue-rescue_net | Silent | +8.20 [+6.30, +10.00] | +0.00 [+0.00, +0.00] | +4.95 [+4.36, +5.55] |
+| saving-save_ref | Ironclad | +2.10 [-0.80, +5.10] | +0.80 [+0.10, +1.60] | +0.32 [-0.20, +0.86] |
+| saving-save_ref | Silent | +0.80 [-1.60, +3.30] | -0.10 [-0.50, +0.30] | +0.38 [-0.13, +0.90] |
+| saving-rescue | Ironclad | +5.30 [+2.30, +8.40] | +0.30 [-0.60, +1.20] | +1.13 [+0.58, +1.68] |
+| saving-rescue | Silent | +4.30 [+1.90, +6.80] | +0.20 [+0.00, +0.50] | +0.85 [+0.23, +1.46] |
+| rescue-off | Ironclad | +2.00 [-0.70, +4.70] | +0.30 [-0.40, +1.00] | +0.36 [-0.06, +0.77] |
+| rescue-off | Silent | +0.50 [-1.60, +2.50] | +0.00 [+0.00, +0.00] | +0.53 [+0.11, +0.93] |
+| boost-rescue | Ironclad | -0.90 [-2.90, +1.10] | +0.00 [-0.70, +0.70] | -0.28 [-0.56, +0.01] |
+| boost-rescue | Silent | +1.20 [-0.20, +2.70] | +0.10 [+0.00, +0.30] | -0.38 [-0.62, -0.12] |
 
-## Draft behavior
+### Draft policy
 
-[Community reference](spirejoy/V8_FORK_RESULTS.md) from the Spire Codex v0.111.0 aggregates of 30,624 Ironclad and 25,772 Silent runs. These are descriptive counts. Models can encounter different menus and reach different floors. Percentages use picks per offer and skips per draft.
+[Community reference](spirejoy/V8_FORK_RESULTS.md) uses a Spire Codex v0.111.0 aggregate of 30,624 Ironclad and 25,772 Silent runs. Entries count selections per offer. Skip is per reward menu. Patches, opportunities and survival differ. No target frequencies are imposed.
 
-| Card | Community | binary | practice | bridge | control | local | full | noorder | off | boost |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bloodletting | 57.3% | 39.2% (76/194) | 55.1% (134/243) | 38.4% (84/219) | 49.0% (120/245) | 49.8% (116/233) | 52.7% (136/258) | 49.2% (118/240) | 40.0% (100/250) | 55.3% (141/255) |
-| Juggling | 11.1% | 26.4% (53/201) | 15.0% (37/246) | 14.2% (34/240) | 23.7% (58/245) | 19.7% (48/244) | 22.2% (54/243) | 17.0% (44/259) | 20.2% (50/247) | 27.9% (67/240) |
-| Stoke | 49.7% | 9.4% (3/32) | 26.5% (9/34) | 12.9% (4/31) | 22.0% (9/41) | 22.2% (12/54) | 27.6% (16/58) | 18.0% (9/50) | 29.8% (14/47) | 22.0% (11/50) |
-| Thrash | 39.7% | 14.3% (3/21) | 12.0% (3/25) | 5.3% (1/19) | 20.4% (11/54) | 20.0% (8/40) | 20.8% (10/48) | 29.5% (18/61) | 33.3% (14/42) | 16.7% (9/54) |
-| Ironclad skip | — | 24.3% (1514/6237) | 8.0% (582/7267) | 21.2% (1483/7003) | 4.9% (400/8213) | 9.7% (764/7912) | 4.7% (382/8076) | 8.5% (689/8138) | 4.8% (376/7870) | 4.8% (390/8149) |
-| Acrobatics | 45.0% | 34.2% (55/161) | 48.3% (87/180) | 36.5% (69/189) | 46.3% (94/203) | 46.5% (87/187) | 47.4% (93/196) | 53.5% (108/202) | 24.9% (47/189) | 50.8% (101/199) |
-| Adrenaline | 76.0% | 21.1% (4/19) | 65.0% (13/20) | 23.5% (4/17) | 58.5% (24/41) | 43.8% (14/32) | 44.1% (15/34) | 64.5% (20/31) | 46.9% (15/32) | 41.9% (13/31) |
-| Corrosive Wave | 13.0% | 28.6% (4/14) | 59.1% (13/22) | 36.8% (7/19) | 40.0% (14/35) | 50.0% (12/24) | 55.2% (16/29) | 43.5% (10/23) | 25.9% (7/27) | 63.6% (21/33) |
-| Envenom | 28.1% | 25.0% (5/20) | 42.9% (9/21) | 20.8% (5/24) | 40.0% (10/25) | 46.2% (12/26) | 35.3% (12/34) | 41.4% (12/29) | 14.3% (5/35) | 40.0% (12/30) |
-| Grand Finale | 3.7% | 14.3% (2/14) | 4.8% (1/21) | 26.3% (5/19) | 15.6% (5/32) | 5.0% (1/20) | 10.5% (4/38) | 21.2% (7/33) | 25.0% (7/28) | 26.3% (10/38) |
-| Master Planner | 15.2% | 33.3% (5/15) | 16.7% (3/18) | 28.6% (4/14) | 24.2% (8/33) | 20.6% (7/34) | 24.0% (6/25) | 21.2% (7/33) | 29.2% (7/24) | 40.7% (11/27) |
-| Prepared | 37.7% | 32.1% (159/495) | 59.6% (322/540) | 38.7% (196/507) | 54.5% (322/591) | 49.1% (286/582) | 53.7% (311/579) | 55.5% (328/591) | 45.5% (264/580) | 53.1% (309/582) |
-| Silent skip | — | 24.0% (1337/5566) | 6.6% (400/6030) | 23.5% (1377/5872) | 4.9% (328/6725) | 9.0% (591/6549) | 5.0% (335/6690) | 5.2% (340/6592) | 5.4% (354/6612) | 4.8% (317/6614) |
+| Card | Community | binary | practice | parent | imitate | rescue | off | boost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bloodletting | 57.3% | 35.5% (66/186) | 54.0% (115/213) | 46.0% (108/235) | 51.7% (119/230) | 45.8% (114/249) | 31.4% (75/239) | 51.7% (122/236) |
+| Juggling | 11.1% | 25.4% (47/185) | 16.2% (33/204) | 18.7% (46/246) | 31.0% (78/252) | 22.7% (60/264) | 18.0% (44/245) | 29.3% (75/256) |
+| Stoke | 49.7% | 16.1% (5/31) | 13.3% (4/30) | 24.1% (13/54) | 11.7% (7/60) | 20.8% (11/53) | 34.9% (15/43) | 22.0% (11/50) |
+| Thrash | 39.7% | 16.0% (4/25) | 30.3% (10/33) | 20.0% (11/55) | 32.1% (18/56) | 27.3% (15/55) | 33.3% (16/48) | 21.4% (12/56) |
+| Ironclad skip | — | 23.3% (1453/6248) | 7.3% (517/7115) | 4.7% (382/8198) | 4.2% (344/8154) | 5.1% (416/8155) | 4.8% (383/7901) | 4.9% (395/8067) |
+| Acrobatics | 45.0% | 40.4% (67/166) | 54.5% (90/165) | 47.7% (93/195) | 46.1% (89/193) | 46.6% (83/178) | 24.0% (46/192) | 47.1% (88/187) |
+| Adrenaline | 76.0% | 20.0% (2/10) | 45.0% (9/20) | 33.3% (13/39) | 36.4% (12/33) | 47.6% (10/21) | 55.0% (11/20) | 27.3% (6/22) |
+| Corrosive Wave | 13.0% | 43.8% (7/16) | 55.2% (16/29) | 44.0% (11/25) | 70.8% (17/24) | 48.4% (15/31) | 29.4% (5/17) | 48.0% (12/25) |
+| Envenom | 28.1% | 26.3% (5/19) | 20.0% (4/20) | 47.5% (19/40) | 41.5% (17/41) | 44.4% (16/36) | 9.7% (3/31) | 51.6% (16/31) |
+| Grand Finale | 3.7% | 13.3% (2/15) | 31.2% (5/16) | 40.0% (14/35) | 12.9% (4/31) | 12.5% (3/24) | 32.0% (8/25) | 20.7% (6/29) |
+| Master Planner | 15.2% | 9.5% (2/21) | 29.6% (8/27) | 37.5% (15/40) | 29.0% (9/31) | 30.6% (11/36) | 20.0% (7/35) | 39.5% (15/38) |
+| Prepared | 37.7% | 31.8% (161/507) | 56.8% (312/549) | 50.5% (322/637) | 55.5% (348/627) | 55.4% (332/599) | 41.2% (249/604) | 54.6% (325/595) |
+| Silent skip | — | 24.4% (1341/5506) | 6.2% (375/6067) | 5.0% (342/6850) | 3.5% (233/6732) | 3.8% (252/6644) | 3.5% (236/6671) | 3.9% (261/6726) |
 
-### What changes the draft policy?
+Disabling the graph changes the top choice on 2,915/8,155 (35.7%) Ironclad and 1,942/6,644 (29.2%) Silent menus encountered by rescue. On a separate historical panel, disagreement counts strict pairwise reversals. Stop AUC compares skip rankings across menus with opposite simulated returns to skipping. Graph weight can change rankings without changing this stop score.
 
-At each of 24 batches, evaluate the same 160 menus per hero at four boundaries. Each cell shows cumulative change in skip mass (pp), mean total variation × 100 per batch and cumulative top-action flips. A single menu can flip repeatedly. The three cumulative changes sum to the final movement.
-
-| Hero | Arm | Skip at start | Joint update | Live KL | Archive KL | Skip at end |
-| --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | control | 5.7% | -2.01 / 0.70 / 56 | +1.16 / 1.23 / 114 | -1.03 / 1.27 / 123 | 3.8% |
-| Ironclad | local | 5.7% | -8.89 / 1.00 / 60 | +11.63 / 1.73 / 117 | +0.00 / 0.00 / 0 | 8.4% |
-| Ironclad | full | 5.7% | -1.70 / 0.64 / 58 | +0.00 / 0.00 / 0 | +0.00 / 0.00 / 0 | 4.0% |
-| Ironclad | noorder | 5.7% | -7.13 / 0.79 / 54 | +11.16 / 1.84 / 105 | -2.81 / 1.75 / 117 | 6.9% |
-| Silent | control | 4.1% | +0.40 / 0.54 / 28 | +0.24 / 1.01 / 62 | -0.41 / 1.09 / 64 | 4.4% |
-| Silent | local | 4.1% | -3.71 / 0.75 / 63 | +8.49 / 1.40 / 121 | +0.00 / 0.00 / 0 | 8.9% |
-| Silent | full | 4.1% | +0.46 / 0.49 / 39 | +0.00 / 0.00 / 0 | +0.00 / 0.00 / 0 | 4.6% |
-| Silent | noorder | 4.1% | -3.49 / 0.64 / 34 | +5.87 / 1.36 / 97 | -2.13 / 1.27 / 92 | 4.4% |
-
-On this panel, both reference continuations must agree on the sign of skipping versus drawing uniformly from the offers. AUC measures how often a skip-favorable menu has higher skip probability than a take-favorable menu of equal width. Intervals resample menus, keeping all comparisons involving one menu together.
-
-| Hero | Arm | Prefer skip | Prefer card | AUC × 100 | Δ vs control |
-| --- | --- | --- | --- | --- | --- |
-| Ironclad | control | 16 | 79 | +68.83 [+53.24, +83.66] | +0.00 [+0.00, +0.00] |
-| Ironclad | local | 16 | 79 | +55.85 [+41.67, +69.32] | -12.97 [-28.02, +2.26] |
-| Ironclad | full | 16 | 79 | +70.97 [+55.33, +84.79] | +2.14 [-6.41, +9.26] |
-| Ironclad | noorder | 16 | 79 | +60.52 [+44.48, +75.21] | -8.31 [-23.21, +5.94] |
-| Silent | control | 23 | 68 | +65.47 [+51.91, +78.74] | +0.00 [+0.00, +0.00] |
-| Silent | local | 23 | 68 | +46.29 [+30.94, +62.17] | -19.18 [-34.25, -3.65] |
-| Silent | full | 23 | 68 | +64.58 [+50.81, +77.77] | -0.90 [-6.61, +5.00] |
-| Silent | noorder | 23 | 68 | +59.08 [+44.35, +73.77] | -6.39 [-17.36, +4.30] |
-
-### Graph effects and follow-through
-
-On full’s natural draft states, average both possible orders of enabling the bias on a card and enabling the bias on its competitors. Only the ranking among cards changes. This decomposition measures direct effects at inference.
-
-| Hero | Card | Menus | Off | On | Own (pp) | Others (pp) | Zero own bias |
+| Hero | Actor | Menus | Top flips | Raw disagreement | With graph | Skip mass | Stop AUC |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | BLOODLETTING | 258 | 37.9% | 56.1% | +35.35 | -17.15 | 77 |
-| Ironclad | JUGGLING | 243 | 20.0% | 22.6% | +15.69 | -13.10 | 118 |
-| Ironclad | STOKE | 58 | 29.4% | 29.4% | +22.51 | -22.45 | 31 |
-| Ironclad | THRASH | 48 | 33.1% | 20.9% | +9.19 | -21.38 | 32 |
-| Silent | ACROBATICS | 196 | 30.1% | 46.3% | +28.61 | -12.40 | 82 |
-| Silent | ADRENALINE | 34 | 45.9% | 41.5% | +21.25 | -25.71 | 17 |
-| Silent | CORROSIVE_WAVE | 29 | 33.3% | 48.8% | +41.32 | -25.84 | 7 |
-| Silent | ENVENOM | 34 | 21.3% | 40.5% | +38.72 | -19.56 | 9 |
-| Silent | GRAND_FINALE | 38 | 30.9% | 22.9% | +10.83 | -18.79 | 14 |
-| Silent | MASTER_PLANNER | 25 | 19.0% | 29.5% | +24.75 | -14.19 | 12 |
-| Silent | PREPARED | 579 | 43.8% | 54.1% | +24.03 | -13.73 | 280 |
+| Ironclad | parent | 160 | 39 | 93/188 | 12/188 | 3.8% | 0.688 |
+| Ironclad | imitate | 160 | 36 | 92/188 | 14/188 | 3.2% | 0.705 |
+| Ironclad | rescue | 160 | 37 | 94/188 | 16/188 | 3.4% | 0.684 |
+| Ironclad | boost | 160 | 44 | 94/188 | 0/188 | 3.4% | 0.684 |
+| Silent | parent | 160 | 42 | 89/181 | 9/181 | 4.4% | 0.655 |
+| Silent | imitate | 160 | 43 | 87/181 | 9/181 | 3.2% | 0.606 |
+| Silent | rescue | 160 | 43 | 86/181 | 11/181 | 3.0% | 0.593 |
+| Silent | boost | 160 | 49 | 86/181 | 2/181 | 3.0% | 0.593 |
 
-An independent fork panel holds the continuation policy fixed. Only the first qualifying draft with graph total variation of at least 0.10 is changed. Every legal option receives two new continuations. The factual replay is excluded.
+Of the 11 rescue runs picking Master Planner, 10 held at most one member of the graph's first discard-support group at pickup. Just two runs recorded a play. In 15 runs picking Corrosive Wave, six of eight with a draw-group member used the card, compared with one of seven without. The graph groups cover selected support relationships only. These are small descriptive samples.
 
-| Hero | Contrast | Menus | Branches | Flips | Mean TV | Δ peak (pp) | Δ three (pp) | Δ return × 100 |
+### What transfers
+
+The table shows fight clear rates at independent historical Act 2 starts averaged over six streams. Fourth includes the fourth battle regardless of outcome. Loss selects a failure from battle three onward. The groups overlap. Standard, net, cold, reserve and saving use the parent with ordinary search, no search, lower temperature, higher potion cost or both changes. Other columns use the two trained extensions.
+
+| Hero | Subset | N | standard | net | cold | reserve | saving | imitate | rescue | imitate_net | rescue_net |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | fourth | 55 | 72.7% | 44.5% | 72.1% | 74.2% | 73.6% | 73.6% | 74.2% | 46.7% | 47.0% |
+| Ironclad | loss | 61 | 15.6% | 3.3% | 16.9% | 16.1% | 18.6% | 16.9% | 19.4% | 4.4% | 4.1% |
+| Silent | fourth | 42 | 59.5% | 33.7% | 59.1% | 60.7% | 59.9% | 59.1% | 60.7% | 34.5% | 33.3% |
+| Silent | loss | 61 | 9.6% | 0.8% | 8.7% | 9.8% | 8.5% | 6.3% | 9.8% | 0.5% | 0.8% |
+
+The next table measures the change in the gap between average log probabilities of winning and losing actions, in nats per decision times 100. Search offsets, observations and actions stay fixed. Only mixed outcomes qualify. Both heroes show a positive change on training data. The held intervals for rescue minus imitate include zero.
+
+| Hero | Split | Openings | Fights | Choices | Imitate − parent | Rescue − parent | Rescue − imitate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | train | 40 | 43 | 5782 | +1.05 [-0.73, +3.08] | +2.61 [+1.21, +4.09] | +1.56 [+0.62, +2.45] |
+| Ironclad | hold | 26 | 27 | 4247 | -0.81 [-2.83, +1.18] | -0.31 [-2.25, +1.40] | +0.50 [-0.49, +1.42] |
+| Silent | train | 42 | 44 | 8291 | +0.65 [-0.49, +1.85] | +2.16 [+1.08, +3.30] | +1.51 [+0.67, +2.34] |
+| Silent | hold | 19 | 19 | 4258 | -0.96 [-2.27, +0.17] | -1.14 [-2.21, -0.15] | -0.17 [-0.89, +0.57] |
+
+### Which tower changed performance?
+
+Two post-hoc arms swap only one inference tower between parent and rescue. Each export includes its own copy of the shared block. Effects average across the two settings of the other tower. Interaction is a difference of differences. Units are percentage points or J times 100.
+
+| Hero | Metric | Parent | Build only | Combat only | Both | Build effect | Combat effect | Interaction |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | boost-full | 96 | 768 | 4 | 8.9% | +8.19 [+6.14, +10.37] | -1.04 [-2.03, -0.14] | -0.10 [-0.22, +0.01] |
-| Ironclad | full-off | 96 | 768 | 46 | 48.8% | +36.21 [+32.44, +39.92] | -1.79 [-4.59, +1.05] | -0.10 [-0.42, +0.24] |
-| Silent | boost-full | 86 | 688 | 2 | 12.1% | +11.68 [+9.03, +14.50] | +0.22 [-0.40, +0.89] | +0.09 [-0.02, +0.24] |
-| Silent | full-off | 86 | 688 | 41 | 43.2% | +33.39 [+29.46, +37.16] | -2.13 [-5.37, +1.29] | +0.02 [-0.24, +0.27] |
+| Ironclad | act1 | 21.4% | 21.5% | 20.7% | 20.3% | -0.15 [-2.00, +1.70] | -0.95 [-3.45, +1.45] | -0.50 [-3.50, +2.40] |
+| Ironclad | act2 | 0.7% | 0.7% | 1.3% | 0.9% | -0.20 [-0.65, +0.25] | +0.40 [-0.30, +1.10] | -0.40 [-1.20, +0.40] |
+| Ironclad | elite_clear | 56.7% | 57.0% | 59.4% | 58.0% | -0.55 [-2.55, +1.40] | +1.85 [-0.80, +4.40] | -1.70 [-4.30, +0.80] |
+| Ironclad | boss_reach | 54.6% | 55.5% | 54.8% | 53.9% | +0.00 [-2.05, +2.05] | -0.70 [-3.40, +1.95] | -1.80 [-4.60, +1.10] |
+| Ironclad | complete_j | 0.2329 | 0.2315 | 0.2345 | 0.2302 | -0.29 [-0.66, +0.07] | +0.02 [-0.37, +0.42] | -0.29 [-0.76, +0.17] |
+| Silent | act1 | 12.1% | 10.1% | 11.2% | 9.6% | -1.80 [-3.05, -0.50] | -0.70 [-2.65, +1.15] | +0.40 [-2.10, +2.80] |
+| Silent | act2 | 0.1% | 0.0% | 0.3% | 0.0% | -0.20 [-0.40, -0.05] | +0.10 [-0.10, +0.30] | -0.20 [-0.60, +0.20] |
+| Silent | elite_clear | 43.7% | 43.1% | 42.2% | 43.7% | +0.45 [-1.35, +2.20] | -0.45 [-3.45, +2.50] | +2.10 [-0.90, +5.00] |
+| Silent | boss_reach | 39.0% | 38.9% | 37.8% | 36.8% | -0.55 [-2.45, +1.30] | -1.65 [-4.45, +1.20] | -0.90 [-3.80, +2.00] |
+| Silent | complete_j | 0.2714 | 0.2734 | 0.274 | 0.2746 | +0.12 [-0.22, +0.46] | +0.19 [-0.26, +0.64] | -0.14 [-0.67, +0.36] |
 
-The two contrasts per hero reuse the same branches. Increasing the graph gain from 1 to 4 mostly sharpened existing preferences. The top action changed in only 4 of 96 Ironclad and 2 of 86 Silent menus. These interventions measure ranking at inference. They cannot establish that the network learned the underlying relations.
+The Silent's Act 1 regression is larger on the build side. Replaying the same boss with different actions rarely finds a winning path. The following diagnostic rewinds 23 training failures with the frozen parent and 16 fresh streams at each depth. It includes paths lost before the boss. Different draft sequences can reflect different offers as well as choices. This experiment cannot isolate the causal effect of drafting.
 
-### Combat evidence
+| Hero | Rewind | States | Attempts | Saw draft | Reached | Cleared | Any clear | New sites | Clear with different picks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | 0 | 18 | 288 | 0 | 288 | 4 | 2 | 0 | 0 |
+| Ironclad | 1 | 18 | 288 | 252 | 252 | 13 | 5 | 4 | 12 |
+| Ironclad | 3 | 18 | 288 | 270 | 198 | 22 | 9 | 9 | 21 |
+| Silent | 0 | 5 | 80 | 0 | 80 | 0 | 0 | 0 | 0 |
+| Silent | 1 | 5 | 80 | 79 | 79 | 0 | 0 | 0 | 0 |
+| Silent | 3 | 5 | 80 | 77 | 36 | 3 | 2 | 2 | 3 |
 
-A multi-hit play, two copies of one card and reuse of a single instance have different meanings. The diagnostic counts turns. Name only excludes every turn with a repeated instance. A supported hit requires a resource link from a different instance into the repeated play.
+### Card use
 
-| Hero | Arm | Active turns | Multiple hits | Same name | Name only | Same instance | Repeat hit | Supported hit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | control | 39801 | 5957 | 15619 | 15434 | 185 | 134 | 32 |
-| Ironclad | local | 38603 | 5799 | 15739 | 15546 | 193 | 143 | 35 |
-| Ironclad | full | 39267 | 5742 | 15690 | 15485 | 205 | 144 | 28 |
-| Ironclad | noorder | 39721 | 5926 | 15948 | 15746 | 202 | 139 | 30 |
-| Silent | control | 37852 | 3451 | 21236 | 21086 | 150 | 121 | 23 |
-| Silent | local | 37299 | 3294 | 20965 | 20791 | 174 | 133 | 27 |
-| Silent | full | 37873 | 3586 | 21010 | 20843 | 167 | 136 | 38 |
-| Silent | noorder | 37596 | 3301 | 21421 | 21235 | 186 | 145 | 35 |
+Natural replays track later battle access, use and repeated use within a fight. The last two columns average probability mass when the card is legally playable at a multi-action decision.
 
-### Transfer to later fights
+| Card | Actor | Picked runs | Later fight | Used | Repeated | Menus | Chosen | Plays | Raw mass | With search |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ACROBATICS | imitate | 85 | 85 | 79 | 44 | 1280 | 269 | 269 | 18.0% | 21.1% |
+| ACROBATICS | rescue | 82 | 82 | 76 | 48 | 1173 | 290 | 291 | 23.1% | 24.1% |
+| ADRENALINE | imitate | 12 | 12 | 12 | 0 | 106 | 34 | 38 | 33.0% | 28.3% |
+| ADRENALINE | rescue | 10 | 10 | 10 | 0 | 123 | 43 | 43 | 32.3% | 32.2% |
+| BLOODLETTING | imitate | 115 | 115 | 110 | 89 | 2082 | 693 | 698 | 33.0% | 33.5% |
+| BLOODLETTING | rescue | 111 | 111 | 104 | 76 | 1966 | 655 | 657 | 32.6% | 33.6% |
+| CORROSIVE_WAVE | imitate | 17 | 17 | 7 | 2 | 204 | 14 | 14 | 12.1% | 8.2% |
+| CORROSIVE_WAVE | rescue | 15 | 15 | 7 | 1 | 207 | 13 | 18 | 6.8% | 6.1% |
+| GRAND_FINALE | imitate | 4 | 4 | 2 | 0 | 4 | 2 | 2 | 18.5% | 35.8% |
+| GRAND_FINALE | rescue | 3 | 3 | 1 | 0 | 2 | 1 | 1 | 34.0% | 34.1% |
+| JUGGLING | imitate | 77 | 77 | 51 | 0 | 1073 | 102 | 104 | 11.7% | 10.2% |
+| JUGGLING | rescue | 58 | 58 | 39 | 0 | 889 | 85 | 89 | 10.2% | 10.1% |
+| MASTER_PLANNER | imitate | 9 | 9 | 0 | 0 | 58 | 0 | 0 | 2.0% | 0.3% |
+| MASTER_PLANNER | rescue | 11 | 11 | 2 | 0 | 96 | 2 | 2 | 3.4% | 0.8% |
+| PREPARED | imitate | 302 | 302 | 295 | 248 | 5905 | 2053 | 2053 | 36.2% | 34.9% |
+| PREPARED | rescue | 295 | 295 | 291 | 247 | 5387 | 1931 | 1939 | 35.9% | 35.0% |
+| STOKE | imitate | 7 | 7 | 7 | 2 | 82 | 19 | 19 | 22.2% | 22.9% |
+| STOKE | rescue | 11 | 11 | 10 | 2 | 171 | 33 | 35 | 18.8% | 21.0% |
+| THRASH | imitate | 18 | 18 | 16 | 10 | 269 | 87 | 90 | 31.9% | 34.6% |
+| THRASH | rescue | 15 | 15 | 13 | 12 | 224 | 68 | 70 | 29.9% | 30.0% |
 
-These independent Act 2 resets use 64 openings per hero and four policy streams per opening. They never enter the full-run win rate.
+For a post-hoc check, the first eligible decision after pickup branches over every legal action with six fresh streams. Outcomes are weighted by the original action probabilities within each group. Differences compare playing immediately with deferring for one decision. Effects count recorded generation, marks or ticks. Discard chains use battle-wide event links to effective hits. Neither proves direct card attribution. Rare pickups limit precision.
 
-| Hero | Arm | Rollouts | First | Three | Reached boss | Act 2 clear | Finished suffix | Fight mean |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | control_net | 256 | 256 | 112 | 8 | 1 | 0 | 0.352 |
-| Ironclad | local_net | 256 | 256 | 102 | 10 | 1 | 0 | 0.354 |
-| Ironclad | full_net | 256 | 255 | 100 | 16 | 2 | 0 | 0.344 |
-| Ironclad | control | 256 | 256 | 226 | 50 | 12 | 0 | 0.415 |
-| Ironclad | local | 256 | 256 | 215 | 68 | 11 | 0 | 0.406 |
-| Ironclad | full | 256 | 256 | 220 | 59 | 10 | 0 | 0.405 |
-| Ironclad | save_focus | 256 | 256 | 223 | 62 | 19 | 0 | 0.402 |
-| Ironclad | saving | 256 | 256 | 219 | 58 | 11 | 0 | 0.398 |
-| Silent | control_net | 256 | 241 | 78 | 3 | 0 | 0 | 0.405 |
-| Silent | local_net | 256 | 245 | 68 | 0 | 0 | 0 | 0.391 |
-| Silent | full_net | 256 | 246 | 70 | 2 | 0 | 0 | 0.388 |
-| Silent | control | 256 | 255 | 179 | 24 | 7 | 0 | 0.445 |
-| Silent | local | 256 | 256 | 183 | 35 | 7 | 0 | 0.450 |
-| Silent | full | 256 | 256 | 172 | 29 | 7 | 0 | 0.439 |
-| Silent | save_focus | 256 | 256 | 174 | 31 | 9 | 0 | 0.447 |
-| Silent | saving | 256 | 256 | 175 | 25 | 10 | 0 | 0.441 |
+| First opportunity | Arm | Valid | Seen | Trials | Play now | Defer | Clear pp | Effect pp | Discard chain pp | Three pp |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CORROSIVE_WAVE | imitate | 17 | 17 | 798 | 76.5% | 76.6% | -0.10 [-0.31, +0.00] | +2.95 [-6.84, +17.65] | +1.10 [+0.00, +3.05] | -0.37 [-4.59, +4.18] |
+| MASTER_PLANNER | imitate | 7 | 7 | 396 | 71.4% | 71.4% | +0.00 [+0.00, +0.00] | +28.57 [+2.38, +61.96] | +3.06 [+0.00, +9.17] | +6.57 [+0.07, +16.21] |
+| CORROSIVE_WAVE | rescue | 15 | 15 | 642 | 81.1% | 81.2% | -0.10 [-0.31, +0.00] | +8.24 [-0.00, +23.15] | -5.36 [-15.94, +0.00] | -0.72 [-4.40, +2.89] |
+| MASTER_PLANNER | rescue | 11 | 11 | 492 | 65.2% | 71.2% | -6.07 [-18.19, +0.00] | +34.85 [+10.61, +62.12] | +3.02 [+0.00, +7.56] | +0.57 [-8.02, +8.92] |
+
+The 11 rescue starts for Master Planner cover 492 paired action continuations. Immediate play increases recorded effects by 34.85 percentage points. The change in clearing three fights is +0.57 pp with a 95% interval from −8.02 to +8.92 pp. Varying a single play leaves the earlier draft unchanged.
 
 ## Reproduction
 
-Run from the spirejoy directory in the prepared local environment with the simulator, self-trained upstream checkpoints, archived self-play and diagnostic panels. Keep the destination training directories empty. The public repository contains code and aggregates. The local Apple Silicon evaluation archive includes replayable policies and START.md. The in-game advisor is unchanged.
+The commands below assume the research workspace has the local simulator, upstream self-play archives, checkpoints and matching digests. The public repository includes source and summary data. Large local runs, actor weights and game assets are excluded. Use a fresh output directory for training. The release script verifies exported actors for both heroes before writing the offline Apple Silicon package.
 
 ~~~sh
-mkdir -p runs/g116
-uv run --locked python g113_bank.py 6 train hold
-uv run --locked python g113_repeat_pairs.py 6
-uv run --locked python g114_bank.py 6
-uv run --locked --with torch python g116_train.py control 3
-uv run --locked --with torch python g116_train.py local 3
-uv run --locked --with torch python g116_train.py full 3
-uv run --locked --with torch python g116_shadow.py 3
-uv run --locked --with torch python g116_ablation.py 3
-uv run --locked python g116_play.py test 6
-uv run --locked python g116_eval.py 4
-uv run --locked python g116_eval.py 4 noorder
-uv run --locked python g116_play.py hold 6
-uv run --locked --with torch python g116_stages.py 6
-uv run --locked --with torch python g116_proof.py
-uv run --locked --with torch python g116_audit.py 4
-uv run --locked --with torch python g116_transfer.py 5
-uv run --locked python g116_panel.py
-uv run --locked python g116_decisions.py 5
-uv run --locked python g116_consistency.py
-uv run --locked python g116_receipts.py 6 control local full noorder
-uv run --locked python g116_opportunities.py
-uv run --locked python g116_activation.py 4
-uv run --locked python g116_context.py
-uv run --locked python g116_pool.py
-uv run --locked python g116_repeat.py 4
-uv run --locked --with torch python g116_report.py
-uv run --locked python g116_winlog.py
-uv run --locked --with torch python g116_release.py
+cd spirejoy
+uv run --locked python g117_encounters.py 7
+uv run --locked python g117_replay.py 7 train hold
+uv run --locked --with torch python g117_train.py imitate 3
+uv run --locked --with torch python g117_train.py rescue 3
+uv run --locked --with torch python g117_proof.py
+uv run --locked --with torch python g117_audit.py
+uv run --locked python g117_bankstats.py
+uv run --locked python g117_compare.py 4
+uv run --locked --with torch python g117_signal.py 2
+uv run --locked python g117_forks.py 3
+uv run --locked python g117_rewind.py 2
+uv run --locked python g117_play.py 8
+uv run --locked python g117_cross.py 4
+uv run --locked python g117_receipts.py 3 rescue imitate
+uv run --locked python g117_activation.py 4
+uv run --locked --with torch python g117_report.py
+uv run --locked --with torch python g117_release.py
 ~~~

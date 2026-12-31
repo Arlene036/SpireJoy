@@ -38,6 +38,7 @@ def archive(
     binary=BIN,
     graph_variants=(),
     checkpoints=None,
+    primary="full",
 ):
     file, read, settings, stamp = study.file, study.read, study.settings, study.stamp
     base_dir, opening = study.BASE, study.TEST[0]
@@ -49,7 +50,7 @@ def archive(
         raise ValueError("usage records changed")
     probes = json.loads(Path(f"results/graph{version}-choices.json").read_text())
     if (
-        probes["source"] != report["files"]["full"]
+        probes["source"] != report["files"][primary]
         or digest(Path(f"results/graph{version}-audit.json")) != report["audit"]
     ):
         raise ValueError("changed post-hoc evidence")
@@ -137,7 +138,10 @@ def archive(
         ):
             z.write(p)
         z.write(binary, "horizon54")
+        if primary not in actors:
+            raise ValueError("invalid primary actor")
         z.write("g54_demo.py", "play.py")
+        z.writestr("default.json", json.dumps(primary))
         z.writestr("actors.json", json.dumps(actors, indent=2))
         z.writestr("START.md", guide)
         for target, f in files.items():
