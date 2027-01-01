@@ -1,13 +1,13 @@
-# SpireJoy · Scratch 125
+# SpireJoy · Scratch 126
 
-An offline research policy for Ironclad and Silent at A10. One Transformer encodes the visible game state. The Build and Combat towers have separate second layers and action heads. A directed knowledge graph changes the ranking of offered cards. A separate deterministic reward model scores combat effects after the run.
+An offline A10 research policy for Ironclad and Silent. One Transformer reads the player's visible state. Build and Combat have separate second blocks and action heads. A directed graph changes the relative probabilities of cards in reward menus. A standalone rule model scores realized combat effects after each run.
 
-**The joint policy won 0 of 1,000 fresh starts per hero.** Its average rule score rose by 0.0040 for Ironclad and 0.0056 for Silent against the matched survival arm. Neither hero showed a clear improvement in act completion. The fraction of enjoyable wins among victories is undefined.
+**All five policies had zero full wins in 10,000 paired A10 runs.** The joint policy cleared Act 2 in 10 Ironclad and zero Silent runs. The matched progress-only arm cleared it in 8 and 3 runs, respectively. Neither hero showed a clear improvement in the run-average effect score. Silent regressed against the shared parent, from 0.2893 to 0.2817 in mean effect score. The joint policy is an offline research candidate.
 
-On 121 held Act 2 draft menus, removing the graph changed 63 top choices. Keeping the graph enabled and comparing the joint policy with its parent changed none. This candidate is for offline analysis only.
+At 121 fixed draft decisions, disabling the graph changed 62 first choices. Training changed five relative to the parent. For 104 of 230 training groups with draft actions, some siblings never reached a draft. The current trajectory advantage can give later picks credit for earlier combat outcomes. [Credit diagnostic](spirejoy/results/graph126-credit.json) · [Repeated outcomes](spirejoy/results/graph126-reliability.json)
 
 
-[Evaluation report](spirejoy/GRAPH125.md) · [Training protocol](spirejoy/GRAPH125_PLAN.md) · [Model and loss](spirejoy/g125_train.py) · [Rule model](spirejoy/joyrm/sequence125.py) · [Paired results](spirejoy/results/graph125.json) · [Battle evidence](spirejoy/results/graph125-events.json) · [Graph checks](spirejoy/results/graph125-held.json)
+[Detailed report](spirejoy/GRAPH126.md) · [Training](spirejoy/results/graph126-training.json) · [Terminal model](spirejoy/joyrm/frontier126.py) · [Full runs](spirejoy/results/graph126.json) · [Continuation tests](spirejoy/results/graph126-transfer.json) · [Graph diagnostics](spirejoy/results/graph126-held.json)
 
 ## Model
 
@@ -58,89 +58,84 @@ One bracket = one token. Build and Combat are separate decision snapshots.
                   Rank each legal option with paired simulated outcomes
                   Freeze this copy during joint updates on other decisions
 
- FIT         Six sampled runs per hero and opening
-             [Run 1] [Run 2] [Run 3] [Run 4] [Run 5] [Run 6]
-                        Terminal reward model
-                 S = survival   T = sustained effects
-                  │                    │
-           All six runs        Same progress peers only
-                  │                    │
-              PPO(S)           PPO((S + T) / sqrt(2))
-              survival         joint    (advantages standardized)
-                  │                    │
-              Both train on every legal draft action, including Skip,
-              using three independent continuation streams per action.
-              Shared block and both private towers receive gradients.
-              Frozen embeddings, navigation, graph and rule model.
+ FIT        [Identical battle entry with exact action prefix]
+                   [Stream 1] [Stream 2] [Stream 3] [Stream 4]
+                                      │
+                      Independent terminal rule model
+                     ╱                                  ╲
+            S = progress                          T = effect score
+                     │                                   │
+                  standardize sibling differences by hero
+                    │                       │
+               PPO on S             PPO on normalized (S + T)
+               survival                       joint
+                    └── same fork loss on every legal draft option
+                        same frozen graph, routing and search settings
 ~~~
-
-The graph uses existing cards and directed prerequisites. It preserves the probability of taking any card versus skipping and reranks the individual cards. Missing relationships add no score. The simulator uses v0.111.0 and the graph targets v0.115.0. A finite combat search adds an action offset before temperature scaling. The training code replays the recorded offset and graph scores when recomputing policy probabilities.
 
 ## Training
 
-All policies descend from the same [random initialization](spirejoy/results/graph103-origin.json). No upstream trained policy weights or human actions enter training. The early controls use 128 batches. The binary control rewards complete wins alone. The two-stage practice control uses half the rule score for 64 batches and the mean of the rule score and binary win for another 64. These recipes differ in effective update counts, sampling and auxiliary training. They cannot isolate the timing of the win term.
+All policy checkpoints descend from a [verified random initialization](spirejoy/results/graph103-origin.json). The binary reference learns from full wins alone. The practice reference uses 64 batches with only the combat effect score and 64 with effects plus a full win bonus. Their optimization budgets differ. The parent continues self-play from the two-stage policy. All models use this project's own learned weights.
 
-Both continuation arms start from the same self-trained parent. Each uses the same 1,536 complete rollouts across both heroes, six per opening, plus 144 paired draft menus. Every legal option in these menus has three continuation trials. Neither arm gives a direct reward for a card identity, graph agreement, deck size, skipping or remaining health.
+Both candidates start at that same parent. From 400 archived Act 2 encounters, four independent continuations per state produce 633 groups as the hardest newly reached losses are revisited. Forced actions never enter the loss. Each branch contributes at most ten combat decisions and all eligible build decisions. Both arms receive the same 256 draft menus with all 1,035 legal options, including Skip, evaluated on three random streams each.
 
-The survival return S combines a full win, confirmed act transitions and up to four cleared fights per act. The sustained score T sums the best contiguous window of up to four fights per act and divides by twelve. Lost fights contribute zero to T. The score of a fight combines capped output, linked effects, productive draws and reuse with weights 0.35, 0.30, 0.20 and 0.15.
+The survival arm scores a terminal win, first battle clearance and four-battle progress with weights of 40%, 30% and 30%. The joint arm adds a standardized effect signal from the entry fight and the mean over the entire suffix in equal parts. The rule score per battle combines effective burst, resource chains, extra draws and productive reuse with weights of 35%, 30%, 20% and 15%. There is no reward for card names, graph agreement, deck size, skipping or remaining HP. Human actions never enter the loss.
 
-S is centered against the other five runs. T is centered against peers at identical progress in the same opening. A run with no such peer gets zero T advantage. The advantages are separately scaled to unit RMS per hero. The survival arm uses the first advantage. Joint uses their sum divided by the square root of two.
+Each arm uses 160 Adam steps, a clipped policy ratio in [0.8, 1.2] and a KL penalty of 0.05 to the sampling policy. The policy losses for combat, draft and other trainable actions carry 50%, 25% and 15%. The remaining 10% distills matched draft continuations. The graph, navigation and embeddings are frozen.
 
-$$
-L=0.50L_{combat}+0.25L_{draft}+0.15L_{other}+0.10D_{KL}(q_{fork}\Vert\pi)
-$$
+## Fresh A10 starts
 
-Each policy term uses clipped PPO with a 0.20 clip range and a 0.05 penalty on forward KL from the collection policy. The fork target uses observed survival after each legal draft option. Both arms update the shared block, both private blocks and the two heads for 128 Adam steps. Embeddings, navigation, graph and scoring rules stay fixed. [Training data and checksums](spirejoy/results/graph125-training.json) · [Replay checks](spirejoy/results/graph125-audit.json)
+Each policy plays the same 1,000 openings per hero from floor one. A proxy joy win requires victory with a run-average rule score J of at least 0.70. A dash means the ratio is undefined. Streak measures productive sequences of up to four consecutive battles per act. Human enjoyment is uncalibrated.
 
-## Paired A10 outcomes
-
-Each policy played the same 1,000 fresh openings per hero from floor one. Act columns count clears. Boss columns count arrivals. J averages all observed fights. A joy win requires a full win and J of at least 0.70. This is an uncalibrated proxy. A dash indicates no denominator.
-
-| Hero | Policy | Act1 | Boss2 | Act2 | Boss3 | Wins | Rate | Joy/win | Joy/run | J | T |
+| Hero | Policy | Act1 | Boss2 | Act2 | Boss3 | Wins | Rate | Joy/win | Joy/run | J | Streak |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | binary | 99 | 10 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1894 | 0.0769 |
-| Ironclad | practice | 166 | 28 | 8 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2315 | 0.1067 |
-| Ironclad | parent | 227 | 48 | 11 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.2416 | 0.1181 |
-| Ironclad | survival | 224 | 42 | 4 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2406 | 0.1151 |
-| Ironclad | joint | 234 | 50 | 7 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2446 | 0.1195 |
-| Silent | binary | 45 | 3 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2182 | 0.0803 |
-| Silent | practice | 61 | 3 | 1 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2779 | 0.1058 |
-| Silent | parent | 139 | 18 | 2 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2830 | 0.1208 |
-| Silent | survival | 145 | 18 | 5 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2859 | 0.1225 |
-| Silent | joint | 158 | 12 | 3 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2915 | 0.1265 |
+| Ironclad | binary | 86 | 5 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1856 | 0.0736 |
+| Ironclad | practice | 169 | 18 | 4 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2312 | 0.1058 |
+| Ironclad | parent | 259 | 54 | 10 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2438 | 0.1219 |
+| Ironclad | survival | 250 | 46 | 8 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2405 | 0.1186 |
+| Ironclad | joint | 262 | 40 | 10 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2432 | 0.1217 |
+| Silent | binary | 40 | 4 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2177 | 0.0803 |
+| Silent | practice | 78 | 6 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2793 | 0.1095 |
+| Silent | parent | 152 | 19 | 2 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2893 | 0.1259 |
+| Silent | survival | 158 | 18 | 3 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2795 | 0.1218 |
+| Silent | joint | 156 | 11 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2817 | 0.1229 |
 
 ## Draft behavior
 
-Each cell shows selections over reward menus offering the card. Skip uses all reward menus. The community comparison uses [Spire Codex standard solo A10 runs](spirejoy/V8_FORK_RESULTS.md) for v0.111.0. It is evaluation only. The set of offers changes with route and survival. [Counts and conditioned picks](spirejoy/results/graph125-choices.json) · [Later card use](spirejoy/results/graph125-usage.json)
+Selections over reward menus offering the card. Skip uses all menus. The [community reference](spirejoy/V8_FORK_RESULTS.md) covers standard solo A10 runs on v0.111.0 and is used only for evaluation. Route and survival change which cards are offered. [Counts](spirejoy/results/graph126-choices.json) · [Usage](spirejoy/results/graph126-usage.json) · [Combat events](spirejoy/results/graph126-events.json)
 
 | Reward menu | Community | binary | practice | parent | survival | joint |
 | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad · Bloodletting | 57.3% (7557/13184) | 38.6% (81/210) | 53.7% (122/227) | 49.6% (112/226) | 47.6% (109/229) | 47.9% (112/234) |
-| Ironclad · Juggling | 11.1% (1571/14151) | 26.2% (56/214) | 16.0% (40/250) | 19.6% (55/280) | 16.7% (47/281) | 18.9% (54/285) |
-| Ironclad · Stoke | 49.7% (2782/5602) | 29.2% (14/48) | 27.7% (13/47) | 26.2% (17/65) | 19.4% (14/72) | 23.3% (17/73) |
-| Ironclad · Thrash | 39.7% (2213/5572) | 19.0% (4/21) | 25.6% (10/39) | 30.4% (14/46) | 27.5% (14/51) | 31.0% (18/58) |
-| Ironclad · Skip | — | 24.1% (1588/6584) | 8.1% (629/7743) | 5.9% (484/8186) | 6.3% (515/8220) | 6.2% (517/8314) |
-| Silent · Acrobatics | 45.0% (4977/11060) | 42.6% (75/176) | 59.1% (114/193) | 39.7% (81/204) | 39.2% (83/212) | 45.5% (95/209) |
-| Silent · Adrenaline | 76.0% (3707/4877) | 64.3% (9/14) | 61.1% (11/18) | 58.6% (17/29) | 52.0% (13/25) | 50.0% (15/30) |
-| Silent · Corrosive Wave | 13.0% (617/4748) | 36.4% (8/22) | 43.3% (13/30) | 60.0% (21/35) | 65.6% (21/32) | 51.4% (18/35) |
-| Silent · Envenom | 28.1% (1372/4886) | 57.9% (11/19) | 32.1% (9/28) | 40.0% (16/40) | 52.5% (21/40) | 37.0% (17/46) |
-| Silent · Grand Finale | 3.7% (183/4907) | 28.0% (7/25) | 31.2% (10/32) | 37.2% (16/43) | 32.6% (14/43) | 32.6% (14/43) |
-| Silent · Master Planner | 15.2% (736/4847) | 27.6% (8/29) | 31.4% (11/35) | 15.9% (7/44) | 20.0% (9/45) | 20.8% (11/53) |
-| Silent · Prepared | 37.7% (12205/32390) | 34.6% (189/547) | 55.3% (324/586) | 48.2% (311/645) | 48.0% (317/661) | 49.4% (330/668) |
-| Silent · Skip | — | 23.4% (1375/5875) | 6.4% (406/6337) | 8.9% (643/7211) | 8.5% (626/7341) | 8.1% (598/7347) |
+| Ironclad · Bloodletting | 57.3% (7557/13184) | 40.9% (83/203) | 56.6% (128/226) | 52.3% (136/260) | 48.2% (119/247) | 50.2% (126/251) |
+| Ironclad · Juggling | 11.1% (1571/14151) | 22.2% (47/212) | 15.8% (39/247) | 23.6% (65/276) | 23.2% (67/289) | 23.4% (68/291) |
+| Ironclad · Stoke | 49.7% (2782/5602) | 29.6% (8/27) | 18.4% (7/38) | 23.4% (15/64) | 11.1% (6/54) | 19.6% (10/51) |
+| Ironclad · Thrash | 39.7% (2213/5572) | 32.0% (8/25) | 21.4% (9/42) | 31.7% (13/41) | 29.5% (13/44) | 33.3% (16/48) |
+| Ironclad · Skip | — | 23.8% (1535/6454) | 8.5% (655/7705) | 6.8% (580/8564) | 7.5% (629/8439) | 8.1% (693/8563) |
+| Silent · Acrobatics | 45.0% (4977/11060) | 40.6% (65/160) | 51.1% (90/176) | 45.6% (93/204) | 38.4% (81/211) | 40.5% (79/195) |
+| Silent · Adrenaline | 76.0% (3707/4877) | 29.6% (8/27) | 40.0% (12/30) | 46.5% (20/43) | 40.0% (12/30) | 37.9% (11/29) |
+| Silent · Corrosive Wave | 13.0% (617/4748) | 16.7% (2/12) | 29.2% (7/24) | 36.7% (11/30) | 38.7% (12/31) | 32.4% (11/34) |
+| Silent · Envenom | 28.1% (1372/4886) | 20.0% (5/25) | 37.9% (11/29) | 47.7% (21/44) | 46.3% (19/41) | 51.1% (24/47) |
+| Silent · Grand Finale | 3.7% (183/4907) | 21.7% (5/23) | 16.1% (5/31) | 31.4% (11/35) | 34.0% (16/47) | 24.3% (9/37) |
+| Silent · Master Planner | 15.2% (736/4847) | 41.2% (7/17) | 37.0% (10/27) | 34.1% (14/41) | 41.5% (17/41) | 33.3% (13/39) |
+| Silent · Prepared | 37.7% (12205/32390) | 34.0% (174/512) | 58.7% (339/578) | 55.2% (349/632) | 51.3% (318/620) | 52.7% (328/622) |
+| Silent · Skip | — | 23.9% (1417/5918) | 7.0% (454/6501) | 8.0% (583/7275) | 10.6% (772/7271) | 10.6% (774/7312) |
 
 ## Reproduction
 
-The commands run under `spirejoy/` with the matching local roll122 and roll122salt simulators, graph, self-trained checkpoints and paired menu bank. This repository publishes source and aggregate evidence. Raw trajectories and the Apple Silicon evaluation bundle remain local. The offline bundle includes five policies, the inference runner and a replay example. It does not modify the live advisor.
+Run under `spirejoy/` with local roll122 and roll122salt binaries, the graph, self-trained checkpoints, archived entry states and fixed menus. This repository publishes code and aggregate results. The Apple Silicon bundle contains the five policies and a replay runner. The live advisor remains unchanged.
 
 ~~~sh
-uv run --locked python g125_collect.py 6
-uv run --locked --with torch python g125_train.py
-uv run --locked python g125_play.py 5 binary practice parent joint survival
-uv run --locked python g125_events.py 2 binary practice parent joint survival report
-uv run --locked python g125_opportunity.py 5
-for step in signal coverage held audit report release
+uv run --locked python g126_collect.py 6
+uv run --locked python g126_bank.py 4
+uv run --locked --with torch python g126_train.py
+uv run --locked python g126_play.py 5 binary practice parent joint survival
+uv run --locked python g126_events.py 2 binary practice parent joint survival report
+uv run --locked python g126_transfer.py 4
+uv run --locked python g126_cross.py 3
+uv run --locked python g126_recheck.py 2
+uv run --locked --with torch python g126_grade.py 4
+for step in signal credit reliability audit report release
 do
-  uv run --locked --with torch python "g125_${step}.py"
+  uv run --locked --with torch python "g126_${step}.py"
 done
 ~~~
