@@ -1,14 +1,10 @@
-# SpireJoy · Scratch 120
+# SpireJoy · Scratch 121
 
-SpireJoy is an experimental A10 policy for Ironclad and Silent. Both roles share a Transformer with separate build and combat blocks. Policy and navigation weights descend from a [verified random initialization](spirejoy/results/graph103-origin.json). No pretrained policy weights or human decisions are used.
+SpireJoy trains a shared Ironclad and Silent policy on A10. Both policy and navigation descend from [random initialization](spirejoy/results/graph103-origin.json). The experiment uses simulator outcomes, an independent terminal rule model and a directed knowledge graph. No author policy weights, human decisions or named card bonuses enter training.
 
-**Research checkpoint only.** The joint update reached Act 3 in 14 of 1,000 Ironclad starts and none of 1,000 Silent starts. The parent reached Act 3 in 15 and 4 starts. Neither actor completed a run. The live advisor remains unchanged.
+**Research use only.** All eleven configurations recorded zero floor-one victories on 1,000 paired openings per hero. The share of enjoyable wins among wins is undefined. No live advisor was replaced. [Full report and commands](spirejoy/GRAPH121.md) · [Results](spirejoy/results/graph121.json) · [Sampling checks](spirejoy/results/graph121-audit.json)
 
-[Technical report](spirejoy/GRAPH120.md) · [Protocol](spirejoy/GRAPH120_PLAN.md) · [Training](spirejoy/results/graph120-training.json) · [Paired results](spirejoy/results/graph120.json) · [Same-offer interventions](spirejoy/results/graph120-intervention.json) · [Card picks](spirejoy/results/graph120-choices.json)
-
-## Architecture
-
-Each decision uses the current game state. The policy has two layers of self-attention. Each block projects Q, K and V from the same normalized tokens. The knowledge graph redistributes the probability of taking a card among offered cards. It leaves skip probability unchanged at a fixed menu. Graph v0.115.0 is mapped to the v0.111.0 simulator, with no extra bias for unavailable matches.
+## Policy and inputs
 
 ~~~text
 One bracket = one token. Build and Combat are separate decision snapshots.
@@ -69,130 +65,135 @@ One bracket = one token. Build and Combat are separate decision snapshots.
                     │
               Paired returns → reduce noisy differences → target q
                     │
-              KL(q ‖ π) on the private block, norm and action head
+              KL(q ‖ π) + 0.25 × pair ranking on pre-offset logits
+              Act 3 ablation only → substitute 4 / 32 combat samples
               Build and Combat use separate optimizers
               Freeze the shared encoder, navigation and graph
 ~~~
 
-## Training
+Each bracket denotes a token. The two blocks share the first self-attention layer. Each decision then uses the appropriate private block, normalization and action head. During drafting, the graph reranks card actions using current needs and supply. It preserves total take probability and skip probability. Unmapped relationships between graph v0.115.0 and simulator v0.111.0 contribute no bias. Search estimates short-term outcomes for legal combat moves.
 
-[JoyRM](spirejoy/joyrm/settled30.py) is a separate rule-based scorer. After a run, it measures effective peak output $B$, resource links $L$, productive extra draws $F$ and reuse $E$ from battle events. Defeats also receive a score.
+## Reward and training
 
-$$
-J_b=0.35B_b+0.30L_b+0.20F_b+0.15E_b,\quad J=\frac{\sum_b J_b}{\max(1,N)}
-$$
-
-$W$ marks a full win. The two stages use $J/2$ for 64 batches and $(W+J)/2$ through batch 152. A [matched-start audit](spirejoy/results/graph115-start.json) found no wins in the first 64 batches. Switching the win term on earlier therefore produced identical updates on those samples. Later joint PPO uses $R=(W+0.90K+0.10J)/2$. $K$ sums the best four scores from cleared fights per act and divides by twelve. Remaining HP, deck length, skipping, specific cards and graph agreement have no direct bonus.
-
-The parent has 200 self-play batches. For the private-layer update, select a reached Act 2 boss, elite or later normal fight. Sample a combat menu and the preceding card offer where available. Replay every legal option once for continuity and three more times to estimate its value. Give 50% weight to the immediate cleared-fight score, 25% to the next-three average including that fight, and 25% to terminal return. A cleared fight earns $(1+J_b)/2$ and a defeat earns zero in the local terms.
-
-Center each action against the same menu within each stream. Reduce the absolute mean difference by half its paired standard error, flooring at zero. Recenter and divide by the square root of the mean within-menu variance, then clip to $[-2,2]$ to obtain $t$. With $p$ the original distribution including search or graph bias, train with
+[JoyRM](spirejoy/joyrm/settled30.py) scores effective burst damage, linked resource use, productive extra draws and supported reuse of card instances. Each component is bounded between zero and one. The terminal score is the mean over recorded fights. No term pays for low or high health, small decks, skips, graph agreement or specific picks.
 
 $$
-q_a=0.2p_a+0.8\frac{p_a\exp(t_a)}{\sum_c p_c\exp(t_c)},\qquad
-L=\mathbb E_s D_{\mathrm{KL}}(q_s\parallel\pi_\theta(\cdot\mid s)).
+J_b=0.35B_b+0.30L_b+0.20F_b+0.15E_b,\qquad J=\frac{\sum_b J_b}{\max(1,N)}.
 $$
 
-Each tower has 144 Adam steps on 16 menus per hero per step. Shared, graph and navigation parameters stay fixed. Joint and isolated private tensors match exactly. An exploratory combat variant called tail transfers 25% of the target mass to actions outperforming the old distribution by more than 0.05 on all three streams. This affected only 20 of 422 combat menus. The same build weights are used for joint and tail.
+The 128-batch comparison uses $W$ for binary and $J/2$ for the first 64 practice batches followed by $(W+J)/2$. Here $W$ marks full victory. No early rollout won, so [turning on the win term early](spirejoy/results/graph115-start.json) would have produced identical returns and weights. The benefit of delaying that term remains unidentified.
 
-## Paired A10 results
+The common step-200 parent includes joint PPO and search distillation. From batch 153 its terminal return is $(W+0.90K+0.10J)/2$, where $K$ sums up to four top scores from cleared fights per act and divides by 12. For each of 422 Act 2 menus per tower, replay every legal action and evaluate three paired continuations with a fixed parent. Average the next fight, next three fights and terminal return with weights 0.50, 0.25 and 0.25. Local credit is $(1+J_b)/2$ on a clear and zero otherwise.
 
-Each configuration uses the same 1,000 openings per hero. Binary receives win-only returns, practice follows the two-stage schedule and bridge starts with win-only returns before switching to mixed returns. These controls have 128 batches. Compare incremental updates to parent. Off and boost change the graph multiplier from 1 to 0 or 4. Raw disables combat search. Exit deck size includes losses. A rule-qualified win requires a full victory and $J\ge 0.70$. The fraction among wins is undefined with zero wins. No human enjoyment rate is inferred.
+Shrink each centered action value by half its paired standard error, recenter it, scale by the root mean of the within-menu variances and clip to $[-2,2]$ to obtain $t$. Use the original action distribution $p$ to form the training target $q$. The second term compares raw logits $z$ before graph and search. A pair receives weight only when its return gap exceeds 0.005 in at least two streams. Subtract half a standard error from the mean gap, truncate at zero and normalize within each menu. A menu without qualifying pairs contributes zero ranking loss.
+
+$$
+q_a=0.2p_a+0.8\frac{p_a\exp(t_a)}{\sum_c p_c\exp(t_c)}
+$$
+
+$$
+L=\mathbb E_s\left[D_{\rm KL}(q_s\parallel\pi_\theta(\cdot\mid s))+0.25\sum_{a,b}w_{ab}\log(1+\exp(z_b-z_a))\right].
+$$
+
+Each private tower takes 144 Adam steps, with 16 samples per hero per step. The KL control uses the same batches and omits the second term. The two Act 3 variants substitute two late menus per hero in each combat batch. Only those substituted menus switch from $J/2$ in no_win to $(J+W)/2$ in finals. Both use the joint build weights. [Training checks](spirejoy/results/graph121-training.json) · [Late update](spirejoy/results/graph121-curriculum.json)
+
+## Results from floor one
+
+Each row covers 1,000 paired A10 starts. A rule-qualified win requires a full victory with $J\ge0.70$. Exit deck size includes early losses. Off and boost use joint weights with a zero or fourfold graph multiplier. The early practice advantage over binary was 9.4 percentage points for Ironclad and 1.0 for Silent on Act 1 clears. Adding ranking to KL reduced Act 1 clears by 11 and 13 runs respectively.
 
 | Arm | Hero | Act 1 | Act 2 | Wins | Win rate | Joy wins / runs | Joy wins / wins | Mean J | Exit size | Capped |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| binary | Ironclad | 77 | 3 | 0 | 0.0% | 0.0% | — | 0.1929 | 17.0 | 0 |
-| binary | Silent | 57 | 0 | 0 | 0.0% | 0.0% | — | 0.2174 | 18.4 | 0 |
-| practice | Ironclad | 190 | 8 | 0 | 0.0% | 0.0% | — | 0.2355 | 19.3 | 0 |
-| practice | Silent | 71 | 0 | 0 | 0.0% | 0.0% | — | 0.2761 | 20.1 | 0 |
-| bridge | Ironclad | 100 | 9 | 0 | 0.0% | 0.0% | — | 0.2031 | 17.6 | 0 |
-| bridge | Silent | 50 | 0 | 0 | 0.0% | 0.0% | — | 0.2336 | 18.7 | 0 |
-| parent | Ironclad | 245 | 15 | 0 | 0.0% | 0.0% | — | 0.2363 | 20.4 | 0 |
-| parent | Silent | 148 | 4 | 0 | 0.0% | 0.0% | — | 0.2797 | 20.9 | 0 |
-| build_only | Ironclad | 257 | 12 | 0 | 0.0% | 0.0% | — | 0.2394 | 20.4 | 0 |
-| build_only | Silent | 144 | 1 | 0 | 0.0% | 0.0% | — | 0.2810 | 20.8 | 0 |
-| combat_only | Ironclad | 242 | 15 | 0 | 0.0% | 0.0% | — | 0.2356 | 20.5 | 0 |
-| combat_only | Silent | 148 | 0 | 0 | 0.0% | 0.0% | — | 0.2805 | 20.8 | 0 |
-| joint | Ironclad | 260 | 14 | 0 | 0.0% | 0.0% | — | 0.2395 | 20.5 | 0 |
-| joint | Silent | 150 | 0 | 0 | 0.0% | 0.0% | — | 0.2814 | 20.8 | 0 |
-| tail | Ironclad | 264 | 13 | 0 | 0.0% | 0.0% | — | 0.2422 | 20.6 | 0 |
-| tail | Silent | 149 | 1 | 0 | 0.0% | 0.0% | — | 0.2789 | 20.7 | 0 |
-| off | Ironclad | 241 | 12 | 0 | 0.0% | 0.0% | — | 0.2378 | 20.3 | 0 |
-| off | Silent | 152 | 0 | 0 | 0.0% | 0.0% | — | 0.2777 | 20.8 | 0 |
-| boost | Ironclad | 246 | 14 | 0 | 0.0% | 0.0% | — | 0.2361 | 20.4 | 0 |
-| boost | Silent | 152 | 1 | 0 | 0.0% | 0.0% | — | 0.2788 | 20.9 | 0 |
-| raw | Ironclad | 72 | 1 | 0 | 0.0% | 0.0% | — | 0.1948 | 17.8 | 0 |
-| raw | Silent | 23 | 1 | 0 | 0.0% | 0.0% | — | 0.2418 | 18.9 | 0 |
+| binary | Ironclad | 80 | 2 | 0 | 0.0% | 0.0% | — | 0.1868 | 16.9 | 0 |
+| binary | Silent | 52 | 0 | 0 | 0.0% | 0.0% | — | 0.2193 | 18.3 | 0 |
+| practice | Ironclad | 174 | 8 | 0 | 0.0% | 0.0% | — | 0.2342 | 19.5 | 0 |
+| practice | Silent | 62 | 1 | 0 | 0.0% | 0.0% | — | 0.2814 | 20.0 | 0 |
+| parent | Ironclad | 263 | 11 | 0 | 0.0% | 0.0% | — | 0.2402 | 20.5 | 0 |
+| parent | Silent | 146 | 5 | 0 | 0.0% | 0.0% | — | 0.2824 | 20.8 | 0 |
+| kl | Ironclad | 281 | 12 | 0 | 0.0% | 0.0% | — | 0.2455 | 20.7 | 0 |
+| kl | Silent | 153 | 1 | 0 | 0.0% | 0.0% | — | 0.2879 | 20.8 | 0 |
+| build_only | Ironclad | 276 | 16 | 0 | 0.0% | 0.0% | — | 0.2412 | 20.5 | 0 |
+| build_only | Silent | 154 | 0 | 0 | 0.0% | 0.0% | — | 0.2877 | 20.8 | 0 |
+| combat_only | Ironclad | 268 | 13 | 0 | 0.0% | 0.0% | — | 0.2415 | 20.7 | 0 |
+| combat_only | Silent | 152 | 1 | 0 | 0.0% | 0.0% | — | 0.2829 | 20.8 | 0 |
+| joint | Ironclad | 270 | 12 | 0 | 0.0% | 0.0% | — | 0.2394 | 20.3 | 0 |
+| joint | Silent | 140 | 0 | 0 | 0.0% | 0.0% | — | 0.2857 | 20.6 | 0 |
+| no_win | Ironclad | 268 | 15 | 0 | 0.0% | 0.0% | — | 0.2399 | 20.3 | 0 |
+| no_win | Silent | 137 | 0 | 0 | 0.0% | 0.0% | — | 0.2855 | 20.6 | 0 |
+| finals | Ironclad | 269 | 15 | 0 | 0.0% | 0.0% | — | 0.2399 | 20.4 | 0 |
+| finals | Silent | 138 | 0 | 0 | 0.0% | 0.0% | — | 0.2854 | 20.6 | 0 |
+| off | Ironclad | 214 | 5 | 0 | 0.0% | 0.0% | — | 0.2349 | 19.9 | 0 |
+| off | Silent | 149 | 1 | 0 | 0.0% | 0.0% | — | 0.2832 | 20.7 | 0 |
+| boost | Ironclad | 259 | 10 | 0 | 0.0% | 0.0% | — | 0.2353 | 20.2 | 0 |
+| boost | Silent | 136 | 1 | 0 | 0.0% | 0.0% | — | 0.2860 | 20.7 | 0 |
 
-## One draft choice crossed with subsequent combat
+## Drafting and observed play
 
-Each comparison fixes the prefix and all later build weights. Enumerate every legal offer with both combat actors. Weight outcomes by the old or updated draft policy. All includes route changes. Matched requires the same act, floor, room type and encounter identity on every scored branch. Deltas are percentage points with 95% paired bootstrap intervals by opening. The last column selects by clear rate on two streams and tests the choice on the third. These selected starts do not estimate full-run win rates.
+The [community comparison](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent A10 runs. Each fraction is the number of picks divided by offers. The skip denominator counts reward menus. Opportunities and survival differ across configurations. These data are for evaluation only.
 
-| Hero | Set | Menus | Parent clear | Draft Δ | Combat Δ | Both Δ | Interaction | Two-stream choice on third |
+| Card | Community | binary | practice | parent | kl | joint | off | boost |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | all | 67 | 34.9% | +0.01 [-0.55, +0.52] | -0.57 [-1.59, +0.12] | -0.60 [-1.76, +0.32] | -0.03 [-0.10, +0.02] | +4.86 [+0.28, +9.99] |
-| Ironclad | matched | 54 | 29.9% | -0.03 [-0.62, +0.46] | -0.67 [-1.87, +0.17] | -0.74 [-2.09, +0.34] | -0.03 [-0.11, +0.03] | +5.01 [+0.61, +10.10] |
-| Silent | all | 61 | 31.8% | +0.18 [-0.12, +0.51] | +0.44 [-0.91, +1.75] | +0.59 [-0.82, +1.99] | -0.03 [-0.11, +0.03] | +9.31 [+3.99, +15.24] |
-| Silent | matched | 42 | 24.7% | +0.27 [-0.07, +0.67] | +0.83 [-0.22, +2.36] | +1.07 [-0.11, +2.75] | -0.03 [-0.08, +0.01] | +10.93 [+4.90, +18.04] |
+| Bloodletting | 57.3% | 38.2% (71/186) | 54.9% (112/204) | 47.3% (114/241) | 41.8% (100/239) | 41.9% (93/222) | 24.2% (53/219) | 49.6% (117/236) |
+| Juggling | 11.1% | 25.4% (51/201) | 20.4% (52/255) | 24.8% (61/246) | 23.6% (65/276) | 21.3% (59/277) | 11.5% (30/260) | 25.6% (69/270) |
+| Stoke | 49.7% | 15.4% (4/26) | 24.3% (9/37) | 19.4% (12/62) | 19.4% (12/62) | 25.5% (13/51) | 14.8% (8/54) | 25.9% (14/54) |
+| Thrash | 39.7% | 29.7% (11/37) | 25.0% (11/44) | 32.1% (18/56) | 28.8% (19/66) | 32.1% (18/56) | 52.5% (21/40) | 24.5% (13/53) |
+| Ironclad skip | — | 24.3% (1593/6559) | 8.3% (654/7914) | 5.6% (480/8589) | 6.6% (582/8873) | 8.1% (702/8676) | 7.5% (617/8235) | 8.1% (701/8606) |
+| Acrobatics | 45.0% | 32.9% (55/167) | 45.3% (81/179) | 42.0% (89/212) | 38.8% (83/214) | 37.4% (80/214) | 17.8% (36/202) | 39.1% (84/215) |
+| Adrenaline | 76.0% | 28.0% (7/25) | 54.2% (13/24) | 48.6% (18/37) | 44.7% (17/38) | 40.5% (15/37) | 42.9% (15/35) | 37.1% (13/35) |
+| Corrosive Wave | 13.0% | 29.6% (8/27) | 62.5% (20/32) | 44.1% (15/34) | 41.2% (14/34) | 42.5% (17/40) | 20.5% (8/39) | 46.3% (19/41) |
+| Envenom | 28.1% | 31.6% (6/19) | 39.1% (9/23) | 54.3% (19/35) | 47.1% (16/34) | 43.2% (16/37) | 27.8% (10/36) | 50.0% (18/36) |
+| Grand Finale | 3.7% | 13.0% (3/23) | 9.1% (2/22) | 17.9% (7/39) | 21.1% (8/38) | 16.7% (6/36) | 34.0% (16/47) | 19.5% (8/41) |
+| Master Planner | 15.2% | 18.8% (3/16) | 48.1% (13/27) | 36.8% (14/38) | 24.4% (10/41) | 16.2% (6/37) | 25.7% (9/35) | 25.0% (9/36) |
+| Prepared | 37.7% | 31.4% (176/560) | 58.3% (361/619) | 51.7% (350/677) | 51.7% (357/691) | 52.4% (361/689) | 43.3% (300/693) | 52.3% (358/685) |
+| Silent skip | — | 24.4% (1447/5941) | 6.8% (443/6499) | 7.3% (534/7313) | 8.0% (587/7356) | 9.2% (667/7258) | 8.8% (644/7322) | 8.6% (624/7270) |
 
-Among strictly matched fights, selecting by two simulated streams improved third-stream fight clears by an estimated 5.01 percentage points for Ironclad and 10.93 for Silent. Substituting the new draft network alone moved the same metrics by −0.03 and +0.27 points. The first comparison uses extra simulations unavailable to the network at decision time.
-
-## Draft and combat
-
-Observed picks are divided by actual offers. The [community reference](spirejoy/V8_FORK_RESULTS.md) covers 30,624 Ironclad and 25,772 Silent runs. Difficulty, versions, offers and survival differ. These frequencies are diagnostics only.
-
-| Card | Community | binary | practice | parent | joint | tail | off | boost |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bloodletting | 57.3% | 34.9% (67/192) | 55.0% (121/220) | 51.4% (126/245) | 52.5% (127/242) | 51.0% (127/249) | 30.1% (74/246) | 54.1% (133/246) |
-| Juggling | 11.1% | 21.1% (47/223) | 13.9% (36/259) | 19.8% (51/258) | 16.6% (41/247) | 21.2% (57/269) | 15.1% (39/258) | 22.6% (58/257) |
-| Stoke | 49.7% | 12.5% (3/24) | 21.1% (12/57) | 28.1% (16/57) | 22.0% (13/59) | 20.3% (12/59) | 40.0% (20/50) | 25.9% (14/54) |
-| Thrash | 39.7% | 16.0% (4/25) | 42.9% (21/49) | 18.9% (10/53) | 16.3% (8/49) | 14.0% (7/50) | 43.4% (23/53) | 14.6% (7/48) |
-| Ironclad skip | — | 24.7% (1663/6741) | 8.2% (645/7878) | 5.3% (456/8541) | 6.2% (541/8748) | 6.2% (543/8815) | 5.8% (496/8515) | 6.3% (541/8628) |
-| Acrobatics | 45.0% | 38.3% (62/162) | 47.6% (81/170) | 39.4% (78/198) | 35.9% (75/209) | 30.9% (58/188) | 18.1% (38/210) | 41.2% (84/204) |
-| Adrenaline | 76.0% | 24.0% (6/25) | 60.9% (14/23) | 42.6% (20/47) | 43.1% (22/51) | 34.8% (16/46) | 47.9% (23/48) | 34.0% (16/47) |
-| Corrosive Wave | 13.0% | 28.6% (10/35) | 51.2% (21/41) | 58.7% (27/46) | 54.3% (25/46) | 59.6% (31/52) | 26.9% (14/52) | 56.9% (29/51) |
-| Envenom | 28.1% | 56.7% (17/30) | 33.3% (11/33) | 60.9% (28/46) | 51.1% (24/47) | 51.0% (26/51) | 26.1% (12/46) | 58.3% (28/48) |
-| Grand Finale | 3.7% | 20.0% (4/20) | 15.8% (3/19) | 16.1% (5/31) | 18.8% (6/32) | 22.6% (7/31) | 33.3% (12/36) | 20.0% (6/30) |
-| Master Planner | 15.2% | 34.8% (8/23) | 36.0% (9/25) | 27.5% (11/40) | 30.0% (12/40) | 23.7% (9/38) | 23.8% (10/42) | 25.6% (11/43) |
-| Prepared | 37.7% | 37.7% (211/560) | 57.3% (337/588) | 50.5% (326/646) | 50.6% (338/668) | 51.2% (338/660) | 43.0% (293/682) | 51.3% (347/676) |
-| Silent skip | — | 23.6% (1409/5965) | 5.8% (381/6526) | 7.4% (541/7311) | 8.0% (592/7395) | 8.3% (606/7328) | 8.2% (611/7410) | 8.1% (603/7442) |
-
-The fixed-menu table changes only the graph at joint offers, retaining the same network scores.
+On 99 held Act 2 menus, removing the graph changed 59 first choices. Quadrupling its weight changed one. Switching from KL to joint changed zero. Evidence for learning the same ranking without the graph remains weak. The table below holds joint offers fixed and changes the graph multiplier at inference.
 
 | Card | Menus | Off | Standard | 4× |
 | --- | --- | --- | --- | --- |
-| BLOODLETTING | 242 | 28.9% | 48.3% | 51.2% |
-| JUGGLING | 247 | 14.1% | 18.8% | 25.4% |
-| STOKE | 59 | 27.1% | 26.6% | 27.5% |
-| THRASH | 49 | 42.5% | 19.0% | 12.2% |
-| ACROBATICS | 209 | 21.3% | 37.4% | 41.7% |
-| ADRENALINE | 51 | 42.9% | 40.3% | 36.3% |
-| CORROSIVE_WAVE | 46 | 27.1% | 50.2% | 53.8% |
-| ENVENOM | 47 | 24.2% | 50.5% | 55.6% |
-| GRAND_FINALE | 32 | 28.9% | 18.7% | 24.1% |
-| MASTER_PLANNER | 40 | 20.8% | 22.7% | 23.5% |
-| PREPARED | 668 | 42.6% | 51.3% | 51.5% |
+| BLOODLETTING | 222 | 26.1% | 44.9% | 47.3% |
+| JUGGLING | 277 | 15.0% | 20.7% | 26.8% |
+| STOKE | 51 | 27.2% | 24.3% | 22.0% |
+| THRASH | 56 | 39.7% | 27.4% | 21.5% |
+| ACROBATICS | 214 | 20.9% | 36.8% | 42.9% |
+| ADRENALINE | 37 | 45.2% | 40.5% | 34.0% |
+| CORROSIVE_WAVE | 40 | 27.0% | 39.9% | 45.8% |
+| ENVENOM | 37 | 24.4% | 46.2% | 51.8% |
+| GRAND_FINALE | 36 | 28.8% | 23.8% | 26.3% |
+| MASTER_PLANNER | 37 | 22.3% | 23.1% | 26.2% |
+| PREPARED | 689 | 42.3% | 52.8% | 52.4% |
 
-Turning the graph off changed 69 of 128 first choices on fixed validation offers. Increasing the multiplier from one to four changed four. Changes in unaided card log odds along the graph direction were inconclusive for both heroes. The joint actor picked Master Planner in 12 runs and played it in four. It picked Corrosive Wave in 25 runs, played it in 16 and reused it within combat in four.
-
-The [temperature audit](spirejoy/results/graph120-margin.json) found 11 actions across seven held menus that had less than 1% probability yet outperformed the parent distribution on all three streams. For ten, the search term contributed more than the raw policy to the gap against the original first choice. This is a small outcome-selected subset. Increasing temperature reduced saturation without changing the top action. The additional combat-target variant did not produce consistent gains.
-
-Before the first Master Planner pick, the graph's discard-support group had zero, one or at least two entries on 30, 7 and 2 offers. At these same menus, average probability with the graph was 14.0%, 51.9% and 60.8%. Without it the corresponding values were 20.1%, 24.9% and 19.3%. The small groups do not establish internalization.
-
-No run among the 22,000 attempts reached the rule threshold of 0.70, even without requiring a victory. The score cut-off is uncalibrated and separate from the target share of enjoyable wins. The threshold was kept fixed.
-
-The [combat audit](spirejoy/results/graph120-joint-receipts.json) follows card instances and event order. Discard followed by productive draws and a repeated hit after exhaust are observational tests. Neither proves a causal mechanism or predicts a player rating.
+Only one of six Silent runs that picked Master Planner played it. Corrosive Wave saw play in ten of seventeen such runs and repeated use in one. Discard followed by draws and a linked hit occurred in 302 joint runs. The [combat audit](spirejoy/results/graph121-joint-receipts.json) tracks event order and instances. It does not establish which item was essential or predict a human rating.
 
 | Silent | Discard turns | Draw ≥2 after | Used | Linked hit | ≥2 linked | Runs | ≥2 fights | Fights | Clears |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| parent | 13765 | 1223 | 887 | 673 | 264 | 306 | 141 | 622 | 467 |
-| joint | 14004 | 1150 | 825 | 611 | 245 | 277 | 141 | 566 | 421 |
+| parent | 13733 | 1175 | 855 | 632 | 253 | 290 | 135 | 593 | 453 |
+| joint | 13826 | 1244 | 905 | 710 | 308 | 302 | 144 | 654 | 500 |
 
 | Actor | Fights | Burn | Hit after burn | Repeat name | Same instance | With redraw | Runs | Two consecutive |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| parent | 8975 | 8426 | 8355 | 7770 | 6058 | 5915 | 999 | 935 |
-| joint | 9138 | 8539 | 8471 | 7868 | 6138 | 5987 | 999 | 944 |
+| parent | 9051 | 8514 | 8428 | 7877 | 6219 | 6018 | 1000 | 934 |
+| joint | 9106 | 8528 | 8436 | 7898 | 6207 | 6053 | 1000 | 946 |
+
+## Can the late policy use win feedback?
+
+The [verified training forks](spirejoy/results/graph121-proof.json) yielded 12 wins from two Ironclad openings and none for Silent. Only [eight combat updates](spirejoy/results/graph121-signal.json) had directly different targets when the win term was enabled. On 46 independent Act 3 prefixes and three new streams, none of five autonomous policies won a run. These 690 continuations are separate from the floor-one panel.
+
+For the four menus with any initial forced win, evaluate each action on 12 further streams. Values below weight the new win rates by the finals policy at just the first move, with the parent acting thereafter. Outcome selection makes this a diagnostic only.
+
+| Hero | Actions | Search 0.3 | Search 1.0 | No search 0.3 | No search 1.0 | Uniform |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | 7 | 16.2760% | 14.4003% | 16.5896% | 14.4796% | 13.0952% |
+| Ironclad | 15 | <0.0001% | 0.2655% | 7.3967% | 6.8297% | 11.1111% |
+| Silent | 11 | 7.1562% | 5.7360% | 7.3880% | 4.0455% | 3.0303% |
+| Silent | 12 | 0.7305% | 5.2776% | 4.5446% | 8.7640% | 9.0278% |
+
+On the full held prefix set, first-fight clear rates give no consistent support for removing search. Differences below are percentage points against search at temperature 0.30, with paired 95% bootstrap intervals by opening. Warm uses 1.0. [Search audit](spirejoy/results/graph121-bias.json)
+
+| Hero | Starts | Mean top p | Clear first | Warm | No search | Both | Uniform |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | 34 | 93.9% | 7.8% | -0.14 [-0.41, +0.01] | -0.93 [-2.45, +0.00] | -1.18 [-3.09, +0.13] | -0.93 [-4.56, +2.21] |
+| Silent | 12 | 91.7% | 16.6% | -0.55 [-2.28, +0.55] | -0.20 [-3.99, +3.76] | +0.45 [-2.98, +3.92] | -1.14 [-5.39, +2.82] |
 
 ## Reproduction
 
-The [reproduction commands](spirejoy/GRAPH120.md#复核) run from spirejoy with the local simulator, scratch checkpoints and validated entry bank. [Verification](spirejoy/g120_release.py) checks the weights, menus, paired trials and extracted offline policies. Full research caches are local. No installation or live advisor replacement is performed.
+Run the [commands](spirejoy/GRAPH121.md#复核) from spirejoy with the local simulator, original self-play caches and verified scratch checkpoints. [Release checks](spirejoy/g121_release.py) verify weights and replay extracted policies on both heroes. Raw trajectories and full caches remain local.
