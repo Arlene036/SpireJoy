@@ -1,0 +1,7 @@
+# Scratch 125 | Whole runs before local interventions
+
+Start with the Scratch 123 joint checkpoint. Training origins are 302510000 through 302510127 for both heroes. Collect six autonomous rollouts per origin using distinct policy and combat search streams. Retain losses. Keep the earlier complete 144-menu training bank for build replay under the same parent. Each menu includes every legal action, even skip. No evaluation hand interventions go into training.
+
+Fit the two private Transformer blocks on both heroes from identical actions. Use PPO on full trajectories including choices inside combat, draft, and trainable out-of-combat decisions. Navigation remains frozen. Compare a survival-only continuation with an equally budgeted continuation that also learns from sustained joy at the same progress level. Preserve separate 128-batch win-only and two-stage scratch controls. Test scores and drawing behavior from floor one on shared fresh starts. No card targets, human labels, win replay filter, HP, deck-size or skip rewards.
+
+The survival curriculum uses completed fights, acts and full victory. The rule model accumulates each act's strongest contiguous four-fight window with defeated fights contributing zero. Report the original J and full-win threshold independently of training. Use the same trajectory data for the two fits and report the scale of each advantage. The primary check is natural full wins. Report Act 1 and 2 reach, actual resource use and recurrent effects as secondary diagnostics. No live deployment.
