@@ -1,0 +1,7 @@
+# Scratch 131 | Surviving ordinary and elite encounters in Act 2
+
+Use the same randomly founded, two-stage self-trained parent as Scratch 130. No author policy, human decisions, name-based incentives, graph compliance, deck-size, skip or remaining HP rewards. Keep JoyRM, graph, runner and thresholds fixed. Do not change the live advisor.
+
+Collect 1,536 fresh natural A10 openings per hero and another 384 per hero for diagnostics. Before scoring any branches, sample at most one Act 2 ordinary/elite combat menu per reached opening, uniformly over eligible encounters then decisions. Also sample at most one Act 2 draft per opening, uniformly over reward menus. No outcome, card identity or score criterion. Measure missing opportunities. Replay each legal action at the exact prefix with paired streams and two distinct self-trained continuations. Hold out entire openings. The forced action is never a demonstration.
+
+Compare an update using the same early training bank and frozen shared Transformer as Scratch 130 to matched updates reallocating training batches to Act 2. Compare joint progress and realized quality against progress alone, including a single-continuation control. Report standalone combat without search and full-system from-floor-one A10 outcomes on the same new 1,000 seeds per hero. Report paired uncertainty, search dependence, actual conversions, draft distributions and graph ablation. No selecting weights based on test results. Victory remains full victory. A proxy joy win requires victory and J >= 0.70.
