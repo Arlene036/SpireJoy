@@ -121,7 +121,9 @@ def main(workers):
                 "menu": key[:5],
                 "actor": key[5],
                 "action": key[6],
-                "choices": {str(a): c for a, c in Counter(r[1] for r in v).items()},
+                "action_counts": {
+                    str(a): c for a, c in Counter(r[1] for r in v).items()
+                },
                 "paths": len({r[5] for r in v}),
                 "boss": sum(r[2] for r in v),
                 "wins": sum(r[3] for r in v),
