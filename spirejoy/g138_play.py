@@ -1,0 +1,150 @@
+"""Freeze guard's runtime and change only the two private Transformer towers."""
+
+import sys
+import zlib
+from pathlib import Path
+from unittest.mock import patch
+
+if __name__ in ("__main__", "__mp_main__"):
+    from g57_uid import install
+
+    install()
+
+import g67_eval
+import g91_eval as runner
+import g124_play as stamps
+import g130_play as template
+import g137_play as prev
+from g53_screen import execute
+from g65_play import Actor
+from g138_bank import TEST
+from g138_runner import BIN
+from v8_collect import digest
+
+BASE = Path("runs/g138")
+REF = prev.REF
+NEW = ("local", "bridge", "context", "joint")
+NAMES = ("guard", *NEW)
+NORMAL = (*REF, *NAMES)
+PROBES = {"mute": 0, "louder": 4}
+ARMS = {
+    k: Actor("joint" if k in PROBES else k, horizon="long") for k in (*NORMAL, *PROBES)
+}
+PAIRS = [
+    ("practice", "binary"),
+    ("joint", "binary"),
+    ("joint", "practice"),
+    ("joint", "guard"),
+    ("joint", "context"),
+    ("joint", "bridge"),
+    ("joint", "local"),
+    ("bridge", "local"),
+    ("context", "local"),
+    ("joint", "mute"),
+    ("louder", "joint"),
+    ("local", "guard"),
+]
+
+
+def gains(k):
+    return [1000000] * 2
+
+
+def folder(a):
+    if a.arm in (*REF, "guard"):
+        return prev.folder(a)
+    if a.arm not in NEW:
+        raise ValueError(a)
+    return BASE / a.arm / "fitted"
+
+
+def settings(k, h, s, audit=True):
+    if k in (*REF, "guard"):
+        c, e = prev.settings(k, h, s, audit)
+    else:
+        with patch.multiple(template, ARMS=ARMS, folder=folder):
+            c, e = template.settings(k, h, s, audit)
+    c[0] = BIN
+    if k in PROBES:
+        e["SPIRE_RELATION"] = str(folder(ARMS[k]) / (k + ".json"))
+    return c, e
+
+
+def stamp(k):
+    if len(set(TEST)) != 1000 or min(TEST) <= max(prev.TEST):
+        raise ValueError("overlap")
+    config = settings(k, "Silent", 0)
+    root = folder(ARMS[k])
+    with patch.multiple(
+        stamps, ARMS=ARMS, folder=lambda _: root, settings=lambda *_: config
+    ):
+        out = stamps.stamp(k)
+    out["code"].update(
+        {
+            p: digest(Path(p))
+            for p in (
+                "g138_play.py",
+                "g138_bank.py",
+                "g137_play.py",
+                "GRAPH138_PLAN.md",
+                "g138_runner.py",
+                "g130_play.py",
+            )
+        }
+    )
+    return out
+
+
+def path(k, h, s):
+    return BASE / "events" / k / f"{h}-{s}.z"
+
+
+def file(k):
+    return BASE / (k + ".jsonl")
+
+
+def replay(job):
+    k, h, s = job
+    if s not in TEST:
+        raise ValueError("wrong opening")
+    proc = execute(*settings(k, h, s))
+    with patch.object(g67_eval, "execute", return_value=proc):
+        data = g67_eval.replay(job, settings, ARMS)
+    import json
+
+    plain = json.loads(proc.stdout)["plain138"]
+    if [r[0] for r in plain] != [r[0] for r in data["context57"]]:
+        raise ValueError("missing graph-free observation")
+    data["plain138"] = plain
+    dst = path(k, h, s)
+    tmp = dst.with_suffix(".tmp")
+    tmp.write_bytes(zlib.compress(proc.stdout, 1))
+    tmp.replace(dst)
+    data["event_hash"] = digest(dst)
+    return data
+
+
+def scope():
+    return patch.multiple(
+        runner,
+        ARMS=ARMS,
+        BASE=BASE,
+        TEST=TEST,
+        settings=settings,
+        stamp=stamp,
+        replay=replay,
+    )
+
+
+def read(k):
+    with scope():
+        return runner.read(k)
+
+
+if __name__ == "__mp_main__":
+    scope().start()
+elif __name__ == "__main__":
+    with scope():
+        for k in sys.argv[2:] or ARMS:
+            path(k, "Silent", 0).parent.mkdir(parents=True, exist_ok=True)
+            runner.play(k, int(sys.argv[1]))
