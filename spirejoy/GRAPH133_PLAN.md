@@ -1,0 +1,10 @@
+# Scratch 133 | Preserve independent combat while improving search
+
+The common initial policy is the self-trained parent from Scratch 132. Reproduce the identical joint build update. The no-combat-update reference (fixed) is also the combat anchor. All cells use exactly the same mixed early and Act 2 fork outcomes, random order, search offsets, separate JoyRM, directed knowledge graph, frozen shared block, 276 Adam steps and 30,720 replay states. No author weights, human actions, incentives for specific cards, graph obedience, HP, deck size or skipping. Keep the live assistant unchanged.
+
+Use searched logits for the combat fork objective and raw network logits for the combat replay objective. Cross two switches.
+
+* Replay target from the frozen parent with search (branch) or without it (anchor). The latter protects the standalone policy without asking it to absorb the search offset.
+* Original joint fork target or limit the change relative to the parent searched policy to a factor of three in either direction before normalizing (limit). This restricts the odds change to a factor of nine. It does not remove any legal action from rollout or inference.
+
+Use both switches for the primary policy (guard). Require an exact reproduction of branch, previously trained. Also evaluate the previous aligned model as a failure control, the fixed reference, binary and the initial two-stage recipe. Use 1,000 new paired A10 starts per hero per configuration. Disable search separately for all four cells, fixed and aligned. The main question is whether guard improves independent Act 1 clears over branch while matching or improving searched Act 2 performance versus fixed. Report paired differences and intervals, not equivalence from a null result. Use a fresh sample of 512 openings per hero with two continuations from every reached Act 2 entry for conditional estimates. Keep test states out of learning. Report full wins, proxy joy wins (full victory and J >= .70), receipt of effects, repeated engines, draft distribution and graph ablation. Track last-act vs whole-run J as a separate diagnostic. No threshold changes.
