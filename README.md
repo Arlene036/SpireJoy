@@ -1,12 +1,12 @@
-# SpireJoy · Scratch 136
+# SpireJoy · Scratch 137
 
-An offline A10 policy for Ironclad and Silent. Two Transformer towers learn deck building and combat from paired simulated continuations. The independent rule model measures the interactions realized in each fight. A directed graph adjusts the ranking of card offers.
+An offline A10 policy for Ironclad and Silent. Two Transformer towers learn deck building and combat from paired simulated continuations. An independent rule model measures interactions realized in combat. A directed graph adjusts the ranking of card offers.
 
-**Research status.** The primary policy cleared Act 2 in 16 of 1,000 Ironclad runs and 1 of 1,000 Silent runs. None of the 13 configurations cleared a full run. The 24,608 training continuations contained zero victories. Removing the explicit victory term produced identical weights across all 47 tensors. No policy has passed the release criteria.
+**Research status.** The main policy won zero of 1,000 full runs for each hero. Across the matched four-policy comparison, adding the second encounter reduced Act 1 clearance by 2.30 percentage points for Ironclad and 1.55 for Silent. No policy was installed in the live assistant.
 
-[Matched interventions](spirejoy/results/graph136-boundary.json) found two decisions in one selected diagnostic run where actions with nearly identical immediate outcomes had very different chances of winning the next fight. These conditional replays are excluded from training and headline win rates.
+**Interpreting the results.** Turning off the graph changed the top choice in 3,017 of 8,659 Ironclad and 2,270 of 7,180 Silent menus. The graph can alter the ranking among cards while leaving the probability of skipping unchanged. In a [post hoc check](spirejoy/results/graph137-follow.json) of one training opening, the highest-ranked pick led to six wins in 64 fresh continuations. Skipping led to 18. These conditional wins are excluded from full-run results.
 
-[Detailed evaluation in Chinese](spirejoy/GRAPH136.md) · [Study design](spirejoy/GRAPH136_PLAN.md) · [Paired results](spirejoy/results/graph136.json) · [Trainer](spirejoy/g136_train.py) · [Training record](spirejoy/results/graph136-training.json)
+[Detailed evaluation in Chinese](spirejoy/GRAPH137.md) · [Study design](spirejoy/GRAPH137_PLAN.md) · [Paired results](spirejoy/results/graph137.json) · [Trainer](spirejoy/g137_train.py) · [Training record](spirejoy/results/graph137-training.json)
 
 ## Policy architecture
 
@@ -63,12 +63,14 @@ One bracket = one token. Build and Combat are separate decision snapshots.
                  │          │                     │
              Four matched continuations per action under frozen guard
                  └──── Terminal record → Independent rule model ────┘
-                 Boss clear · Boss joy · Next three fights · Victory
+                 Score(boss)           Score(next encounter)
+                           ╲         50/50        ╱
                                       │
-                          Bounded action targets
+                          Action distributions
                        ╱                        ╲
               Build KL (50%)              Combat KL (25%)
-                                          Raw policy retention KL (25%)
+                                          Raw retention KL (12.5%)
+                                          Raw action target KL (12.5%)
 ~~~
 
 Both heroes use the same parameters. All 47 tensors originate from [random initialization](spirejoy/results/graph103-origin.json). This update trains 14 parameter tensors per tower from a self-trained starting point. It freezes the shared block, navigation and graph. No external policy weights, human decisions or player ratings are used.
@@ -84,82 +86,83 @@ J=\mathrm{mean}_b(0.35 B_b+0.30 C_b+0.20 F_b+0.15 E_b),
 \qquad R_1=J/2,\quad R_2=(J+W)/2.
 $$
 
-The [sampler](spirejoy/g136_bank.py) starts with 8,192 natural runs for training and 2,048 for diagnostics per hero. It branches at boss battles and their preceding reward menus. Every legal action gets four paired continuations under the frozen starting policy. The trainer uses all outcomes, including losses. Each action receives a terminal score
+The [sampler](spirejoy/g137_bank.py) collects 8,192 training and 2,048 diagnostic openings per hero. Additional attempts at failed encounters are allowed only during training and diagnostic collection. Each selected decision includes every legal action, with four matched continuations per action under the starting policy.
+
+The final update uses two consecutive fights. The first is the target boss and the second is the next encounter. In Act 3 the second encounter is the final boss. A missing encounter scores zero. The clear indicator $c_i$ and battle score $J_i$ give the local return
 
 $$
-Q=0.35 B_* + 0.20 J_* + 0.20L + 0.25W.
+s_i=0.70c_i+0.30J_i,\qquad Q=(s_1+s_2)/2.
 $$
 
-$B_*$ denotes a target boss clear and $J_*$ is that battle’s rule score. Both are zero if the policy fails to reach the battle. $L$ averages the next three clear indicators weighted by $(1+J_i)/2$, counting missing fights as zero on a loss and shortening the window on a win. $W$ denotes full victory.
-
-The [target distribution](spirejoy/g134_target.py) tilts the starting policy toward higher returns and grants additional mass to alternatives that improve in both pairs of streams. Total variation from the starting distribution is bounded by 0.12. These frozen targets train the private towers for 256 Adam steps. The final term preserves the raw combat policy when search is absent.
+The [distribution target](spirejoy/g129_objective.py) shifts probability toward higher returns. Alternatives get extra mass if they outperform the original distribution in both disjoint pairs of continuations. Build and searched combat targets limit total variation from the starting distribution to 0.12. The raw target uses the starting combat network without the search offset or the final cap. The two towers share a schedule of 192 Adam updates, including 64 per act. The main model fits the fixed targets with
 
 $$
-\mathcal L=0.50 D_{\rm KL}(T_B\Vert\pi_{\rm build})
-+0.25 D_{\rm KL}(T_C\Vert\pi_{\rm combat+search})
-+0.25 D_{\rm KL}(\pi_{\rm raw,initial}\Vert\pi_{\rm raw}).
+\begin{aligned}
+\mathcal L={}&0.50 D_{\rm KL}(T_B\Vert\pi_{\rm build})
++0.25 D_{\rm KL}(T_C\Vert\pi_{\rm combat+search})\\
+&+0.125 D_{\rm KL}(\pi_{\rm raw,initial}\Vert\pi_{\rm raw})
++0.125 D_{\rm KL}(T_R\Vert\pi_{\rm raw}).
+\end{aligned}
 $$
 
 ## Independent A10 results
 
-Each configuration uses the same 1,000 held-out openings per hero. Joy wins require full victory and a run score of at least 0.70. A dash indicates an undefined rate. These are rule scores. Human enjoyment and transfer to human players remain unmeasured.
+Each policy plays the same 1,000 fresh openings per hero with no restarts. A joy win requires full victory and a run score of at least 0.70. A dash marks an undefined rate. These are rule scores. Human enjoyment and transfer to human players remain unmeasured.
 
-* **binary** and **practice** use win-only and two-stage training with different budgets.
-* **guard** is the common starting policy. **first** is a reference trained on first-use decisions.
-* **reverse** is the primary model. It learns from the last boss back to Act 1. **shuffle** randomly permutes the same batches. **local** removes the explicit victory term. **soft** halves the training search offset.
+* **tandem** uses both encounters and the new raw combat target. **span** uses both encounters with raw retention alone. **immediate** and **rawone** are their respective single-encounter controls for span and tandem.
+* **guard** is the shared starting point. **reverse** is a comparison policy trained in reverse stage order.
+* **binary** and **practice** are win-only and two-stage references with different budgets.
 * The suffixes `_net` and `_half` remove or halve combat search at inference.
 
 | Hero | Policy | Boss1 | Act1 | Boss2 | Act2 | Boss3 | Wins | Rate | Joy/win | Joy/run | Mean-J |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | binary | 325 | 92 | 7 | 2 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.1941 |
-| Ironclad | practice | 480 | 183 | 29 | 4 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2331 |
-| Ironclad | first | 580 | 243 | 60 | 18 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2565 |
-| Ironclad | guard | 583 | 259 | 60 | 9 | 5 | 0/1,000 | 0.0% | — | 0.0% | 0.2556 |
-| Ironclad | shuffle | 582 | 247 | 55 | 11 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.2560 |
-| Ironclad | reverse | 574 | 248 | 57 | 16 | 6 | 0/1,000 | 0.0% | — | 0.0% | 0.2568 |
-| Ironclad | local | 574 | 248 | 57 | 16 | 6 | 0/1,000 | 0.0% | — | 0.0% | 0.2568 |
-| Ironclad | soft | 591 | 272 | 51 | 13 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.2563 |
-| Ironclad | guard_net | 311 | 75 | 6 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2118 |
-| Ironclad | reverse_net | 291 | 59 | 1 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2064 |
-| Ironclad | guard_half | 536 | 233 | 54 | 16 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2488 |
-| Ironclad | reverse_half | 543 | 248 | 55 | 9 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2493 |
-| Ironclad | soft_half | 544 | 232 | 60 | 11 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.2492 |
-| Silent | binary | 216 | 43 | 7 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2184 |
-| Silent | practice | 307 | 90 | 8 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2760 |
-| Silent | first | 488 | 133 | 20 | 3 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2946 |
-| Silent | guard | 479 | 151 | 13 | 1 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2925 |
-| Silent | shuffle | 483 | 166 | 21 | 2 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2897 |
-| Silent | reverse | 470 | 150 | 14 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2871 |
-| Silent | local | 470 | 150 | 14 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2871 |
-| Silent | soft | 470 | 154 | 25 | 3 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2847 |
-| Silent | guard_net | 223 | 45 | 2 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2541 |
-| Silent | reverse_net | 214 | 31 | 1 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2477 |
-| Silent | guard_half | 471 | 155 | 21 | 5 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2904 |
-| Silent | reverse_half | 470 | 147 | 13 | 2 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2869 |
-| Silent | soft_half | 471 | 147 | 17 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2856 |
+| Ironclad | binary | 320 | 77 | 12 | 3 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.1988 |
+| Ironclad | practice | 477 | 192 | 29 | 9 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2361 |
+| Ironclad | reverse | 578 | 251 | 47 | 7 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2558 |
+| Ironclad | guard | 607 | 282 | 67 | 10 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2605 |
+| Ironclad | immediate | 586 | 273 | 54 | 13 | 5 | 0/1,000 | 0.0% | — | 0.0% | 0.2603 |
+| Ironclad | span | 582 | 240 | 53 | 13 | 5 | 0/1,000 | 0.0% | — | 0.0% | 0.2588 |
+| Ironclad | rawone | 585 | 266 | 49 | 13 | 7 | 0/1,000 | 0.0% | — | 0.0% | 0.2611 |
+| Ironclad | tandem | 583 | 253 | 59 | 8 | 4 | 0/1,000 | 0.0% | — | 0.0% | 0.2579 |
+| Ironclad | guard_net | 318 | 93 | 7 | 2 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2134 |
+| Ironclad | tandem_net | 314 | 65 | 7 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2142 |
+| Ironclad | guard_half | 605 | 258 | 62 | 18 | 4 | 0/1,000 | 0.0% | — | 0.0% | 0.2609 |
+| Ironclad | tandem_half | 585 | 260 | 64 | 16 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2563 |
+| Silent | binary | 213 | 40 | 6 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2163 |
+| Silent | practice | 297 | 78 | 3 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2749 |
+| Silent | reverse | 444 | 144 | 14 | 2 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2812 |
+| Silent | guard | 462 | 154 | 16 | 1 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2931 |
+| Silent | immediate | 447 | 150 | 9 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2917 |
+| Silent | span | 453 | 141 | 12 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2895 |
+| Silent | rawone | 442 | 149 | 11 | 2 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2893 |
+| Silent | tandem | 444 | 127 | 12 | 2 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2880 |
+| Silent | guard_net | 203 | 30 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2504 |
+| Silent | tandem_net | 206 | 34 | 1 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2495 |
+| Silent | guard_half | 455 | 134 | 11 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2933 |
+| Silent | tandem_half | 449 | 132 | 13 | 2 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2897 |
 
 ## Card offers
 
 Each cell counts picks divided by offers. Skip uses all reward menus. The [community data](spirejoy/V8_FORK_RESULTS.md) cover standard solo A10 games on v0.111.0 and serve only as a descriptive comparison. The policies see different menus as their fights diverge.
 
-| Reward menu | Community | binary | guard | shuffle | reverse | soft |
+| Reward menu | Community | binary | practice | guard | reverse | tandem |
 | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad · Bloodletting | 57.3% (7557/13184) | 41.8% (76/182) | 47.8% (108/226) | 53.3% (120/225) | 55.8% (120/215) | 53.3% (122/229) |
-| Ironclad · Juggling | 11.1% (1571/14151) | 24.2% (50/207) | 12.3% (35/284) | 12.1% (32/264) | 15.0% (40/267) | 13.3% (35/263) |
-| Ironclad · Stoke | 49.7% (2782/5602) | 25.0% (8/32) | 21.1% (12/57) | 16.7% (9/54) | 28.1% (18/64) | 35.2% (19/54) |
-| Ironclad · Thrash | 39.7% (2213/5572) | 25.0% (6/24) | 23.9% (16/67) | 18.6% (13/70) | 25.0% (17/68) | 28.2% (20/71) |
-| Ironclad · Skip | — | 24.2% (1612/6663) | 12.4% (1091/8780) | 11.4% (984/8649) | 12.2% (1049/8620) | 12.3% (1075/8752) |
-| Silent · Acrobatics | 45.0% (4977/11060) | 35.8% (57/159) | 41.0% (89/217) | 33.9% (77/227) | 33.0% (72/218) | 36.5% (73/200) |
-| Silent · Adrenaline | 76.0% (3707/4877) | 35.7% (5/14) | 44.7% (17/38) | 44.2% (19/43) | 54.5% (18/33) | 55.3% (21/38) |
-| Silent · Corrosive Wave | 13.0% (617/4748) | 52.2% (12/23) | 44.7% (17/38) | 47.9% (23/48) | 34.3% (12/35) | 44.7% (17/38) |
-| Silent · Envenom | 28.1% (1372/4886) | 43.5% (10/23) | 41.9% (18/43) | 35.0% (14/40) | 35.6% (16/45) | 56.5% (26/46) |
-| Silent · Grand Finale | 3.7% (183/4907) | 8.0% (2/25) | 15.6% (5/32) | 20.6% (7/34) | 18.8% (6/32) | 27.0% (10/37) |
-| Silent · Master Planner | 15.2% (736/4847) | 23.5% (4/17) | 15.8% (6/38) | 11.9% (5/42) | 16.7% (7/42) | 27.3% (9/33) |
-| Silent · Prepared | 37.7% (12205/32390) | 36.5% (199/545) | 48.7% (310/636) | 48.4% (311/642) | 48.0% (312/650) | 46.6% (313/672) |
-| Silent · Skip | — | 23.9% (1426/5977) | 12.9% (967/7473) | 15.1% (1138/7529) | 14.8% (1089/7364) | 15.0% (1112/7411) |
+| Ironclad · Bloodletting | 57.3% (7557/13184) | 40.2% (96/239) | 53.3% (128/240) | 49.0% (149/304) | 53.5% (146/273) | 51.0% (151/296) |
+| Ironclad · Juggling | 11.1% (1571/14151) | 19.9% (42/211) | 18.6% (44/237) | 15.9% (44/276) | 13.3% (36/270) | 15.9% (44/276) |
+| Ironclad · Stoke | 49.7% (2782/5602) | 28.6% (8/28) | 19.5% (8/41) | 23.7% (14/59) | 23.7% (14/59) | 23.3% (14/60) |
+| Ironclad · Thrash | 39.7% (2213/5572) | 0.0% (0/26) | 27.3% (12/44) | 28.6% (16/56) | 24.4% (11/45) | 25.0% (14/56) |
+| Ironclad · Skip | — | 23.2% (1546/6663) | 8.1% (646/7971) | 11.5% (1015/8850) | 11.9% (1023/8576) | 12.5% (1085/8659) |
+| Silent · Acrobatics | 45.0% (4977/11060) | 35.0% (69/197) | 51.9% (108/208) | 35.6% (94/264) | 35.4% (92/260) | 37.6% (97/258) |
+| Silent · Adrenaline | 76.0% (3707/4877) | 15.0% (3/20) | 54.2% (13/24) | 48.6% (17/35) | 50.0% (15/30) | 34.5% (10/29) |
+| Silent · Corrosive Wave | 13.0% (617/4748) | 10.0% (2/20) | 53.8% (14/26) | 43.8% (21/48) | 46.9% (23/49) | 35.0% (14/40) |
+| Silent · Envenom | 28.1% (1372/4886) | 42.9% (9/21) | 45.2% (14/31) | 41.2% (14/34) | 46.8% (22/47) | 38.9% (14/36) |
+| Silent · Grand Finale | 3.7% (183/4907) | 26.7% (4/15) | 34.4% (11/32) | 19.5% (8/41) | 33.3% (13/39) | 19.4% (6/31) |
+| Silent · Master Planner | 15.2% (736/4847) | 13.6% (3/22) | 10.7% (3/28) | 28.9% (11/38) | 27.0% (10/37) | 14.3% (6/42) |
+| Silent · Prepared | 37.7% (12205/32390) | 34.8% (183/526) | 55.7% (307/551) | 46.9% (300/640) | 46.5% (283/608) | 42.6% (260/611) |
+| Silent · Skip | — | 23.2% (1381/5956) | 6.7% (431/6401) | 13.2% (968/7356) | 13.9% (1010/7271) | 14.0% (1006/7180) |
 
 ## Verification
 
-[Held-out actions](spirejoy/results/graph136-diagnostics.json) · [Boss restarts](spirejoy/results/graph136-replay.json) · [Battle evidence](spirejoy/results/graph136-events.json) · [First legal use](spirejoy/results/graph136-startup.json) · [Policy parity](spirejoy/results/graph136-audit.json) · [Tests](spirejoy/test_boss136.py)
+[Held-out actions](spirejoy/results/graph137-diagnostics.json) · [Boss restarts](spirejoy/results/graph137-replay.json) · [Action replication](spirejoy/results/graph137-confirm.json) · [Battle evidence](spirejoy/results/graph137-events.json) · [First legal use](spirejoy/results/graph137-startup.json) · [Policy parity](spirejoy/results/graph137-audit.json) · [Tests](spirejoy/test_pair137.py)
 
-Run the commands at the end of the [report](spirejoy/GRAPH136.md) inside the spirejoy directory with the local simulator, self-trained checkpoints and their manifests. Git contains the code and aggregate results. The offline research package runs separately from the live assistant.
+Run the commands at the end of the [report](spirejoy/GRAPH137.md) inside the spirejoy directory with the local simulator, self-trained checkpoints and their manifests. Git contains the code and aggregate results. The offline research package runs separately from the live assistant.
