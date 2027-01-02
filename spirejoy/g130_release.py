@@ -83,7 +83,8 @@ def main():
     verify(data["code"])
     verify(data["analysis"])
     for tag, sha in data["tables"].items():
-        if digest(file("-" + tag)) != sha:
+        name = "choices" if tag == "choices_table" else tag
+        if digest(file("-" + name)) != sha:
             raise ValueError("table drift")
     for tag, field in (
         ("-graph", "files"),
@@ -115,7 +116,7 @@ def main():
             *[
                 file("-" + tag)
                 for tag in data["tables"]
-                if tag not in ("usage", "audit", "choices")
+                if tag not in ("usage", "audit", "choices_table")
             ],
         ],
     )

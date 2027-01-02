@@ -121,7 +121,7 @@ def main():
     }
     out["audit"] = out["tables"]["audit"]
     with patch.multiple(report, ACTORS=KEYS, PRIMARY=PRIMARY, PAIRS=play.PAIRS):
-        out["tables"]["choices"] = save("-choices", report.draft(games, files))
+        out["tables"]["choices_table"] = save("-choices", report.draft(games, files))
     with patch.multiple(
         report.graph, read=lambda _: games[PRIMARY], file=lambda _: play.file(PRIMARY)
     ):
