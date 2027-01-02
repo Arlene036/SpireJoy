@@ -1,0 +1,9 @@
+# Scratch 139 · Separating training from combat search
+
+Frozen before evaluation. Keep the two-stage scratch ancestry, A10, stream 41, temperatures, all original reward definitions, the 138 training partition, minibatches and number of updates. Use no test runs for training. Reproduce the original 138 joint tensors as the uncentered control. Both fits update the private build and combat blocks. Check exact equality of the resulting combat tensors.
+
+- local uses original labels and the original search. bridge changes only the search.
+- context subtracts the mean of all cyclic rotations of training returns among legal cards, with common feasibility shrinkage of the conditional distribution. Keep the original target take probability. joint combines this training change and the new search and is the primary candidate, regardless of results.
+- Compare binary, practice and guard with their original settings. mute and louder disable or quadruple the learned graph input of joint while retaining fixed graph ranking.
+- Compare 4 + 4 × 3 with 4 + 4 × 2 × 1 + 2 × 2 turn trials per action per world before early terminations. Instead of choosing one path immediately, look ahead two turns on each of four candidates and then two more on the leader. Hidden worlds, legal actions, three worlds and search offset scale unchanged. No claim of equal wall time.
+- Report paired changes across 4 × 250 previously unused openings per hero starting at 335100000, 335300000, 335500000 and 335700000. Primary outcomes are wins and wins with rule mean at least 0.70. Conditional rate undefined without wins. Also report progression, consecutive conversions, graph response, actual activation, reward saturation and opening-paired uncertainty. Check frozen-controller search on additional disjoint examples. No promotion based on a diagnostic.
