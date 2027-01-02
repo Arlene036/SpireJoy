@@ -1,15 +1,14 @@
-# SpireJoy · Scratch 131
+# SpireJoy · Scratch 132
 
-A two-tower A10 research policy for Ironclad and Silent. It learns on matched legal-action continuations from opening and mid-run states. The directed graph ranks draft options. A separate deterministic reward model scores observed combat effects at the end of a run.
+An offline A10 policy for Ironclad and Silent. The build and combat towers share a Transformer block. The directed knowledge graph reorders draft candidates without changing total take mass. A separate rule-based reward model scores recorded combat after each run.
 
-**Research checkpoint.** No full victories in 22,000 rollouts across 11 configurations. The primary model cleared Act 1 on 243/1,000 Ironclad and 140/1,000 Silent starts. Only 12 and 1 reached Act 3. No configuration reached the proxy joy-win target. The model has not been deployed.
+**Research checkpoint.** The primary policy (aligned) cleared Act 1 on 270/1,000 Ironclad starts and 136/1,000 Silent starts. Neither hero finished a run. Disabling combat search reduced both Act 1 counts to zero. The only full victory across 26,000 paired simulations came from the initial two-stage Silent control. Its mean rule score was 0.487, below the 0.70 threshold. None of the configurations produced a proxy joy win.
 
-An exploratory [tower swap](spirejoy/results/graph131-swap.json) at the same 105 Ironclad and 48 Silent Act 2 entries found a decrease of 0.20 and 0.32 fights cleared on average when switching to the updated combat tower, averaging over both build towers. On 152 held-out draft menus, removing the graph changed 83 top choices. This measures decision sensitivity. It does not establish a better outcome or internalization of the graph.
+On 64 matched Silent Act 2 entries, aligned cleared 0.25 fewer fights on average than mixed (paired 95% interval −0.49 to −0.03). The main risk is search dependence. Keep this checkpoint offline.
 
-[Study](spirejoy/GRAPH131.md) · [Training](spirejoy/results/graph131-training.json) · [Paired runs](spirejoy/results/graph131.json) · [Act 2 restarts](spirejoy/results/graph131-entry.json) · [Draft](spirejoy/results/graph131-choices.json) · [Fixed states](spirejoy/results/graph131-diagnostics.json)
+[Model and results](spirejoy/GRAPH132.md) · [Victory replay](spirejoy/GRAPH132_WINS.md) · [Study plan](spirejoy/GRAPH132_PLAN.md) · [Factorial estimates](spirejoy/results/graph132-factor.json) · [Paired outcomes](spirejoy/results/graph132.json) · [Training](spirejoy/results/graph132-training.json)
 
 ## Policy
-
 ~~~text
 One bracket = one token. Build and Combat are separate decision snapshots.
 
@@ -57,109 +56,114 @@ One bracket = one token. Build and Combat are separate decision snapshots.
                   Rank each legal option with paired simulated outcomes
                   Frozen during the current update
 
- TRAINING     all actions at sampled decisions, paired continuations
-                   │                                      │
-         Draft target from rollouts           Combat target from rollouts
-                   │                                      │
-           KL with graph bias                    KL before search  ──────┐
-                   │                                      │              │
-           Build block + head                    Combat block + head     │
-                                                                         │
-                            Frozen parent search on 30,720 states ── KL ─┘
+ TRAINING    same legal-action outcomes, independent rule-based JoyRM
+                        │                            │
+              Draft target KL (50%)        Branch target KL (25%)
+                        │                  Replay teacher KL (25%)
+                        │                            │
+               Build logits + graph           Combat student logits
+                                                  z + switch × b
+                                      switch separately for each KL
 ~~~
 
-The 47 starting tensors were randomly initialized. The training lineage used terminal J/2 for 64 batches and (J + W)/2 for 64 batches before additional self-play. W denotes full victory. J averages capped effective burst (35%), realized resource chains (30%), productive extra draw (20%) and supported reuse (15%). Neither the author’s weights nor human action labels are used. There is no reward for particular cards, graph agreement, skipping, small decks or remaining HP.
+All 47 initial tensors were randomized. The first 64 batches used J/2, then 64 used (J + W)/2. W denotes full victory. J averages effective burst (35%), realized resource chains (30%), productive extra draw (20%) and supported reuse (15%) over fights. No third-party policy weights, human actions or card-specific incentives. Remaining HP, deck size, skipping and graph agreement are excluded from reward.
 
-## Learning
+## Combat objectives
 
-The shared block and route policy stay frozen. The two private blocks, final norms and action heads train jointly. Each of 276 Adam updates uses 16 draft and 8 combat decisions. Half come from the common training bank. The other half sample four continuations per option. Combat training also distills search on 30,720 additional decisions. Loss weights are 50% draft KL, 25% combat KL and 25% search distillation KL. The combat student sees no search term during optimization.
+The shared block and navigation remain frozen. The two private blocks, final norms and action heads train jointly. All four cells use the same paired outcomes, 30,720 extra search distributions, 276 Adam steps and identical minibatches. The build tensors match exactly after training. Search changes the distribution used to fit the student. A logged offset b comes from the parent search. At inference, search runs again at the current state.
 
-| Actor | Role |
-| --- | --- |
-| binary | Randomly founded victory-only reference with a different effective optimization budget |
-| practice | Two-stage self-play reference |
-| parent | Common pre-update policy |
-| dense | Six-stream fork and search-distillation reference |
-| early | Common bank only, with four streams for the second half |
-| solo | Act 2 samples in the second half, parent continuations |
-| mixed | Primary policy, Act 2 samples with two self-trained continuation policies |
-| progress | Same states and mixed continuations, omitting combat quality from branch returns |
+| Actor | Fork student | Replay student | Evaluation role |
+| --- | --- | --- | --- |
+| binary | — | — | Victory-only baseline, different effective update count |
+| practice | — | — | Initial two-stage policy |
+| parent | — | — | Common self-trained starting point |
+| fixed | — | — | Updated build with unchanged parent combat |
+| mixed | z | z | Matched control |
+| branch | z + b | z | Fork adjustment only |
+| replay | z | z + b | Replay adjustment only |
+| aligned | z + b | z + b | Primary treatment |
 
-## Independent A10 outcomes
+## Independent evaluation
 
-Each row uses the same 1,000 new openings for that hero. Boss columns are arrivals. Act columns are clears. A proxy joy win requires a full win and J ≥ 0.70. The share among wins is undefined with zero wins. These are simulator measures. No human preference evaluation was conducted.
-
-| Hero | Policy | Boss1 | Act1 | Boss2 | Act2 | Boss3 | Wins | Rate | Joy/win | Joy/run | Mean-J |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | binary | 316 | 85 | 8 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1891 |
-| Ironclad | practice | 457 | 167 | 26 | 6 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.2303 |
-| Ironclad | parent | 582 | 249 | 54 | 14 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2530 |
-| Ironclad | dense | 614 | 258 | 54 | 11 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2525 |
-| Ironclad | early | 602 | 232 | 45 | 10 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2515 |
-| Ironclad | solo | 617 | 237 | 50 | 14 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2495 |
-| Ironclad | mixed | 608 | 243 | 49 | 12 | 4 | 0/1,000 | 0.0% | — | 0.0% | 0.2489 |
-| Ironclad | progress | 596 | 220 | 45 | 10 | 5 | 0/1,000 | 0.0% | — | 0.0% | 0.2419 |
-| Silent | binary | 196 | 34 | 4 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2140 |
-| Silent | practice | 314 | 75 | 10 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2793 |
-| Silent | parent | 464 | 132 | 13 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2883 |
-| Silent | dense | 449 | 132 | 16 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2842 |
-| Silent | early | 449 | 129 | 9 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2866 |
-| Silent | solo | 440 | 139 | 14 | 2 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.2876 |
-| Silent | mixed | 446 | 140 | 18 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2887 |
-| Silent | progress | 456 | 139 | 19 | 2 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2803 |
-
-### Combat search disabled
+Each row represents 1,000 new starts per hero, paired across configurations. Boss columns count arrivals. Act columns count clears. A proxy joy win requires full victory and mean J ≥ 0.70. A dash denotes an undefined share. No human ratings were collected.
 
 | Hero | Policy | Boss1 | Act1 | Boss2 | Act2 | Boss3 | Wins | Rate | Joy/win | Joy/run | Mean-J |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | parent_net | 297 | 72 | 8 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2090 |
-| Ironclad | dense_net | 244 | 44 | 1 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1959 |
-| Ironclad | mixed_net | 224 | 32 | 1 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1897 |
-| Silent | parent_net | 205 | 33 | 1 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2473 |
-| Silent | dense_net | 147 | 13 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2376 |
-| Silent | mixed_net | 129 | 9 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2277 |
+| Ironclad | binary | 314 | 87 | 11 | 1 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1891 |
+| Ironclad | practice | 471 | 180 | 38 | 4 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.2345 |
+| Ironclad | parent | 600 | 259 | 57 | 12 | 4 | 0/1,000 | 0.0% | — | 0.0% | 0.2560 |
+| Ironclad | fixed | 610 | 286 | 59 | 16 | 4 | 0/1,000 | 0.0% | — | 0.0% | 0.2601 |
+| Ironclad | mixed | 577 | 243 | 55 | 4 | 3 | 0/1,000 | 0.0% | — | 0.0% | 0.2496 |
+| Ironclad | branch | 582 | 241 | 40 | 6 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2508 |
+| Ironclad | replay | 595 | 249 | 50 | 10 | 2 | 0/1,000 | 0.0% | — | 0.0% | 0.2526 |
+| Ironclad | aligned | 589 | 270 | 52 | 4 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2528 |
+| Silent | binary | 245 | 49 | 1 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2154 |
+| Silent | practice | 289 | 66 | 9 | 1 | 1 | 1/1,000 | 0.1% | 0.0% | 0.0% | 0.2773 |
+| Silent | parent | 455 | 137 | 18 | 3 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2970 |
+| Silent | fixed | 465 | 132 | 14 | 3 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2976 |
+| Silent | mixed | 467 | 142 | 14 | 4 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2894 |
+| Silent | branch | 461 | 134 | 18 | 2 | 1 | 0/1,000 | 0.0% | — | 0.0% | 0.2910 |
+| Silent | replay | 461 | 129 | 9 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2907 |
+| Silent | aligned | 463 | 136 | 11 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2957 |
 
-### Same Act 2 entry, two paired continuations
+### Without combat search
 
-Replays start at the first battle of Act 2 from matched, held-out parent histories. Averages give each opening equal weight. They never contribute to the full-run win rate.
+| Hero | Policy | Boss1 | Act1 | Boss2 | Act2 | Boss3 | Wins | Rate | Joy/win | Joy/run | Mean-J |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ironclad | parent_net | 334 | 71 | 7 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2160 |
+| Ironclad | mixed_net | 240 | 33 | 4 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1982 |
+| Ironclad | branch_net | 228 | 30 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1983 |
+| Ironclad | replay_net | 267 | 40 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2021 |
+| Ironclad | aligned_net | 5 | 0 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1259 |
+| Silent | parent_net | 226 | 31 | 1 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2496 |
+| Silent | mixed_net | 129 | 9 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2310 |
+| Silent | branch_net | 154 | 15 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2399 |
+| Silent | replay_net | 161 | 11 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.2370 |
+| Silent | aligned_net | 7 | 0 | 0 | 0 | 0 | 0/1,000 | 0.0% | — | 0.0% | 0.1599 |
+
+### Matched Act 2 starts
+
+All reached Act 2 entries from 512 independent parent openings per hero, two streams per entry. These results are separate from full-run wins.
 
 | Hero | Actor | Entries | First-win | ≥3-wins | Mean-clears | Boss | Pass | Mean-J |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad | parent | 105 | 99.5% | 84.3% | 4.424 | 21.4% | 6.2% | 0.4354 |
-| Ironclad | dense | 105 | 99.5% | 83.8% | 4.319 | 16.7% | 4.8% | 0.4422 |
-| Ironclad | early | 105 | 99.5% | 83.8% | 4.276 | 16.2% | 3.8% | 0.4416 |
-| Ironclad | solo | 105 | 99.5% | 83.3% | 4.257 | 19.5% | 2.4% | 0.4364 |
-| Ironclad | mixed | 105 | 99.5% | 82.4% | 4.229 | 18.1% | 3.3% | 0.4385 |
-| Ironclad | progress | 105 | 99.5% | 83.3% | 4.319 | 19.5% | 5.7% | 0.4379 |
-| Ironclad | mixed_net | 105 | 99.0% | 47.1% | 2.619 | 2.9% | 0.0% | 0.3691 |
-| Silent | parent | 48 | 100.0% | 71.9% | 3.698 | 10.4% | 3.1% | 0.4973 |
-| Silent | dense | 48 | 100.0% | 70.8% | 3.510 | 8.3% | 2.1% | 0.4809 |
-| Silent | early | 48 | 100.0% | 70.8% | 3.490 | 10.4% | 3.1% | 0.4779 |
-| Silent | solo | 48 | 100.0% | 68.8% | 3.344 | 7.3% | 0.0% | 0.4718 |
-| Silent | mixed | 48 | 100.0% | 66.7% | 3.333 | 9.4% | 1.0% | 0.4770 |
-| Silent | progress | 48 | 100.0% | 64.6% | 3.375 | 9.4% | 2.1% | 0.4770 |
-| Silent | mixed_net | 48 | 96.9% | 24.0% | 2.177 | 1.0% | 0.0% | 0.4373 |
+| Ironclad | parent | 111 | 100.0% | 86.0% | 4.662 | 26.1% | 7.7% | 0.4156 |
+| Ironclad | fixed | 111 | 100.0% | 85.6% | 4.532 | 25.7% | 8.1% | 0.4091 |
+| Ironclad | mixed | 111 | 100.0% | 86.0% | 4.486 | 23.0% | 6.8% | 0.4043 |
+| Ironclad | branch | 111 | 100.0% | 86.5% | 4.459 | 19.8% | 7.2% | 0.4100 |
+| Ironclad | replay | 111 | 100.0% | 86.0% | 4.563 | 23.0% | 7.2% | 0.4081 |
+| Ironclad | aligned | 111 | 100.0% | 85.1% | 4.450 | 22.5% | 6.3% | 0.4041 |
+| Ironclad | mixed_net | 111 | 100.0% | 41.9% | 2.797 | 5.0% | 0.5% | 0.3438 |
+| Ironclad | aligned_net | 111 | 40.5% | 0.5% | 0.477 | 0.0% | 0.0% | 0.1112 |
+| Silent | parent | 64 | 99.2% | 77.3% | 3.695 | 7.0% | 1.6% | 0.4875 |
+| Silent | fixed | 64 | 99.2% | 76.6% | 3.695 | 9.4% | 2.3% | 0.4841 |
+| Silent | mixed | 64 | 100.0% | 76.6% | 3.812 | 10.2% | 0.0% | 0.4883 |
+| Silent | branch | 64 | 100.0% | 72.7% | 3.797 | 14.8% | 2.3% | 0.4846 |
+| Silent | replay | 64 | 100.0% | 72.7% | 3.695 | 7.8% | 0.0% | 0.4869 |
+| Silent | aligned | 64 | 100.0% | 73.4% | 3.562 | 6.2% | 0.8% | 0.4815 |
+| Silent | mixed_net | 64 | 95.3% | 35.9% | 2.266 | 0.8% | 0.0% | 0.4191 |
+| Silent | aligned_net | 64 | 44.5% | 0.0% | 0.523 | 0.0% | 0.0% | 0.2008 |
 
 ## Draft distribution
 
-Offers are counted only where a card appeared. The [community reference](spirejoy/V8_FORK_RESULTS.md) is observational, with different survival and offer selection. Skip uses all card rewards.
+Rates count accepted rewards over offers of each card. The [community comparison](spirejoy/V8_FORK_RESULTS.md) is descriptive. Survivorship and competing offers may differ.
 
-| Reward menu | Community | binary | practice | parent | dense | early | solo | mixed | progress |
+| Reward menu | Community | binary | practice | parent | fixed | mixed | branch | replay | aligned |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ironclad · Bloodletting | 57.3% (7557/13184) | 39.0% (82/210) | 54.4% (129/237) | 54.1% (138/255) | 46.2% (114/247) | 47.7% (124/260) | 46.6% (116/249) | 45.7% (116/254) | 44.8% (108/241) |
-| Ironclad · Juggling | 11.1% (1571/14151) | 26.4% (51/193) | 23.0% (54/235) | 17.9% (47/263) | 19.4% (55/283) | 17.9% (45/251) | 20.5% (54/264) | 16.4% (42/256) | 18.1% (45/248) |
-| Ironclad · Stoke | 49.7% (2782/5602) | 26.5% (9/34) | 27.1% (16/59) | 26.8% (15/56) | 14.1% (10/71) | 20.6% (13/63) | 9.4% (6/64) | 17.4% (12/69) | 14.8% (9/61) |
-| Ironclad · Thrash | 39.7% (2213/5572) | 13.3% (4/30) | 24.6% (14/57) | 29.5% (18/61) | 26.4% (14/53) | 25.0% (13/52) | 26.4% (14/53) | 30.4% (14/46) | 27.7% (13/47) |
-| Ironclad · Skip | — | 23.6% (1538/6516) | 8.5% (664/7793) | 7.1% (614/8645) | 10.6% (933/8790) | 9.9% (848/8559) | 10.9% (949/8677) | 11.6% (1003/8656) | 10.4% (878/8460) |
-| Silent · Acrobatics | 45.0% (4977/11060) | 47.9% (81/169) | 52.5% (96/183) | 40.9% (90/220) | 37.3% (82/220) | 35.6% (77/216) | 35.1% (78/222) | 37.2% (84/226) | 34.7% (74/213) |
-| Silent · Adrenaline | 76.0% (3707/4877) | 37.5% (6/16) | 45.8% (11/24) | 61.8% (21/34) | 47.1% (16/34) | 54.1% (20/37) | 43.3% (13/30) | 33.3% (10/30) | 35.5% (11/31) |
-| Silent · Corrosive Wave | 13.0% (617/4748) | 34.8% (8/23) | 40.0% (10/25) | 51.5% (17/33) | 35.7% (10/28) | 34.3% (12/35) | 36.4% (12/33) | 55.0% (22/40) | 47.4% (18/38) |
-| Silent · Envenom | 28.1% (1372/4886) | 20.0% (4/20) | 40.0% (8/20) | 55.6% (25/45) | 45.7% (16/35) | 51.3% (20/39) | 39.5% (17/43) | 41.5% (17/41) | 38.3% (18/47) |
-| Silent · Grand Finale | 3.7% (183/4907) | 19.0% (4/21) | 33.3% (10/30) | 31.0% (13/42) | 20.5% (9/44) | 28.6% (12/42) | 25.0% (12/48) | 23.9% (11/46) | 18.9% (10/53) |
-| Silent · Master Planner | 15.2% (736/4847) | 33.3% (8/24) | 31.0% (9/29) | 21.6% (8/37) | 17.9% (7/39) | 23.3% (10/43) | 18.6% (8/43) | 19.0% (8/42) | 17.1% (7/41) |
-| Silent · Prepared | 37.7% (12205/32390) | 35.5% (193/544) | 60.7% (352/580) | 49.6% (333/671) | 46.2% (315/682) | 47.8% (314/657) | 46.1% (311/675) | 46.9% (320/682) | 43.9% (299/681) |
-| Silent · Skip | — | 23.4% (1360/5805) | 6.6% (426/6458) | 9.6% (695/7231) | 11.7% (839/7167) | 11.3% (809/7150) | 13.0% (939/7198) | 12.7% (918/7248) | 12.8% (922/7226) |
+| Ironclad · Bloodletting | 57.3% (7557/13184) | 36.2% (75/207) | 58.6% (140/239) | 54.6% (142/260) | 42.9% (111/259) | 38.0% (101/266) | 39.5% (109/276) | 38.6% (102/264) | 40.1% (105/262) |
+| Ironclad · Juggling | 11.1% (1571/14151) | 27.8% (49/176) | 16.8% (39/232) | 18.7% (47/251) | 15.7% (40/254) | 12.4% (31/250) | 14.6% (36/246) | 14.0% (34/242) | 15.1% (37/245) |
+| Ironclad · Stoke | 49.7% (2782/5602) | 15.8% (3/19) | 17.4% (8/46) | 22.0% (13/59) | 17.7% (11/62) | 18.9% (10/53) | 28.0% (14/50) | 17.9% (10/56) | 28.6% (20/70) |
+| Ironclad · Thrash | 39.7% (2213/5572) | 23.8% (5/21) | 25.0% (11/44) | 15.5% (9/58) | 18.0% (11/61) | 13.8% (8/58) | 26.1% (12/46) | 22.0% (13/59) | 19.6% (11/56) |
+| Ironclad · Skip | — | 23.9% (1572/6583) | 8.1% (639/7913) | 7.3% (638/8716) | 12.0% (1060/8856) | 12.1% (1027/8465) | 11.8% (992/8418) | 11.8% (1020/8632) | 11.3% (970/8609) |
+| Silent · Acrobatics | 45.0% (4977/11060) | 39.2% (74/189) | 59.1% (117/198) | 45.1% (106/235) | 36.8% (81/220) | 36.1% (87/241) | 35.6% (79/222) | 37.7% (89/236) | 37.9% (86/227) |
+| Silent · Adrenaline | 76.0% (3707/4877) | 17.6% (3/17) | 33.3% (5/15) | 51.2% (21/41) | 46.2% (18/39) | 54.3% (25/46) | 59.1% (26/44) | 58.7% (27/46) | 46.2% (18/39) |
+| Silent · Corrosive Wave | 13.0% (617/4748) | 23.5% (4/17) | 65.4% (17/26) | 50.0% (17/34) | 45.7% (16/35) | 38.2% (13/34) | 45.5% (15/33) | 41.7% (15/36) | 41.3% (19/46) |
+| Silent · Envenom | 28.1% (1372/4886) | 48.1% (13/27) | 44.0% (11/25) | 38.3% (18/47) | 36.5% (19/52) | 32.6% (15/46) | 40.5% (17/42) | 48.7% (19/39) | 32.5% (13/40) |
+| Silent · Grand Finale | 3.7% (183/4907) | 40.0% (6/15) | 16.7% (5/30) | 11.4% (4/35) | 28.6% (10/35) | 19.0% (8/42) | 20.5% (9/44) | 26.3% (10/38) | 30.8% (12/39) |
+| Silent · Master Planner | 15.2% (736/4847) | 27.6% (8/29) | 33.3% (9/27) | 21.1% (8/38) | 27.8% (10/36) | 15.6% (7/45) | 24.0% (12/50) | 17.4% (8/46) | 19.5% (8/41) |
+| Silent · Prepared | 37.7% (12205/32390) | 30.4% (151/497) | 61.1% (342/560) | 54.8% (349/637) | 47.7% (301/631) | 49.1% (302/615) | 48.6% (307/632) | 48.1% (303/630) | 48.2% (288/597) |
+| Silent · Skip | — | 23.8% (1431/6011) | 6.2% (400/6445) | 9.5% (696/7293) | 12.3% (897/7281) | 12.8% (929/7272) | 12.3% (889/7238) | 12.9% (930/7222) | 11.9% (872/7318) |
 
 ## Verification
 
-See the [protocol](spirejoy/GRAPH131_PLAN.md), [actor audit](spirejoy/results/graph131-audit.json) and [event evidence](spirejoy/results/graph131-events.json). Reproduction needs local self-play banks, the simulator and exported weights. No live game changes.
+[Actor and sampling audit](spirejoy/results/graph132-audit.json) · [Action ablations](spirejoy/results/graph132-diagnostics.json) · [Entry replays](spirejoy/results/graph132-entry.json) · [Search strength](spirejoy/results/graph132-gain.json). Reproduction requires the local self-play banks and simulator exports. No changes were made to the live advisor.
